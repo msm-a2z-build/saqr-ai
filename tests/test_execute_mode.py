@@ -317,6 +317,7 @@ def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch
     assert "security.engagement" in kinds and "security.plan" in kinds
     assert "security.outcome" in kinds and "security.summary" in kinds
     assert "security.verification" in kinds and "security.report_set" in kinds
+    assert "security.coverage" in kinds
     summary = [item for item in RunStore(db).items(owner, run_id)
                if item["kind"] == "security.summary"][0]["payload"]
     assert summary["approved"] >= 1
@@ -334,6 +335,13 @@ def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch
         assert verdicts[finding_id]["reportable"] == 1, finding_id
     for row in report_set["refused"]:
         assert row["verdict"] not in ("Confirmed", "Strong Evidence", "Informational")
+    # the run's exit condition is coverage, and a run that found nothing says so without being a failure
+    assert summary["exit"] == "coverage"
+    coverage = [item for item in RunStore(db).items(owner, run_id)
+                if item["kind"] == "security.coverage"][0]["payload"]
+    assert coverage["nothing_found"] is True and "not a failure" in coverage["note"]
+    assert coverage["complete"] is True
+    assert any("not wired into the platform run" in row["why"] for row in coverage["skipped"])
     db.close()
 
     # the module recorded the traffic it sent, and the bridge reads it back

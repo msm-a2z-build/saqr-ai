@@ -160,6 +160,90 @@ def verify_engagement(engagement, store, audit, gate, client, run_id: str,
     }
 
 
+def coverage_record(engagement, store, built, proposed, approved, declined, outcome, verification,
+                    scope=None, tool_pass=None) -> dict:
+    """What this run covered, what it skipped and why. The run's exit condition, not a severity count.
+
+    Four inputs make it honest, and each is stated even when it is empty: which planned tools ran and
+    which did not with the reason (`tool_pass`, from the module's own recon pass), ports the scope refused,
+    work cut off by a spent budget, and any refusal that says no worker could run a test. A run that found
+    nothing is a run that covered this much and found nothing, not a failure.
+    """
+    tested, skipped = [], []
+    requests_sent = 0
+    for result in outcome.get("results", []):
+        sent = int(result.get("requests_sent") or 0)
+        requests_sent += sent
+        if result.get("status") == "refused":
+            skipped.append({"what": f"plan {result.get('plan_id')} ({result.get('test_id')} on "
+                                     f"{result.get('target')})",
+                            "why": result.get("reason") or "the module refused to run it"})
+            continue
+        tested.append({"plan": result.get("plan_id"), "test": result.get("test_id"),
+                       "target": result.get("target"), "requests_sent": sent})
+        for refused in result.get("requests_refused") or []:
+            skipped.append({"what": "request to " + str(refused.get("url")),
+                            "why": refused.get("reason") or "refused by the scope gate"})
+
+    decided = {plan["id"] for plan in proposed}
+    for plan_id in declined:
+        plan = next((item for item in proposed if item["id"] == plan_id), None)
+        skipped.append({
+            "what": (f"plan {plan_id} ({plan.get('test_id')} on {plan.get('target')})"
+                     if plan else f"plan {plan_id}"),
+            "why": "not approved at the run's approval gate"})
+    for blocked in built.get("blocked") or []:
+        skipped.append({"what": str(blocked.get("url") or blocked.get("what") or "a proposal"),
+                        "why": str(blocked.get("reason") or "the module would not propose it")})
+
+    tools = []
+    if tool_pass:
+        for row in tool_pass:
+            tools.append({"tool": row.get("tool"), "ran": bool(row.get("ran")),
+                          "records": row.get("records"),
+                          "why": None if row.get("ran") else (row.get("reason") or "not run")})
+        for row in tools:
+            if not row["ran"]:
+                skipped.append({"what": "tool " + str(row["tool"]), "why": row["why"]})
+    else:
+        skipped.append({
+            "what": "tool-based checks (nmap, nuclei, httpx, subfinder)",
+            "why": "this run does not dispatch to external tools yet: the module's recon tool pass is not "
+                   "wired into the platform run, so no tool-based coverage is claimed"})
+
+    budget = {"requests_sent": requests_sent,
+              "requests_budget": getattr(scope, "max_requests_total", None)}
+    budget["cut_off"] = bool(budget["requests_budget"] is not None
+                             and requests_sent >= budget["requests_budget"])
+    if budget["cut_off"]:
+        skipped.append({"what": "the rest of the planned work",
+                        "why": "the request budget was spent"})
+
+    undecided = [plan for plan in proposed if plan["id"] not in decided]
+    complete = not undecided and not declined and not budget["cut_off"]
+    findings_in_report = len(verification["report_set"])
+    return {
+        "engagement": engagement.id,
+        "exit": "coverage",
+        "complete": complete,
+        "tested": tested,
+        "skipped": skipped,
+        "tools": tools,
+        "budget": budget,
+        "report": {"findings": verification["summary"]["total"],
+                   "reportable": findings_in_report,
+                   "refused": len(verification["refused"]),
+                   "by_verdict": verification["summary"]["by_verdict"]},
+        "plain": ("covered: " + str(len(tested)) + " test(s) ran, " + str(len(skipped)) +
+                  " item(s) skipped with a reason; " + str(findings_in_report) +
+                  " finding(s) reached the report set"),
+        "nothing_found": findings_in_report == 0,
+        "note": ("this run reached no reportable finding; that is a result, not a failure, and the "
+                 "coverage record above is what it is measured by"
+                 if findings_in_report == 0 else ""),
+    }
+
+
 def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] | None = None,
                  approval_timeout: float = 300.0, workdir: Path | None = None) -> dict:
     """Propose, approve, then run. The run row records each step."""
@@ -254,12 +338,17 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
         "verifier": verification["verifier"],
         "live": verification["live"],
     })
+    coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
+                              verification, scope=scope)
+    runs.add_item(user, run_id, "security.coverage", coverage)
     summary = {"ok": True, "engagement": engagement.id, "proposed": len(proposed),
                "approved": len(approved), "declined": len(declined), "findings": len(findings),
                "verified": verification["summary"]["total"],
                "reportable": len(verification["report_set"]),
                "refused": len(verification["refused"]),
-               "verdicts": verification["summary"]["by_verdict"]}
+               "verdicts": verification["summary"]["by_verdict"],
+               "exit": "coverage", "coverage_complete": coverage["complete"],
+               "nothing_found": coverage["nothing_found"]}
     runs.add_item(user, run_id, "security.summary", summary)
     runs.set_status(user, run_id, "done")
     db.audit("run.security", run_id,
