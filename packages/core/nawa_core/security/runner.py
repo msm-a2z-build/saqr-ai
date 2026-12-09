@@ -163,7 +163,7 @@ def verify_engagement(engagement, store, audit, gate, client, run_id: str,
 
 
 def coverage_record(engagement, store, built, proposed, approved, declined, outcome, verification,
-                    scope=None, tool_pass=None, accounts=None) -> dict:
+                    scope=None, tool_pass=None, accounts=None, cross_account=None) -> dict:
     """What this run covered, what it skipped and why. The run's exit condition, not a severity count.
 
     Four inputs make it honest, and each is stated even when it is empty: which planned tools ran and
@@ -215,6 +215,19 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
             "why": "no tool pass was requested for this run: --tool-pass runs the platform's recon tools "
                    "and dispatches the engine's external tools through the worker registry, so no "
                    "tool-based coverage is claimed"})
+
+    # A platform test is coverage too: the cross-account check either ran and is listed, or it did not and
+    # the reason it did not is recorded beside everything else
+    for row in cross_account or []:
+        if row.get("ran") and row.get("finding"):
+            tested.append({"plan": None, "test": "platform-cross-account", "target": row.get("url"),
+                           "requests_sent": 2})
+        elif row.get("ran"):
+            skipped.append({"what": "cross-account check on " + str(row.get("url")),
+                            "why": str(row.get("why") or "no cross-account read was observed")})
+        else:
+            skipped.append({"what": "cross-account check on " + str(row.get("url")),
+                            "why": str(row.get("why") or "it did not run")})
 
     # An account the run asked for and did not get is a coverage fact: the tests still ran, and they ran
     # against the signed-out view. Saying so here is what stops the record from reading as covered.

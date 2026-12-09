@@ -111,3 +111,20 @@ def sweep(keep=()) -> list:
         keystore.clear_key(name)
         dropped.append(name)
     return dropped
+
+
+class SessionClient:
+    """A client that adds one session header to every request it sends.
+
+    The header is held in memory for the length of the run and never written into a proposal, so an
+    approval still freezes exactly the requests the person was shown.
+    """
+
+    def __init__(self, inner, headers: dict):
+        self._inner = inner
+        self._headers = dict(headers or {})
+
+    def fetch(self, url: str, method: str = "GET", extra_headers=None):
+        merged = dict(self._headers)
+        merged.update(extra_headers or {})
+        return self._inner.fetch(url, method, merged or None)

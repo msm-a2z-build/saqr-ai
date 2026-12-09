@@ -29,6 +29,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -147,6 +148,15 @@ def _account_specs(specs) -> list[tuple[str, str]]:
             raise SystemExit(str(exc)) from exc
         out.append((role, header))
     return out
+
+
+def _account_what(target: str, object_paths=()) -> str:
+    """What an account session would be used for, in the words the coverage record keeps."""
+    what = ("the proposals planned against " + target + ", each sent with the signed-in view of that "
+            "account")
+    if object_paths:
+        what += ("; and the cross-account check on " + ", ".join(str(path) for path in object_paths))
+    return what
 
 
 def _ask_account(role: str, header: str, target: str, request_id: str) -> bool:
@@ -291,7 +301,8 @@ def _check_program(profile: dict, target: str, emit=print) -> bool:
 
 def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
                     emit=print, session_headers: dict | None = None, accounts: list | None = None,
-                    tool_pass_enabled: bool = False) -> dict:
+                    tool_pass_enabled: bool = False, account_headers: list | None = None,
+                    object_paths=()) -> dict:
     """Plan, approve, run, verify and record coverage for one signed scope."""
     _module_path()
     from scopeproof import plans
@@ -301,6 +312,7 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     from scopeproof.scope import ScopeGate
 
     from nawa_core.security.bridge import evidence_path
+    from nawa_core.security import cross_account
     from nawa_core.security.runner import (coverage_record, engagement_from_scope, engine_tool_pass,
                                            recon_pass, verify_engagement)
 
@@ -364,6 +376,19 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     else:
         emit("\nnothing approved, so nothing ran")
 
+    # Two accounts are what a cross-account test needs: the same object fetched as the account that owns
+    # it and as one that does not. The finding goes into the engine's store, so the engine judges it.
+    cross_rows = []
+    if object_paths:
+        emit("\ncross-account check")
+        for path in object_paths:
+            row = cross_account.check(engagement, store, audit, gate,
+                                      urllib.parse.urljoin(url, path),
+                                      account_headers[0], account_headers[1], emit=emit)
+            cross_rows.append(row)
+            if not row["finding"]:
+                emit("  " + str(row["url"]) + ": " + str(row["why"]))
+
     tool_rows = None
     if tool_pass_enabled:
         emit("\ntool pass: the platform's recon tools through the funnel, then the engine's external "
@@ -389,7 +414,8 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
                                 "saw"))
     verification = verify_engagement(engagement, store, audit, gate, client, run_id, live=reads_only)
     coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
-                              verification, scope=scope, accounts=accounts, tool_pass=tool_rows)
+                              verification, scope=scope, accounts=accounts, tool_pass=tool_rows,
+                              cross_account=cross_rows)
 
     emit("\nfindings")
     if not verification["verdicts"]:
@@ -431,7 +457,7 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
             "skipped": coverage["skipped"], "budget": coverage["budget"],
             "report": coverage["report"], "reportable": verification["report_set"],
             "refused": verification["refused"], "verdicts": verification["verdicts"],
-            "accounts": accounts or [], "decisions": decisions}
+            "accounts": accounts or [], "cross_account": cross_rows, "decisions": decisions}
 
 
 def cmd_run(args) -> int:
@@ -464,28 +490,36 @@ def cmd_run(args) -> int:
     if stale:
         print("swept " + str(len(stale)) + " session(s) an earlier run left behind: " +
               ", ".join(stale))
-    session_headers, accounts, opened = {}, [], []
+    session_headers, accounts, opened, account_headers = {}, [], [], []
     _guard_sessions(opened)
+    args_paths = list(args.object_path)
     for role, header in _account_specs(args.account):
         request_id = "acct_" + uuid.uuid4().hex[:8]
         if args.yes:
             print("account request for role " + role + " skipped: --yes approves proposals but cannot "
                   "answer an account request, so run without --yes to give a session")
             accounts.append({"role": role, "header": header, "supplied": False,
-                             "what": ("the proposals planned against " + target + ", each sent with the "
-                                      "signed-in view of that account")})
+                             "what": _account_what(target, args_paths)})
             continue
         supplied = _ask_account(role, header, target, request_id)
         if supplied:
-            session_headers.update(sessions.headers(request_id))
+            headers = sessions.headers(request_id)
+            session_headers.update(headers)
+            account_headers.append(headers)
             opened.append(request_id)
         accounts.append({"role": role, "header": header, "supplied": supplied,
-                         "what": ("the proposals planned against " + target + ", each sent with the "
-                                  "signed-in view of that account")})
+                         "what": _account_what(target, args_paths)})
+    if args.object_path and len(account_headers) < 2:
+        print("a cross-account test needs two sessions: give --account twice, one per account, so the "
+              "same object can be fetched as the account that owns it and as one that does not",
+              file=sys.stderr)
+        _drop_sessions(opened)
+        return 2
     try:
         result = _execute_target(scope, host, target, approver, data_dir=args.data_dir,
                                  session_headers=session_headers, accounts=accounts,
-                                 tool_pass_enabled=args.tool_pass)
+                                 tool_pass_enabled=args.tool_pass, account_headers=account_headers,
+                                 object_paths=args.object_path)
     finally:
         for request_id in opened:
             sessions.drop(request_id)
@@ -584,6 +618,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--program", default="",
                      help="a bug bounty program's published policy, a file or a URL, checked before "
                           "any traffic")
+    run.add_argument("--object-path", action="append", default=[], metavar="PATH",
+                     help="with two --account sessions, fetch this object path as each and record a finding "
+                          "when the second account reads the first's")
     run.add_argument("--tool-pass", action="store_true",
                      help="also run the platform's recon tools and dispatch the engine's external tools "
                           "through the worker registry; they send requests the proposals did not show")
