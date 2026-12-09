@@ -1,0 +1,20 @@
+{
+ "name": "secure-by-design",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/ge-core/secure-by-design/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "3ff49538c18e4191e55894dcd83a4e32e0a52116bb2587b3a457f34e16b01ade",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/secure-by-design/SKILL.md"
+}

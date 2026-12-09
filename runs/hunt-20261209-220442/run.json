@@ -1,0 +1,23 @@
+{
+ "run_id": "hunt-20261209-220442",
+ "target": "http://127.0.0.1:42743/",
+ "status": "failed",
+ "steps": 3,
+ "exchanges": 1,
+ "facts": 1,
+ "findings": 1,
+ "submissions": [
+  {
+   "finding": "fi-0003",
+   "title": "Missing security headers on 127.0.0.1",
+   "severity": "medium",
+   "score": 4.3,
+   "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+   "why": "defence in depth: many programs rate this informational",
+   "dir": "/home/sandbox/nawa/runs/hunt-20261209-220442/submissions/fi-0003"
+  }
+ ],
+ "evidence_chain": true,
+ "audit_chain": true,
+ "out": "/home/sandbox/nawa/runs/hunt-20261209-220442"
+}

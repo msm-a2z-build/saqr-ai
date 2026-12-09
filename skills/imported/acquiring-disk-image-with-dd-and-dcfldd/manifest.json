@@ -1,0 +1,20 @@
+{
+ "name": "acquiring-disk-image-with-dd-and-dcfldd",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/acquiring-disk-image-with-dd-and-dcfldd/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "a297f5c609e2cbfdb55711fc3db064733abe2e4ae55ce11d3e0deca48bb5de25",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/acquiring-disk-image-with-dd-and-dcfldd/SKILL.md"
+}

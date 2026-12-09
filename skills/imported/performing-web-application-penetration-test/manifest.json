@@ -1,0 +1,20 @@
+{
+ "name": "performing-web-application-penetration-test",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/performing-web-application-penetration-test/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "0c1f45f85bdd2ce34bfa2a476cbda205fa2746e41bf50acce9a06d9543ceed99",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/performing-web-application-penetration-test/SKILL.md"
+}

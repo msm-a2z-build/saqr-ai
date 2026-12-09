@@ -1,0 +1,20 @@
+{
+ "name": "performing-threat-emulation-with-atomic-red-team",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/performing-threat-emulation-with-atomic-red-team/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "1f0aab02d769d9853e27ea003120fb71716d59515e146ae17290b684fcd736fe",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/performing-threat-emulation-with-atomic-red-team/SKILL.md"
+}

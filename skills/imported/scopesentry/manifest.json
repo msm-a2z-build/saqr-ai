@@ -1,0 +1,20 @@
+{
+ "name": "scopesentry",
+ "repo": "https://github.com/BaaRai/ARTEX",
+ "path": "ARTEX/skills/scopesentry/SKILL.md",
+ "licence": "AGPL-3.0",
+ "project_licence": "AGPL-3.0",
+ "attribution": "AGPL-3.0. Network use of a modified version triggers source disclosure; cannot go inside a closed product.",
+ "sha256": "fe4a2f8184dcb096948240142389bfe4ace4e06559b1765649e5acbe9b2710cf",
+ "catalog_reuse": "avoid:agpl",
+ "enabled": false,
+ "disabled_reason": "AGPL-3.0: network use of a modified copy would force source disclosure, which would reach the product he sells",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/scopesentry/SKILL.md"
+}

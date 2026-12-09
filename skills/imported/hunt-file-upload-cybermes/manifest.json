@@ -1,0 +1,20 @@
+{
+ "name": "hunt-file-upload",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/skills/hunt-file-upload/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "36110ab9b0a9153e3b43d9e84728103f95a05989cb22012692cc527aef8a0692",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunt-file-upload-cybermes/SKILL.md"
+}

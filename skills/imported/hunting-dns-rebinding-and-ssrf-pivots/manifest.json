@@ -1,0 +1,20 @@
+{
+ "name": "hunting-dns-rebinding-and-ssrf-pivots",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/hunting-dns-rebinding-and-ssrf-pivots/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "b931a3d5099a90a022a4d8b1fa03ecb34a921ca92c958a5d9b495df69ff21a83",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunting-dns-rebinding-and-ssrf-pivots/SKILL.md"
+}

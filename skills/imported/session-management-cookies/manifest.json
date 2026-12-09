@@ -1,0 +1,20 @@
+{
+ "name": "session-management-cookies",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/session-management-cookies/SKILL.md",
+ "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+ "project_licence": "Apache-2.0",
+ "attribution": "CC BY 4.0. Reuse with attribution: author, licence, link, changes noted.",
+ "sha256": "c468a03b6263ac287a219dc48be4be76e99dfd976ed4605333c13aecf0f9c7ab",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/session-management-cookies/SKILL.md"
+}

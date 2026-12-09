@@ -1,0 +1,72 @@
+# Development status
+
+Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
+This file is updated after every workstream, with numbers taken from a run, never estimated.
+
+Last updated: 9 December 2026, 22:25 EET. Test suite: **133 passed** (`python3 -m pytest`, 13.77 s).
+
+## Phase 1 - System foundation
+
+| # | Workstream | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | Architecture and project setup | **Done** | `nawa-phase0-architecture.pdf` (29 pp), modular repo under `packages/core`, `pyproject.toml`, BUILDLOG |
+| 2 | Database and user management | **Done for SQLite** (Postgres not started) | `db/schema.py`, `db/store.py`, `db/accounts.py`, `db/runs.py`; 18 tests in `tests/test_db_auth.py` |
+| 3 | AI model gateway | **Done except streaming against a real provider** | 16 providers in the bundled catalog plus `config/models.json`, per-role chains, failover with recorded moves, cost accounting, live model listing, SSE `stream()` on the OpenAI-compatible adapter |
+| 4 | Main dashboard and chat | **Partly done** | real HTTP API + login + runs + SSE chat + models page. Missing: approvals UI, agent screens, runs detail beyond a list |
+
+### Workstream 3, what is real
+- Provider-agnostic: adding a provider is an entry in `config/models.json`, not code.
+- Ordered chain per role (`work`, `plan`, `verify`) in `config/models.json -> chains`, user editable.
+- Failover triggers on exactly five cases: quota exhausted, rate limited, auth rejected, provider down, timeout.
+- Every move is recorded: `model.failover` in the audit chain, and `TaskResult.models` shows, per step, which model failed and which answered.
+- `rules` (no model at all) can sit at the end of a chain, so a run finishes with no key.
+- Measured: `scripts/demo_failover.py`, four local servers answering with real HTTP 429/503/401, three moves per step, run status `done`, 6 moves recorded across 2 steps.
+
+### Workstream 3, what is missing
+- Streaming has not been exercised against a real provider: no key exists on this machine by the
+  owner's decision. The SSE path is implemented and tested against a local OpenAI-compatible server.
+- Availability monitoring over time (we classify a failure when it happens, we do not watch providers).
+- Context-window management per model.
+- Intelligent routing by cost/speed/quality: the chain is ordered by the user, not scored by us.
+
+### Workstream 2, what is real
+- SQLite with hand-written migrations (versions 1 and 2), applied once, idempotent.
+- Passwords: scrypt with a per-user salt; two users with the same password get different hashes.
+- Sessions: the database stores a SHA-256 hash of the token, never the token; expiry, logout and
+  disabling an account all revoke.
+- RBAC matrix over owner/admin/member/viewer with explicit permissions (`read_any`, `run.start`,
+  `user.manage`, ...); a member cannot promote anyone, an admin cannot touch an owner.
+- Isolation: a user cannot read another user's run; `read_any` reads without taking ownership.
+- Audit log is hash-chained and verifies.
+
+### Workstream 4, what is real
+- `packages/core/nawa_core/api/server.py`: stdlib HTTP server, HTTP/1.1, real chunked SSE.
+- Endpoints: `/api/login`, `/api/me`, `/api/runs`, `/api/runs/<id>`, `/api/chat` (SSE),
+  `/api/models`, `/api/models/key`, `/api/models/refresh`, `/api/models/chain`.
+- `static/index.html`: login, run list, streaming chat with a working stop button.
+- `static/models.html`: providers from the catalog (not hardcoded in the page), add a key, pick a
+  model from the list the provider returned, refresh that list, edit the failover chain and save it.
+- Keys go to `~/.nawa/secrets.env` with mode 600 (override `NAWA_SECRETS`). Never in the database,
+  never in a response: the API returns only whether a key exists and its last four characters.
+
+### Workstream 4, what is missing
+- Approvals UI, agent screens, run detail page, user administration screens.
+- Streaming through a real provider key (see above).
+- Nothing is served over TLS; the server binds loopback only.
+
+## Phases 2-6
+Not started. No planning engine beyond the current `Plan`/`Task`, no memory database, no tool
+registry permissions beyond capability rules, no sandbox container, no skills execution, no
+agents beyond the two demo brains, no browser, no computer use, no approvals UI, no workflows,
+no admin, no evaluation engine, no observability, no deployment.
+
+## Known gaps that affect the sale
+- Phase 1 is not done: workstream 4 is partial, and no real provider round trip has been made.
+- The invoice run's judging phase is scripted in `scripts/demo_documents.py`, not driven by the engine.
+- The model gateway is not the tool egress boundary: tool calls pass the scope and policy, model
+  calls go to the provider the user configured. That is a deliberate split and it is documented.
+
+## Next
+1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
+2. Postgres adapter beside SQLite (schema already written as plain SQL migrations).
+3. A real provider round trip the first time the owner adds a key, including a streamed answer.

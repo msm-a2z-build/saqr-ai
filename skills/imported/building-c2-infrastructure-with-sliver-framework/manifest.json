@@ -1,0 +1,20 @@
+{
+ "name": "building-c2-infrastructure-with-sliver-framework",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/building-c2-infrastructure-with-sliver-framework/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "365810ecfee63a5fcf05415c55716f531a5842da5ee3db6fc8e349e5616ace39",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/building-c2-infrastructure-with-sliver-framework/SKILL.md"
+}

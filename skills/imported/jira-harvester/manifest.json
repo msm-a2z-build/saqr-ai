@@ -1,0 +1,20 @@
+{
+ "name": "jira-harvester",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/hunter-utils/jira-harvester/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "4d8f1682e9e57dae7bc9ddca9aed49bb7952199ea07e633317c0db0f6e3c2019",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/jira-harvester/SKILL.md"
+}

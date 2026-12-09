@@ -1,0 +1,20 @@
+{
+ "name": "performing-supply-chain-attack-simulation",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/performing-supply-chain-attack-simulation/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "7bca4f10e60f9bf0002c10e4a9d946ca01e2b6832cf9b9cda6aacad73c217d72",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/performing-supply-chain-attack-simulation/SKILL.md"
+}

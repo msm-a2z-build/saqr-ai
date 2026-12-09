@@ -1,0 +1,20 @@
+{
+ "name": "hunt-http-smuggling",
+ "repo": "https://github.com/elementalsouls/claude-bughunter",
+ "path": "claude-bughunter/skills/hunt-http-smuggling/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "9ebd33dbdd534d08df689a4b7fd8a8dcef770d6d0358c0cf22252d2a8cf2da45",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunt-http-smuggling/SKILL.md"
+}

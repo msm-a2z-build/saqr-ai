@@ -1,0 +1,20 @@
+{
+ "name": "rbac",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/rbac/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "07b5c955b2cbff914ce16d444659033a5feb44bdb04ce95f7635f2eb9a592901",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/rbac/SKILL.md"
+}

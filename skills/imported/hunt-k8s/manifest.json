@@ -1,0 +1,20 @@
+{
+ "name": "hunt-k8s",
+ "repo": "https://github.com/elementalsouls/claude-bughunter",
+ "path": "claude-bughunter/skills/hunt-k8s/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "9d490c1d8f0dc003d51db0f0ae6b8e1aa51cc272a0367ccc839443051a94aa9b",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunt-k8s/SKILL.md"
+}

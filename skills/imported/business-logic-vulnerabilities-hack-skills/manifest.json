@@ -1,0 +1,20 @@
+{
+ "name": "business-logic-vulnerabilities",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/business-logic-vulnerabilities/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "91eb8e5cc29c0c26bd1ba3945028d9fcf3124672d939040512e365a14b14da70",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/business-logic-vulnerabilities-hack-skills/SKILL.md"
+}

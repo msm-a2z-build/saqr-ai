@@ -1,0 +1,20 @@
+{
+ "name": "auditing-init-and-sidecar-injection-trust",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/auditing-init-and-sidecar-injection-trust/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "3a2cd87dca73a0c7776dfbb72c837ee6b9ff69ae2f4718c3004101a479ef95be",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/auditing-init-and-sidecar-injection-trust/SKILL.md"
+}

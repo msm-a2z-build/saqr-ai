@@ -1,0 +1,20 @@
+{
+ "name": "mobile-ssl-pinning-bypass",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/mobile-ssl-pinning-bypass/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "fc6a154d40be0e64d82e6bd663aaed8a209ae0cca2f6f070d56fae00d1af2e06",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/mobile-ssl-pinning-bypass-hack-skills/SKILL.md"
+}

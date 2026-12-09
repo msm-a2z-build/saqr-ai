@@ -1,0 +1,20 @@
+{
+ "name": "hunt-cache-poison",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/skills/hunt-cache-poison/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "5574ca9606e53feaa929dcb4884e3c499f932d99753f2a54d0910b68c27297ec",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunt-cache-poison-cybermes/SKILL.md"
+}

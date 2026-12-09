@@ -1,0 +1,20 @@
+{
+ "name": "vm-lab",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/hunter-utils/vm-lab/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "aa3161529f974112b1323b48a7180447546f062c2ba96c32efbf2ffc0bb57b15",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/vm-lab/SKILL.md"
+}

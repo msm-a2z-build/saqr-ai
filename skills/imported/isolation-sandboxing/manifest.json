@@ -1,0 +1,20 @@
+{
+ "name": "isolation-sandboxing",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/isolation-sandboxing/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "0967784eac4cc1312bd48259aefbf40ff60b2ad0a26b66200eb0f7ca71b98be0",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/isolation-sandboxing/SKILL.md"
+}

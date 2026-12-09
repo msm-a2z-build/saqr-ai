@@ -1,0 +1,20 @@
+{
+ "name": "reviewing-rate-limiting-and-abuse-controls",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/reviewing-rate-limiting-and-abuse-controls/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "8b680793c29cc5e86127c77582ae001ad032541c10258b213acea4995724134c",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/reviewing-rate-limiting-and-abuse-controls/SKILL.md"
+}

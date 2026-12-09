@@ -1,0 +1,20 @@
+{
+ "name": "auditing-cross-chain-bridge-and-message-trust",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/auditing-cross-chain-bridge-and-message-trust/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "ac93cc944dbc8304cfdbefd94eeabe8af6f8ec8d453df29e9c85bf29313e9e21",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/auditing-cross-chain-bridge-and-message-trust/SKILL.md"
+}

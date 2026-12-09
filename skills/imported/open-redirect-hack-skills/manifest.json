@@ -1,0 +1,20 @@
+{
+ "name": "open-redirect",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/open-redirect/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "ff08ad872fa5d3ee6de92d53bfc5164769bbe8204aaafa3d6d9226288ef825bc",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/open-redirect-hack-skills/SKILL.md"
+}

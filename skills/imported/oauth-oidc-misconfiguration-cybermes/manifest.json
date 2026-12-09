@@ -1,0 +1,20 @@
+{
+ "name": "oauth-oidc-misconfiguration",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/skills/oauth-oidc-misconfiguration/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "558df7a21e84a306940f577834314e49e13f7e31ba67ed4936e533007a0e53e8",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/oauth-oidc-misconfiguration-cybermes/SKILL.md"
+}

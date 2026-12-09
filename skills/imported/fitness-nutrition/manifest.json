@@ -1,0 +1,20 @@
+{
+ "name": "fitness-nutrition",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/health/fitness-nutrition/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "cadfe2928cef65fb6f41836c96741eeee571c433f1bce822569f9f4abaf15532",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/fitness-nutrition/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "meme-generation",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/creative/meme-generation/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "bd43e558ebca6d31d87a0eba0bacd39e0f02f750596ede59b1a10fe0f967a669",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/meme-generation/SKILL.md"
+}

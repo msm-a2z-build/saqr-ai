@@ -1,0 +1,20 @@
+{
+ "name": "ci-security-scanning-with-strix",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/skills/ci-security-scanning-with-strix/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "3eb5aa7c29908eaba2845ef3ae69dd4afd6d629011ef03df75ed172c3fbe0917",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/ci-security-scanning-with-strix-cybermes/SKILL.md"
+}

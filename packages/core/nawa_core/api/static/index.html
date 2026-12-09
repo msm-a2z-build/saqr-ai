@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Nawa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#0f1218; --card:#131926; --line:#1e2530; --ink:#e6edf3; --dim:#8b949e; --acc:#4493f8; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"DejaVu Sans",sans-serif; background:var(--bg); color:var(--ink); }
+header { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); }
+header h1 { font-size:16px; margin:0; font-weight:650; }
+.tag { font-size:11.5px; color:var(--dim); }
+main { max-width:900px; margin:0 auto; padding:22px 18px 60px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.7px; color:var(--dim); margin:0 0 12px; }
+label { display:block; font-size:12.5px; color:var(--dim); margin:8px 0 4px; }
+input, textarea { width:100%; background:#0b0e14; color:var(--ink); border:1px solid var(--line);
+  border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; }
+button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:13.5px;
+  font-weight:600; cursor:pointer; }
+button.ghost { background:#21262d; color:var(--ink); border:1px solid var(--line); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.row { display:flex; gap:10px; align-items:center; }
+pre { background:#0b0e14; border:1px solid var(--line); border-radius:8px; padding:12px; white-space:pre-wrap;
+  font-size:13px; margin:0; min-height:60px; }
+.hint { font-size:12px; color:var(--dim); margin-top:8px; }
+.err { color:#ff7b72; font-size:13px; margin-top:8px; }
+ul { list-style:none; padding:0; margin:0; }
+li { padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+li:last-child { border-bottom:0; }
+.badge { font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
+.hidden { display:none; }
+</style></head>
+<body>
+<header><h1>Nawa</h1><span class="tag" id="who">not signed in</span>
+  <a href="/models.html" style="color:#8b949e;font-size:13.5px;text-decoration:none">Models</a><span style="flex:1"></span><button class="ghost hidden" id="logout">Sign out</button></header>
+<main>
+  <section class="card" id="login-card">
+    <h2>Sign in</h2>
+    <label for="email">Email</label><input id="email" autocomplete="username">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button id="login">Sign in</button></div>
+    <div class="err hidden" id="login-err"></div>
+    <p class="hint">Accounts are created on the machine with
+      <code>python3 -m nawa_core.api.server --create-owner you@example.com 'a long password'</code>.</p>
+  </section>
+
+  <section class="hidden" id="app">
+    <div class="card">
+      <h2>Start a run</h2>
+      <textarea id="goal" rows="2" placeholder="What should it do?"></textarea>
+      <div class="row" style="margin-top:10px"><button id="create">Create run</button>
+        <span class="badge" id="create-state"></span></div>
+    </div>
+    <div class="card">
+      <h2>Your runs</h2>
+      <ul id="runs"><li class="tag">no runs yet</li></ul>
+    </div>
+    <div class="card">
+      <h2>Chat</h2>
+      <div class="row" style="margin-bottom:8px"><span class="badge" id="model">model: unknown</span></div>
+      <textarea id="message" rows="2" placeholder="Ask the engine something."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="send">Send</button>
+        <button class="ghost" id="stop" disabled>Stop</button>
+        <span class="badge" id="stream-state"></span>
+      </div>
+      <pre id="out" style="margin-top:12px"></pre>
+      <div class="err hidden" id="chat-err"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let controller = null;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: "same-origin", ...options });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function refresh() {
+  try {
+    const me = await api("/api/me");
+    $("who").textContent = me.user.email + " · " + me.user.role;
+    $("login-card").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+    const { runs } = await api("/api/runs");
+    const list = $("runs");
+    list.innerHTML = "";
+    if (!runs.length) list.innerHTML = '<li class="tag">no runs yet</li>';
+    for (const run of runs) {
+      const li = document.createElement("li");
+      li.textContent = run.goal + "  ·  " + run.status;
+      list.appendChild(li);
+    }
+  } catch (err) {
+    $("who").textContent = "not signed in";
+    $("login-card").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    $("logout").classList.add("hidden");
+  }
+}
+
+$("login").onclick = async () => {
+  $("login-err").classList.add("hidden");
+  try {
+    await api("/api/login", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
+    await refresh();
+  } catch (err) {
+    $("login-err").textContent = err.message; $("login-err").classList.remove("hidden");
+  }
+};
+
+$("logout").onclick = async () => {
+  await api("/api/logout", { method: "POST" });
+  await refresh();
+};
+
+$("create").onclick = async () => {
+  const goal = $("goal").value.trim();
+  if (!goal) return;
+  $("create-state").textContent = "creating…";
+  try {
+    await api("/api/runs", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ goal }) });
+    $("goal").value = "";
+    $("create-state").textContent = "created";
+    await refresh();
+  } catch (err) {
+    $("create-state").textContent = err.message;
+  }
+};
+
+$("send").onclick = async () => {
+  const message = $("message").value.trim();
+  if (!message) return;
+  $("out").textContent = "";
+  $("chat-err").classList.add("hidden");
+  $("stream-state").textContent = "streaming";
+  $("send").disabled = true; $("stop").disabled = false;
+  controller = new AbortController();
+  try {
+    const res = await fetch("/api/chat", { method: "POST", credentials: "same-origin",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ message }),
+      signal: controller.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop();
+      for (const frame of frames) {
+        const event = (frame.match(/^event: (.+)$/m) || [])[1];
+        const data = (frame.match(/^data: (.+)$/m) || [])[1];
+        if (!event || !data) continue;
+        const payload = JSON.parse(data);
+        if (event === "model") $("model").textContent = "model: " + payload.model;
+        if (event === "delta") $("out").textContent += payload.text;
+        if (event === "error") { $("chat-err").textContent = payload.error; $("chat-err").classList.remove("hidden"); }
+      }
+    }
+    $("stream-state").textContent = "finished";
+  } catch (err) {
+    $("stream-state").textContent = err.name === "AbortError" ? "stopped" : "failed";
+    if (err.name !== "AbortError") { $("chat-err").textContent = err.message; $("chat-err").classList.remove("hidden"); }
+  } finally {
+    $("send").disabled = false; $("stop").disabled = true; controller = null;
+  }
+};
+
+$("stop").onclick = () => { if (controller) controller.abort(); };
+refresh();
+</script>
+</body></html>

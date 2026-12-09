@@ -1,0 +1,92 @@
+{
+ "run_id": "run-docs-001",
+ "documents_read": 8,
+ "invoices": 7,
+ "invoice_total": "21990.00",
+ "findings": 5,
+ "contract": "master-supply-agreement.pdf",
+ "quarter": "Q4 2026",
+ "evidence_chain": [
+  true,
+  null
+ ],
+ "audit_chain": [
+  true,
+  null
+ ],
+ "tool_calls": [
+  {
+   "tool": "doc_list",
+   "args": {
+    "dir": "."
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-001-nile-delta.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-002-nile-delta.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-003-delta-paper.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-004-a-delta-paper.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-004-b-delta-paper-copy.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-005-nile-delta.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "inv-006-office-depot.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  },
+  {
+   "tool": "doc_read",
+   "args": {
+    "path": "master-supply-agreement.pdf"
+   },
+   "decision": "allow",
+   "rule": "R-CAPABILITY-ALLOW"
+  }
+ ],
+ "brain": "deterministic parser and arithmetic; no model used for any figure"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "code-obfuscation-deobfuscation",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/code-obfuscation-deobfuscation/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "ab19c3ed661da134584696532d16066186177a399f843cd30e5b6c268578aa42",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/code-obfuscation-deobfuscation-hack-skills/SKILL.md"
+}

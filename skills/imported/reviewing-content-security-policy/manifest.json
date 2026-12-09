@@ -1,0 +1,20 @@
+{
+ "name": "reviewing-content-security-policy",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/reviewing-content-security-policy/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "26db5aa80fff6f1d0e43b66d387d54cb60aff2700ca8e6e4c7f4e5018cd0520b",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/reviewing-content-security-policy/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "hardening-remote",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/hardening-remote/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "f2b0b893860f4d7f6af27ba037e75c36d5c1dff6dafc9de972b82fee909f9c49",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hardening-remote/SKILL.md"
+}

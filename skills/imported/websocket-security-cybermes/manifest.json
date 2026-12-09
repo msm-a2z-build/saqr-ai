@@ -1,0 +1,20 @@
+{
+ "name": "websocket-security",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/skills/websocket-security/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "bf3c69684d43b6d396c72aa7bcec9eb0fb3665efbdc7ddd6309f215602b66ff7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/websocket-security-cybermes/SKILL.md"
+}

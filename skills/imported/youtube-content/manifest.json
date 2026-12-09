@@ -1,0 +1,20 @@
+{
+ "name": "youtube-content",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/skills/media/youtube-content/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "2a5ec59af2c7ed8a8c90002d99c6a1cba1e781e7f6c1061c0a50bf0bf959c1b2",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/youtube-content/SKILL.md"
+}

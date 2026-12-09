@@ -1,0 +1,20 @@
+{
+ "name": "scrollcraft",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/web-development/scrollcraft/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "420751cb04da5b586e0b7cb77a4a2c9fba28da6a720c226d9d436e5302d9f4ea",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/scrollcraft/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "csp-bypass-advanced",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/csp-bypass-advanced/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "55bf3a08e10f886b8947341f7f7303e28bd6a45e739bdf9c25d342befa6c6ca4",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/csp-bypass-advanced-hack-skills/SKILL.md"
+}

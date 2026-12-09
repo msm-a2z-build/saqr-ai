@@ -1,0 +1,20 @@
+{
+ "name": "business-logic-vulnerabilities",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/knowledge/hack-skills/skills/business-logic-vulnerabilities/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "91eb8e5cc29c0c26bd1ba3945028d9fcf3124672d939040512e365a14b14da70",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/business-logic-vulnerabilities/SKILL.md"
+}

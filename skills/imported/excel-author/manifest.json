@@ -1,0 +1,20 @@
+{
+ "name": "excel-author",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/finance/excel-author/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "MIT",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "97251dcb52ca40eb746bef54a63825b2fb5c657f361df3a8f6861c369d490f46",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/excel-author/SKILL.md"
+}

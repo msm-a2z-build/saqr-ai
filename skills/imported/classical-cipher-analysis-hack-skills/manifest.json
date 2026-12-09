@@ -1,0 +1,20 @@
+{
+ "name": "classical-cipher-analysis",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/classical-cipher-analysis/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "8bfe313fd732d0b5722d43dd0ab250c34a44b418fc95049fc78a8e9da8f6812f",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/classical-cipher-analysis-hack-skills/SKILL.md"
+}

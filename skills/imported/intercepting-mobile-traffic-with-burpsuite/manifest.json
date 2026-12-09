@@ -1,0 +1,20 @@
+{
+ "name": "intercepting-mobile-traffic-with-burpsuite",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/intercepting-mobile-traffic-with-burpsuite/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "b3c61ea86f063d96d8a7fa9dd13f79e9fa76a49ec29fb8a53efff835bdde142e",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/intercepting-mobile-traffic-with-burpsuite/SKILL.md"
+}

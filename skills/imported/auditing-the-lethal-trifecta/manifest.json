@@ -1,0 +1,20 @@
+{
+ "name": "auditing-the-lethal-trifecta",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/auditing-the-lethal-trifecta/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "0de5d6f2a9ca2ca7bd0b94f7bb666043dd818ed1e8a8c7d3f3784f8b845eb87d",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/auditing-the-lethal-trifecta/SKILL.md"
+}

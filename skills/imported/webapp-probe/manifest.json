@@ -1,0 +1,20 @@
+{
+ "name": "webapp-probe",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/applicative-pentest/webapp-probe/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "8d16b6310914f141d79af2d00e1865b3ffa4aa4f0c67acb8e9e920cebdf81e67",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/webapp-probe/SKILL.md"
+}

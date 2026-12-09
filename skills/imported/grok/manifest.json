@@ -1,0 +1,20 @@
+{
+ "name": "grok",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/autonomous-ai-agents/grok/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "51623f5627eb62c739497f158267f6192c952a2ba73c6ed4591856561f3b207b",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/grok/SKILL.md"
+}

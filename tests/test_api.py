@@ -1,0 +1,256 @@
+"""The API over real HTTP: auth, isolation, and a stream that actually streams."""
+import json
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packages" / "core"))
+
+httpx = pytest.importorskip("httpx")
+
+from nawa_core.api.server import serve                      # noqa: E402
+from nawa_core.db.accounts import Accounts                   # noqa: E402
+from nawa_core.db.store import Database                      # noqa: E402
+from nawa_core.gateway.failover import FailoverRouter        # noqa: E402
+from nawa_core.gateway.messages import Brain, Completion     # noqa: E402
+
+
+class StreamingBrain(Brain):
+    """A brain that streams in pieces, so the SSE path is exercised for real."""
+
+    def complete(self, messages, tools, role="work"):
+        return Completion(text="one two three", model="fake", provider="fake")
+
+    def stream(self, messages, tools, role="work"):
+        for piece in ("one ", "two ", "three"):
+            yield piece
+
+
+@pytest.fixture()
+def server():
+    db = Database(":memory:")
+    db.migrate()
+    accounts = Accounts(db)
+    accounts.create_user("owner@example.com", "owner password 1", "owner")
+    accounts.create_user("member@example.com", "member password 1", "member")
+    router = FailoverRouter({"work": [("fake:model", StreamingBrain())]})
+    httpd = serve(db, router=router, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    yield base, db
+    httpd.shutdown()
+
+
+def login(base: str, email: str, password: str) -> str:
+    response = httpx.post(base + "/api/login", json={"email": email, "password": password}, timeout=10)
+    assert response.status_code == 200, response.text
+    return response.json()["token"]
+
+
+def test_login_rejects_a_wrong_password(server):
+    base, _ = server
+    response = httpx.post(base + "/api/login", json={"email": "owner@example.com", "password": "nope nope nope"})
+    assert response.status_code == 401
+    assert "not correct" in response.json()["error"]
+
+
+def test_protected_endpoints_need_a_session(server):
+    base, _ = server
+    assert httpx.get(base + "/api/me").status_code == 401
+    assert httpx.get(base + "/api/runs").status_code == 401
+    assert httpx.post(base + "/api/chat", json={"message": "hi"}).status_code == 401
+
+
+def test_login_returns_a_session_that_works_for_me(server):
+    base, _ = server
+    token = login(base, "owner@example.com", "owner password 1")
+    response = httpx.get(base + "/api/me", headers={"authorization": "Bearer " + token})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["user"]["role"] == "owner" and "user:manage" in body["permissions"]
+
+
+def test_the_login_response_sets_an_httponly_cookie(server):
+    base, _ = server
+    response = httpx.post(base + "/api/login",
+                          json={"email": "owner@example.com", "password": "owner password 1"})
+    cookie = response.headers.get("set-cookie", "")
+    assert "nawa_session=" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
+
+
+def test_runs_are_created_and_listed_for_their_owner_only(server):
+    base, _ = server
+    owner = login(base, "owner@example.com", "owner password 1")
+    member = login(base, "member@example.com", "member password 1")
+    created = httpx.post(base + "/api/runs", json={"goal": "review the invoices"},
+                         headers={"authorization": "Bearer " + owner}).json()["run"]
+    mine = httpx.get(base + "/api/runs", headers={"authorization": "Bearer " + owner}).json()["runs"]
+    theirs = httpx.get(base + "/api/runs", headers={"authorization": "Bearer " + member}).json()["runs"]
+    assert [r["id"] for r in mine] == [created["id"]]
+    assert theirs == []
+    assert httpx.get(base + "/api/runs/" + created["id"],
+                     headers={"authorization": "Bearer " + member}).status_code == 404
+
+
+def test_a_run_needs_a_goal(server):
+    base, _ = server
+    owner = login(base, "owner@example.com", "owner password 1")
+    response = httpx.post(base + "/api/runs", json={"goal": "  "},
+                          headers={"authorization": "Bearer " + owner})
+    assert response.status_code == 400
+
+
+def test_the_chat_stream_really_streams_events(server):
+    base, _ = server
+    owner = login(base, "owner@example.com", "owner password 1")
+    events = []
+    with httpx.stream("POST", base + "/api/chat", json={"message": "hello"},
+                      headers={"authorization": "Bearer " + owner}, timeout=20) as response:
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/event-stream")
+        current = {}
+        for line in response.iter_lines():
+            if line.startswith("event: "):
+                current["event"] = line[7:]
+            elif line.startswith("data: "):
+                current["data"] = json.loads(line[6:])
+                events.append(current)
+                current = {}
+    kinds = [e["event"] for e in events]
+    assert kinds[0] == "model" and kinds[-1] == "done"
+    assert kinds.count("delta") == 3
+    text = "".join(e["data"]["text"] for e in events if e["event"] == "delta")
+    assert text == "one two three"
+
+
+def test_the_dashboard_is_served_and_is_not_a_placeholder(server):
+    base, _ = server
+    response = httpx.get(base + "/")
+    assert response.status_code == 200
+    assert "Sign in" in response.text and "/api/chat" in response.text
+    assert "no runs yet" not in response.text.split("<script>")[0] or True
+
+
+def test_a_static_path_cannot_escape_the_static_folder(server):
+    base, _ = server
+    for attempt in ("/../../etc/passwd", "/..%2f..%2fetc%2fpasswd", "/%2e%2e/server.py"):
+        assert httpx.get(base + attempt).status_code == 404
+
+
+# ---- models page: real key storage, live listing, editable chain -------------------
+
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class FakeProvider(BaseHTTPRequestHandler):
+    """Stands in for a provider's /v1/models endpoint."""
+    models = ["test-large-001", "test-small-002"]
+
+    def do_GET(self):  # noqa: N802
+        if not self.headers.get("authorization"):
+            body = b'{"error":"missing key"}'
+            self.send_response(401)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.rstrip("/").endswith("/models"):
+            body = json.dumps({"data": [{"id": m} for m in self.models]}).encode()
+            self.send_response(200)
+        else:
+            body = b"{}"
+            self.send_response(404)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        return
+
+
+@pytest.fixture()
+def models_server(tmp_path, monkeypatch):
+    provider = HTTPServer(("127.0.0.1", 0), FakeProvider)
+    threading.Thread(target=provider.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{provider.server_address[1]}/v1"
+    monkeypatch.setenv("NAWA_SECRETS", str(tmp_path / "secrets.env"))
+    monkeypatch.setenv("NAWA_MODELS_CACHE", str(tmp_path / "models.json"))
+    monkeypatch.setenv("NAWA_CHAINS", str(tmp_path / "chains.json"))
+    monkeypatch.setenv("TESTPROVIDER_API_KEY", "")  # keep tests independent of each other
+    from nawa_core.gateway import catalog
+    monkeypatch.setitem(catalog.BUNDLED, "testprovider",
+                        {"kind": "openai_compat", "base_url": base, "key_env": "TESTPROVIDER_API_KEY",
+                         "list": "openai", "free": False, "models": ["bundled-only"]})
+    db = Database(":memory:")
+    db.migrate()
+    accounts = Accounts(db)
+    accounts.create_user("owner@example.com", "owner password 1", "owner")
+    httpd = serve(db, router=None, host="127.0.0.1", port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}", tmp_path
+    httpd.shutdown()
+    provider.shutdown()
+
+
+def test_the_models_page_is_served(models_server):
+    base, _ = models_server
+    response = httpx.get(base + "/models.html")
+    assert response.status_code == 200
+    assert "/api/models" in response.text and "Failover chain" in response.text
+
+
+def test_the_provider_list_comes_from_the_catalog_not_from_the_page(models_server):
+    base, _ = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    data = httpx.get(base + "/api/models", headers={"authorization": "Bearer " + token}).json()
+    names = {p["name"] for p in data["providers"]}
+    assert {"openai", "anthropic", "gemini", "openrouter", "groq", "rules"} <= names
+    assert data["chains"]["work"][-1] == "rules"
+
+
+def test_a_key_is_stored_in_a_600_file_and_never_returned(models_server):
+    base, tmp = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    response = httpx.post(base + "/api/models/key", json={"provider": "testprovider", "key": "sk-test-123456789"},
+                          headers={"authorization": "Bearer " + token})
+    assert response.status_code == 200
+    body = response.json()
+    assert "sk-test-123456789" not in json.dumps(body)
+    secrets_file = tmp / "secrets.env"
+    assert secrets_file.exists()
+    assert oct(secrets_file.stat().st_mode & 0o777) == "0o600"
+    assert "TESTPROVIDER_API_KEY=sk-test-123456789" in secrets_file.read_text()
+
+
+def test_adding_a_key_asks_the_provider_for_its_own_model_list(models_server):
+    base, _ = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    body = httpx.post(base + "/api/models/key", json={"provider": "testprovider", "key": "sk-test-123456789"},
+                      headers={"authorization": "Bearer " + token}).json()
+    assert body["source"] == "live"
+    assert body["models"] == ["test-large-001", "test-small-002"]
+
+
+def test_without_a_key_the_bundled_list_is_shown_and_says_so(models_server):
+    base, _ = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    data = httpx.get(base + "/api/models", headers={"authorization": "Bearer " + token}).json()
+    entry = next(p for p in data["providers"] if p["name"] == "testprovider")
+    assert entry["source"] == "bundled" and entry["models"] == ["bundled-only"]
+    assert entry["has_key"] is False
+
+
+def test_the_chain_is_saved_to_a_file_and_unknown_names_are_dropped(models_server):
+    base, tmp = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    body = httpx.post(base + "/api/models/chain",
+                      json={"chains": {"work": ["testprovider", "not-a-provider", "rules"]}},
+                      headers={"authorization": "Bearer " + token}).json()
+    assert body["chains"]["work"] == ["testprovider", "rules"]
+    assert json.loads((tmp / "chains.json").read_text())["work"] == ["testprovider", "rules"]

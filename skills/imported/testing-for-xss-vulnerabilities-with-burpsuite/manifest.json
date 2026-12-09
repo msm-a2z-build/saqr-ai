@@ -1,0 +1,20 @@
+{
+ "name": "testing-for-xss-vulnerabilities-with-burpsuite",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/testing-for-xss-vulnerabilities-with-burpsuite/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "58815cbe46601c7587cd2f071858cd26f2ef0094f17003532d9303d71d679781",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/testing-for-xss-vulnerabilities-with-burpsuite/SKILL.md"
+}

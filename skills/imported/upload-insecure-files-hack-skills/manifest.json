@@ -1,0 +1,20 @@
+{
+ "name": "upload-insecure-files",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/upload-insecure-files/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "543343d08d493ab33a3569fce20ff950ffaf8953e9cafd630a1ddf9fd01f78e8",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/upload-insecure-files-hack-skills/SKILL.md"
+}

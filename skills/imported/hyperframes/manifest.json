@@ -1,0 +1,20 @@
+{
+ "name": "hyperframes",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/creative/hyperframes/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "MIT",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "65f32ac7049ce5cf2fd6f70290597f13a17817e093dbc6d2c3bc020355693728",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hyperframes/SKILL.md"
+}

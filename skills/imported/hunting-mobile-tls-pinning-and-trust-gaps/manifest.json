@@ -1,0 +1,20 @@
+{
+ "name": "hunting-mobile-tls-pinning-and-trust-gaps",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/hunting-mobile-tls-pinning-and-trust-gaps/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "2c22e8f8263130f271ab1974d41ca83c8e33bdc26c8ddae3436cabdc4e70828a",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunting-mobile-tls-pinning-and-trust-gaps/SKILL.md"
+}

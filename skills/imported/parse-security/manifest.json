@@ -1,0 +1,20 @@
+{
+ "name": "parse-security",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/defensive/parse-security/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "e8928eab5c428185117ea26644a815900ea1986b09d9d44665b4f13b5a63705a",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/parse-security/SKILL.md"
+}

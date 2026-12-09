@@ -1,0 +1,20 @@
+{
+ "name": "teams-meeting-pipeline",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/skills/productivity/teams-meeting-pipeline/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "2bb51b45d68d81eac5f7f267d2d987d5210edf171da167e13f220d201c329a67",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/teams-meeting-pipeline/SKILL.md"
+}

@@ -1,0 +1,41 @@
+{
+ "run_id": "hunt-20261209-220453",
+ "target": "http://127.0.0.1:46755/",
+ "status": "done",
+ "steps": 3,
+ "exchanges": 7,
+ "facts": 3,
+ "findings": 3,
+ "submissions": [
+  {
+   "finding": "fi-0009",
+   "title": "Missing security headers on 127.0.0.1",
+   "severity": "medium",
+   "score": 4.3,
+   "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+   "why": "defence in depth: many programs rate this informational",
+   "dir": "/home/sandbox/nawa/runs/hunt-20261209-220453/submissions/fi-0009"
+  },
+  {
+   "finding": "fi-0011",
+   "title": "/.git/config is publicly readable on 127.0.0.1",
+   "severity": "high",
+   "score": 7.5,
+   "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "why": "a file anyone on the internet can read, containing credentials or source",
+   "dir": "/home/sandbox/nawa/runs/hunt-20261209-220453/submissions/fi-0011"
+  },
+  {
+   "finding": "fi-0013",
+   "title": "/.env is publicly readable on 127.0.0.1",
+   "severity": "high",
+   "score": 7.5,
+   "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "why": "a file anyone on the internet can read, containing credentials or source",
+   "dir": "/home/sandbox/nawa/runs/hunt-20261209-220453/submissions/fi-0013"
+  }
+ ],
+ "evidence_chain": true,
+ "audit_chain": true,
+ "out": "/home/sandbox/nawa/runs/hunt-20261209-220453"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "api-recon-and-docs",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/api-recon-and-docs/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "eeb0dce2b9ed820e37d510d9e6d0d67b8a2972715fef5384d96a291340b4916a",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/api-recon-and-docs-hack-skills/SKILL.md"
+}

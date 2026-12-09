@@ -1,0 +1,8 @@
+# clones used to import skills: third-party trees, not part of this project
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.sqlite3
+.DS_Store

@@ -1,0 +1,20 @@
+{
+ "name": "hunting-signature-replay-and-eip712-domain-trust",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/hunting-signature-replay-and-eip712-domain-trust/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "32ee71a51a9f0ee8ea06d6b641c5c7e4c947e61d2792bc551cd27721c85d0f20",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunting-signature-replay-and-eip712-domain-trust/SKILL.md"
+}

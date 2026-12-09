@@ -1,0 +1,20 @@
+{
+ "name": "dns-rebinding-attacks",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/dns-rebinding-attacks/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "a02b851102116f4a6be63ee0b4283e91f8c22676ca38fd199b82bee6a970efe8",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/dns-rebinding-attacks-hack-skills/SKILL.md"
+}

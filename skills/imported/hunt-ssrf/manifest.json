@@ -1,0 +1,20 @@
+{
+ "name": "hunt-ssrf",
+ "repo": "https://github.com/elementalsouls/claude-bughunter",
+ "path": "claude-bughunter/skills/hunt-ssrf/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "0cd33d182252a7a79ce6c87ce4426d860b380eabd08c98a5ec8eefc710bdceed",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunt-ssrf/SKILL.md"
+}

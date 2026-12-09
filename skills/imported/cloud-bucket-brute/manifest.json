@@ -1,0 +1,20 @@
+{
+ "name": "cloud-bucket-brute",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/cloud/cloud-bucket-brute/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "aac1d6e6be8dc4ecd88ab5d86f96ed28ef88024232e80d96f74c354f6b38ce2b",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/cloud-bucket-brute/SKILL.md"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "seq": 1,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "run.start",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:c71a8f7c29334a9c45c7f562546e50a880358c5c503f8d67edf4dc1cfc6fad89",
+    "prev_hash": "genesis"
+  },
+  {
+    "seq": 2,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "tool.call",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:0653096f50a7926379ef4bea1c0d66b8d0819b92552d38bdfe4325c6619bb0e3",
+    "prev_hash": "sha256:c71a8f7c29334a9c45c7f562546e50a880358c5c503f8d67edf4dc1cfc6fad89"
+  },
+  {
+    "seq": 3,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "tool.call",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:1aa1f2548f958d78fdf87750d8b94d8f26f6c0f56aa3a0ab21874fe6b25f4e9b",
+    "prev_hash": "sha256:0653096f50a7926379ef4bea1c0d66b8d0819b92552d38bdfe4325c6619bb0e3"
+  },
+  {
+    "seq": 4,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "tool.call",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:40f167bb05d76448e3fe51d695a51bc22250b3b538ca12aaaa7721a84461b034",
+    "prev_hash": "sha256:1aa1f2548f958d78fdf87750d8b94d8f26f6c0f56aa3a0ab21874fe6b25f4e9b"
+  },
+  {
+    "seq": 5,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "tool.call",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:54117a9c97aae3d5a9a7320ca50a99f9777b1a9bac495b518b619451aed4d07f",
+    "prev_hash": "sha256:40f167bb05d76448e3fe51d695a51bc22250b3b538ca12aaaa7721a84461b034"
+  },
+  {
+    "seq": 6,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "tool.call",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:8f966e578ec39d98ecd942b3ee534bbd88cdb6ee63758656351241381c345df1",
+    "prev_hash": "sha256:54117a9c97aae3d5a9a7320ca50a99f9777b1a9bac495b518b619451aed4d07f"
+  },
+  {
+    "seq": 7,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "task.end",
+    "subject": "task:t1",
+    "hash": "sha256:4affb093b908a98b7b10595900244e57f2025a5db6b82253512e98b64a55f659",
+    "prev_hash": "sha256:8f966e578ec39d98ecd942b3ee534bbd88cdb6ee63758656351241381c345df1"
+  },
+  {
+    "seq": 8,
+    "ts": "2026-12-09T21:50:35+0200",
+    "action": "run.end",
+    "subject": "run:run-20261209-215035",
+    "hash": "sha256:ec1440697f3ca9c9290d5e6cd9f01d7fee781cb94867d45492d6cca8af931baa",
+    "prev_hash": "sha256:4affb093b908a98b7b10595900244e57f2025a5db6b82253512e98b64a55f659"
+  }
+]

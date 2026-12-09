@@ -1,0 +1,20 @@
+{
+ "name": "expression-language-injection",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/expression-language-injection/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "dd96ba349b0809eb20db3bc6d5892efcc79e15d31fb15754c1fa429cf1926803",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/expression-language-injection-hack-skills/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "infrastructure-audit",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/cloud/infrastructure-audit/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "cc2f0266630f862d7d08a1ebae2a8c5e8ee142a8e9ccb43bffd557f0f2c1d151",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/infrastructure-audit/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "xxe-xml-external-entity",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/xxe-xml-external-entity/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "3be824e642747875a04b24a6efb11f0f45f40900180ca80a30f9a7d831622cd7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/xxe-xml-external-entity-hack-skills/SKILL.md"
+}

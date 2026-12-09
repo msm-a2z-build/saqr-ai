@@ -1,0 +1,20 @@
+{
+ "name": "xss-cross-site-scripting",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/xss-cross-site-scripting/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "7ff26b11d7ef321d7f1863ce7c2d2cba90b1b43c09c9054916abcd2ae631aebe",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/xss-cross-site-scripting-hack-skills/SKILL.md"
+}

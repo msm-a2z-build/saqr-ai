@@ -1,0 +1,20 @@
+{
+ "name": "api-auth-and-jwt-abuse",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/api-auth-and-jwt-abuse/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "f77a15d45c313eea6c4851bec19eec4ffe577c651c425f71a466ac12b3d34734",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/api-auth-and-jwt-abuse-hack-skills/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "ssti-server-side-template-injection",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/ssti-server-side-template-injection/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "f03a7bd241d78029b1ac660513c72269141f4e8ecf97b8c534484b4fb266a789",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/ssti-server-side-template-injection-hack-skills/SKILL.md"
+}

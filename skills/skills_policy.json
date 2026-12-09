@@ -1,0 +1,4 @@
+{
+ "allow_restrictive_licences": false,
+ "note": "One switch for the whole catalog. Off means AGPL, share-alike and non-commercial material is present and catalogued but cannot be enabled. Turning it on is the owner's decision and it is recorded."
+}

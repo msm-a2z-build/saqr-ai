@@ -1,0 +1,20 @@
+{
+ "name": "hack",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/hack/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "1c8f84aa236ee3e6e8cc45e9cd37f2473a0248cdf28f6c52561372c5ae6a1796",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hack-hack-skills/SKILL.md"
+}

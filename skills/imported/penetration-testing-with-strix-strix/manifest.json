@@ -1,0 +1,20 @@
+{
+ "name": "penetration-testing-with-strix",
+ "repo": "https://github.com/usestrix/strix",
+ "path": "strix/skills/penetration-testing-with-strix/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "d70bc1c9fc5c4557ae072467731eed0ff755a25d3e3aff958dc7d4a1ab615915",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/penetration-testing-with-strix-strix/SKILL.md"
+}

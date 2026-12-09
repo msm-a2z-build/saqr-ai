@@ -1,0 +1,20 @@
+{
+ "name": "dcf-model",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/finance/dcf-model/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "MIT",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "280d0ac364df6d0d0da6bd8b1c12f5db62ea4d36507e13c5cd25fc09169c09a2",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/dcf-model/SKILL.md"
+}

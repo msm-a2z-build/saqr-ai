@@ -1,0 +1,20 @@
+{
+ "name": "recon-for-sec",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/recon-for-sec/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "1602ac0ff01f09ae8c4f0fabc60b41ccd9adc4da183de724b88feb8256d529af",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/recon-for-sec-hack-skills/SKILL.md"
+}

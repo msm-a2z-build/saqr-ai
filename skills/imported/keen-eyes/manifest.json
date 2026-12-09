@@ -1,0 +1,20 @@
+{
+ "name": "keen-eyes",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/generic-utils/keen-eyes/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "c23ceafa72603a2e2f786c8ef892b3ba32c6e874c5a27a032b3dc73f229a00cf",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/keen-eyes/SKILL.md"
+}

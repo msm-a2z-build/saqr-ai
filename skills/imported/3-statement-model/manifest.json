@@ -1,0 +1,20 @@
+{
+ "name": "3-statement-model",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/finance/3-statement-model/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "MIT",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "157f7c8a3ffce31280853d31dc4dcb5af0872165a8b6f5dd340c328e9190a85d",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/3-statement-model/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "vm-and-bytecode-reverse",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/vm-and-bytecode-reverse/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "4da387769cea8a3c17ba2fa919771c24d122cc52eb58be3e95e666e4916886b1",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/vm-and-bytecode-reverse-hack-skills/SKILL.md"
+}

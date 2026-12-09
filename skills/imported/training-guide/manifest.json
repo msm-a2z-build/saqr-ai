@@ -1,0 +1,20 @@
+{
+ "name": "training-guide",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/generic-utils/training-guide/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "ec8a4e9178b687b63c2c04213e56850325f8f68e7f00f404872d56ca57860624",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/training-guide/SKILL.md"
+}

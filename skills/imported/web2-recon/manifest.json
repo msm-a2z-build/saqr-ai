@@ -1,0 +1,20 @@
+{
+ "name": "web2-recon",
+ "repo": "https://github.com/elementalsouls/claude-bughunter",
+ "path": "claude-bughunter/skills/web2-recon/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "6c910e126594cdbee4ad720aa96236305e2f5b0db1386afbf36a197b27f742a9",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/web2-recon/SKILL.md"
+}

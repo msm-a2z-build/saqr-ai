@@ -1,0 +1,20 @@
+{
+ "name": "recon-and-methodology",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/recon-and-methodology/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "e2536d18ddb0aa50676e3c3c30722ad029807216305861ba7c8221454ac80f35",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/recon-and-methodology-hack-skills/SKILL.md"
+}

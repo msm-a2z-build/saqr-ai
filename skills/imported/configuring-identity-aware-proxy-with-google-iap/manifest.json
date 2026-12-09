@@ -1,0 +1,20 @@
+{
+ "name": "configuring-identity-aware-proxy-with-google-iap",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/configuring-identity-aware-proxy-with-google-iap/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "03e1364aa2a8c6c8846a4851313db4b60136ef89bceb97bd1c6a9ee5027e7b31",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/configuring-identity-aware-proxy-with-google-iap/SKILL.md"
+}

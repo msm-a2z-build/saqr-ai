@@ -1,0 +1,20 @@
+{
+ "name": "api-authorization-and-bola",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/api-authorization-and-bola/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "449db8e0e1fdb64f7045d7f44773814ce0947ef382236b740051f2d8d16ef8ba",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/api-authorization-and-bola-hack-skills/SKILL.md"
+}

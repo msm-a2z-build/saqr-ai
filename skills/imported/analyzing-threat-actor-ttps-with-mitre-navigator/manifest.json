@@ -1,0 +1,20 @@
+{
+ "name": "analyzing-threat-actor-ttps-with-mitre-navigator",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/analyzing-threat-actor-ttps-with-mitre-navigator/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "0d086315113a1f751e52db1617133c5225e70a8c46e8c622be4a5915f2d8da15",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/analyzing-threat-actor-ttps-with-mitre-navigator/SKILL.md"
+}

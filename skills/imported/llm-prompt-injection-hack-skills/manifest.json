@@ -1,0 +1,20 @@
+{
+ "name": "llm-prompt-injection",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/llm-prompt-injection/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "f145e6ba1d394c91f69d5ce0a23cf49617a9b5bdbee29ffde848b05a265abbad",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/llm-prompt-injection-hack-skills/SKILL.md"
+}

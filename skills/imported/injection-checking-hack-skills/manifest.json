@@ -1,0 +1,20 @@
+{
+ "name": "injection-checking",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/injection-checking/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "5a6d03027213b94e681d8017987a2717bd796c685cd159c0b941f771f1fdc775",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/injection-checking-hack-skills/SKILL.md"
+}

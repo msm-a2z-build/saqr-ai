@@ -1,0 +1,20 @@
+{
+ "name": "inspecting-hermes-desktop-dom",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/software-development/inspecting-hermes-desktop-dom/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "0990cae15d6ce8b88b8340ca061842cf3868b70d04c5b054feb445d9b4f53bb7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/inspecting-hermes-desktop-dom/SKILL.md"
+}

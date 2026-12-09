@@ -1,0 +1,20 @@
+{
+ "name": "classical-cipher-analysis",
+ "repo": "https://github.com/Zyrexnn/Cybermes",
+ "path": "Cybermes/knowledge/hack-skills/skills/classical-cipher-analysis/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "8bfe313fd732d0b5722d43dd0ab250c34a44b418fc95049fc78a8e9da8f6812f",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "repo carries CC BY-NC (HackTricks) content inside an Apache-2.0 header, so the non-commercial part is not ours to ship enabled",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/classical-cipher-analysis/SKILL.md"
+}

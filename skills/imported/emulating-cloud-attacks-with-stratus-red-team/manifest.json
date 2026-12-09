@@ -1,0 +1,20 @@
+{
+ "name": "emulating-cloud-attacks-with-stratus-red-team",
+ "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+ "path": "Anthropic-Cybersecurity-Skills/skills/emulating-cloud-attacks-with-stratus-red-team/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "8c65abcfc2791c72bd3c695c70ab18abdad2722052857e8e3cd1766d3bffd29c",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/emulating-cloud-attacks-with-stratus-red-team/SKILL.md"
+}

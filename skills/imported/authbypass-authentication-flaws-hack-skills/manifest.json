@@ -1,0 +1,20 @@
+{
+ "name": "authbypass-authentication-flaws",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/authbypass-authentication-flaws/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "e930a9b5079274300b8481bf6923b8e710dbadab8acb00a99d4691408ae40255",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/authbypass-authentication-flaws-hack-skills/SKILL.md"
+}

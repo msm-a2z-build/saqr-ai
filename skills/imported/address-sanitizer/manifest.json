@@ -1,0 +1,20 @@
+{
+ "name": "address-sanitizer",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/address-sanitizer/SKILL.md",
+ "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+ "project_licence": "Apache-2.0",
+ "attribution": "CC BY 4.0. Reuse with attribution: author, licence, link, changes noted.",
+ "sha256": "d36f49df43969a5a0215449c12a5e51caac47dc4f606e8712838a32a137ab9a3",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "CC BY-SA 4.0: share-alike would require the derivative to carry the same licence",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/address-sanitizer/SKILL.md"
+}

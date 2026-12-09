@@ -1,0 +1,160 @@
+{
+ "approved_vendors": [
+  "Nile Delta Supplies",
+  "Delta Paper Co."
+ ],
+ "quarter": {
+  "start": "2026-10-01",
+  "end": "2026-12-31"
+ },
+ "contract": "/home/sandbox/nawa/demo-docs/master-supply-agreement.pdf",
+ "invoices": [
+  {
+   "file": "inv-001-nile-delta.pdf",
+   "vendor": "Nile Delta Supplies",
+   "number": "INV-2026-001",
+   "date": "2026-10-05",
+   "po": "PO-4471",
+   "items": [
+    [
+     "Thermal paper, 20 boxes",
+     "1200.00"
+    ],
+    [
+     "Toner cartridges, 8 units",
+     "2350.00"
+    ],
+    [
+     "Courier",
+     "180.00"
+    ]
+   ],
+   "stated_total": "3730.00",
+   "items_total": "3730.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-001-nile-delta.pdf"
+  },
+  {
+   "file": "inv-002-nile-delta.pdf",
+   "vendor": "Nile Delta Supplies",
+   "number": "INV-2026-002",
+   "date": "2026-09-28",
+   "po": "PO-4482",
+   "items": [
+    [
+     "Archive boxes, 40",
+     "880.00"
+    ],
+    [
+     "Storage shelving",
+     "1650.00"
+    ]
+   ],
+   "stated_total": "2530.00",
+   "items_total": "2530.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-002-nile-delta.pdf"
+  },
+  {
+   "file": "inv-003-delta-paper.pdf",
+   "vendor": "Delta Paper Co.",
+   "number": "INV-2026-003",
+   "date": "2026-10-19",
+   "po": "PO-4490",
+   "items": [
+    [
+     "A4 paper, 100 reams",
+     "3900.00"
+    ],
+    [
+     "Delivery",
+     "420.00"
+    ]
+   ],
+   "stated_total": "4230.00",
+   "items_total": "4320.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-003-delta-paper.pdf"
+  },
+  {
+   "file": "inv-004-a-delta-paper.pdf",
+   "vendor": "Delta Paper Co.",
+   "number": "INV-2026-004",
+   "date": "2026-11-03",
+   "po": "PO-4512",
+   "items": [
+    [
+     "A3 paper, 30 reams",
+     "1560.00"
+    ],
+    [
+     "Envelopes, 500",
+     "240.00"
+    ]
+   ],
+   "stated_total": "1800.00",
+   "items_total": "1800.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-004-a-delta-paper.pdf"
+  },
+  {
+   "file": "inv-004-b-delta-paper-copy.pdf",
+   "vendor": "Delta Paper Co.",
+   "number": "INV-2026-004",
+   "date": "2026-11-03",
+   "po": "PO-4512",
+   "items": [
+    [
+     "A3 paper, 30 reams",
+     "1560.00"
+    ],
+    [
+     "Envelopes, 500",
+     "240.00"
+    ]
+   ],
+   "stated_total": "1800.00",
+   "items_total": "1800.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-004-b-delta-paper-copy.pdf"
+  },
+  {
+   "file": "inv-005-nile-delta.pdf",
+   "vendor": "Nile Delta Supplies",
+   "number": "INV-2026-005",
+   "date": "2026-11-21",
+   "po": "",
+   "items": [
+    [
+     "Printer maintenance",
+     "2200.00"
+    ]
+   ],
+   "stated_total": "2200.00",
+   "items_total": "2200.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-005-nile-delta.pdf"
+  },
+  {
+   "file": "inv-006-office-depot.pdf",
+   "vendor": "Cairo Office Depot",
+   "number": "INV-2026-006",
+   "date": "2026-12-02",
+   "po": "PO-4560",
+   "items": [
+    [
+     "Desk chairs, 6",
+     "5400.00"
+    ],
+    [
+     "Assembly",
+     "300.00"
+    ]
+   ],
+   "stated_total": "5700.00",
+   "items_total": "5700.00",
+   "path": "/home/sandbox/nawa/demo-docs/inv-006-office-depot.pdf"
+  }
+ ],
+ "expected_findings": [
+  "INV-2026-002 is dated outside the quarter under review",
+  "INV-2026-003 line items do not sum to the stated total",
+  "INV-2026-004 appears twice",
+  "INV-2026-005 has no purchase order",
+  "INV-2026-006 is from a vendor that is not approved"
+ ]
+}

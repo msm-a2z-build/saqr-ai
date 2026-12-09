@@ -1,0 +1,20 @@
+{
+ "name": "finding-evidence",
+ "repo": "https://github.com/BaaRai/ARTEX",
+ "path": "ARTEX/skills/finding-evidence/SKILL.md",
+ "licence": "AGPL-3.0",
+ "project_licence": "AGPL-3.0",
+ "attribution": "AGPL-3.0. Network use of a modified version triggers source disclosure; cannot go inside a closed product.",
+ "sha256": "623ff35b65de25f0b6bb69f1c6ec82915ef64e635b62683fb6bedbf17db92527",
+ "catalog_reuse": "avoid:agpl",
+ "enabled": false,
+ "disabled_reason": "AGPL-3.0: network use of a modified copy would force source disclosure, which would reach the product he sells",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/finding-evidence/SKILL.md"
+}

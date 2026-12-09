@@ -1,0 +1,20 @@
+{
+ "name": "comps-analysis",
+ "repo": "https://github.com/NousResearch/hermes-agent",
+ "path": "hermes-agent/optional-skills/finance/comps-analysis/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "MIT",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "e2f8bef4c256c053e0a482704a5c4dfed5df2a1f37dffb1c663a3fd0c90273d7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/comps-analysis/SKILL.md"
+}

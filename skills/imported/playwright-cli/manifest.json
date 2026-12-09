@@ -1,0 +1,22 @@
+{
+ "name": "playwright-cli",
+ "repo": "https://github.com/BaaRai/ARTEX",
+ "path": "ARTEX/skills/playwright-cli/SKILL.md",
+ "licence": "AGPL-3.0",
+ "project_licence": "AGPL-3.0",
+ "attribution": "AGPL-3.0. Network use of a modified version triggers source disclosure; cannot go inside a closed product.",
+ "sha256": "c27818d44bec610e7b03850406369fa9414f8e45f000e61fd2865a244725c49c",
+ "catalog_reuse": "avoid:agpl",
+ "enabled": false,
+ "disabled_reason": "AGPL-3.0: network use of a modified copy would force source disclosure, which would reach the product he sells",
+ "declared_tools": [
+  "Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*)"
+ ],
+ "tool_status": "declared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/playwright-cli/SKILL.md"
+}

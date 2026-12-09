@@ -1,0 +1,20 @@
+{
+ "name": "blockchain-forensics",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/blockchain/blockchain-forensics/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "5ba384b83c08e333a932920f3b2381e409fed981842db1c5e6f8d546c60d8ea2",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/blockchain-forensics/SKILL.md"
+}

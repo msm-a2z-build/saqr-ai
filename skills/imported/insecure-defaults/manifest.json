@@ -1,0 +1,20 @@
+{
+ "name": "insecure-defaults",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/insecure-defaults/SKILL.md",
+ "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+ "project_licence": "Apache-2.0",
+ "attribution": "CC BY 4.0. Reuse with attribution: author, licence, link, changes noted.",
+ "sha256": "81171d9078549e1445c558536973342cb7f981c9768ccd7eee8e5fbfe0a04dee",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "CC BY-SA 4.0: share-alike would require the derivative to carry the same licence",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/insecure-defaults/SKILL.md"
+}

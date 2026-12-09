@@ -1,0 +1,51 @@
+{
+  "exchanges": [
+    {
+      "id": "ex-0001",
+      "run_id": "run-20261209-215032",
+      "method": "GET",
+      "url": "http://127.0.0.1:45507/",
+      "status": 0,
+      "headers": {},
+      "body_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_ref": "",
+      "ts": "2026-12-09T21:50:32+0200",
+      "refused_reason": "resolution failed: 'NoneType' object is not callable"
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-0002",
+      "run_id": "run-20261209-215032",
+      "statement": "The staging host does not send X-Content-Type-Options.",
+      "kind": "fact",
+      "confidence": "high",
+      "proof_level": "observed",
+      "source_exchange_id": "ex-0001",
+      "created_at": "2026-12-09T21:50:32+0200"
+    }
+  ],
+  "bindings": [
+    {
+      "fact_id": "f-0002",
+      "exchange_id": "ex-0001",
+      "role": "proof",
+      "quote": "X-Content-Type-Options is missing on this host",
+      "quote_hash": "sha256:de5d38a39ba9cca2cf7da49972889c31902d58c2d5367f6458ac2cc0ab4f788b"
+    }
+  ],
+  "findings": [
+    {
+      "id": "fi-0003",
+      "run_id": "run-20261209-215032",
+      "title": "Missing X-Content-Type-Options",
+      "severity": "low",
+      "reason": "Browsers may sniff a response as a different content type.",
+      "fact_ids": [
+        "f-0002"
+      ]
+    }
+  ],
+  "chain_length": 4,
+  "chain_head": "sha256:36851dc4f1a0adb6474ca2ba1dab2887f841ec65bce69ffa259f758aed61aabc"
+}

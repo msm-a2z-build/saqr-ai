@@ -1,0 +1,194 @@
+[
+ {
+  "seq": 1,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_list",
+  "hash": "sha256:ba45cc1313be5b670dee699a866ab0a83c40b1c9796fa17bafd6fc2e0c4b9851",
+  "prev_hash": "genesis"
+ },
+ {
+  "seq": 2,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "run.start",
+  "subject": "run:run-docs-001",
+  "hash": "sha256:e4ec27b11d21fc9ef8654216005a4d2f40cf81d3960df4684d9788fa6ee6fffe",
+  "prev_hash": "sha256:ba45cc1313be5b670dee699a866ab0a83c40b1c9796fa17bafd6fc2e0c4b9851"
+ },
+ {
+  "seq": 3,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:2de04c0a5f7752e4163b5c7bd5144ff939809e77e2e2255e76cf198fbd1b6f55",
+  "prev_hash": "sha256:e4ec27b11d21fc9ef8654216005a4d2f40cf81d3960df4684d9788fa6ee6fffe"
+ },
+ {
+  "seq": 4,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-001-nile-delta.pdf",
+  "hash": "sha256:78a5a0f60d41f7197ea2c98a2357ffcef3b060e656d566645bd934ce8c4d8943",
+  "prev_hash": "sha256:2de04c0a5f7752e4163b5c7bd5144ff939809e77e2e2255e76cf198fbd1b6f55"
+ },
+ {
+  "seq": 5,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:3e4f6e0ef0b918edc75cdc5542f6f2cd53c5ecca2371d64ec8256a019b19ff67",
+  "prev_hash": "sha256:78a5a0f60d41f7197ea2c98a2357ffcef3b060e656d566645bd934ce8c4d8943"
+ },
+ {
+  "seq": 6,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-002-nile-delta.pdf",
+  "hash": "sha256:895ac3b3e721fe49e5406f1675954fc6a31aca42f7be69ccae151ab9f917556c",
+  "prev_hash": "sha256:3e4f6e0ef0b918edc75cdc5542f6f2cd53c5ecca2371d64ec8256a019b19ff67"
+ },
+ {
+  "seq": 7,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:cfd22aade9e64b50ff9a21072a6e29cc983bade8a2b814bce5d15b5170dc4c63",
+  "prev_hash": "sha256:895ac3b3e721fe49e5406f1675954fc6a31aca42f7be69ccae151ab9f917556c"
+ },
+ {
+  "seq": 8,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-003-delta-paper.pdf",
+  "hash": "sha256:1e7d5c79450ca410f51b7bb9aac7909e9c59247e9543ba41548cf2bba1871204",
+  "prev_hash": "sha256:cfd22aade9e64b50ff9a21072a6e29cc983bade8a2b814bce5d15b5170dc4c63"
+ },
+ {
+  "seq": 9,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:9b2bae88d230fb1602638219163c9487e0cce70b9b8492fc21ae19202921f2c3",
+  "prev_hash": "sha256:1e7d5c79450ca410f51b7bb9aac7909e9c59247e9543ba41548cf2bba1871204"
+ },
+ {
+  "seq": 10,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-004-a-delta-paper.pdf",
+  "hash": "sha256:2aa2e76805ddb7a99bec6af06d147bfabbcda987568a1b2a712389b288a82195",
+  "prev_hash": "sha256:9b2bae88d230fb1602638219163c9487e0cce70b9b8492fc21ae19202921f2c3"
+ },
+ {
+  "seq": 11,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:4ef1459e2ed95c151815b7770b89f1f07bc7fd5754d1791460d68c19da612e2d",
+  "prev_hash": "sha256:2aa2e76805ddb7a99bec6af06d147bfabbcda987568a1b2a712389b288a82195"
+ },
+ {
+  "seq": 12,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-004-b-delta-paper-copy.pdf",
+  "hash": "sha256:d9b9044b99f3e79ee3dd4ca5acf62d54dcb0abc841de7958c86e15c98c25eca2",
+  "prev_hash": "sha256:4ef1459e2ed95c151815b7770b89f1f07bc7fd5754d1791460d68c19da612e2d"
+ },
+ {
+  "seq": 13,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:08f9d3d7551bcb186bd4593e25e680498ff056e84cbdb15349f4a7213bfd93eb",
+  "prev_hash": "sha256:d9b9044b99f3e79ee3dd4ca5acf62d54dcb0abc841de7958c86e15c98c25eca2"
+ },
+ {
+  "seq": 14,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-005-nile-delta.pdf",
+  "hash": "sha256:c656c097a93e9c82ac4bf0f26fd51c6ef65a1ff8bd5980e0d6ccd10270fb45aa",
+  "prev_hash": "sha256:08f9d3d7551bcb186bd4593e25e680498ff056e84cbdb15349f4a7213bfd93eb"
+ },
+ {
+  "seq": 15,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:5e8e4cf291705b199adb3d37a7f82598f83de1cc3eb21ed487c65db75a05499a",
+  "prev_hash": "sha256:c656c097a93e9c82ac4bf0f26fd51c6ef65a1ff8bd5980e0d6ccd10270fb45aa"
+ },
+ {
+  "seq": 16,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:inv-006-office-depot.pdf",
+  "hash": "sha256:d2c392ea2f879cb49defebc625a1ed0753dded5020f4f642f0f2eb61266cb760",
+  "prev_hash": "sha256:5e8e4cf291705b199adb3d37a7f82598f83de1cc3eb21ed487c65db75a05499a"
+ },
+ {
+  "seq": 17,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "tool.call",
+  "subject": "tool:doc_read",
+  "hash": "sha256:d341e8df6f3bd70cda5de534012f1b21e1f7e6ebdb38e13c0e6741b3da1e016a",
+  "prev_hash": "sha256:d2c392ea2f879cb49defebc625a1ed0753dded5020f4f642f0f2eb61266cb760"
+ },
+ {
+  "seq": 18,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "doc.read",
+  "subject": "document:master-supply-agreement.pdf",
+  "hash": "sha256:1136efbf85939a8a3a3389b5bd6c816aa88dc72553c824ed78209c711a97707a",
+  "prev_hash": "sha256:d341e8df6f3bd70cda5de534012f1b21e1f7e6ebdb38e13c0e6741b3da1e016a"
+ },
+ {
+  "seq": 19,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "finding.raise",
+  "subject": "finding:fi-0018",
+  "hash": "sha256:bf59491785a0a268063b0ffd82e33e85f62961e16d170c005bcfe4f94f7b7ab4",
+  "prev_hash": "sha256:1136efbf85939a8a3a3389b5bd6c816aa88dc72553c824ed78209c711a97707a"
+ },
+ {
+  "seq": 20,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "finding.raise",
+  "subject": "finding:fi-0019",
+  "hash": "sha256:1352d904d35cb2888a1e463f9b535e5e3e3eb5cda26df944040463ed9790fce5",
+  "prev_hash": "sha256:bf59491785a0a268063b0ffd82e33e85f62961e16d170c005bcfe4f94f7b7ab4"
+ },
+ {
+  "seq": 21,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "finding.raise",
+  "subject": "finding:fi-0020",
+  "hash": "sha256:07b6b70aa3a15364c316b72c6ddf76e5894198d7bc3b0df2c7f054784bffbe17",
+  "prev_hash": "sha256:1352d904d35cb2888a1e463f9b535e5e3e3eb5cda26df944040463ed9790fce5"
+ },
+ {
+  "seq": 22,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "finding.raise",
+  "subject": "finding:fi-0021",
+  "hash": "sha256:ea2c0487d84d6b94c8a5635124c8089eb65028849d6d52866ce45cfa90108747",
+  "prev_hash": "sha256:07b6b70aa3a15364c316b72c6ddf76e5894198d7bc3b0df2c7f054784bffbe17"
+ },
+ {
+  "seq": 23,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "finding.raise",
+  "subject": "finding:fi-0022",
+  "hash": "sha256:990f9de9ed49e40d427fd1f15c4457ccde56ac9e1cc7446072869a235a66e897",
+  "prev_hash": "sha256:ea2c0487d84d6b94c8a5635124c8089eb65028849d6d52866ce45cfa90108747"
+ },
+ {
+  "seq": 24,
+  "ts": "2026-12-09T22:11:53+0200",
+  "action": "run.finish",
+  "subject": "run:run-docs-001",
+  "hash": "sha256:297728dfb9669795aa7128a79d0e79ddc312f16212ed2fe94d2be71faa3b28af",
+  "prev_hash": "sha256:990f9de9ed49e40d427fd1f15c4457ccde56ac9e1cc7446072869a235a66e897"
+ }
+]

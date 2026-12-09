@@ -1,0 +1,20 @@
+{
+ "name": "hunting-hybrid-app-bundle-and-config-exposure",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/hunting-hybrid-app-bundle-and-config-exposure/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "fd8658ccda8aa1ce7e5ab5e9102948d1a05348fc55ef6d306b7dc7c8a9fe9a37",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunting-hybrid-app-bundle-and-config-exposure/SKILL.md"
+}

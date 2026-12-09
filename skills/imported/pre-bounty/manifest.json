@@ -1,0 +1,20 @@
+{
+ "name": "pre-bounty",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/hunter-utils/pre-bounty/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "3f2cf06708c15ba044e77200420690a56e3d6fde30f754072ece111769cd2394",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/pre-bounty/SKILL.md"
+}

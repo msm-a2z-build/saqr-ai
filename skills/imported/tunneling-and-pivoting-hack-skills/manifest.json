@@ -1,0 +1,20 @@
+{
+ "name": "tunneling-and-pivoting",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/tunneling-and-pivoting/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "d3e413765f2dac9f5d770f61ab3d5459746fa55660f8431497ab32b7ecd783e5",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/tunneling-and-pivoting-hack-skills/SKILL.md"
+}

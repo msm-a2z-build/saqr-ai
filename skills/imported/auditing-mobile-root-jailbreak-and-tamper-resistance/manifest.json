@@ -1,0 +1,20 @@
+{
+ "name": "auditing-mobile-root-jailbreak-and-tamper-resistance",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/auditing-mobile-root-jailbreak-and-tamper-resistance/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "b355bf82022851684475afed49e7d20310c2d628630d706ba4fee9614c5e94a7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/auditing-mobile-root-jailbreak-and-tamper-resistance/SKILL.md"
+}

@@ -1,0 +1,343 @@
+{
+ "exchanges": [
+  {
+   "id": "ex-0001",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-001-nile-delta.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "920f1ef006b7a107425bf72e6b2f19d0de53d044b71b92a72ecd08e9837317c0",
+    "pages": 1,
+    "bytes": 1693
+   },
+   "body_sha256": "sha256:52a010cb0c3aadd7a09dbd20df7dcab3667aa2dc695b2b60736f6b25d7b06192",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/52a010cb0c3aadd7a09dbd20df7dcab3",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0003",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-002-nile-delta.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "518349064c9ad625854caea028ca97905ca287dbb6896d6114927bcb62983634",
+    "pages": 1,
+    "bytes": 1666
+   },
+   "body_sha256": "sha256:805bff6fc357b3bfc0688496e0c0bd579b8449f4e82d4eb2c9ee6b5849be6522",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/805bff6fc357b3bfc0688496e0c0bd57",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0005",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-003-delta-paper.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "ae6e2f8aea1f67a8e5569af96138d6a1e4bb062522b1a7c56b9317609a8fd223",
+    "pages": 1,
+    "bytes": 1648
+   },
+   "body_sha256": "sha256:aec2b7a628d2caf47e0b49b50f770fa383c6b4fffc09dfc332e1a50daacb5bed",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/aec2b7a628d2caf47e0b49b50f770fa3",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0007",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-004-a-delta-paper.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "0a5d464bdf908a4de5845110c7ac6a00e2ac397973eb459452f862410b6a4414",
+    "pages": 1,
+    "bytes": 1652
+   },
+   "body_sha256": "sha256:89118a2c8ba22ae7b06508adf0e4f094bbc6dcfb72b6b32c76eb23e7aa3f072c",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/89118a2c8ba22ae7b06508adf0e4f094",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0009",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-004-b-delta-paper-copy.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "0a5d464bdf908a4de5845110c7ac6a00e2ac397973eb459452f862410b6a4414",
+    "pages": 1,
+    "bytes": 1652
+   },
+   "body_sha256": "sha256:89118a2c8ba22ae7b06508adf0e4f094bbc6dcfb72b6b32c76eb23e7aa3f072c",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/89118a2c8ba22ae7b06508adf0e4f094",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0011",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-005-nile-delta.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "58be5ac2fdeb9bb1e2a25040a8903d6be723b6415a8a5fb2ab89dc44c0a5915e",
+    "pages": 1,
+    "bytes": 1622
+   },
+   "body_sha256": "sha256:21cc556ad7ec139dccd0114cd13315e957e78a4f052c7469659088127d7d7824",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/21cc556ad7ec139dccd0114cd13315e9",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0013",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://inv-006-office-depot.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "0710d1079a17954085cabec2cf9883d38f4e9d76a695758e4e344182ff4979b4",
+    "pages": 1,
+    "bytes": 1648
+   },
+   "body_sha256": "sha256:ebde57d09fb7f0ae7f99c5d64e72864fc4d7c529188a5a1b78bd9bb32f0054b9",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/ebde57d09fb7f0ae7f99c5d64e72864f",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  },
+  {
+   "id": "ex-0015",
+   "run_id": "run-docs-001",
+   "method": "READ",
+   "url": "file://master-supply-agreement.pdf",
+   "status": 200,
+   "headers": {
+    "sha256": "ba8834d2f553e7e68454e28fb5e29e3cca6d400ec66ce4802c7b7bea4cf2b851",
+    "pages": 1,
+    "bytes": 1739
+   },
+   "body_sha256": "sha256:61f0c3208f9d2401704ecce4bb53b60f5fcc638637ab4356c2f4abbcdce30a33",
+   "body_ref": "/home/sandbox/nawa/runs/run-docs-001/evidence/bodies/61f0c3208f9d2401704ecce4bb53b60f",
+   "ts": "2026-12-09T22:11:53+0200",
+   "refused_reason": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "f-0002",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-001 from Nile Delta Supplies dated 2026-10-05 states a total of 3730.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0001",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0004",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-002 from Nile Delta Supplies dated 2026-09-28 states a total of 2530.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0003",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0006",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-003 from Delta Paper Co. dated 2026-10-19 states a total of 4230.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0005",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0008",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-004 from Delta Paper Co. dated 2026-11-03 states a total of 1800.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0007",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0010",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-004 from Delta Paper Co. dated 2026-11-03 states a total of 1800.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0009",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0012",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-005 from Nile Delta Supplies dated 2026-11-21 states a total of 2200.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0011",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0014",
+   "run_id": "run-docs-001",
+   "statement": "INV-2026-006 from Cairo Office Depot dated 2026-12-02 states a total of 5700.00",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0013",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0016",
+   "run_id": "run-docs-001",
+   "statement": "Approved vendors: Nile Delta Supplies; Delta Paper Co.",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0015",
+   "created_at": "2026-12-09T22:11:53+0200"
+  },
+  {
+   "id": "f-0017",
+   "run_id": "run-docs-001",
+   "statement": "Quarter under review: Q4 2026 (2026-10-01 to 2026-12-31)",
+   "kind": "fact",
+   "confidence": "high",
+   "proof_level": "observed",
+   "source_exchange_id": "ex-0015",
+   "created_at": "2026-12-09T22:11:53+0200"
+  }
+ ],
+ "bindings": [
+  {
+   "fact_id": "f-0002",
+   "exchange_id": "ex-0001",
+   "role": "support",
+   "quote": "TOTAL: 3730.00",
+   "quote_hash": "sha256:585ca0898038fe13cfe7f5410a084dd844faa65379895c3305cb306cf8d9961b"
+  },
+  {
+   "fact_id": "f-0004",
+   "exchange_id": "ex-0003",
+   "role": "support",
+   "quote": "TOTAL: 2530.00",
+   "quote_hash": "sha256:c8d2e92b4a9cfc26e2310961bff4d16ffcdc46de6c67312d525a570fffc2d28e"
+  },
+  {
+   "fact_id": "f-0006",
+   "exchange_id": "ex-0005",
+   "role": "support",
+   "quote": "TOTAL: 4230.00",
+   "quote_hash": "sha256:4edb3a401405eb7fe41f5b86a39fa3ec2511ace1e03d9d6624053cf1132ce592"
+  },
+  {
+   "fact_id": "f-0008",
+   "exchange_id": "ex-0007",
+   "role": "support",
+   "quote": "TOTAL: 1800.00",
+   "quote_hash": "sha256:28033fb709db1fd73c7404d34aa1babe30fe17b6949ad08245369e0f0f409bf5"
+  },
+  {
+   "fact_id": "f-0010",
+   "exchange_id": "ex-0009",
+   "role": "support",
+   "quote": "TOTAL: 1800.00",
+   "quote_hash": "sha256:28033fb709db1fd73c7404d34aa1babe30fe17b6949ad08245369e0f0f409bf5"
+  },
+  {
+   "fact_id": "f-0012",
+   "exchange_id": "ex-0011",
+   "role": "support",
+   "quote": "TOTAL: 2200.00",
+   "quote_hash": "sha256:ab5aa51e6a59f64dd564efd05cb98b3b6df9ddeb96be6c73d98cbb60986593e1"
+  },
+  {
+   "fact_id": "f-0014",
+   "exchange_id": "ex-0013",
+   "role": "support",
+   "quote": "TOTAL: 5700.00",
+   "quote_hash": "sha256:a72a842e2da5ed49db6e79f3e47427699ca8be0fcfe1e2cd2dea9ed5e2c823ae"
+  },
+  {
+   "fact_id": "f-0016",
+   "exchange_id": "ex-0015",
+   "role": "support",
+   "quote": "Approved vendors: Nile Delta Supplies; Delta Paper Co.",
+   "quote_hash": "sha256:4f55e9a325f4d434d5e5c7fdb6f79750e94919c62bdcc403f197657f4068e067"
+  },
+  {
+   "fact_id": "f-0017",
+   "exchange_id": "ex-0015",
+   "role": "support",
+   "quote": "Quarter under review: Q4 2026 (2026-10-01 to 2026-12-31)",
+   "quote_hash": "sha256:ff65eea2abc1aba2b386810c47b5dad1e808d51aae310e7f245d81d613352b63"
+  }
+ ],
+ "findings": [
+  {
+   "id": "fi-0018",
+   "run_id": "run-docs-001",
+   "title": "INV-2026-002 is dated outside Q4 2026",
+   "severity": "high",
+   "reason": "2026-09-28 is outside 2026-10-01 to 2026-12-31",
+   "fact_ids": [
+    "f-0004"
+   ]
+  },
+  {
+   "id": "fi-0019",
+   "run_id": "run-docs-001",
+   "title": "INV-2026-003 line items do not sum to the stated total",
+   "severity": "high",
+   "reason": "line items sum to 4320.00, the document states 4230.00",
+   "fact_ids": [
+    "f-0006"
+   ]
+  },
+  {
+   "id": "fi-0020",
+   "run_id": "run-docs-001",
+   "title": "INV-2026-005 has no purchase order",
+   "severity": "medium",
+   "reason": "the agreement requires a purchase order on every invoice",
+   "fact_ids": [
+    "f-0012"
+   ]
+  },
+  {
+   "id": "fi-0021",
+   "run_id": "run-docs-001",
+   "title": "INV-2026-006 is from an unapproved vendor",
+   "severity": "medium",
+   "reason": "Cairo Office Depot is not in the approved vendor list",
+   "fact_ids": [
+    "f-0014"
+   ]
+  },
+  {
+   "id": "fi-0022",
+   "run_id": "run-docs-001",
+   "title": "INV-2026-004 appears twice",
+   "severity": "high",
+   "reason": "the same invoice number is in inv-004-a-delta-paper.pdf and inv-004-b-delta-paper-copy.pdf; the two files are byte-identical, so one is a copy",
+   "fact_ids": [
+    "f-0010"
+   ]
+  }
+ ],
+ "chain_length": 31,
+ "chain_head": "sha256:7fa27c17fe8e33e760df992dd0cb1d4ee2ab431657f3dba0ecfc44ab64854842"
+}

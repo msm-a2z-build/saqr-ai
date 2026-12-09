@@ -1,0 +1,20 @@
+{
+ "name": "auditing-android-intent-redirection-and-pendingintent",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/auditing-android-intent-redirection-and-pendingintent/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "b94af3580f9b8d2341fd324ada8fb2dd0cb38891cdb2bbd40344874e95a78ec4",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/auditing-android-intent-redirection-and-pendingintent/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "property-based-testing",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/module/skills/property-based-testing/SKILL.md",
+ "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+ "project_licence": "Apache-2.0",
+ "attribution": "CC BY 4.0. Reuse with attribution: author, licence, link, changes noted.",
+ "sha256": "4e12ee38e9c61191ed5abad533ab3fa442669e84a61e20df845d3ff2ceb08be0",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": false,
+ "disabled_reason": "CC BY-SA 4.0: share-alike would require the derivative to carry the same licence",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/property-based-testing/SKILL.md"
+}

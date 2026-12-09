@@ -1,0 +1,20 @@
+{
+ "name": "input-validation-injection",
+ "repo": "https://github.com/RedHatProductSecurity/prodsec-skills",
+ "path": "prodsec-skills/ge-core/input-validation-injection/SKILL.md",
+ "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+ "project_licence": "Apache-2.0",
+ "attribution": "CC BY 4.0. Reuse with attribution: author, licence, link, changes noted.",
+ "sha256": "6a9ca4ac11841917a2d9e2cb0c0ca2cb37bd1ce854963fcec22e79339f3795ca",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/input-validation-injection/SKILL.md"
+}

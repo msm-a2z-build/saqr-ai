@@ -1,0 +1,20 @@
+{
+ "name": "macos-security-bypass",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/macos-security-bypass/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "28b2f8334fd76e294783dc2e8c44603d1156c8d9519c2a7e86e0e8d03f8b88d7",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/macos-security-bypass-hack-skills/SKILL.md"
+}

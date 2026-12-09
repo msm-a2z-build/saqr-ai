@@ -1,0 +1,20 @@
+{
+ "name": "dylib-hijack-scan",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/defensive/dylib-hijack-scan/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "782af97d2f2388d0a7cbd4a63ea29685101c8ba7aa43e3e46d943673a04fe17c",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/dylib-hijack-scan/SKILL.md"
+}

@@ -1,0 +1,20 @@
+{
+ "name": "ntlm-relay-coercion",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/ntlm-relay-coercion/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "ef1cddcca318f3a2439d97bdcd4429cc615287b4058ef8ba4513a7b6cb5aa919",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/ntlm-relay-coercion-hack-skills/SKILL.md"
+}

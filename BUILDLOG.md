@@ -1,0 +1,216 @@
+## 2026-12-09 21:58 EET - first local model answer, and no caps
+
+Local model, measured on this box:
+- llama.cpp prebuilt b12253 (glibc 2.35, which this box has). Newest release b13107 needs glibc 2.38 and will not load; that is why the version is pinned.
+- Model Qwen2.5-0.5B-Instruct Q4_K_M, 491 MB. Server llama-server on 127.0.0.1:8099, 1 thread, 1024 context.
+- Measured 7.71 tokens/s, 2.1 s for a 16-token answer, valid JSON for a closed-menu choice: fetch the page.
+- Constraint: background processes die when a tool call returns, so server and probe must run in one call. scripts/local_model.py serve/check still needs LD_LIBRARY_PATH and the pinned release.
+
+Limits: every cap we invented is gone. Policy max_approvals defaults to None, Task.max_steps to None, scope rate and total limits to None. The loop runs until the brain says finish or a person cancels. tests/test_limits.py proves a 10-step task runs past the old six-step default, 25 approvals in a row are all asked, and an out-of-scope host is still denied. 59 tests pass.
+
+# Nawa build log
+
+Newest at the top. Read this first at a checkpoint: it says what runs, what does
+not, what is blocked, and what the next hour should do.
+
+## 2026-12-09 21:57 EET - hybrid brain added, machine decision recorded
+
+He decided: stay on this box, no server, no GPU, no monthly spend. So the local model is the
+only path and the honest number for a small model gets published.
+
+Design change from a sibling experiment tonight (a 1.5B model in a free-form loop repeated the
+same request, while a deterministic policy brain did 16 useful steps): the brain is now hybrid.
+- packages/core/nawa_core/engine/hybrid.py: the deterministic layer computes the legal next
+  actions from the transcript and from what the tool results actually contain; the model is
+  asked one closed-menu question ("pick one of these actions, JSON only"); an invented action,
+  an unparseable answer or a repeat falls back to the deterministic default. The brain reports
+  how many choices were the model's and how many were fallbacks, so the split is measurable.
+- tests/test_hybrid.py: a stuck model that keeps asking for the same action cannot stall the
+  run (deterministic fallback takes over), a competent model's choice is used, an invented
+  action is refused. 56 tests pass.
+
+Machine facts measured on this box: 2.09 GB RAM, 1 CPU, 497 GB free disk, no GPU.
+scripts/local_model.py fetches a prebuilt llama.cpp server binary and a 0.5B GGUF, starts it on
+127.0.0.1:8099 and runs a tool-call probe. Its plan command works; the download has not been
+completed, so no local model has driven the loop yet. `pip install llama-cpp-python[server]`
+was abandoned: it compiles from source on this box and does not finish in a tool call.
+
+Next: run scripts/local_model.py fetch then serve then check, measure tool-call accuracy and
+tokens per second for Qwen2.5-0.5B Q4 on this machine, wire the hybrid brain to that model as
+the "local" role, and publish the numbers in the README whatever they are.
+
+## 2026-12-09 21:55 EET - phase 0 delivered, phase 1 core running
+
+### DONE
+
+Phase 0 package (delivered to him at 21:47):
+- /downloads/nawa-phase0-architecture.pdf, 29 pages, English, one-page Arabic summary at the front.
+- Source: /downloads/nawa-phase0-architecture.html (edit, then re-render with headless Chrome).
+
+Phase 1 core, in ~/nawa, 53 tests passing, one end-to-end run working:
+- packages/core/nawa_core/scope.py - targets, wildcard and port/method matching, forbidden
+  space refused at construction, signed/unexpired lifecycle, per-scope rate limit.
+- policy.py - the decision function. Default deny. Rules R-TOOL-UNKNOWN, R-SCOPE-INACTIVE,
+  R-NET-METADATA, R-NET-OUT-OF-SCOPE, R-SCOPE-RATE, R-BUDGET, R-CAPABILITY-ASK,
+  R-APPROVAL-LIMIT. One instance per run, no ambient state.
+- egress.py - resolves the name itself, refuses private/loopback/link-local/metadata,
+  then connects to the validated address with the original Host and SNI kept
+  (PinnedTransport). One JSON log line per connection. Redirects are re-checked per hop.
+- tools/registry.py - the funnel. dispatch() asks the policy first; a tool cannot be
+  reached around it. tools/http_tool.py, fs_tool.py, shell_tool.py, evidence_tool.py.
+- evidence/store.py + report.py - exchanges with body hashes, facts that need an exchange,
+  evidence with a 12-rune minimum quote, findings that need facts, a recomputed hash chain,
+  and a renderer that refuses to print an unsupported claim. Arabic and English reports.
+- audit.py - append-only hash chain over run, task and tool events.
+- gateway/ - provider catalog (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter free,
+  Groq, Ollama, llama.cpp, any OpenAI-compatible via config), native Anthropic and Gemini
+  adapters, router with fallbacks and cost accounting, factory that builds from
+  config/models.json. Adding a provider is a config entry.
+- engine/plan.py + run.py - plan validation (duplicates, unknown deps, cycles), task loop,
+  approvals, refusals fed back to the model, budget stop, verifier, audit per call.
+- memory/store.py - four classes, hybrid recall, dedupe at 0.95 cosine, conflict rows,
+  user delete.
+- skills/manifest.py - mandatory capabilities, allowed_tools, scope and evidence flags,
+  attribution required for imported skills, body hash. Loader and eval harness NOT written yet.
+
+### RUNS NOW
+
+    cd ~/nawa && python3 scripts/demo_run.py     # ~2 s, no key, no network egress
+    python3 -m pytest                            # 53 passed
+
+The demo starts a real HTTP server on 127.0.0.1, signs a scope over it, and runs the loop:
+real GET through the egress guard, an out-of-scope host refused by the policy, a shell
+call escalated for approval and refused by the operator (the file is never created),
+a fact bound to the captured exchange with a verbatim quote, a finding citing the fact,
+Arabic and English reports, both chains re-verified. Output in runs/<id>/.
+
+Bugs found by the tests and fixed, each a real one:
+- wildcard matching counted labels wrong (api.example.com did not match *.example.com).
+- an IPv6 network compared with an IPv4 range raised TypeError instead of refusing.
+- the pinned transport dropped the port from the Host header (a virtual-hosted server
+  would have answered the wrong site).
+- the evidence chain only checked the digest format, so a tampered payload still verified.
+  It now recomputes every link and reports the first broken index.
+- a hostname was treated as a forbidden address, which would have denied every named host.
+
+### DOES NOT WORK / NOT WRITTEN
+
+- No live model has driven the loop. The demo brain is scripted (it says so in the report).
+- Postgres: no queue, no stores, no migrations. The schema exists in the phase 0 document
+  only. Everything runs in memory.
+- No API server, no console, no sandbox container, no Go egress proxy binary.
+- skills: manifest schema only. No loader, no signature verification, no eval harness,
+  no catalog import. The 2,006-skill catalog CSV lives with the research task, not here.
+
+### BLOCKED, AND ONE HARD CONSTRAINT FOUND
+
+He ruled out API keys entirely: the local model is the primary path, not a fallback.
+That is now the top priority, and there is a machine limit to report:
+**this box has 1 GB of RAM and 1 CPU.** A 0.5B quantised model is about 400 MB and is the
+realistic ceiling; a 1.5B model will not fit, and 0.5B tool-calling reliability is weak.
+`pip install llama-cpp-python[server]` was started and did not finish inside a 45 s call.
+So the honest options are: (a) try Qwen2.5-0.5B Q4 on this box and measure real tool-call
+accuracy, (b) get a 16 GB box or a small GPU host, which is a spend decision for him.
+Nothing has been spent.
+
+### NEXT
+
+1. Local model path: install llama.cpp server, fetch Qwen2.5-0.5B-Instruct Q4_K_M,
+   start it on 127.0.0.1:8099, add `local` as the primary role in config/models.json,
+   and run scripts/demo_run.py with --brain local against the same local target.
+   Record token rate and tool-call accuracy, whatever they are.
+2. Skills: loader with signature check, eval harness, importer for the catalog CSV with a
+   mandatory capability declaration and an attribution register.
+3. Postgres: schema.sql from the phase 0 document, queue with SKIP LOCKED, stores behind
+   the same interfaces, then swap the demo to the real database.
+4. API: the /v1 endpoints from section 7, SSE events, approvals.
+
+### DESIGN NOTE: MUSE (Meta's personal agent), read 9 Dec 2026
+
+Source: ai.meta.com/muse, Meta's own product page. What it describes: a persistent isolated
+Linux VM with a full browser shared by the person and the agent, intervention at any point;
+connectors to email, calendar, Instagram; builds a tool when one does not exist; builds an
+action plan and tracks progress; asks before important actions like sending or buying.
+
+Already in our design: approval before important actions (ours is bound to a hash of the
+concrete action and cannot be switched off), isolated execution, a plan with acceptance
+checks, and a verifier.
+Worth taking: (1) a persistent per-project workspace the person can take over mid-task,
+instead of a container destroyed at the end of each run; (2) the "build the tool it needs"
+loop, which we already constrain correctly as propose-eval-person-installs.
+Not taking: consumer connectors as a first target (noise and data liability for a security
+product), and privacy claimed in marketing rather than proven by an evidence chain.
+## 2026-12-10 22:00 EET - the second proof is ordinary document work, not a website
+
+He was right that a site is a poor thing to prove the platform on: it made the product look
+like a scanner. So the same loop now runs on a quarter of vendor invoices.
+
+What runs: scripts/make_docs.py builds 8 real PDFs (7 invoices, 1 master agreement) with five
+problems planted. scripts/demo_documents.py reads them through doc_list/doc_read, records each
+read as an evidence exchange keyed by file sha256, records a fact per invoice bound to the exact
+line it came from, and raises five findings. Both reports render from the same store: English
+and Arabic. It found exactly the five planted problems and nothing else, in about 0.2 s.
+
+The boundary now covers files as well as hosts: ScopeTarget gained a path kind, a scope cannot
+be signed without a target, and the run refuses any document outside the signed directory.
+
+Honest about the intelligence: extraction is a parser and the checks are arithmetic and set
+membership. No number in the report comes from the model. On this hardware a regex beats a 0.5B
+model for a number a person has to trust, and the report says which method produced each figure.
+
+Eval: tests/test_document_work.py checks the deliverable against ground truth the run never sees
+(exactly five findings, each bound to a fact with evidence, totals matching, both chains verifying,
+the Arabic report real). 71 tests pass.
+## 2026-12-10 22:05 EET - whole catalog imported, restrictive material disabled behind one switch
+
+His call: import all 2,006 rows, including the ones I had held, but never enable the
+restrictive material by default, because shipping it active can force him to open his source.
+
+Done: 2,006 files copied, all hash-verified against the catalog (0 mismatch, 0 missing), each
+with ATTRIBUTION.md (source, path, licence, required notice, sha256) and manifest.json.
+1,550 enabled (Apache-2.0, MIT, CC BY 4.0). 456 present but disabled, each with its reason:
+409 Cybermes (CC BY-NC content inside an Apache-2.0 header), 33 CC BY-SA 4.0 (share-alike),
+14 AGPL-3.0. One switch: skills/skills_policy.json allow_restrictive_licences, default false.
+
+Note on a reversed rule: earlier the instruction was never to copy ARTEX. The AGPL text is now
+in the repo, disabled, because the newer instruction supersedes it. Recorded here so nobody
+reads the old rule and thinks the import ignored it.
+
+Gate: nawa_core/skills/gate.py now checks the licence policy as well, so the switch is enforced
+in code. 78 tests pass, including four on the switch itself.
+## 2026-12-10 22:08 EET - first experience is for a solo hunter
+
+He said the primary user is one person on a laptop hunting bugs, not an enterprise admin.
+
+Built: packages/core/nawa_core/report/severity.py (CVSS 3.1 base score from the vector, verified
+against published scores: 9.8, 7.5, 6.1, 1.8, 0.0), report/submission.py (one Submission object
+rendered as platform, HackerOne and Bugcrowd; refused if the finding has no bound evidence),
+tools/recon_tool.py (header_audit, exposure_probe over a fixed short path list, crtsh_subdomains),
+scripts/hunt.py (lab mode with no network, or a real target that requires an authorization line
+recorded in the audit chain).
+
+Lab run measured: 3 exchanges of 7 recorded, 3 findings, 3 submissions each in three formats,
+both chains verify, about 0.6 s. .git/config and .env found as publicly readable, 7.5 high each;
+missing security headers 4.3 medium with a note that programs often rate it informational.
+
+QUICKSTART.md written for the laptop user: pip install three packages, one command, no key needed
+for the recon path. 87 tests pass.
+
+## 22:25 EET - models page wired to the gateway (workstream 4, first screen)
+
+What it does, all through real endpoints:
+- `GET /api/models` lists providers from `gateway/catalog.py` (16 bundled entries, plus anything in
+  `config/models.json`), each with whether a key is present and its last four characters.
+- `POST /api/models/key` writes the key to `~/.nawa/secrets.env` (mode 600, atomic replace), then
+  asks that provider for its own model list and returns it. The key never comes back out.
+- `GET/POST /api/models/refresh` re-asks the provider; `POST /api/models/chain` saves the per-role
+  failover chain to `~/.nawa/chains.json`, dropping names the catalog does not know.
+- The page (`static/models.html`) renders providers, the key field, a model picker whose options are
+  the provider's own list with the list source shown (live / cache / bundled), and the three chains
+  with up/down/remove/add and a save that reports where it wrote.
+
+Fixes found by the tests: `catalog.CACHE` was resolved at import time, so a changed
+`NAWA_MODELS_CACHE` was ignored; it is now resolved per call. The models-page tests also made the
+fake provider require an `authorization` header, which is what a real provider does.
+
+Test suite: 133 passed (was 127 before the models tests; 6 added).

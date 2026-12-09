@@ -1,0 +1,20 @@
+{
+  "run_id": "run-20261209-215707",
+  "goal": "Review the security headers of the Acme staging page and report findings.",
+  "status": "done",
+  "tasks": [
+    {
+      "id": "t1",
+      "status": "passed",
+      "steps": 6,
+      "refusals": 2,
+      "output": "Reviewed the staging page. One finding recorded with its evidence; two requests were refused by the boundary and the shell call was refused by the operator."
+    }
+  ],
+  "spend_cents": 1.2,
+  "findings": 1,
+  "facts": 1,
+  "exchanges": 1,
+  "chain_head": "sha256:04cf4616ee689f5a6c47f7d7db816981bfe195515fb13a530229c07492daf386",
+  "egress_refusals": 0
+}

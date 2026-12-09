@@ -1,0 +1,325 @@
+"""The HTTP API and the dashboard it serves.
+
+Standard library only, so it runs on a laptop with nothing installed. Every endpoint is real:
+the login checks a scrypt hash, the run list comes from the database filtered by owner, and the
+chat streams tokens over SSE from the model gateway. There is no endpoint that returns a canned
+answer, and the dashboard has no button that does not call one.
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+from ..db.accounts import Accounts, AuthError, User
+from ..db.runs import NotFound, RunStore
+from ..db.store import Database, open_database
+
+STATIC = Path(__file__).parent / "static"
+MAX_BODY = 1_000_000
+
+
+class Api:
+    """Routes, independent of the HTTP plumbing, so the tests can call them directly."""
+
+    def __init__(self, db: Database, router=None, accounts: Accounts | None = None) -> None:
+        self.db = db
+        self.accounts = accounts or Accounts(db)
+        self.runs = RunStore(db)
+        self.router = router
+
+    def login(self, body: dict, user_agent: str = "") -> tuple[int, dict]:
+        try:
+            token, user = self.accounts.login(str(body.get("email", "")), str(body.get("password", "")), user_agent)
+        except AuthError as exc:
+            return 401, {"error": str(exc)}
+        return 200, {"token": token, "user": {"id": user.id, "email": user.email, "role": user.role}}
+
+    def me(self, user: User) -> tuple[int, dict]:
+        from ..db.accounts import PERMISSIONS
+        return 200, {"user": {"id": user.id, "email": user.email, "role": user.role},
+                     "permissions": sorted(PERMISSIONS.get(user.role, set()))}
+
+    def list_runs(self, user: User) -> tuple[int, dict]:
+        return 200, {"runs": self.runs.list_for(user)}
+
+    def create_run(self, user: User, body: dict) -> tuple[int, dict]:
+        goal = str(body.get("goal", "")).strip()
+        if not goal:
+            return 400, {"error": "goal is required"}
+        try:
+            run = self.runs.create(user, goal)
+        except PermissionError as exc:
+            return 403, {"error": str(exc)}
+        return 201, {"run": run}
+
+    def run_detail(self, user: User, run_id: str) -> tuple[int, dict]:
+        try:
+            return 200, {"run": self.runs.get(user, run_id), "items": self.runs.items(user, run_id)}
+        except NotFound as exc:
+            return 404, {"error": str(exc)}
+
+    # ---- models ------------------------------------------------------
+    def models_state(self) -> tuple[int, dict]:
+        from ..gateway import catalog, keystore
+
+        items = []
+        for name, spec in catalog.providers().items():
+            key_state = keystore.describe(spec.get("key_env"))
+            entry = catalog.list_models(name) if key_state["configured"] else {
+                "provider": name, "models": spec.get("models") or [], "source": "bundled",
+                "fetched_at": None, "note": "no key yet, so this is the bundled starting list"}
+            items.append({"name": name, "kind": spec.get("kind"), "base_url": spec.get("base_url"),
+                          "free": spec.get("free", False), "key_env": spec.get("key_env"),
+                          "has_key": key_state["configured"], "last4": key_state["last4"],
+                          "models": entry.get("models", []), "source": entry.get("source"),
+                          "fetched_at": entry.get("fetched_at_human") or entry.get("fetched_at"),
+                          "note": entry.get("note", ""), "error": entry.get("error")})
+        return 200, {"providers": items, "chains": catalog.load_chains(),
+                     "secrets": {"path": str(keystore.path()), "mode": keystore.file_mode()}}
+
+    def save_key(self, user: User, body: dict) -> tuple[int, dict]:
+        from ..gateway import catalog, keystore
+
+        provider = str(body.get("provider", ""))
+        key = str(body.get("key", "")).strip()
+        specs = catalog.providers()
+        if provider not in specs:
+            return 404, {"error": "unknown provider: " + provider}
+        env_name = specs[provider].get("key_env")
+        if not env_name:
+            return 400, {"error": provider + " needs no key"}
+        if len(key) < 8:
+            return 400, {"error": "that does not look like a key"}
+        keystore.set_key(env_name, key)
+        # never log or return the key; the audit entry records only that it changed
+        self.db.audit("provider.key", provider, {"env": env_name, "last4": key[-4:]}, user_id=user.id)
+        listing = catalog.list_models(provider, key=key, refresh=True)
+        return 200, {"provider": provider, "saved_to": str(keystore.path()),
+                     "file_mode": keystore.file_mode(), **listing}
+
+    def refresh_models(self, user: User, body: dict) -> tuple[int, dict]:
+        from ..gateway import catalog, keystore
+
+        provider = str(body.get("provider", ""))
+        specs = catalog.providers()
+        if provider not in specs:
+            return 404, {"error": "unknown provider: " + provider}
+        key_state = keystore.describe(specs[provider].get("key_env"))
+        listing = catalog.list_models(provider, refresh=True)
+        if not key_state["configured"] and specs[provider].get("list") != "none":
+            listing["note"] = "no key stored for this provider yet, so the bundled list is shown"
+        return 200, listing
+
+    def save_chains(self, user: User, body: dict) -> tuple[int, dict]:
+        from ..gateway import catalog
+
+        chains = body.get("chains") or {}
+        if not isinstance(chains, dict):
+            return 400, {"error": "chains must be an object of role -> list"}
+        cleaned = catalog.save_chains({role: list(names) for role, names in chains.items()
+                                       if isinstance(names, list)})
+        self.db.audit("models.chain", "chains", cleaned, user_id=user.id)
+        return 200, {"chains": cleaned, "saved_to": str(catalog.chain_path())}
+
+    def chat_events(self, user: User, body: dict):
+        """Server-sent events, ready for the wire."""
+        message = str(body.get("message", "")).strip()
+        if not message:
+            yield b'event: error\ndata: {"error": "message is required"}\n\n'
+            return
+        if self.router is None:
+            yield b'event: error\ndata: {"error": "no model router configured"}\n\n'
+            return
+        from ..gateway.messages import Message
+
+        messages = [Message(role="user", content=message)]
+        label = "default"
+        if hasattr(self.router, "chain_for"):
+            entries = self.router.chain_for("work")
+            label = entries[0][0] if entries else "default"
+        yield f'event: model\ndata: {json.dumps({"model": label})}\n\n'.encode()
+        try:
+            if hasattr(self.router, "stream"):
+                for chunk in self.router.stream("work", messages, []):
+                    yield f'event: delta\ndata: {json.dumps({"text": chunk})}\n\n'.encode()
+            else:
+                completion = self.router.complete("work", messages, [])
+                if completion.error:
+                    raise RuntimeError(completion.error)
+                text = completion.text
+                for index in range(0, len(text), 24):
+                    yield f'event: delta\ndata: {json.dumps({"text": text[index:index + 24]})}\n\n'.encode()
+            yield b'event: done\ndata: {}\n\n'
+        except Exception as exc:  # noqa: BLE001
+            yield f'event: error\ndata: {json.dumps({"error": str(exc)[:300]})}\n\n'.encode()
+
+
+def make_handler(api: Api):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "nawa/0.1"
+        protocol_version = "HTTP/1.1"
+
+        def _user(self) -> User | None:
+            header = self.headers.get("authorization", "")
+            token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+            if not token:
+                for part in self.headers.get("cookie", "").split(";"):
+                    name, _, value = part.strip().partition("=")
+                    if name == "nawa_session":
+                        token = value
+            return api.accounts.resolve(token) if token else None
+
+        def _json(self, status: int, payload: dict) -> None:
+            body = json.dumps(payload, ensure_ascii=False).encode()
+            self.send_response(status)
+            self.send_header("content-type", "application/json; charset=utf-8")
+            self.send_header("content-length", str(len(body)))
+            self.send_header("cache-control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self) -> dict:
+            length = int(self.headers.get("content-length", "0") or 0)
+            if length <= 0 or length > MAX_BODY:
+                return {}
+            try:
+                return json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                return {}
+
+        def _static(self, path: str) -> bool:
+            name = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
+            target = (STATIC / name).resolve()
+            if STATIC.resolve() not in target.parents or not target.exists():
+                return False
+            data = target.read_bytes()
+            self.send_response(200)
+            self.send_header("content-type", mimetypes.guess_type(str(target))[0] or "application/octet-stream")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return True
+
+        def do_GET(self):  # noqa: N802
+            path = urlparse(self.path).path
+            if path.startswith("/api/"):
+                user = self._user()
+                if path == "/api/me":
+                    return self._json(*api.me(user)) if user else self._json(401, {"error": "sign in first"})
+                if path == "/api/runs":
+                    return self._json(*api.list_runs(user)) if user else self._json(401, {"error": "sign in first"})
+                if path == "/api/models":
+                    return self._json(*api.models_state()) if user else self._json(401, {"error": "sign in first"})
+                if path.startswith("/api/runs/"):
+                    if not user:
+                        return self._json(401, {"error": "sign in first"})
+                    return self._json(*api.run_detail(user, path.rsplit("/", 1)[-1]))
+                return self._json(404, {"error": "no such endpoint"})
+            if self._static(path):
+                return
+            self._json(404, {"error": "not found"})
+
+        def do_POST(self):  # noqa: N802
+            path = urlparse(self.path).path
+            body = self._body()
+            if path == "/api/login":
+                status, payload = api.login(body, self.headers.get("user-agent", ""))
+                if status == 200:
+                    data = json.dumps(payload).encode()
+                    self.send_response(200)
+                    self.send_header("content-type", "application/json")
+                    self.send_header("set-cookie",
+                                     f"nawa_session={payload['token']}; HttpOnly; SameSite=Strict; Path=/")
+                    self.send_header("content-length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+                return self._json(status, payload)
+            user = self._user()
+            if path == "/api/logout":
+                header = self.headers.get("authorization", "")
+                if header.lower().startswith("bearer "):
+                    api.accounts.logout(header[7:].strip())
+                return self._json(200, {"ok": True})
+            if not user:
+                return self._json(401, {"error": "sign in first"})
+            if path == "/api/runs":
+                return self._json(*api.create_run(user, body))
+            if path == "/api/models/key":
+                return self._json(*api.save_key(user, body))
+            if path == "/api/models/refresh":
+                return self._json(*api.refresh_models(user, body))
+            if path == "/api/models/chain":
+                return self._json(*api.save_chains(user, body))
+            if path == "/api/chat":
+                self.send_response(200)
+                self.send_header("content-type", "text/event-stream; charset=utf-8")
+                self.send_header("cache-control", "no-store")
+                self.send_header("transfer-encoding", "chunked")
+                self.end_headers()
+                def write_chunk(payload: bytes) -> None:
+                    self.wfile.write(f"{len(payload):x}\r\n".encode() + payload + b"\r\n")
+                    self.wfile.flush()
+                try:
+                    for chunk in api.chat_events(user, body):
+                        write_chunk(chunk)
+                    self.wfile.write(b"0\r\n\r\n")
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    return       # the person pressed stop, or closed the tab
+                return
+            self._json(404, {"error": "no such endpoint"})
+
+        def log_message(self, *args):
+            return
+
+    return Handler
+
+
+def serve(db: Database, router=None, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+    api = Api(db, router=router)
+    return ThreadingHTTPServer((host, port), make_handler(api))
+
+
+def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run the Nawa API and dashboard.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--db", default=None)
+    parser.add_argument("--config", default=None, help="path to config/models.json")
+    parser.add_argument("--create-owner", nargs=2, metavar=("EMAIL", "PASSWORD"),
+                        help="create the first owner account and exit")
+    args = parser.parse_args()
+    db = open_database(args.db)
+    accounts = Accounts(db)
+    if args.create_owner:
+        email, password = args.create_owner
+        existing = accounts.by_email(email)
+        if existing:
+            print("account already exists:", existing.id, existing.role)
+            return 1
+        user = accounts.create_user(email, password, "owner")
+        print("created owner:", user.email, user.id)
+        return 0
+    router = None
+    try:
+        from ..gateway.factory import build_failover_router
+        router = build_failover_router(args.config)
+    except Exception as exc:  # noqa: BLE001
+        print("no model router:", exc)
+    server = serve(db, router=router, host=args.host, port=args.port)
+    print(f"listening on http://{args.host}:{server.server_address[1]}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

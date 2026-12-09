@@ -1,0 +1,20 @@
+{
+ "name": "smart-contract-vulnerabilities",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/smart-contract-vulnerabilities/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "58641f7bcd78263edc7892b2bc21c0199a9b4473953eee370c989c1b136568b0",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/smart-contract-vulnerabilities-hack-skills/SKILL.md"
+}

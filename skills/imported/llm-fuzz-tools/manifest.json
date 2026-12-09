@@ -1,0 +1,20 @@
+{
+ "name": "llm-fuzz-tools",
+ "repo": "https://github.com/forefy/.context",
+ "path": "forefy/skills/llms/llm-fuzz-tools/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "d8735ad4bf7c2634ff3266b3c844c26612d91f9fbc2ba66b17519a0d82d91fa1",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/llm-fuzz-tools/SKILL.md"
+}

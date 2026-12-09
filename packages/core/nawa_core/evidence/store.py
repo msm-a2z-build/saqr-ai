@@ -1,0 +1,188 @@
+"""Evidence: exchanges, facts, bindings, findings. Append-only, hash-chained.
+
+The rule the renderer enforces: a finding needs a fact, a fact needs an exchange,
+and every quote is at least 12 runes and stored with its hash.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
+
+from ..errors import ReportRefused
+
+FactKind = Literal["fact", "inference"]
+ProofLevel = Literal["observed", "derived", "inferred"]
+EvidenceRole = Literal["baseline", "proof", "verification", "supporting"]
+MIN_QUOTE_RUNES = 12
+
+
+@dataclass
+class Exchange:
+    id: str
+    run_id: str
+    method: str
+    url: str
+    status: int
+    headers: dict
+    body_sha256: str
+    body_ref: str
+    ts: str
+    refused_reason: str | None = None
+
+
+@dataclass
+class Fact:
+    id: str
+    run_id: str
+    statement: str
+    kind: FactKind
+    confidence: str
+    proof_level: ProofLevel
+    source_exchange_id: str | None
+    created_at: str
+
+
+@dataclass
+class Binding:
+    fact_id: str
+    exchange_id: str
+    role: EvidenceRole
+    quote: str
+    quote_hash: str
+
+
+@dataclass
+class Finding:
+    id: str
+    run_id: str
+    title: str
+    severity: str
+    reason: str
+    fact_ids: list[str] = field(default_factory=list)
+
+
+class EvidenceStore:
+    def __init__(self, root: Path) -> None:
+        self.root = Path(root)
+        (self.root / "bodies").mkdir(parents=True, exist_ok=True)
+        self.exchanges: dict[str, Exchange] = {}
+        self.facts: dict[str, Fact] = {}
+        self.bindings: list[Binding] = []
+        self.findings: dict[str, Finding] = {}
+        self._chain: list[dict] = []
+        self._counter = 0
+
+    # ---- chain ---------------------------------------------------------
+    @staticmethod
+    def _digest(prev: str, payload: dict) -> str:
+        blob = json.dumps({"prev": prev, "payload": payload}, sort_keys=True, separators=(",", ":"), default=str)
+        return "sha256:" + hashlib.sha256(blob.encode()).hexdigest()
+
+    def _seal(self, payload: dict) -> str:
+        prev = self._chain[-1]["hash"] if self._chain else "genesis"
+        digest = self._digest(prev, payload)
+        self._chain.append({"prev": prev, "payload": payload, "hash": digest})
+        return digest
+
+    def verify_chain(self) -> tuple[bool, int | None]:
+        """Recompute every link. A tampered payload or a broken link fails at its index."""
+        prev = "genesis"
+        for index, block in enumerate(self._chain):
+            if block.get("prev") != prev or block.get("hash") != self._digest(prev, block.get("payload") or {}):
+                return False, index
+            prev = block["hash"]
+        return True, None
+
+    # ---- writes --------------------------------------------------------
+    def _next(self, prefix: str) -> str:
+        self._counter += 1
+        return prefix + "-" + str(self._counter).zfill(4)
+
+    def record_exchange(self, run_id: str, method: str, url: str, status: int, headers: dict,
+                        body: str, refused_reason: str | None = None) -> str:
+        exchange_id = self._next("ex")
+        body_bytes = (body or "").encode()
+        digest = "sha256:" + hashlib.sha256(body_bytes).hexdigest()
+        body_ref = ""
+        if body_bytes:
+            path = self.root / "bodies" / digest.split(":", 1)[1][:32]
+            path.write_bytes(body_bytes)
+            body_ref = str(path)
+        self.exchanges[exchange_id] = Exchange(
+            id=exchange_id, run_id=run_id, method=method, url=url, status=status,
+            headers=dict(headers or {}), body_sha256=digest, body_ref=body_ref,
+            ts=time.strftime("%Y-%m-%dT%H:%M:%S%z"), refused_reason=refused_reason,
+        )
+        self._seal({"type": "exchange", "id": exchange_id, "sha": digest})
+        return exchange_id
+
+    def add_fact(self, run_id: str, statement: str, kind: FactKind = "fact", confidence: str = "high",
+                 proof_level: ProofLevel = "observed", source_exchange_id: str | None = None) -> str:
+        if kind == "fact" and source_exchange_id is None:
+            raise ReportRefused("a fact must name the exchange it came from")
+        if source_exchange_id is not None and source_exchange_id not in self.exchanges:
+            raise ReportRefused("unknown exchange: " + str(source_exchange_id))
+        fact_id = self._next("f")
+        self.facts[fact_id] = Fact(
+            id=fact_id, run_id=run_id, statement=statement.strip(), kind=kind, confidence=confidence,
+            proof_level=proof_level, source_exchange_id=source_exchange_id,
+            created_at=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        )
+        self._seal({"type": "fact", "id": fact_id})
+        return fact_id
+
+    def bind_evidence(self, fact_id: str, exchange_id: str, role: EvidenceRole, quote: str) -> None:
+        if fact_id not in self.facts:
+            raise ReportRefused("unknown fact: " + str(fact_id))
+        if exchange_id not in self.exchanges:
+            raise ReportRefused("unknown exchange: " + str(exchange_id))
+        quote = (quote or "").strip()
+        if len(quote) < MIN_QUOTE_RUNES:
+            raise ReportRefused("quote shorter than " + str(MIN_QUOTE_RUNES) + " runes")
+        self.bindings.append(Binding(fact_id=fact_id, exchange_id=exchange_id, role=role, quote=quote,
+                                     quote_hash="sha256:" + hashlib.sha256(quote.encode()).hexdigest()))
+        self._seal({"type": "evidence", "fact": fact_id, "exchange": exchange_id, "role": role})
+
+    def add_finding(self, run_id: str, title: str, severity: str, reason: str, fact_ids: list[str]) -> str:
+        if not fact_ids:
+            raise ReportRefused("a finding must cite at least one fact")
+        for fact_id in fact_ids:
+            if fact_id not in self.facts:
+                raise ReportRefused("finding cites an unknown fact: " + str(fact_id))
+        finding_id = self._next("fi")
+        self.findings[finding_id] = Finding(id=finding_id, run_id=run_id, title=title, severity=severity,
+                                            reason=reason, fact_ids=list(fact_ids))
+        self._seal({"type": "finding", "id": finding_id})
+        return finding_id
+
+    # ---- checks used by the renderer ----------------------------------
+    def evidence_for(self, fact_id: str) -> list[Binding]:
+        return [b for b in self.bindings if b.fact_id == fact_id]
+
+    def check_renderable(self) -> None:
+        ok, broken_at = self.verify_chain()
+        if not ok:
+            raise ReportRefused("evidence chain broken at entry " + str(broken_at))
+        for finding in self.findings.values():
+            if not finding.fact_ids:
+                raise ReportRefused("finding " + finding.id + " has no fact")
+            for fact_id in finding.fact_ids:
+                fact = self.facts[fact_id]
+                if fact.kind == "fact" and not self.evidence_for(fact_id):
+                    raise ReportRefused("fact " + fact_id + " has no bound evidence")
+                if fact.kind == "inference" and not fact.statement:
+                    raise ReportRefused("inference " + fact_id + " has no statement")
+
+    def to_dict(self) -> dict:
+        return {
+            "exchanges": [vars(e) for e in self.exchanges.values()],
+            "facts": [vars(f) for f in self.facts.values()],
+            "bindings": [vars(b) for b in self.bindings],
+            "findings": [vars(f) for f in self.findings.values()],
+            "chain_length": len(self._chain),
+            "chain_head": self._chain[-1]["hash"] if self._chain else "genesis",
+        }

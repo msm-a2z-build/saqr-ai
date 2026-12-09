@@ -1,0 +1,20 @@
+{
+ "name": "web-app-penetration-testing",
+ "repo": "https://github.com/usestrix/strix",
+ "path": "strix/skills/web-app-penetration-testing/SKILL.md",
+ "licence": "Apache-2.0",
+ "project_licence": "Apache-2.0",
+ "attribution": "Apache-2.0. Reuse with attribution and NOTICE retention.",
+ "sha256": "2e8df0b9233971c496d0c0c7660808fc717c08d4165455a0423229045389608a",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/web-app-penetration-testing/SKILL.md"
+}

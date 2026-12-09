@@ -1,0 +1,20 @@
+{
+ "name": "xslt-injection",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/xslt-injection/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "97b26d8032a27c357e1cad6275d7bfa317b2f12e84cd7b5a18fb48245d52cda1",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/xslt-injection-hack-skills/SKILL.md"
+}

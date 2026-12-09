@@ -1,0 +1,20 @@
+{
+ "name": "container-escape-techniques",
+ "repo": "https://github.com/yaklang/hack-skills",
+ "path": "hack-skills/skills/container-escape-techniques/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "7ab2698347f00a9abdfb3e50bc758c71965fb4346fd5059c6a568d62de665cd2",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/container-escape-techniques-hack-skills/SKILL.md"
+}

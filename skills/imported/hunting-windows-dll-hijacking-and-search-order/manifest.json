@@ -1,0 +1,20 @@
+{
+ "name": "hunting-windows-dll-hijacking-and-search-order",
+ "repo": "https://github.com/UnboundCompute/security-agent-skills",
+ "path": "security-agent-skills/skills/hunting-windows-dll-hijacking-and-search-order/SKILL.md",
+ "licence": "MIT",
+ "project_licence": "MIT",
+ "attribution": "Permissive. Reuse with copyright notice and licence text.",
+ "sha256": "b6ee10213d9431881869c0d1691359dcbbf5f7b4dd4b8bf91eb59119737bbe04",
+ "catalog_reuse": "reuse:attribution",
+ "enabled": true,
+ "disabled_reason": "",
+ "declared_tools": [],
+ "tool_status": "undeclared",
+ "eval_status": "pending",
+ "runnable": false,
+ "gate": "not runnable: needs declared tools, a passing eval, a signature, and a licence the policy allows",
+ "status": "imported",
+ "verified": true,
+ "file": "/home/sandbox/nawa/skills/imported/hunting-windows-dll-hijacking-and-search-order/SKILL.md"
+}
