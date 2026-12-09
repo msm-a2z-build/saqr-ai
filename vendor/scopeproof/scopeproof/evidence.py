@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS finding_versions (
   fact TEXT, inference TEXT, source TEXT, skill TEXT, proof_level TEXT,
   quote TEXT, no_traffic_reason TEXT, title TEXT, severity TEXT,
   remediation TEXT, url TEXT, affected TEXT, created_at TEXT, plan_id TEXT,
+  impact TEXT, conditions TEXT, producer TEXT,
   UNIQUE(finding_id, version)
 );
 CREATE TABLE IF NOT EXISTS finding_evidence (
@@ -76,6 +77,32 @@ CREATE TABLE IF NOT EXISTS plans (
   decision TEXT, decided_at TEXT, decided_by TEXT, decision_ref TEXT,
   decision_reason TEXT,
   run_at TEXT, run_summary TEXT, findings_count INTEGER, evidence_id INTEGER
+);
+CREATE TABLE IF NOT EXISTS verifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  engagement_id TEXT NOT NULL,
+  finding_id TEXT NOT NULL,
+  finding_version INTEGER,
+  verdict TEXT NOT NULL,
+  confidence TEXT,
+  reportable INTEGER,
+  checks TEXT, reasons TEXT, requires_manual TEXT, repro TEXT,
+  verifier TEXT, producer TEXT, created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS tool_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  engagement_id TEXT NOT NULL,
+  ts TEXT NOT NULL,
+  tool TEXT NOT NULL,
+  ok INTEGER,
+  exit_code INTEGER,
+  elapsed_ms INTEGER,
+  command TEXT,
+  output_sha256 TEXT,
+  record_count INTEGER,
+  truncated INTEGER,
+  reason TEXT,
+  stderr_tail TEXT
 );
 CREATE TABLE IF NOT EXISTS inventory (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,6 +142,11 @@ class Store:
                        self._conn.execute(f"PRAGMA table_info({table})").fetchall()}
             if "plan_id" not in columns:
                 self._conn.execute(f"ALTER TABLE {table} ADD COLUMN plan_id TEXT")
+        version_columns = {row["name"] for row in
+                          self._conn.execute("PRAGMA table_info(finding_versions)").fetchall()}
+        for column in ("impact", "conditions", "producer"):
+            if column not in version_columns:
+                self._conn.execute(f"ALTER TABLE finding_versions ADD COLUMN {column} TEXT")
         plan_columns = {row["name"] for row in
                         self._conn.execute("PRAGMA table_info(plans)").fetchall()}
         if "decision_reason" not in plan_columns:
@@ -232,15 +264,18 @@ class Store:
             self._conn.execute(
                 """INSERT INTO finding_versions (finding_id, engagement_id, version, fact,
                    inference, source, skill, proof_level, quote, no_traffic_reason, title,
-                   severity, remediation, url, affected, created_at, plan_id)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   severity, remediation, url, affected, created_at, plan_id,
+                   impact, conditions, producer)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     finding_id, engagement_id, 1, finding.get("fact"),
                     finding.get("inference") or finding.get("description"),
                     finding.get("source"), finding.get("skill"), proof_level, quote, reason,
                     finding.get("title"), finding.get("severity"), finding.get("remediation"),
                     finding.get("url"), json.dumps(finding.get("affected") or []), now,
-                    finding.get("plan_id"),
+                    finding.get("plan_id"), finding.get("impact"),
+                    json.dumps(finding.get("conditions") or []),
+                    finding.get("producer") or "",
                 ),
             )
             for evidence_id, role in links:
@@ -271,15 +306,17 @@ class Store:
             self._conn.execute(
                 """INSERT INTO finding_versions (finding_id, engagement_id, version, fact,
                    inference, source, skill, proof_level, quote, no_traffic_reason, title,
-                   severity, remediation, url, affected, created_at, plan_id)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   severity, remediation, url, affected, created_at, plan_id,
+                   impact, conditions, producer)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     finding_id, previous["engagement_id"], next_version, merged.get("fact"),
                     merged.get("inference"), merged.get("source"), merged.get("skill"),
                     merged.get("proof_level"), merged.get("quote"),
                     merged.get("no_traffic_reason"), merged.get("title"), merged.get("severity"),
                     merged.get("remediation"), merged.get("url"), merged.get("affected"),
-                    utcnow(), merged.get("plan_id"),
+                    utcnow(), merged.get("plan_id"), merged.get("impact"),
+                    merged.get("conditions"), merged.get("producer"),
                 ),
             )
             self._conn.execute(
@@ -477,6 +514,82 @@ class Store:
                 "UPDATE plans SET status='run', run_at=?, run_summary=?, findings_count=? "
                 "WHERE id=?", (utcnow(), summary, int(findings_count), plan_id))
             self._conn.commit()
+
+    # ---- independent verification ------------------------------------
+    def add_verification(self, engagement_id: str, record: dict) -> int:
+        """Record a verifier's verdict. Append-only: a re-check adds a row."""
+        with self._lock:
+            cur = self._conn.execute(
+                """INSERT INTO verifications (engagement_id, finding_id, finding_version,
+                   verdict, confidence, reportable, checks, reasons, requires_manual, repro,
+                   verifier, producer, created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    engagement_id, record.get("finding_id"), record.get("finding_version"),
+                    record.get("verdict"), record.get("confidence"),
+                    1 if record.get("reportable") else 0,
+                    json.dumps(record.get("checks") or []),
+                    json.dumps(record.get("reasons") or []),
+                    json.dumps(record.get("requires_manual") or []),
+                    json.dumps(record.get("repro") or {}),
+                    record.get("verifier"), record.get("producer"),
+                    record.get("created_at") or utcnow(),
+                ),
+            )
+            self._conn.commit()
+            return int(cur.lastrowid)
+
+    def verifications(self, engagement_id: str, finding_id=None) -> list:
+        if finding_id:
+            rows = self._conn.execute(
+                "SELECT * FROM verifications WHERE engagement_id=? AND finding_id=? "
+                "ORDER BY id", (engagement_id, finding_id)).fetchall()
+        else:
+            rows = self._conn.execute(
+                "SELECT * FROM verifications WHERE engagement_id=? ORDER BY id",
+                (engagement_id,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def latest_verdicts(self, engagement_id: str) -> dict:
+        """The newest verdict per finding: what the console and the report read."""
+        rows = self._conn.execute(
+            "SELECT * FROM verifications WHERE engagement_id=? ORDER BY id", (engagement_id,)
+        ).fetchall()
+        latest = {}
+        for row in rows:
+            latest[row["finding_id"]] = dict(row)
+        return latest
+
+    # ---- tool execution history ---------------------------------------
+    def add_tool_run(self, engagement_id: str, row: dict) -> int:
+        """Every run of a tool, allowed or refused, leaves a row here."""
+        with self._lock:
+            cur = self._conn.execute(
+                """INSERT INTO tool_runs (engagement_id, ts, tool, ok, exit_code, elapsed_ms,
+                   command, output_sha256, record_count, truncated, reason, stderr_tail)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    engagement_id or row.get("engagement_id") or "",
+                    utcnow(), row.get("tool"), 1 if row.get("ok") else 0,
+                    row.get("exit_code"), row.get("elapsed_ms"),
+                    json.dumps(row.get("command") or []), row.get("output_sha256"),
+                    row.get("record_count"), 1 if row.get("truncated") else 0,
+                    row.get("reason"), row.get("stderr_tail"),
+                ),
+            )
+            self._conn.commit()
+            return int(cur.lastrowid)
+
+    def tool_runs(self, engagement_id: str, tool=None, limit: int = 200) -> list:
+        if tool:
+            rows = self._conn.execute(
+                "SELECT * FROM tool_runs WHERE engagement_id=? AND tool=? ORDER BY id DESC "
+                "LIMIT ?", (engagement_id, tool, limit)).fetchall()
+        else:
+            rows = self._conn.execute(
+                "SELECT * FROM tool_runs WHERE engagement_id=? ORDER BY id DESC LIMIT ?",
+                (engagement_id, limit)).fetchall()
+        return [dict(r) for r in rows]
 
     # ---- inventory ---------------------------------------------------
     def add_inventory(self, engagement_id: str, items: list) -> int:

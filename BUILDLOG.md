@@ -496,3 +496,24 @@ scope gate, and the findings land in the evidence database the console reads.
 Three tests hold that: a scan that is approved runs and its findings are read back through the bridge, a
 scan whose approval is refused never touches the evidence database, and a scan that the module's own gate
 refuses is recorded as an error rather than run.
+
+## Mode security, and the module re-vendored at d224ccd
+
+`POST /api/runs/<id>/execute` takes a third mode. `security` builds a ScopeProof engagement from the run's
+signed scope (only host targets, with the target's own ports and schemes, so the engagement can never be
+wider than the scope), asks the module to propose tests for the starting URLs, asks a person to approve
+each proposal through the platform's approval store, and only then calls the module's own
+`run_approved`. Each step is an item on the run row: `security.engagement`, `security.plan`,
+`security.outcome`, `security.summary`.
+
+It is built against the module's public functions (`plans.build`, `Store.decide_plan`,
+`plans.run_approved`, `GatedClient`), not against a copy of its logic, so a re-vendor does not require
+rewriting it. That was tested immediately: the tree was replaced with `d224ccd` and the whole suite still
+passed without a change to the runner.
+
+The re-vendored tree reports 166 tests of its own (was 114), all passing, and they run inside this
+repository's suite. Two things in the new tree are worth flagging rather than smoothing over: its
+`PUSH_NOTES.md` still says 114 tests and still names `580b887` as the remote head, so the notes are stale
+even though the tree and the tests are newer; and its external tool parsers (nmap, nuclei, httpx,
+subfinder, semgrep, trivy) are tested against recorded output only, because none of those binaries is
+installed on this machine.

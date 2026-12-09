@@ -21,7 +21,7 @@ from .app import celery_app
 
 @celery_app.task(name="saqr.answer_run", bind=True, max_retries=0)
 def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer",
-               scope: dict | None = None) -> dict:
+               scope: dict | None = None, urls: list | None = None) -> dict:
     """Run the goal: a plain model answer, or the tool-using engine inside a signed scope."""
     from ..db.accounts import Accounts
     from ..db.runs import NotFound, RunStore
@@ -49,6 +49,8 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
 
         if mode == "engine":
             return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id)
+        if mode == "security":
+            return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
         label = _label(router)
         runs.add_item(user, run_id, "chat.question", {"text": run["goal"], "model": label})
@@ -130,5 +132,41 @@ def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str
     result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout)
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": result.get("status"), "mode": "engine",
+              "scope": live_scope.id}, user_id=user.id)
+    return result
+
+
+def _security_mode(db, user, run_id: str, scope: dict | None, urls: list | None,
+                   task_id: str | None = None) -> dict:
+    """The module's engine behind the platform's approval gate. The scope is checked here too."""
+    import os
+
+    from ..db.runs import RunStore
+    from ..scope import Scope
+    from ..security.runner import run_security
+
+    runs = RunStore(db)
+    if not isinstance(scope, dict):
+        runs.add_item(user, run_id, "security.error", {"error": "security mode needs a signed scope"})
+        runs.set_status(user, run_id, "failed")
+        return {"run_id": run_id, "status": "failed", "error": "security mode needs a signed scope"}
+    try:
+        live_scope = Scope.from_dict(scope)
+        live_scope.require_active()
+    except Exception as exc:  # noqa: BLE001 - a refused scope is a failed run with the reason
+        error = "scope rejected: " + str(exc)[:200]
+        runs.add_item(user, run_id, "security.error", {"error": error})
+        runs.set_status(user, run_id, "failed")
+        db.audit("run.worker", run_id, {"task_id": task_id, "state": "failed", "error": error},
+                 user_id=user.id)
+        return {"run_id": run_id, "status": "failed", "error": error}
+
+    timeout = float(os.environ.get("NAWA_APPROVAL_TIMEOUT", "300"))
+    db.audit("run.worker", run_id,
+             {"task_id": task_id, "state": "security", "scope": live_scope.id}, user_id=user.id)
+    runs.set_status(user, run_id, "running")
+    result = run_security(db, user, run_id, live_scope, urls=urls, approval_timeout=timeout)
+    db.audit("run.worker", run_id,
+             {"task_id": task_id, "state": result.get("status"), "mode": "security",
               "scope": live_scope.id}, user_id=user.id)
     return result

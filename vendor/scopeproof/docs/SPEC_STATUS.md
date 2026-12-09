@@ -39,6 +39,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Recon engine with a real tool registry | partial | recon runs live: 25 pages, 25 endpoints, 9 JS, 4 refused by scope (1acad4b) | no tool registry, no per-tool permissions, no normalized tool output schema |
 | Evidence database with provenance and tamper-evident audit | partial | exchanges, findings and a hash-chained audit log; quotes verified against stored bytes (b321fdd) | no independent tamper check beyond the chain head, no knowledge graph |
 | Independent verification engine with five verdict classes | not started |  | nothing built; the current check only proves a quote exists |
+| Independent verification with five verdict classes | partial | `scopeproof verify` re-reads the evidence, re-checks the scope and the quote, optionally re-sends the request and compares it, names an alternative explanation, and refuses to let one agent approve its own finding; live on the fixture it confirmed the server-version finding and flagged the cross-account read as needing the recorded session (2080f22) | not wired into `export` yet, and only GET is replayed |
+| Tool registry with permissions and normalized output | partial | one entry per tool with discovery, a real version probe, allow/ask/deny with deny by default, argument validation, a scope gate in front of anything that sends traffic, parsers for six tool output formats tested on recorded output, byte and record caps, a timeout that kills the process group, and a tool_runs history; on this machine 4 present, 19 absent, and the registry names the python httpx as a different program rather than counting it (tests/test_tools.py, 32 tests) | no parser for Burp, ZAP, Amass, the mobile tools or the binary tools; no memory or CPU cap on a child process |
 | Bug bounty report writer with dedup and a quality gate | partial | en/ar report with dedup, quotes and PDF (b321fdd) | no HackerOne/Bugcrowd field shape, no severity/impact quality gate |
 | Dashboard whose numbers come from the database | partial | `scopeproof stats` reads exchanges, findings by severity, plans by status and the audit head straight from the evidence database (live: 6 exchanges, 4 findings, 1 plan, audit head 124e0358…) | numbers are on the command line, not yet in the console UI |
 
@@ -505,21 +507,21 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 
 | # | Requirement | Status | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | إعادة تقييم كل نتيجة بواسطة وكيل مستقل. | not started |  |  |
-| 2 | التحقق من صحة النطاق. | not started |  |  |
-| 3 | التحقق من قابلية إعادة الإنتاج. | not started |  |  |
-| 4 | مراجعة الأدلة. | not started |  |  |
-| 5 | مراجعة شروط الاستغلال. | not started |  |  |
-| 6 | التمييز بين False Positive وTrue Positive. | not started |  |  |
-| 7 | تحديد النتائج غير المؤكدة. | not started |  |  |
-| 8 | التحقق من عدم وجود تفسير بديل للسلوك. | not started |  |  |
-| 9 | تقييم التأثير الفعلي. | not started |  |  |
-| 10 | منع إصدار تقرير نهائي عند نقص الأدلة الأساسية. | not started |  |  |
-| 11 | Confirmed. | not started |  |  |
-| 12 | Strong Evidence. | not started |  |  |
-| 13 | Needs Manual Verification. | not started |  |  |
-| 14 | Informational. | not started |  |  |
-| 15 | False Positive. | not started |  |  |
+| 1 | إعادة تقييم كل نتيجة بواسطة وكيل مستقل. | partial | `scopeproof verify` re-reads the store and re-checks each finding; a verifier whose identity matches the producer is refused (tests/test_verify.py, 2080f22) | the verifier is a separate identity in code, not yet a separately scheduled agent process |
+| 2 | التحقق من صحة النطاق. | partial | every claim's asset goes back through the scope gate; an out-of-scope asset is not reportable (tests/test_verify.py, 2080f22) |  |
+| 3 | التحقق من قابلية إعادة الإنتاج. | partial | `verify --live` re-sends the request through the gate and compares status and body hash; `--repro-header-env` replays with the recorded session; live on the fixture: Confirmed twice (2080f22) | only GET replays; a finding that needs a POST body is not replayed yet |
+| 4 | مراجعة الأدلة. | partial | every linked evidence id must still resolve and the quote must be found in the stored bytes again (tests/test_verify.py, 2080f22) |  |
+| 5 | مراجعة شروط الاستغلال. | partial | a claim lists its preconditions and an unverified one blocks confirmation (tests/test_verify.py, 2080f22) | preconditions are declared, not discovered |
+| 6 | التمييز بين False Positive وTrue Positive. | partial | five classes, and a quote that is not in the record is a False Positive (tests/test_verify.py, 2080f22) |  |
+| 7 | تحديد النتائج غير المؤكدة. | partial | Needs Manual Verification carries the reason and the check that failed; stored per finding (2080f22) |  |
+| 8 | التحقق من عدم وجود تفسير بديل للسلوك. | partial | shell-page body match, 401/403 and a redirect to sign-in are each checked and named (tests/test_verify.py, 2080f22) | the list of alternatives is short |
+| 9 | تقييم التأثير الفعلي. | partial | a high or critical severity with no stated impact cannot be confirmed (tests/test_verify.py, 2080f22) | impact is read from the claim, not measured |
+| 10 | منع إصدار تقرير نهائي عند نقص الأدلة الأساسية. | partial | `assert_reportable` refuses a set that holds a non-reportable verdict (tests/test_verify.py, 2080f22) | not yet wired into `scopeproof export` |
+| 11 | Confirmed. | partial | verdict produced when the live response matches the record and every check passes (tests/test_verify.py, 2080f22) |  |
+| 12 | Strong Evidence. | partial | verdict produced when the record supports the claim and it was not re-run (tests/test_verify.py, 2080f22) |  |
+| 13 | Needs Manual Verification. | partial | verdict produced for missing evidence, an out-of-scope asset, a changed response, an unverified precondition or a high severity with no impact (tests/test_verify.py, 2080f22) |  |
+| 14 | Informational. | partial | verdict produced for a recorded fact with no stated security consequence (tests/test_verify.py, 2080f22) |  |
+| 15 | False Positive. | partial | verdict produced when the quote is not in the record or the body is the app shell (tests/test_verify.py, 2080f22) |  |
 
 ### 21. Professional Bug Bounty Reporting Engine
 
@@ -570,13 +572,13 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | # | Requirement | Status | Proof | What is missing |
 | --- | --- | --- | --- | --- |
 | 1 | Amass. | not started |  |  |
-| 2 | Subfinder. | not started |  |  |
-| 3 | httpx. | not started |  |  |
-| 4 | Burp Suite. | not started |  |  |
+| 2 | Subfinder. | not started |  | registry entry and a tested parser for its line output; the binary is not installed here, so it has never been run |
+| 3 | httpx. | not started |  | registry entry and a tested parser for its jsonl output; the binary named httpx on this machine is the python http client, not projectdiscovery, and the registry says so |
+| 4 | Burp Suite. | not started |  | an MCP provider that gates every send through the scope and the stop switch; never driven against a real Burp installation |
 | 5 | OWASP ZAP. | not started |  |  |
-| 6 | Nmap. | not started |  |  |
+| 6 | Nmap. | not started |  | registry entry and a tested parser for nmap XML; nmap is not installed here, so it has never been run |
 | 7 | Wireshark. | not started |  |  |
-| 8 | Semgrep. | not started |  |  |
+| 8 | Semgrep. | not started |  | registry entry and a tested parser for its json output; not installed here |
 | 9 | CodeQL. | not started |  |  |
 | 10 | AFL++. | not started |  |  |
 | 11 | libFuzzer. | not started |  |  |
@@ -588,20 +590,20 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 17 | Radare2. | not started |  |  |
 | 18 | Prowler. | not started |  |  |
 | 19 | ScoutSuite. | not started |  |  |
-| 20 | Trivy. | not started |  |  |
-| 21 | Tool Registry. | not started |  |  |
-| 22 | Tool Discovery. | not started |  |  |
-| 23 | Version Detection. | not started |  |  |
-| 24 | Health Checks. | not started |  |  |
-| 25 | Input Validation. | not started |  |  |
-| 26 | Output Parsing. | not started |  |  |
-| 27 | Normalized Results. | not started |  |  |
-| 28 | Execution Logs. | not started |  |  |
-| 29 | Timeout Management. | not started |  |  |
-| 30 | Error Handling. | not started |  |  |
-| 31 | Resource Limits. | not started |  |  |
-| 32 | Tool Permissions. | not started |  |  |
-| 33 | Tool Execution History. | not started |  |  |
+| 20 | Trivy. | not started |  | registry entry and a tested parser for its json output; not installed here |
+| 21 | Tool Registry. | partial | `scopeproof/tools.py` holds one entry per tool with category, whether it sends traffic, permission, parser, arguments, install hint and timeout; `scopeproof tools list` prints it (tests/test_tools.py, 2080f22) |  |
+| 22 | Tool Discovery. | partial | `scopeproof tools discover` reports 4 present and 19 absent on this machine by checking PATH, and a binary that is a different program with the same name is not counted (the python httpx case) (tests/test_tools.py) |  |
+| 23 | Version Detection. | partial | `scopeproof tools health` runs each binary's own version command and records the first line (tests/test_tools.py) |  |
+| 24 | Health Checks. | partial | the same probe reports healthy or the reason it is not usable, with the install hint (tests/test_tools.py) |  |
+| 25 | Input Validation. | partial | required and unknown arguments are refused before anything runs (tests/test_tools.py) |  |
+| 26 | Output Parsing. | partial | parsers for nmap XML, nuclei jsonl, httpx jsonl, subfinder lines, semgrep json and trivy json, each tested on recorded sample output (tests/test_tools.py) | no parser for Burp, ZAP, Amass or the mobile and binary tools |
+| 27 | Normalized Results. | partial | every parser returns records of a closed kind set (host, port, endpoint, parameter, technology, secret, vulnerability, finding, file, text) and a record with any other kind is refused (tests/test_tools.py) |  |
+| 28 | Execution Logs. | partial | every run, including a refused one, appends a row to the audit log and to the tool_runs table with the command, exit code, elapsed time and output digest (tests/test_tools.py) |  |
+| 29 | Timeout Management. | partial | a run past its timeout is killed with its whole process group and recorded as a timeout (tests/test_tools.py) |  |
+| 30 | Error Handling. | partial | a non-zero exit raises with the stderr tail and records the failure; unreadable output raises instead of crashing the run (tests/test_tools.py) |  |
+| 31 | Resource Limits. | partial | output is capped in bytes and records are capped in count, and a timed-out tool leaves no orphan process (tests/test_tools.py) | no memory or CPU cap on the child yet |
+| 32 | Tool Permissions. | partial | allow, ask and deny per tool with deny as the default for anything unlisted; ask needs a named approval and a refusal stops the run before anything executes (tests/test_tools.py) |  |
+| 33 | Tool Execution History. | partial | `scopeproof tools history --engagement ...` reads the tool_runs table (tests/test_tools.py) |  |
 
 ### 24. Research Workspace & Advanced Dashboard
 
@@ -717,8 +719,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 8 |
-| not started | 515 |
+| partial | 36 |
+| not started | 487 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

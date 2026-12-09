@@ -1,0 +1,172 @@
+"""A security run: the module's own engine, behind the platform's approvals.
+
+Mode `security` on the execute endpoint lands here. It builds a ScopeProof engagement from the run's
+signed scope, asks the module to propose tests for the scope's pages, asks a person to approve each
+proposal through the platform's own approval store, and only then lets the module run the approved
+ones. Every request still passes the module's scope gate, so a proposal that names a host outside the
+engagement is refused there too.
+
+Nothing here re-implements the module. It calls `scopeproof.plans.build`, `Store.decide_plan` and
+`scopeproof.plans.run_approved`, which is why a re-vendor that changes the module's internals does not
+need this file rewritten.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..db.accounts import User
+from ..db.runs import RunStore
+from ..db.store import Database
+from .bridge import evidence_path
+
+
+def _module():
+    """The vendored module, imported lazily so the platform runs without it."""
+    import sys
+
+    root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    import scopeproof
+
+    return scopeproof
+
+
+def engagement_from_scope(scope, run_id: str):
+    """A ScopeProof engagement that can never be wider than the signed scope.
+
+    Only `host` targets become scope entries, and their ports and schemes come from the target, so a
+    scope that names one host on 443 cannot produce an engagement that reaches anything else.
+    """
+    _module()
+    from scopeproof.config import Engagement, ScopeEntry
+
+    entries = []
+    for target in scope.targets:
+        if getattr(target, "kind", "") != "host":
+            continue
+        ports = tuple(target.ports or (443, 80))
+        schemes = tuple(sorted({"https" if port == 443 else "http" for port in ports} | {"https"}))
+        entries.append(ScopeEntry(host=target.pattern, schemes=schemes, ports=ports))
+    if not entries:
+        raise ValueError("the scope names no host, so there is no engagement to build")
+
+    return Engagement.new(
+        client="platform run",
+        name="run " + run_id,
+        authorized_by=str(getattr(scope, "signed_by", "") or "platform"),
+        authorization_ref="scope " + str(getattr(scope, "id", "")),
+        scope=entries,
+    )
+
+
+def urls_from_scope(scope) -> list[str]:
+    """Where a security run starts when the caller names no URL: the scope's own roots."""
+    urls = []
+    for target in scope.targets:
+        if getattr(target, "kind", "") != "host":
+            continue
+        for port in (target.ports or (443,)):
+            scheme = "https" if port == 443 else "http"
+            root = f"{scheme}://{target.pattern}/"
+            if port not in (443, 80):
+                root = f"{scheme}://{target.pattern}:{port}/"
+            if root not in urls:
+                urls.append(root)
+    return urls
+
+
+def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] | None = None,
+                 approval_timeout: float = 300.0, workdir: Path | None = None) -> dict:
+    """Propose, approve, then run. The run row records each step."""
+    _module()
+    from scopeproof import plans
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+    from scopeproof.httpclient import Blocked, GatedClient
+    from scopeproof.scope import ScopeGate
+
+    from ..engine.executor import approval_callback
+    from ..tools.base import ToolCall
+
+    runs = RunStore(db)
+    workdir = Path(workdir or (Path.home() / ".nawa" / "runs" / run_id))
+    workdir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        engagement = engagement_from_scope(scope, run_id)
+    except ValueError as exc:
+        runs.add_item(user, run_id, "security.error", {"error": str(exc)})
+        runs.set_status(user, run_id, "failed")
+        return {"run_id": run_id, "status": "failed", "error": str(exc)}
+
+    path = Path(evidence_path())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    store = Store(str(path))
+    audit = AuditLog(str(path.parent / "audit.jsonl"))
+    client = GatedClient(engagement, ScopeGate(engagement), store, audit)
+    runs.add_item(user, run_id, "security.engagement",
+                  {"engagement": engagement.id, "authorization_ref": engagement.authorization_ref,
+                   "scope": [entry.host for entry in engagement.scope],
+                   "evidence_db": str(path)})
+
+    starts = [url for url in (urls or urls_from_scope(scope)) if url]
+    try:
+        built = plans.build(engagement, store, audit, client, urls=starts)
+    except Blocked as exc:
+        runs.add_item(user, run_id, "security.error",
+                      {"error": "the module's scope gate refused a starting URL: " + str(exc)[:200]})
+        runs.set_status(user, run_id, "failed")
+        return {"run_id": run_id, "status": "failed", "error": str(exc)[:200]}
+
+    runs.add_item(user, run_id, "security.plan", {
+        "pages": [page.get("url") for page in built.get("pages", [])],
+        "proposed": len(built.get("proposals", [])),
+        "added": built.get("added", []),
+        "manual_notes": len(built.get("manual_notes", [])),
+        "blocked": built.get("blocked", []),
+    })
+
+    ask = approval_callback(db, user, run_id, timeout=approval_timeout)
+    proposed = store.plans(engagement.id, status="proposed")
+    approved, declined = [], []
+    for plan in proposed:
+        allowed = ask(
+            ToolCall(tool="security_plan",
+                     args={"plan": plan["id"], "test": plan["test_id"], "target": plan["target"],
+                           "requests": len(plan["requests"])},
+                     id=plan["id"]),
+            plan.get("why") or plan.get("title") or "run this test",
+            plan.get("requests_sha256") or plan["id"],
+        )
+        if allowed:
+            store.decide_plan(plan["id"], "approved", by=user.email, ref="run:" + run_id)
+            approved.append(plan["id"])
+        else:
+            store.decide_plan(plan["id"], "rejected", by=user.email, ref="run:" + run_id,
+                              reason="not approved in the run's approval gate")
+            declined.append(plan["id"])
+
+    outcome = {"results": [], "approved": approved, "declined": declined}
+    if approved:
+        outcome = plans.run_approved(engagement, store, audit, client, plan_ids=approved)
+        outcome["declined"] = declined
+
+    findings = [row for result in outcome.get("results", []) for row in result.get("findings", [])]
+    runs.add_item(user, run_id, "security.outcome", {
+        "engagement": engagement.id,
+        "approved": len(approved),
+        "declined": len(declined),
+        "results": [{key: result.get(key) for key in
+                     ("plan_id", "test_id", "target", "status", "requests_sent", "requests_refused")}
+                    for result in outcome.get("results", [])],
+        "findings": len(findings),
+    })
+    summary = {"ok": True, "engagement": engagement.id, "proposed": len(proposed),
+               "approved": len(approved), "declined": len(declined), "findings": len(findings)}
+    runs.add_item(user, run_id, "security.summary", summary)
+    runs.set_status(user, run_id, "done")
+    db.audit("run.security", run_id,
+             {"engagement": engagement.id, "approved": len(approved), "findings": len(findings)},
+             user_id=user.id)
+    return {"run_id": run_id, "status": "done", "summary": summary}

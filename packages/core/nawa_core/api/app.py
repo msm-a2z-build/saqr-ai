@@ -62,8 +62,9 @@ class ExecuteBody(BaseModel):
     `answer` is the plain model reply. `engine` runs the real engine and therefore needs a signed,
     unexpired scope in the same request; the API refuses engine mode without one.
     """
-    mode: Literal["answer", "engine"] = "answer"
+    mode: Literal["answer", "engine", "security"] = "answer"
     scope: dict | None = None
+    urls: list[str] | None = None
 
 
 class RunOut(BaseModel):

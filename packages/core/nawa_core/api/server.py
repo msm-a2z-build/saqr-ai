@@ -76,16 +76,22 @@ class Api:
             return status, payload
         body = body or {}
         mode = str(body.get("mode") or "answer")
-        if mode not in ("answer", "engine"):
-            return 400, {"error": f"unknown mode: {mode}", "modes": ["answer", "engine"]}
+        if mode not in ("answer", "engine", "security"):
+            return 400, {"error": f"unknown mode: {mode}",
+                         "modes": ["answer", "engine", "security"]}
 
         scope_payload = None
         scope_id = None
-        if mode == "engine":
+        urls = None
+        if mode == "security":
+            urls = body.get("urls")
+            if urls is not None and not isinstance(urls, list):
+                return 400, {"error": "urls must be a list of URLs"}
+        if mode in ("engine", "security"):
             raw = body.get("scope")
             if not isinstance(raw, dict):
-                return 400, {"error": "engine mode needs a signed scope",
-                             "hint": "POST {mode: 'engine', scope: {...signed scope json...}}"}
+                return 400, {"error": f"{mode} mode needs a signed scope",
+                             "hint": f"POST {{mode: '{mode}', scope: {{...signed scope json...}}}}"}
             from ..scope import Scope
 
             try:
@@ -99,7 +105,7 @@ class Api:
         try:
             from ..jobs.tasks import answer_run
 
-            task = answer_run.delay(self.db.dsn, run_id, user.id, mode, scope_payload)
+            task = answer_run.delay(self.db.dsn, run_id, user.id, mode, scope_payload, urls)
         except Exception as exc:  # noqa: BLE001 - a broker that is down is a 503, not a 500
             return 503, {"error": "the job queue is not reachable: " + str(exc)[:160]}
         self.db.audit("run.enqueue", run_id,

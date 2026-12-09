@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 from . import i18n, plans as plans_mod, report, skills as skills_mod
 from .agent import ModelClient, narrative
@@ -106,6 +107,163 @@ def cmd_stats(args):
     from . import killswitch as ks
     print("stop switch " + ("ENGAGED: " + ks.reason(ks.data_dir_for_store(store))
                             if ks.engaged(ks.data_dir_for_store(store)) else "clear"))
+    return 0
+
+
+def cmd_tools(args):
+    """The tool registry: what exists here, what it may do, and the history of runs."""
+    from . import tools as tools_mod
+
+    if getattr(args, "action_name", ""):
+        args.action = args.action_name
+    registry = tools_mod.Registry()
+    if args.action == "list":
+        payload = registry.describe()
+        for row in payload["tools"]:
+            print("{name:<12} {category:<8} {perm:<5} {state:<9} {parser}".format(
+                name=row["name"], category=row["category"], perm=row["permission"],
+                state="present" if row["present"] else "absent", parser=row["parser"]))
+        print("default for anything unlisted: " + payload["default"])
+        return 0
+    if args.action == "discover":
+        found = registry.discover()
+        print("present " + str(found["present_count"]) + ": " +
+              (", ".join(sorted(found["present"])) or "none"))
+        print("absent " + str(found["absent_count"]) + ": " +
+              (", ".join(sorted(found["absent"])) or "none"))
+        return 0
+    if args.action == "health":
+        names = [args.tool] if args.tool else registry.names()
+        for name in names:
+            probe = registry.probe(name)
+            detail = (probe.get("reason") or probe.get("version")
+                      or probe.get("install_hint", ""))
+            print("{name:<12} {state:<9} {version}".format(
+                name=name, state="healthy" if probe.get("healthy") else "not usable",
+                version=detail))
+        return 0
+    if args.action == "show":
+        if not args.tool:
+            print("name a tool to show")
+            return 2
+        print(json.dumps(registry.get(args.tool).to_dict(), indent=2, ensure_ascii=False))
+        print("permission: " + registry.permission(args.tool))
+        print("present: " + str(registry.present(args.tool)))
+        return 0
+    if args.action == "parse":
+        if not (args.tool and args.file):
+            print("parse needs --tool and --file")
+            return 2
+        with open(args.file, "r", encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        result = tools_mod.Runner(registry).normalize(args.tool, text)
+        print(result["tool"] + " via " + result["parser"] + ": " +
+              str(result["record_count"]) + " records " + str(result["by_kind"]))
+        for record in result["records"][:args.limit]:
+            print("  " + record["kind"] + "  " + json.dumps(record["data"],
+                                                            ensure_ascii=False)[:160])
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as fh:
+                json.dump(result, fh, ensure_ascii=False, indent=2)
+            print("written to " + args.out)
+        return 0
+    if args.action == "history":
+        if not args.engagement:
+            print("history needs --engagement")
+            return 2
+        engagement, store, _audit, _scanner, _model = _session(args)
+        rows = store.tool_runs(engagement.id, tool=args.tool or None)
+        if not rows:
+            print("no tool runs recorded for " + engagement.id)
+            return 0
+        for row in rows:
+            print("{ts}  {tool:<12} {state:<6} {count} records  {reason}".format(
+                ts=row["ts"], tool=row["tool"], state="ok" if row["ok"] else "failed",
+                count=row["record_count"] or 0, reason=row["reason"] or ""))
+        return 0
+    print("unknown action " + args.action)
+    return 2
+
+
+def cmd_verify(args):
+    """Re-check each finding independently and record a verdict per finding."""
+    from . import verify as verify_mod
+    from .httpclient import GatedClient
+    from .scope import ScopeGate
+
+    engagement, store, audit, _scanner, _model = _session(args)
+    gate = ScopeGate(engagement)
+    seed_pages = {}
+    for exchange in store.exchanges(engagement.id, limit=200):
+        if exchange.get("status") == 200:
+            path = urllib.parse.urlsplit(exchange.get("url") or "").path or "/"
+            seed_pages.setdefault(path, exchange.get("body_sha256")
+                                  or verify_mod.body_hash(exchange.get("resp_body") or ""))
+    verifier = verify_mod.Verifier(engagement, gate, store, agent_id=args.verifier,
+                                   seed_pages=seed_pages)
+    findings = store.findings(engagement.id)
+    if args.finding:
+        wanted = set(args.finding)
+        findings = [f for f in findings if f["id"] in wanted]
+    if not findings:
+        print("no findings in engagement " + engagement.id + " to verify")
+        return 0
+    client = GatedClient(engagement, gate, store, audit) if args.live else None
+    replay_headers = []
+    for name in args.repro_header_env or []:
+        raw = os.environ.get(name) or ""
+        header, _, value = raw.partition(":")
+        if not header.strip() or not value.strip():
+            print("no replay header in " + name + ", so the re-run stays anonymous")
+            continue
+        replay_headers.append((header.strip(), value.strip()))
+        print("replaying with the session header from " + name)
+    verdicts = []
+    for finding in findings:
+        claim = verify_mod.claim_from_store(store, finding["id"])
+        repro = None
+        note = ""
+        if client is not None:
+            try:
+                rec = client.fetch(claim["url"], "GET",
+                                   extra_headers=replay_headers or None)
+                repro = {
+                    "url": claim["url"],
+                    "status": rec.get("status"),
+                    "body_sha256": verify_mod.body_hash(rec.get("resp_body") or ""),
+                    "final_url": rec.get("final_url"),
+                    "exchange_id": rec.get("evidence_id"),
+                    "session_headers": [h for h, _ in replay_headers],
+                }
+            except Exception as exc:  # noqa: BLE001
+                note = type(exc).__name__ + ": " + str(exc)[:160]
+        try:
+            verdict = verifier.verify(claim, repro=repro)
+        except verify_mod.VerificationRefused as exc:
+            print(claim["id"] + "  REFUSED  " + str(exc))
+            continue
+        if note:
+            verdict["requires_manual"].append("re-run failed: " + note)
+        store.add_verification(engagement.id, {**verdict, "finding_version": claim["version"]})
+        audit.append({"event": "verify", "finding": claim["id"], "verdict": verdict["verdict"],
+                      "confidence": verdict["confidence"], "verifier": args.verifier,
+                      "live": bool(client)})
+        verdicts.append(verdict)
+        print(claim["id"] + "  " + verdict["verdict"] + "  " + verdict["confidence"]
+              + "  " + (claim.get("url") or ""))
+        for reason in verdict["reasons"]:
+            print("    why: " + reason)
+        for item in verdict["requires_manual"]:
+            print("    manual: " + item)
+    counts = verify_mod.summarize(verdicts)
+    print("verdicts " + str(counts["total"]) + "  " + str(counts["by_verdict"]))
+    print("reportable " + str(counts["reportable"]) + "  needs manual " + str(counts["needs_manual"]))
+    if args.out:
+        payload = {"engagement": engagement.id, "live": bool(client),
+                   "summary": counts, "verdicts": verdicts}
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+        print("written to " + args.out)
     return 0
 
 
@@ -628,6 +786,8 @@ def main(argv=None):
         ("stop", cmd_stop, "engage the stop switch for a run directory"),
         ("resume", cmd_resume, "release the stop switch"),
         ("stats", cmd_stats, "numbers read from the evidence database"),
+        ("verify", cmd_verify, "re-check each finding independently and record a verdict"),
+        ("tools", cmd_tools, "tool registry: what exists here, its permissions, its history"),
         ("report", cmd_report, "write the client report for an engagement"),
         ("audit", cmd_audit, "verify the audit chain of an engagement"),
         ("agent", cmd_agent, "run the agent loop against the authorized scope"),
@@ -643,7 +803,7 @@ def main(argv=None):
         p.set_defaults(func=func)
         if name in ("stop", "resume"):
             p.add_argument("--reason", default="")
-        elif name != "serve":
+        elif name not in ("serve", "tools"):
             p.add_argument("--engagement", required=True)
         else:
             p.add_argument("--engagement", default="")
@@ -695,6 +855,26 @@ def main(argv=None):
         if name == "plan":
             p.add_argument("--url", action="append", default=[],
                            help="also fetch and plan these urls (still inside the scope gate)")
+        if name == "tools":
+            p.add_argument("--action", default="list",
+                           choices=["list", "show", "discover", "health", "parse", "history"])
+            p.add_argument("--tool", default="")
+            p.add_argument("--file", default="")
+            p.add_argument("--limit", type=int, default=20)
+            p.add_argument("--out", default="")
+            p.add_argument("action_name", nargs="?", default="",
+                           help="list, show, discover, health, parse or history")
+        if name == "verify":
+            p.add_argument("--finding", action="append", default=[],
+                           help="verify only these finding ids")
+            p.add_argument("--live", action="store_true",
+                           help="re-send each finding's request through the scope gate and compare")
+            p.add_argument("--verifier", default="verifier",
+                           help="identity of the verifying agent; must differ from the producer")
+            p.add_argument("--repro-header-env", action="append", default=[],
+                           help="name of an env var holding 'Header: value' to replay with, "
+                                "for a finding that needs the session that recorded it")
+            p.add_argument("--out", default="", help="write the verdicts as json here")
         if name in ("approve", "reject"):
             p.add_argument("--plan", required=True)
             p.add_argument("--by", required=True, help="the person approving")

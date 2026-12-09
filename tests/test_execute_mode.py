@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages" / "core"))
+sys.path.insert(0, str(ROOT / "vendor" / "scopeproof"))
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
@@ -112,7 +113,8 @@ def test_a_signed_scope_is_queued_and_the_scope_id_is_audited(seeded):
     status, payload = Api(db).execute_run(owner, run_id, {"mode": "engine", "scope": scope_dict()})
     assert status == 202, payload
     assert payload["mode"] == "engine"
-    dsn, queued_run, user_id, mode, scope = fake.calls[0]
+    dsn, queued_run, user_id, mode, scope, urls = fake.calls[0]
+    assert urls is None
     assert queued_run == run_id and mode == "engine" and scope["id"] == "scope-local"
     rows = [row for row in db.conn.execute("SELECT detail FROM audit_log WHERE action='run.enqueue'")]
     assert rows and "scope-local" in rows[-1][0]
@@ -122,7 +124,7 @@ def test_answer_mode_is_still_the_default(seeded):
     db, owner, run_id, fake = seeded
     status, payload = Api(db).execute_run(owner, run_id, {})
     assert status == 202 and payload["mode"] == "answer"
-    assert fake.calls[0][3] == "answer" and fake.calls[0][4] is None
+    assert fake.calls[0][3] == "answer" and fake.calls[0][4] is None and fake.calls[0][5] is None
 
 
 def test_an_unknown_mode_is_refused(seeded):
@@ -239,3 +241,120 @@ def test_the_worker_refuses_an_unsigned_scope_even_if_the_api_would_have(queued)
         args=[dsn, run_id, user_id, "engine", scope_dict(sign=False)]).get()
     assert result["status"] == "failed"
     assert "scope rejected" in result["error"]
+
+
+# ---- mode security: the module's engine behind the platform's approvals ----------------------
+
+def test_security_mode_without_a_scope_is_refused(seeded):
+    db, owner, run_id, fake = seeded
+    status, payload = Api(db).execute_run(owner, run_id, {"mode": "security"})
+    assert status == 400
+    assert "needs a signed scope" in payload["error"]
+    assert fake.calls == []
+
+
+def test_security_mode_queues_the_scope_and_the_urls(seeded):
+    db, owner, run_id, fake = seeded
+    status, payload = Api(db).execute_run(owner, run_id, {
+        "mode": "security", "scope": scope_dict("sec"),
+        "urls": ["https://example.test/"]})
+    assert status == 202, payload
+    assert payload["mode"] == "security"
+    args = fake.calls[0]
+    assert args[3] == "security" and args[4]["id"] == "scope-sec"
+    assert args[5] == ["https://example.test/"]
+
+
+def test_security_mode_with_a_bad_urls_field_is_refused(seeded):
+    db, owner, run_id, fake = seeded
+    status, payload = Api(db).execute_run(owner, run_id, {
+        "mode": "security", "scope": scope_dict("sec"), "urls": "https://example.test/"})
+    assert status == 400 and "urls must be a list" in payload["error"]
+    assert fake.calls == []
+
+
+def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch):
+    """The module proposes, the platform's approval callback decides, the module runs what was approved."""
+    from nawa_core.engine import executor as executor_mod
+    from nawa_core.security import bridge
+    import scopeproof.httpclient as sp_client
+
+    dsn, run_id, user_id = queued
+    evidence_db = Path(dsn).parent / "security-evidence.sqlite"
+    monkeypatch.setenv("NAWA_SECURITY_DB", str(evidence_db))
+
+    def fake_fetch(self, url, method="GET", extra_headers=None):
+        record = {"method": method, "url": url, "status": 200,
+                  "resp_headers": [["Content-Type", "text/plain"], ["Server", "nginx/1.24.0"]],
+                  "resp_body": "[core]\n\trepositoryformatversion = 0\n", "final_url": url,
+                  "elapsed_ms": 2, "tls": {}}
+        record["evidence_id"] = self.store.add_exchange(self.engagement.id, record)
+        return record
+
+    monkeypatch.setattr(sp_client.GatedClient, "fetch", fake_fetch)
+    asked = []
+
+    def approve(db, user, run, timeout=300.0):
+        def ask(call, reason, action_hash):
+            asked.append((call.tool, call.args.get("test")))
+            return True
+        return ask
+
+    monkeypatch.setattr(executor_mod, "approval_callback", approve)
+
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    result = jobs_tasks.answer_run.apply(
+        args=[dsn, run_id, user_id, "security", scope_dict("sec"),
+              ["https://127.0.0.1:1/"]]).get()
+
+    assert result["status"] == "done", result
+    assert asked and asked[0][0] == "security_plan"
+
+    db = Database(dsn)
+    owner = Accounts(db).get(user_id)
+    kinds = [item["kind"] for item in RunStore(db).items(owner, run_id)]
+    assert "security.engagement" in kinds and "security.plan" in kinds
+    assert "security.outcome" in kinds and "security.summary" in kinds
+    summary = [item for item in RunStore(db).items(owner, run_id)
+               if item["kind"] == "security.summary"][0]["payload"]
+    assert summary["approved"] >= 1
+    assert summary["declined"] == 0
+    db.close()
+
+    # the module recorded the traffic it sent, and the bridge reads it back
+    read = bridge.summary(evidence_db)
+    assert read["available"] is True
+    assert read["counts"]["exchanges"] >= 1
+    assert read["integrity"]["ok"] is True
+
+
+def test_a_security_run_whose_approval_is_refused_runs_nothing(queued, monkeypatch):
+    from nawa_core.engine import executor as executor_mod
+    from nawa_core.security import bridge
+    import scopeproof.httpclient as sp_client
+
+    dsn, run_id, user_id = queued
+    evidence_db = Path(dsn).parent / "security-evidence-2.sqlite"
+    monkeypatch.setenv("NAWA_SECURITY_DB", str(evidence_db))
+
+    def fake_fetch(self, url, method="GET", extra_headers=None):
+        record = {"method": method, "url": url, "status": 200,
+                  "resp_headers": [["Server", "nginx/1.24.0"]], "resp_body": "hello",
+                  "final_url": url, "elapsed_ms": 1, "tls": {}}
+        record["evidence_id"] = self.store.add_exchange(self.engagement.id, record)
+        return record
+
+    monkeypatch.setattr(sp_client.GatedClient, "fetch", fake_fetch)
+    monkeypatch.setattr(executor_mod, "approval_callback",
+                        lambda db, user, run, timeout=300.0: (lambda call, reason, h: False))
+
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    result = jobs_tasks.answer_run.apply(
+        args=[dsn, run_id, user_id, "security", scope_dict("sec"), ["https://127.0.0.1:1/"]]).get()
+
+    assert result["status"] == "done"
+    assert result["summary"]["approved"] == 0
+    assert result["summary"]["declined"] >= 1
+    assert bridge.summary(evidence_db)["counts"]["findings"] == 0

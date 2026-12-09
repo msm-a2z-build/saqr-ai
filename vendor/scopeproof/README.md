@@ -46,6 +46,24 @@ Recorded run against a two-user fixture app: 3 requests checked, 1 finding (a re
 app's ownership-checked route was not flagged.
 Proof: `scopeproof/browser.py`, `tests/fixture_app.py`, `tests/test_browser.py`. Commit `54c987c`.
 
+### Independent verification of every finding
+`scopeproof verify` re-checks a finding without trusting the agent that produced it. It
+re-reads the evidence from the store, looks for the claim's quote in the record again, puts
+the asset back through the scope gate, optionally re-sends the request and compares the live
+response byte for byte, and asks whether something ordinary explains what was seen (the
+single-page-app shell answering an unknown path, an authentication gate, a redirect to
+sign-in). A finding is then one of five classes: Confirmed, Strong Evidence, Needs Manual
+Verification, Informational, False Positive.
+One agent may not approve its own discovery: the verifier refuses when the claim's producer
+and the verifier are the same identity. Agents agreeing with each other raises nothing;
+confidence comes from checks that were actually run. A finding whose own quote is not in the
+record is a False Positive, and a report is refused while any finding in it is not in a
+reportable class.
+Live on the local two-user fixture: the anonymous replay confirmed the server-version finding
+and refused to confirm the cross-account object read, naming the authentication gate as the
+reason; replaying with the recorded session header confirmed that one too.
+Proof: `scopeproof/verify.py`, `tests/test_verify.py` (19 tests). Commit `2080f22`.
+
 ### Evidence store with a tamper-evident audit chain
 Every request and response is stored with its bytes, and a finding cannot be saved without a
 literal quote that appears verbatim in a cited exchange. The audit log is an append-only hash
@@ -76,6 +94,24 @@ audit head straight from the evidence database, so a dashboard cannot drift from
 Live on the Tolvix run: 6 exchanges, 4 findings (3 medium, 1 low), 1 plan rejected, 26 audit
 rows, head `124e0358…`.
 Proof: `scopeproof/__main__.py` (`cmd_stats`). Commit `3c9ffa1`.
+
+### Tool registry: what exists here, what it may do, one result shape
+`scopeproof tools list` prints every tool the platform knows how to drive, with its category,
+whether it sends traffic, its permission and its parser. `discover` separates what is really
+on this machine from what is not, `health` runs each binary's own version command, and `parse`
+turns saved tool output into records. Permissions are allow, ask or deny per tool, and
+anything unlisted is denied. `ask` needs a named approval, and a refusal stops the run before
+anything executes. A tool that sends traffic is put through the scope gate first. Every run,
+including a refused one, lands in the `tool_runs` table and the audit log with the command,
+exit code, elapsed time and an output digest. Output is capped in bytes and records, and a
+timed-out tool is killed with its whole process group.
+The registry is honest about presence: on this machine it reports 4 present and 19 absent, and
+it does not count `/usr/local/bin/httpx` as projectdiscovery httpx, because that binary is the
+python http client with the same name. Parsers exist for nmap XML, nuclei jsonl, httpx jsonl,
+subfinder lines, semgrep json, trivy json, and the platform's own recon and browser maps, each
+tested on recorded output. A parser is not an integration: none of those external binaries is
+installed here, so none of them has ever been run by this platform.
+Proof: `scopeproof/tools.py`, `tests/test_tools.py` (32 tests). Commit `3eb34fd`.
 
 ### MCP client, and a Burp provider that is not yet proven
 `scopeproof/mcp.py` is a Model Context Protocol client speaking JSON-RPC 2.0 over Streamable
