@@ -62,8 +62,10 @@ BUILTIN: dict[str, ProviderSpec] = {
                            "OPENAI_API_KEY", 0.40, 1.60),
     "anthropic": ProviderSpec("anthropic", "anthropic", "https://api.anthropic.com", "claude-sonnet-4-5",
                               "ANTHROPIC_API_KEY", 3.00, 15.00),
+    # gemini-2.0-flash is retired for new keys (404 "no longer available"); the alias below was
+    # verified live on 2026-12-09 against a free-tier key
     "gemini": ProviderSpec("gemini", "gemini", "https://generativelanguage.googleapis.com/v1beta",
-                           "gemini-2.0-flash", "GEMINI_API_KEY", 0.10, 0.40),
+                           "gemini-3.5-flash-lite", "GEMINI_API_KEY", 0.10, 0.40),
     "deepseek": ProviderSpec("deepseek", "openai_compat", "https://api.deepseek.com/v1", "deepseek-chat",
                              "DEEPSEEK_API_KEY", 0.27, 1.10),
     "openrouter": ProviderSpec("openrouter", "openai_compat", "https://openrouter.ai/api/v1",

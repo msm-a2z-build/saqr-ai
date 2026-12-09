@@ -378,3 +378,34 @@ mode through `POST /api/runs/<id>/execute` is the next step, and it is the only 
 module and a run a person can start from the console.
 
 Test suite: 159 passed.
+
+## The first real model answer
+
+A run in the database produced a real answer from a real provider, through the product's own path:
+the Celery task opened the run, the router picked Gemini, the answer was written as a run item, the
+status moved to done and the audit chain recorded the worker's start and finish.
+
+Model `gemini-3.5-flash-lite` (verified by the operator against this key), streamed, answered in 0.6s:
+
+> A hash chain links each log entry to the cryptographic hash of the preceding one, creating a
+> tamper-evident record where altering any past entry invalidates all subsequent entries.
+
+Three wiring bugs had to be fixed before any provider could answer, and every one of them was
+invisible from the console:
+- `keystore.load_into_env()` existed and was never called, so a key saved through the models screen was
+  never visible to the provider layer. The screen said "key ...1vDw" while the gateway saw nothing.
+- `build_failover_router` only loaded `config/models.json` when a path was passed, so the role chains
+  were empty and every run fell through to the scripted "rules" brain while still being labelled with
+  the chain head.
+- the bundled Gemini default was `gemini-2.0-flash`, retired for new keys: HTTP 404, "no longer
+  available".
+
+The Gemini adapter also had a 90-second timeout and no stream method, so a stalled provider held a run
+for a minute and a half before falling through. It is 30 seconds now, it streams
+(`streamGenerateContent?alt=sse`), and a provider failure is recorded with its reason.
+
+`gateway/responses_adapter.py` is written for the XingChi relay: the Responses API, SSE only, the
+relay's `x-openai-actor-authorization` header and a coding-client User-Agent, with `complete()`
+collected from the stream because the relay does not answer a non-streaming request in time. It is not
+wired or tested against the relay yet: that needs the relay key, which waits on the operator's vault
+approval.

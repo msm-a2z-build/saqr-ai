@@ -76,6 +76,11 @@ def build_failover_router(config_path: str | None = None, budget_cents: float = 
     import json
     from pathlib import Path
 
+    # a key saved through the console lives in the keystore file; ProviderSpec.key() reads the
+    # environment, so the saved keys have to be loaded before any provider is judged usable
+    from .keystore import load_into_env
+
+    load_into_env()
     specs = load_config(config_path)
     model_overrides = model_overrides or {}
     brains: dict[str, Brain] = {}
@@ -86,8 +91,15 @@ def build_failover_router(config_path: str | None = None, budget_cents: float = 
     brains["rules"] = NoModelBrain()
 
     raw: dict = {}
-    if config_path and Path(config_path).exists():
-        raw = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    # the shipped config/models.json is the default; without this the role chains were empty and
+    # every run fell through to "rules" even with a working key
+    from .catalog import chain_path
+
+    shipped = Path(__file__).resolve().parents[4] / "config" / "models.json"
+    saved = chain_path()
+    source = Path(config_path) if config_path else (saved if saved.exists() else shipped)
+    if source.exists():
+        raw = json.loads(source.read_text(encoding="utf-8"))
     chains = chains_from_config(raw, brains)
     if not chains:
         chains = {"default": [("rules", brains["rules"])]}
