@@ -1,14 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:33 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:35 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-af7692b docs: regenerate push notes from this head
-6eebb44 intel: query the index at run time from the planner; every retrieved record travels as a lead and never as a finding
 f84b244 docs: cite the commit that wired the index into the planner
 a2f14f5 docs: regenerate push notes from this head
 7a0ff88 catalogue: load CWE and CAPEC into their own tables and label every finding with its weakness and the patterns that target it
@@ -22,6 +20,8 @@ f1ed419 docs: cite the commit behind the fingerprint rows
 3a16a04 docs: regenerate push notes from this head
 aa4daf6 tools: print a capability manifest a control plane can register, and pin a call to a declared worker with the refusal recorded
 693720a docs: cite the commit behind the capability and worker rows
+4c4d12c docs: regenerate push notes from this head
+cc09e3c docs: write the Burp note plainly, with the install steps, the cost and the artifacts that would prove it
 ```
 
 ## Tests

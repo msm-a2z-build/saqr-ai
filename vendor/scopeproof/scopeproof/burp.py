@@ -14,7 +14,8 @@ replacement for ours.
 Not verified here: this machine has no Burp installation, so the provider has
 never been driven against the real extension. The client it sits on has been
 driven against the reference MCP server over both stdio and Streamable HTTP. The
-provider is marked untested in docs/MCP_BURP.md and in docs/SPEC_STATUS.md.
+provider is marked untested in docs/BURP.md, which also says what a person would
+have to install and do to verify it, and in docs/SPEC_STATUS.md.
 """
 from __future__ import annotations
 

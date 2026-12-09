@@ -1,6 +1,6 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `4c4d12c` (the archive `scopeproof-4c4d12c.zip`),
+- Source: `msm-a2z-build/scopeproof`, tree at head `8451bd8` (the archive `scopeproof-8451bd8.zip`),
   251 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
@@ -72,6 +72,13 @@ only when the version command succeeded, so `/usr/local/bin/httpx` (the python c
 its own output quoted as the reason. The module states one gap itself: refusals are recorded per call and
 nothing aggregates them into a coverage record saying a test was skipped because no worker could run it.
 That aggregation belongs to the platform.
+
+The Burp provider's documentation path pointed at a file that never existed; it now points at `docs/BURP.md`.
+The provider has still never been driven against a real Burp, and the module states what would count as
+proof: `describe()` returning the extension's real serverInfo name and version, one send recorded as an
+exchange naming the tool and that version, and one refusal recorded with a scope reason and nothing sent.
+Wherever the product shows Burp, it reads `verified_against_real_burp` and shows unverified, never
+available.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

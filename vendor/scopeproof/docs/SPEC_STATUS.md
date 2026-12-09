@@ -732,7 +732,7 @@ Nothing in the 29 sections is done end to end. The partial rows are the pieces t
 | Item | State | Proof | What is missing |
 | --- | --- | --- | --- |
 | MCP client (Streamable HTTP, legacy SSE, stdio) with tool discovery, schema validation and per-tool permissions | partial | driven against the reference MCP server v1.0.0: 13 tools discovered, `echo` round trip over stdio and Streamable HTTP, protocol 2025-06-18 (tests/test_mcp.py) | no MCP server beyond the reference one has been driven |
-| Burp provider over MCP, with every send gated by scope and stop switch and recorded with tool and server version | partial | gating proven with a fake transport (tests/test_mcp.py) | **never driven against the real Burp extension**: no Burp on this machine, needs a GUI, a JRE this box does not ship, and a licence for the Pro-only tools |
+| Burp provider over MCP, with every send gated by scope and stop switch and recorded with tool and server version | partial | gating proven with a fake transport (tests/test_mcp.py); 27 tool names in the registry, 14 allowed reads, 8 ask, 2 gated sends, 3 Pro-only ask, everything else denied; `docs/BURP.md` records the install steps, the cost and the three artifacts that would prove it | **never driven against the real Burp extension**: no Burp on this machine, needs a GUI and a few GB of RAM, and a Professional subscription for the scanner and Collaborator tools |
 
 The totals above do not include these two rows.
 

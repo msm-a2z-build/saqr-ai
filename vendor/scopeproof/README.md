@@ -207,7 +207,11 @@ and routes every request Burp would send through the scope gate and the stop swi
 recording it as an exchange with the tool name and the server version.
 **Not verified: this machine has no Burp installation, so the Burp provider has never been
 driven against the real extension.** Its gating is tested with a fake transport
-(`tests/test_mcp.py`), nothing more.
+(`tests/test_mcp.py`), nothing more. `docs/BURP.md` says plainly what a person would have to
+install and do to verify it, what that costs (a Professional subscription, which the vendor's
+own quote page showed at $499 per user per year for one year when read on 2026-12-10, and a
+machine with a display and a few GB of RAM), and the three recorded artifacts that would turn
+the claim into a proven one.
 Proof: `scopeproof/mcp.py`, `scopeproof/burp.py`, `tests/test_mcp.py`. Commit `0c01699`.
 
 ### Bug bounty report gate for HackerOne and Bugcrowd
