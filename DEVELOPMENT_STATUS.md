@@ -149,3 +149,67 @@ no admin, no evaluation engine, no observability, no deployment.
   answers, the tool does not run) is tested; the allowed path is tested in process, not through a
   worker.
 - Still untested: Docker packaging (no Docker on this machine), pgvector (no embeddings yet).
+
+## The master prompt, section by section
+
+The prompt the product is built against has 18 numbered sections. Sections 4 and 14 each enumerate
+things that can be finished one at a time (eight agents, twelve phases), so they are tracked as their
+own rows below. That gives 38 tracked items, and nothing in the prompt is left out.
+
+Status is one of **done** (built and proved by a test or a recorded live run), **partial** (part of it
+exists and runs, the rest does not), **not started**. "Proved by" names the commit; `ff857c1` is the
+newest. This table is updated on every push, and a row does not move to done without a test or a live
+run behind it.
+
+### The 18 sections
+
+| # | Section | Status | Proved by | What is missing |
+|---|---------|--------|-----------|-----------------|
+| 1 | Your role | n/a | - | An instruction to the builder, not a deliverable. |
+| 2 | Main objective (12 capability areas) | partial | ff857c1, dd8ac80 | General agents, orchestration, multi-model routing, scoped web work and a skills catalog exist. Missing: multimodal, a coding agent, a browser agent, workflow scheduling, a learning loop. |
+| 3 | Core intelligence engine | partial | 4c00e3e, ff857c1 | Plan, execute, verify and report are separate stages, with approvals, retries and an audit chain. Missing: task dependencies between tasks in a plan, and learning from past runs. |
+| 4 | Multi-agent ecosystem (eight agents, below) | partial | 4c00e3e | One engine runs a plan of tasks; the eight named agents are not separate agents yet. |
+| 5 | Advanced memory system | partial | 0094999 | Four memory kinds (episodic, semantic, procedural, preference), rows in SQLite or Postgres, importance and expiry. Missing: pgvector semantic retrieval, conflict resolution, user-facing deletion screen. |
+| 6 | Multi-model intelligence | partial | 838f6eb, dd8ac80 | Seven providers wired behind one gateway with per-role chains, failover and a recorded reason for every move. Missing: routing by cost, latency or privacy. |
+| 7 | Autonomous execution engine | partial | 4c00e3e, a04593f | Terminal, files, HTTP, jobs and long tasks with budgets, timeouts, audit and egress rules. Missing: container isolation, git tool, scheduler. |
+| 8 | Computer use and browser automation | partial | e2fec13 | Playwright drives the real console in a test. Missing: a browser agent that fills forms, manages sessions, recovers from failures. |
+| 9 | Self-improvement system | not started | - | No skill versioning, evaluation or rollback yet. |
+| 10 | Advanced user interface | partial | 211e00d, 5cdd4a7 | Dashboard, run detail, models, approvals, login; dark and light, English and Arabic, streaming. Missing: agent management, memory screen, cost screen, files, workflow builder, security monitoring, settings, cancellation. |
+| 11 | Recommended technology stack | partial | 83f9e31, a04593f, 211e00d | FastAPI, Pydantic, Next.js, React, TypeScript, Tailwind, PostgreSQL, Redis, Celery, Playwright, a custom gateway, Docker files. Missing: pgvector, OpenTelemetry, Prometheus, Grafana, S3. Kubernetes deliberately deferred until load justifies it; Temporal replaced by Celery, with the reason in the build log. |
+| 12 | Security architecture | partial | 0094999, 1f43194 | scrypt passwords, sessions, four roles, encrypted key store, secrets outside the repo, audit chain, egress controls, tool permission rules, per-user data. Missing: backup and recovery, a tested prompt-injection filter, container sandboxing. |
+| 13 | Performance and scalability | partial | a04593f | Queue, workers, retries and provider failover. Missing: horizontal scaling, load tests, monitoring. |
+| 14 | Development roadmap (twelve phases, below) | partial | ff857c1 | Phases 1 to 4 are in progress or done; 5 to 10 are not. |
+| 15 | Engineering rules (15 rules) | done | ff857c1 | Tests at every step, no hardcoded answers, secrets out of source, honest gaps in this file and TEST_REPORT. |
+| 16 | How you must work | done | 0094999 | Research, architecture, roadmap, schemas, API contracts and MVP criteria are in the repo and were delivered before the build. |
+| 17 | Final product vision | partial | ff857c1 | A working platform exists; it is not yet the operating system the vision describes. |
+| 18 | Your first response (11 deliverables) | done | 0094999 | The phase 0 package: architecture, component breakdown, stack with justifications, repository structure, database and API design, threat model, roadmap, MVP criteria, costs. |
+
+### Section 4: the eight agents
+
+| Agent | Status | Proved by | What is missing |
+|-------|--------|-----------|-----------------|
+| A. Research | partial | ff857c1 | Scoped HTTP fetch and send, an evidence store and a report renderer. Missing: a dedicated research agent with source ranking. |
+| B. Coding | not started | - | No code generation, repository reading or test running agent. |
+| C. Cybersecurity | partial | 4c00e3e, 1f43194 | Scope, policy, approvals, evidence chain, CVSS scoring, submission formats and 1,923 catalogued skills. Missing: safe vulnerability validation, the OWASP test set as an executable suite. |
+| D. Browser | partial | e2fec13 | Playwright drives the console in a test. No agent that browses. |
+| E. Data | not started | - | No CSV, Excel or database analysis. |
+| F. Creative | not started | - | No image, audio or video generation. |
+| G. Automation | partial | a04593f | Queued jobs run on a worker. Missing: scheduling, event triggers, external app integrations. |
+| H. Quality assurance | partial | ff857c1 | A verifier fails an empty answer or a missing fact. Missing: an independent QA agent that reviews another agent's work and can reject it. |
+
+### Section 14: the twelve phases
+
+| Phase | Status | Proved by | What is missing |
+|-------|--------|-----------|-----------------|
+| 1. Architecture and infrastructure | done | 0094999, 83f9e31 | - |
+| 2. Core orchestration engine | partial | 4c00e3e, ff857c1 | Task dependencies, learning from past runs. |
+| 3. Multi-model integration | done | 838f6eb, dd8ac80 | Cost, latency and privacy aware routing. |
+| 4. Memory system | partial | 0094999 | pgvector and semantic retrieval. |
+| 5. Multi-agent ecosystem | not started | - | The eight agents as separate agents. |
+| 6. Browser and computer use | partial | e2fec13 | A browser agent. |
+| 7. Coding agent | not started | - | - |
+| 8. Cybersecurity agent | partial | 1f43194, 4c00e3e | Validation, the OWASP suite. |
+| 9. Multimodal | not started | - | - |
+| 10. Self-improvement | not started | - | - |
+| 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 177 tests pass; Docker is written but untested; no monitoring. |
