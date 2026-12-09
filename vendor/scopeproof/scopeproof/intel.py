@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import time
 import urllib.parse
@@ -186,6 +187,32 @@ def fetch_osv(packages: list) -> list:
 
 # ---------------------------------------------------------------- store
 
+# Fingerprint labels carry no product, and words like these appear in most advisories,
+# so they are dropped rather than searched.
+_TERM_STOP = {"server", "header", "headers", "cookie", "meta", "generator", "powered",
+              "x-powered-by", "version", "unknown", "http", "https", "html"}
+
+
+def _terms(hints) -> list:
+    """Product names to search for, from whatever the fingerprint produced."""
+    out = []
+    for hint in hints:
+        text = str(hint or "").strip().lower()
+        if not text:
+            continue
+        if ":" in text:
+            text = text.split(":", 1)[1]
+        for token in re.split(r"[^a-z0-9.]+", text):
+            token = token.strip("._-")
+            if len(token) < 2 or token in _TERM_STOP or token.isdigit():
+                continue
+            if token[0].isdigit():  # a version number, not a product
+                continue
+            if token not in out:
+                out.append(token)
+    return out[:8]
+
+
 class Index:
     def __init__(self, path: str):
         self.path = path
@@ -242,22 +269,45 @@ class Index:
         }
 
     def match(self, tech=(), packages=(), limit: int = 20) -> list:
-        """Advisories that mention this technology or package, exploited first."""
-        terms = [t.strip().lower() for t in list(tech) + list(packages) if t and t.strip()]
+        """Advisories that mention this technology or package, exploited first.
+
+        One unusable term must not silence the others: each term is queried on its own and
+        a term the index cannot parse falls back to a substring scan instead of failing the
+        whole lookup. A fingerprint reads like "server: cloudflare" or "x-powered-by: PHP/8.1",
+        so the product half is what gets searched and the label half is dropped.
+        """
+        terms = _terms(list(tech) + list(packages))
         if not terms:
             return []
-        clause = " OR ".join("advisories_fts MATCH ?" for _ in terms)
+        found, seen = [], set()
+        for term in terms:
+            for row in self._one(term, limit):
+                key = (row["adv_id"], row["source"])
+                if key in seen:  # the same record reached by two terms is listed once
+                    continue
+                seen.add(key)
+                found.append(row)
+        found.sort(key=lambda r: (bool(r["exploited"]), r["cvss"] or 0), reverse=True)
+        return found[:limit]
+
+    def _one(self, term: str, limit: int) -> list:
+        columns = ("adv_id", "source", "title", "severity", "cvss", "exploited", "url",
+                   "package")
         query = (
             "SELECT a.adv_id, a.source, a.title, a.severity, a.cvss, a.exploited, a.url, a.package "
             "FROM advisories_fts f JOIN advisories a ON a.rowid = f.rowid "
-            f"WHERE {clause} ORDER BY a.exploited DESC, a.cvss DESC LIMIT ?")
-        params = ['"' + t.replace('"', '') + '"' for t in terms] + [limit]
+            "WHERE advisories_fts MATCH ? ORDER BY a.exploited DESC, a.cvss DESC LIMIT ?")
         try:
-            return [dict(zip(("adv_id", "source", "title", "severity", "cvss", "exploited",
-                              "url", "package"), row))
-                    for row in self.db.execute(query, params).fetchall()]
+            rows = self.db.execute(query, ('"' + term.replace('"', '') + '"', limit)).fetchall()
         except sqlite3.OperationalError:
-            return []
+            rows = []
+        if not rows:
+            rows = self.db.execute(
+                "SELECT adv_id, source, title, severity, cvss, exploited, url, package "
+                "FROM advisories WHERE lower(coalesce(package,'') || ' ' || coalesce(title,'')) "
+                "LIKE ? ORDER BY exploited DESC, cvss DESC LIMIT ?",
+                ("%" + term + "%", limit)).fetchall()
+        return [dict(zip(columns, row)) for row in rows]
 
 
 def update(path: str, sources=("kev", "nvd", "ghsa"), nvd_days: int = 30,

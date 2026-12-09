@@ -76,18 +76,37 @@ Commit `b321fdd`.
 `scopeproof intel` pulls CISA KEV, the NVD 2.0 API and GitHub Advisories into one SQLite
 database with full-text search, records the fetch time, and answers "which advisories mention
 this technology or package", exploited-in-the-wild entries first.
-Measured on this machine: 5,921 rows, 9.3 MB, last update 2026-12-09T21:53:03Z, of which 1,821
-are KEV. Sources and their exact contribution: nvd 4,000, kev 1,821, ghsa 100.
-What that is not: coverage from 2000 to now. The NVD pull asks for records modified in the last
-30 days and stops at 4,000, so it holds the recently modified tail; only 21 rows are dated
-before 2017 and 4,258 are dated 2026. Against NVD's own count of 384,864 CVE records, that is
-about 1.5 percent. Exploit-DB, Metasploit modules and nuclei templates are not in the index at
-all; KEV is the only exploitation-grade source present.
+Measured on this machine at the time of this writing: 59917 rows, 48.4 MB, of which 1821 are
+KEV. Sources and their exact contribution: nvd 57996, kev 1821, ghsa 100. Published dates run
+from 1988-10-01 to 2026-12-09. The full NVD 2.0 archive pull is still running and this line is a snapshot, not
+the final count.
+What that is not: the whole archive yet. The pull walks NVD's 2.0 API at 2,000 records a page from
+one end, and it had not finished when this was written. Exploit-DB, Metasploit module metadata and
+nuclei templates come after it and are not in the index at all yet; KEV is the only
+exploitation-grade source present so far.
 The index is read in two places. `scopeproof intel query` asks it a question directly, and the
 planner asks it about the technology a recorded page advertises when it proposes tests: what it
 finds travels with the proposal as a lead, marked as a lead, and never becomes a finding. The
 scanner, the agent loop and the report writer do not consult it.
 Proof: `scopeproof/intel.py`, `tests/test_intel.py`. Commit `1acad4b`.
+
+### Weakness catalogue: CWE and CAPEC, kept apart from the CVEs
+`scopeproof intel catalogue --cwe <file> --capec <file>` loads MITRE's two catalogues into the
+same database, in their own tables with their own source key and fetch date, so a weakness is
+never read back as a vulnerability.
+Measured on this machine: 984 CWE weaknesses with 1474 parent/child relationships kept, 615 CAPEC
+patterns with 1212 links to the weaknesses they target and 308 links to ATT&CK techniques.
+Nothing is flattened to a name list: each weakness keeps its description, its consequences, its
+mitigations, its parents and children, and each pattern keeps the weaknesses it goes at.
+The mapping runs both ways. A finding is labelled with its weakness and the patterns worth trying
+against it (`scopeproof/report.py` puts CWE and CAPEC on the finding; the JSON report carries the
+same object), and a weakness answers which patterns target it: `scopeproof intel weakness --cwe-id
+89` prints CWE-89, its parent CWE-74, its consequence, its mitigations and CAPEC-7, 66, 108, 109,
+110 and 470.
+On the recorded engagement the report now labels four of its five findings, for example the
+clickjacking finding as CWE-1021 with CAPEC 103, 181 and 222, and the missing HSTS finding as
+CWE-319. A finding the catalogue cannot place gets no label rather than a guessed one.
+Proof: `scopeproof/catalogue.py`, `tests/test_catalogue.py`. Commit 7a0ff88.
 
 ### Report writer with Arabic and English PDF export
 `scopeproof export` writes HTML, JSON and PDF per language plus a manifest with the SHA-256 of

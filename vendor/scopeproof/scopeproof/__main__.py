@@ -49,6 +49,39 @@ def cmd_intel(args):
         print("entries {entries}  {mb} MB  last update {last_update}  "
               "exploited {exploited}".format(**stats))
         return 0
+    if args.action in ("catalogue", "weakness"):
+        from . import catalogue
+        if args.action == "catalogue":
+            if not args.cwe and not args.capec:
+                print("nothing to load: pass --cwe and/or --capec", file=sys.stderr)
+                return 2
+            if args.cwe:
+                row = catalogue.load_cwe(args.db, args.cwe)
+                print("cwe: {weaknesses} weaknesses, {edges} relationships, fetched "
+                      "{fetched_at}".format(**row))
+            if args.capec:
+                row = catalogue.load_capec(args.db, args.capec)
+                print("capec: {patterns} patterns, {targets} weakness links, "
+                      "{techniques} technique links, fetched {fetched_at}".format(**row))
+            print("stored: " + str(catalogue.stats(args.db)))
+            return 0
+        if not args.cwe_id:
+            print("pass --cwe-id", file=sys.stderr)
+            return 2
+        found = catalogue.weakness(args.db, args.cwe_id)
+        if not found:
+            print("CWE-" + str(args.cwe_id) + " is not in the catalogue", file=sys.stderr)
+            return 1
+        print("CWE-{cwe_id}  {name}  ({abstraction}, {status})".format(**found))
+        print("parents " + str(found["parents"]) + "  children " + str(found["children"]))
+        if found["consequence"]:
+            print("consequence " + found["consequence"][:300])
+        if found["mitigation"]:
+            print("mitigation " + found["mitigation"][:300])
+        for pattern in found["patterns"]:
+            print("  CAPEC-{capec_id}  {name}".format(**pattern))
+        return 0
+
     index = intel.Index(args.db)
     if args.action == "stats":
         stats = index.stats()
@@ -424,6 +457,15 @@ def cmd_hunt(args):
     return 0
 
 
+def _catalogue_db(engagement_path: str) -> str:
+    """The local index that carries the weakness catalogue, or "" when there is none."""
+    for candidate in ("intel/cve.db", os.path.join(os.path.dirname(os.path.abspath(
+            engagement_path)), "intel", "cve.db")):
+        if os.path.exists(candidate):
+            return candidate
+    return ""
+
+
 def cmd_recon(args):
     """Map the surface inside the authorized scope: hosts, tech, endpoints, js, secrets."""
     from . import recon
@@ -498,13 +540,15 @@ def cmd_report(args):
             transcript = []
     try:
         report.write(engagement, findings, exchanges, rows, text, out, note, args.lang,
-                     store.integrity(engagement.id), plans, transcript)
+                     store.integrity(engagement.id), plans, transcript,
+                     _catalogue_db(args.engagement))
     except report.ReportRefused as exc:
         print(f"report refused: {exc}", file=sys.stderr)
         return 2
     json_out = os.path.splitext(out)[0] + ".json"
     with open(json_out, "w", encoding="utf-8") as fh:
-        json.dump(report.to_json(engagement, findings, exchanges, rows, text, plans), fh,
+        json.dump(report.to_json(engagement, findings, exchanges, rows, text, plans,
+                                 _catalogue_db(args.engagement)), fh,
                   indent=2, ensure_ascii=False)
     print(f"report: {out}\njson:   {json_out}")
     return 0
@@ -583,13 +627,15 @@ def cmd_export(args):
         html_path = os.path.join(out_dir, f"report-{lang}.html")
         try:
             report.write(engagement, findings, exchanges, rows, text, html_path, note, lang,
-                         store.integrity(engagement.id), plans, transcript)
+                         store.integrity(engagement.id), plans, transcript,
+                         _catalogue_db(args.engagement))
         except report.ReportRefused as exc:
             print(f"report refused: {exc}", file=sys.stderr)
             return 2
         json_path = os.path.join(out_dir, f"report-{lang}.json")
         with open(json_path, "w", encoding="utf-8") as fh:
-            json.dump(report.to_json(engagement, findings, exchanges, rows, text, plans), fh,
+            json.dump(report.to_json(engagement, findings, exchanges, rows, text, plans,
+                                     _catalogue_db(args.engagement)), fh,
                       indent=2, ensure_ascii=False)
         written += [html_path, json_path]
         if browser:
@@ -840,7 +886,8 @@ def main(argv=None):
     demo.set_defaults(func=cmd_demo)
 
     it = sub.add_parser("intel", help="build and query the local CVE index")
-    it.add_argument("action", choices=["update", "stats", "match"])
+    it.add_argument("action", choices=["update", "stats", "match", "catalogue",
+                                       "weakness"])
     it.add_argument("--db", default="intel/cve.db")
     it.add_argument("--source", action="append",
                     choices=["kev", "nvd", "ghsa", "osv"],
@@ -852,6 +899,9 @@ def main(argv=None):
                     help="name:ecosystem, for osv lookups and matching")
     it.add_argument("--tech", action="append", default=[])
     it.add_argument("--limit", type=int, default=20)
+    it.add_argument("--cwe", help="path to the MITRE CWE catalogue (xml or the shipped zip)")
+    it.add_argument("--capec", help="path to the MITRE CAPEC catalogue xml")
+    it.add_argument("--cwe-id", type=int, help="weakness to look up")
     it.set_defaults(func=cmd_intel)
 
     sk = sub.add_parser("skills", help="inspect or verify the skill catalog")

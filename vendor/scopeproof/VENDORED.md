@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `a2f14f5` (the archive `scopeproof-a2f14f5.zip`),
-  204 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `3015455` (the archive `scopeproof-3015455.zip`),
+  217 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (204 tests).
+  `python3 -m unittest discover -s tests` (217 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -38,6 +38,10 @@ advertises, and what comes back travels with each proposal as a lead, marked as 
 the findings list. The index file itself is not vendored (`*.db` is ignored), so with no index on a machine
 the lead path returns nothing and a run behaves as before. A lead is not a finding and the two lists are
 never merged.
+
+CWE and CAPEC are in the local index and wired into findings: a finding carries its weakness id and the
+attack patterns worth trying against it, and a finding that cannot be labelled stays unlabelled rather
+than being guessed at.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

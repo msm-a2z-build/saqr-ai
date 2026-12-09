@@ -66,5 +66,32 @@ class LeadTests(unittest.TestCase):
         self.assertEqual(store.findings("eng-1"), [])
 
 
+    def test_a_fingerprint_label_is_dropped_and_the_product_is_searched(self):
+        # "server: nginx" is what the fingerprint writes; "server" is not a product.
+        intel.Index(self.db).upsert([
+            {"source": "nvd", "adv_id": "CVE-2021-23017", "title": "nginx resolver off by one",
+             "summary": "nginx resolver bug", "severity": "high", "cvss": 7.7,
+             "published": "2021-06-01", "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-23017"}])
+        rows = intel.leads(self.db, tech=("server: nginx",))
+        self.assertEqual([row["adv_id"] for row in rows], ["CVE-2021-23017"])
+        self.assertEqual(intel._terms(["x-powered-by: PHP/8.1.2"]), ["php"])
+        self.assertEqual(intel._terms(["server: nginx"]), ["nginx"])
+
+    def test_one_term_the_index_cannot_parse_does_not_silence_the_others(self):
+        # a colon or a bare operator inside a term used to make the whole query fail
+        rows = intel.leads(self.db, tech=("x-powered-by: PHP/8.1.2", "log4j"), limit=10)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["adv_id"] for row in rows}, {"CVE-2021-44228"})
+
+    def test_a_term_the_full_text_index_cannot_parse_falls_back_to_a_substring_scan(self):
+        intel.Index(self.db).upsert([
+            {"source": "nvd", "adv_id": "CVE-2021-0001", "title": "libxml c++ parser overflow",
+             "summary": "c++ parser overflow", "severity": "high", "cvss": 8.1,
+             "published": "2021-01-01", "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-0001"}])
+        # the full text index has no token for "c++", so the substring scan has to answer
+        rows = intel.Index(self.db)._one("c++", 5)
+        self.assertEqual([row["adv_id"] for row in rows], ["CVE-2021-0001"])
+
+
 if __name__ == "__main__":
     unittest.main()

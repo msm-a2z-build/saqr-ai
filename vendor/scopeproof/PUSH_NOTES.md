@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:26 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:29 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-52fe9dd docs: push notes for whoever vendors this tree
-2080f22 verify: independent verification engine with the five verdict classes; one agent may not approve its own finding
-c7c375e docs: record the verification engine in the README and in SPEC_STATUS section 20
 3eb34fd tools: tool registry with per-tool permissions, discovery, real version probes, scope gate, parsers for six output formats, limits and a run history
 d224ccd readme: cite the commit that added the tool registry
 29bf107 bounty: HackerOne and Bugcrowd report shape with a computed CVSS score, duplicate detection, a sensitive-data gate and redaction
@@ -22,12 +19,15 @@ a65cc0e console: numbers, verification verdicts and tool runs read from the evid
 af7692b docs: regenerate push notes from this head
 6eebb44 intel: query the index at run time from the planner; every retrieved record travels as a lead and never as a finding
 f84b244 docs: cite the commit that wired the index into the planner
+a2f14f5 docs: regenerate push notes from this head
+7a0ff88 catalogue: load CWE and CAPEC into their own tables and label every finding with its weakness and the patterns that target it
+a08be4d readme: cite the commit that loaded the weakness catalogue
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 204 tests
+python3 -m unittest discover -s tests      # 217 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

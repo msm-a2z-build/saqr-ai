@@ -207,7 +207,7 @@ def _step_outcome(step: dict) -> str:
 
 def build(engagement, findings, exchanges, audit_rows, summary_text: str,
           model_note: str = "", lang: str = "en", broken_links=None, plans=None,
-          transcript=None) -> str:
+          transcript=None, catalogue_db: str = "") -> str:
     lang = lang if lang in i18n.LANGS else "en"
     assert_reportable(findings, broken_links)
     by_id = {e["id"]: e for e in exchanges}
@@ -254,6 +254,17 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
             f'{L("skill")}: {f.get("skill") or "-"}',
             f'{L("evidence_version")}: v{f.get("version") or 1}',
         ]
+        weak = {}
+        if catalogue_db:
+            try:
+                from . import catalogue
+                weak = catalogue.for_finding(catalogue_db, f)
+            except Exception:  # noqa: BLE001 - a missing catalogue must not stop a report
+                weak = {}
+        if weak:
+            tag_list.append("CWE-" + str(weak["cwe"]["id"]) + " " + weak["cwe"]["name"])
+            if weak["capec"]:
+                tag_list.append("CAPEC " + ", ".join(str(p["id"]) for p in weak["capec"][:5]))
         plan_row = by_plan.get(f.get("plan_id") or "")
         if plan_row:
             tag_list.append(
@@ -389,17 +400,20 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
 
 def write(engagement, findings, exchanges, audit_rows, summary_text, out_path: str,
           model_note: str = "", lang: str = "en", broken_links=None, plans=None,
-          transcript=None) -> str:
+          transcript=None, catalogue_db: str = "") -> str:
     doc = build(engagement, findings, exchanges, audit_rows, summary_text, model_note,
-                lang, broken_links, plans, transcript)
+                lang, broken_links, plans, transcript, catalogue_db)
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(doc)
     return out_path
 
 
 def to_json(engagement, findings, exchanges, audit_rows, summary_text: str,
-            plans=None) -> dict:
+            plans=None, catalogue_db: str = "") -> dict:
     head = audit_rows[-1]["hash"] if audit_rows else "0" * 64
+    if catalogue_db:
+        from . import catalogue
+        findings = [dict(f, weakness=catalogue.for_finding(catalogue_db, f)) for f in findings]
     return {
         "engagement": engagement.to_dict(),
         "summary": summary_text,
