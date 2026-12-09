@@ -51,6 +51,8 @@ when the owner asks for it, because renaming the package touches every import.
 - Jobs run on Celery with Redis as the broker (`jobs/`). `POST /api/runs/<id>/execute` queues a run;
   the worker opens the same database from the DSN it is given, writes the question and the answer,
   moves the status and appends to the same audit chain. `NAWA_REDIS_URL` selects the broker.
+- The console has a real browser test (`tests/test_ui.py`) using Playwright against the Chrome on this
+  machine: login, dashboard, run detail with the audit chain, approving an approval, Arabic, theme.
 - Docker packaging exists (`Dockerfile`, `docker-compose.yml` for API, worker, Postgres and Redis)
   and is NOT tested: there is no Docker on this machine.
 - SQLite with hand-written migrations (versions 1 and 3), applied once, idempotent.
@@ -130,7 +132,7 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. Playwright for browser automation, then the run executor that drives the tool-using engine with
-   an approval callback attached.
+2. The run executor that drives the tool-using engine with an approval callback attached, with
+   Playwright as the automation the engine drives.
 3. pgvector when embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.

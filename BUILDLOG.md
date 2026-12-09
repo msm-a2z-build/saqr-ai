@@ -346,3 +346,16 @@ Docker packaging is written (`Dockerfile`, `docker-compose.yml` with API, worker
 secrets in a volume, health checks) and is untested: there is no Docker on this machine.
 
 Test suite: 156 passed.
+
+## The console gets a real browser test
+
+`tests/test_ui.py` starts the FastAPI app on a free port with a seeded database, opens the built
+Next.js console in the Chrome already on this machine through Playwright, and asserts the paths that
+carry the product: an unauthenticated visit lands on the login page, signing in reaches the
+dashboard, the run page shows the answer and the chain verifies, the approvals page decides a real
+pending row through the UI, and the Arabic switch flips the document direction while the theme
+switch flips the tokens. One real defect came out of it: in Arabic the theme toggle reads the theme
+it goes to, so a test that looked for the other label waited forever. The test now clicks the label
+the button actually shows.
+
+Test suite: 157 passed.
