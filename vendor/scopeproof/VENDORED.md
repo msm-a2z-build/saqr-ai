@@ -1,7 +1,7 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `8451bd8` (the archive `scopeproof-8451bd8.zip`),
-  251 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `f08f896` (the archive `scopeproof-f08f896.zip`),
+  259 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
