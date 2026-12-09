@@ -1,67 +1,51 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Nawa · Models</title>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Nawa · Models</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-:root { --bg:#0f1218; --card:#131926; --line:#1e2530; --ink:#e6edf3; --dim:#8b949e; --acc:#4493f8; --ok:#3fb950; }
-* { box-sizing:border-box; }
-body { margin:0; font-family:system-ui,-apple-system,"DejaVu Sans",sans-serif; background:var(--bg); color:var(--ink); }
-header { display:flex; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); }
-header h1 { font-size:16px; margin:0; }
-header a { color:var(--dim); text-decoration:none; font-size:13.5px; }
-header a.on { color:var(--ink); font-weight:600; }
-main { max-width:1080px; margin:0 auto; padding:22px 18px 60px; display:grid; grid-template-columns:320px 1fr; gap:16px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
-h2 { font-size:12px; text-transform:uppercase; letter-spacing:.7px; color:var(--dim); margin:0 0 12px; }
-.prov { display:flex; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:8px; cursor:pointer; font-size:13.5px; }
-.prov:hover { background:#0b0e14; }
-.prov.on { background:#101a2b; outline:1px solid #4493f855; }
-.pill { font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
-.pill.ok { color:var(--ok); border-color:#2ea04355; }
-label { display:block; font-size:12.5px; color:var(--dim); margin:10px 0 4px; }
-input, select, textarea { width:100%; background:#0b0e14; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:13.5px; font-family:inherit; }
-button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
-button.ghost { background:#21262d; color:var(--ink); border:1px solid var(--line); }
-button.mini { padding:4px 9px; font-size:12px; }
-button:disabled { opacity:.5; cursor:not-allowed; }
-.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.hint { font-size:12px; color:var(--dim); margin-top:8px; line-height:1.5; }
-.err { color:#ff7b72; font-size:12.5px; margin-top:8px; }
-.ok { color:var(--ok); font-size:12.5px; margin-top:8px; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-td { padding:5px 4px; border-bottom:1px dashed var(--line); }
-.role { margin-bottom:14px; }
-.role .name { font-size:12.5px; color:var(--dim); margin-bottom:6px; }
-.chip { display:inline-flex; align-items:center; gap:6px; background:#0b0e14; border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12.5px; margin:0 6px 6px 0; }
-.chip b { font-weight:600; }
-</style></head>
-<body>
-<header><h1>Nawa</h1><a href="/">Dashboard</a><a href="/models.html" class="on">Models</a>
-  <span style="flex:1"></span><span class="pill" id="who">checking session…</span></header>
+<link rel="stylesheet" href="/theme.css">
+</head><body>
+<header class="top">
+  <span class="brand" data-i18n="app.name">Nawa</span>
+  <nav><a href="/" data-i18n="nav.dashboard">Dashboard</a>
+       <a href="/models.html" class="on" data-i18n="nav.models">Models</a></nav>
+  <span class="spacer"></span>
+  <div class="controls">
+    <button class="toggle" id="lang-toggle">العربية</button>
+    <button class="toggle" id="theme-toggle">Dark</button>
+  </div>
+</header>
 <main>
-  <section class="card">
-    <h2>Providers</h2>
+  <h1 data-i18n="models.title">Models</h1>
+  <p class="lead" data-i18n="models.lead">Connect a provider, then pick the model it can reach.</p>
+
+  <div class="card">
+    <div class="step"><span class="num">1</span><h2 class="section-title" data-i18n="models.choose">Choose a provider</h2></div>
     <div id="providers"></div>
     <p class="hint" id="secrets"></p>
-  </section>
-  <section>
-    <div class="card" style="margin-bottom:16px">
-      <h2 id="panel-title">Pick a provider</h2>
-      <div id="panel" class="hint">Choose a provider on the left to add a key and pick a model.</div>
-    </div>
-    <div class="card">
-      <h2>Failover chain</h2>
-      <p class="hint" style="margin-top:0">Order matters. A run moves down this list when a model's
-        quota is gone, it is rate limited, the key is rejected, the provider is down, or it times out.
-        Every move is recorded in the run.</p>
-      <div id="chains"></div>
-      <div class="row" style="margin-top:12px"><button id="save-chain">Save chain</button>
-        <span id="chain-state" class="hint"></span></div>
-    </div>
-  </section>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">2</span><h2 class="section-title" id="key-title" data-i18n="models.key">API key</h2></div>
+    <div id="panel" class="hint">—</div>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">3</span><h2 class="section-title" data-i18n="models.model">Model</h2></div>
+    <div id="model-box" class="hint">—</div>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">4</span><h2 class="section-title" data-i18n="models.chain">Fallback order</h2></div>
+    <p class="hint" style="margin:0 0 12px" data-i18n="models.chain.lead">Order matters.</p>
+    <div id="chains"></div>
+    <button class="btn block" id="save-chain" data-i18n="models.chain.save">Save order</button>
+    <p class="hint" id="chain-state"></p>
+  </div>
 </main>
+<script src="/app.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-let state = { providers: [], chains: {}, selected: null };
+const t = (key) => window.nawaUI.t(key);
+let state = { providers: [], chains: {}, selected: null, secrets: null, source: {} };
 
 async function api(path, options = {}) {
   const res = await fetch(path, { credentials: "same-origin", ...options });
@@ -73,9 +57,14 @@ async function api(path, options = {}) {
 
 function providerRow(p) {
   const row = document.createElement("div");
-  row.className = "prov" + (state.selected === p.name ? " on" : "");
-  row.innerHTML = `<span>${p.name}${p.free ? ' <span class="pill">free</span>' : ""}</span>
-    <span class="pill ${p.has_key || !p.key_env ? "ok" : ""}">${p.key_env ? (p.has_key ? "key ····" + p.last4 : "no key") : "no key needed"}</span>`;
+  row.className = "row-item" + (state.selected === p.name ? " on" : "");
+  const name = document.createElement("span");
+  name.className = "name"; name.textContent = p.name;
+  const pill = document.createElement("span");
+  const needsKey = !!p.key_env;
+  pill.className = "pill" + ((p.has_key || !needsKey) ? " on" : "");
+  pill.textContent = !needsKey ? t("models.nokeyneeded") : (p.has_key ? "key ····" + p.last4 : t("models.nokey"));
+  row.append(name, pill);
   row.onclick = () => { state.selected = p.name; render(); };
   return row;
 }
@@ -85,54 +74,87 @@ function render() {
   list.innerHTML = "";
   for (const p of state.providers) list.appendChild(providerRow(p));
   if (state.secrets) {
-    const where = state.secrets.mode === "missing"
-      ? `Keys will be written to ${state.secrets.path} on this machine, mode 600. No key saved yet.`
-      : `Keys are stored in ${state.secrets.path} (mode ${state.secrets.mode}) on this machine. Not in the database, not sent to us.`;
-    $("secrets").textContent = where;
+    const known = state.secrets.mode !== "missing";
+    $("secrets").innerHTML = "";
+    const path = document.createElement("span");
+    path.className = "ltr"; path.textContent = state.secrets.path + (known ? " (mode " + state.secrets.mode + ")" : " (mode 600)");
+    $("secrets").append(
+      document.createTextNode((known ? t("models.secrets.present") : t("models.secrets.missing")) + " "),
+      path,
+      document.createTextNode(" " + t("models.secrets.tail")));
   }
   const p = state.providers.find((x) => x.name === state.selected);
-  if (p) renderPanel(p);
+  if (p) { renderKeyPanel(p); renderModelBox(p); }
   renderChains();
 }
 
-function renderPanel(p) {
-  $("panel-title").textContent = p.name + " · " + p.kind;
+function renderKeyPanel(p) {
+  $("key-title").textContent = p.key_env ? t("models.key") + " · " + p.name : t("models.key");
   const panel = $("panel");
   panel.className = "";
-  panel.innerHTML = `
-    <div class="hint" style="margin-top:0">Endpoint: <code>${p.base_url || "—"}</code></div>
-    ${p.key_env ? `
-      <label for="key">API key for ${p.name} (stored in the local secrets file, mode 600)</label>
-      <div class="row"><input id="key" type="password" placeholder="paste the key, then save">
-        <button id="save-key">Save key</button></div>` : `<div class="hint">This provider needs no key.</div>`}
-    <label for="model">Model · list source: <b>${p.source || "bundled"}</b>${p.fetched_at ? " · fetched " + p.fetched_at : ""}</label>
-    <div class="row">
-      <select id="model">${(p.models || []).map((m) => `<option>${m}</option>`).join("") || "<option value=''>no models listed</option>"}</select>
-      <button class="ghost" id="refresh">Refresh from provider</button>
-    </div>
-    <div id="panel-msg" class="hint">${p.note || ""}</div>
-    ${p.error ? `<div class="err">Provider said: ${p.error}</div>` : ""}`;
-  if ($("save-key")) $("save-key").onclick = async () => {
-    const key = $("key").value.trim();
+  panel.innerHTML = "";
+  if (!p.key_env) { panel.className = "hint"; panel.textContent = t("models.key.needless"); return; }
+  const input = document.createElement("input");
+  input.type = "password"; input.id = "key"; input.placeholder = t("models.key.placeholder");
+  const button = document.createElement("button");
+  button.className = "btn block"; button.id = "save-key"; button.textContent = t("models.key.save");
+  const msg = document.createElement("p");
+  msg.className = "hint"; msg.id = "panel-msg";
+  button.onclick = async () => {
+    const key = input.value.trim();
     if (!key) return;
-    $("panel-msg").textContent = "saving and asking the provider for its models…";
+    msg.textContent = "…";
     try {
-      const result = await api("/api/models/key", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ provider: p.name, key }) });
-      $("panel-msg").textContent = `Saved to ${result.saved_to} (mode ${result.file_mode}). ` +
-        `${result.models.length} models came back from the provider (${result.source}).`;
+      const result = await api("/api/models/key", { method: "POST",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: p.name, key }) });
+      state.source[p.name] = { source: result.source, models: result.models, fetched_at: result.fetched_at,
+                               note: result.note, error: result.error };
       await load();
-    } catch (err) { $("panel-msg").textContent = ""; $("panel-msg").className = "err"; $("panel-msg").textContent = err.message; }
+    } catch (err) { msg.textContent = err.message; }
   };
-  $("refresh").onclick = async () => {
-    $("panel-msg").textContent = "asking the provider…";
+  panel.append(input, button, msg);
+}
+
+function renderModelBox(p) {
+  const box = $("model-box");
+  box.className = "";
+  box.innerHTML = "";
+  const live = state.source[p.name] || {};
+  const source = live.source || p.source || "bundled";
+  const models = live.models || p.models || [];
+  const label = document.createElement("label");
+  label.innerHTML = t("models.model") + ' · <span class="ltr">' + source + "</span>" +
+    (p.fetched_at ? ' · <span class="ltr">' + p.fetched_at + "</span>" : "");
+  const select = document.createElement("select");
+  if (!models.length) {
+    const option = document.createElement("option");
+    option.value = ""; option.textContent = "—"; select.appendChild(option);
+  }
+  for (const m of models) {
+    const option = document.createElement("option");
+    option.textContent = m; select.appendChild(option);
+  }
+  const refresh = document.createElement("button");
+  refresh.className = "btn ghost block"; refresh.textContent = t("models.refresh");
+  const note = document.createElement("p");
+  note.className = "hint";
+  note.textContent = (source === "bundled") ? t("models.note.bundled") : (live.note || p.note || "");
+  refresh.onclick = async () => {
+    note.textContent = "…";
     try {
-      const result = await api("/api/models/refresh", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ provider: p.name }) });
-      $("panel-msg").textContent = `${result.models.length} models (${result.source})` + (result.error ? " · " + result.error : "");
+      const result = await api("/api/models/refresh", { method: "POST",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: p.name }) });
+      state.source[p.name] = { source: result.source, models: result.models,
+                               fetched_at: result.fetched_at, note: result.note, error: result.error };
       await load();
-    } catch (err) { $("panel-msg").textContent = err.message; }
+    } catch (err) { note.textContent = err.message; }
   };
+  box.append(label, select, refresh, note);
+  if (live.error || p.error) {
+    const err = document.createElement("p");
+    err.className = "err"; err.textContent = (live.error || p.error);
+    box.appendChild(err);
+  }
 }
 
 function renderChains() {
@@ -140,27 +162,39 @@ function renderChains() {
   box.innerHTML = "";
   for (const [role, names] of Object.entries(state.chains)) {
     const wrap = document.createElement("div");
-    wrap.className = "role";
-    wrap.innerHTML = `<div class="name">${role}</div>`;
+    wrap.style.marginBottom = "14px";
+    const title = document.createElement("div");
+    title.className = "hint"; title.style.margin = "0 0 6px";
+    title.textContent = t("models.role." + role) || role;
     const chips = document.createElement("div");
+    chips.className = "chips";
     names.forEach((name, index) => {
       const chip = document.createElement("span");
       chip.className = "chip";
-      chip.innerHTML = `<b>${index + 1}. ${name}</b>`;
-      const up = document.createElement("button"); up.className = "mini ghost"; up.textContent = "↑";
-      up.onclick = () => { if (index > 0) { [names[index - 1], names[index]] = [names[index], names[index - 1]]; renderChains(); } };
-      const down = document.createElement("button"); down.className = "mini ghost"; down.textContent = "↓";
-      down.onclick = () => { if (index < names.length - 1) { [names[index + 1], names[index]] = [names[index], names[index + 1]]; renderChains(); } };
-      const del = document.createElement("button"); del.className = "mini ghost"; del.textContent = "×";
+      const label = document.createElement("b");
+      label.textContent = (index + 1) + ". " + name;
+      const ctl = document.createElement("span");
+      ctl.className = "ctl";
+      const up = document.createElement("button"); up.textContent = "↑";
+      up.onclick = () => { if (index > 0) { [names[index-1], names[index]] = [names[index], names[index-1]]; renderChains(); } };
+      const down = document.createElement("button"); down.textContent = "↓";
+      down.onclick = () => { if (index < names.length-1) { [names[index+1], names[index]] = [names[index], names[index+1]]; renderChains(); } };
+      const del = document.createElement("button"); del.textContent = "×";
       del.onclick = () => { names.splice(index, 1); renderChains(); };
-      chip.append(up, down, del);
+      ctl.append(up, down, del);
+      chip.append(label, ctl);
       chips.appendChild(chip);
     });
     const add = document.createElement("select");
-    add.innerHTML = `<option value="">add a model…</option>` +
-      state.providers.map((p) => `<option>${p.name}</option>`).join("");
+    add.style.marginTop = "8px";
+    const first = document.createElement("option");
+    first.value = ""; first.textContent = t("models.chain.add"); add.appendChild(first);
+    for (const p of state.providers) {
+      const option = document.createElement("option");
+      option.textContent = p.name; add.appendChild(option);
+    }
     add.onchange = () => { if (add.value) { names.push(add.value); renderChains(); } };
-    wrap.append(chips, add);
+    wrap.append(title, chips, add);
     box.appendChild(wrap);
   }
 }
@@ -171,26 +205,25 @@ async function load() {
   state.chains = data.chains;
   state.secrets = data.secrets;
   if (!state.selected) {
-    // start on a provider that has a key, else one that takes a key, so the key field is the first thing seen
     const pick = state.providers.find((p) => p.has_key && p.key_env)
       || state.providers.find((p) => p.key_env) || state.providers[0] || {};
     state.selected = pick.name;
   }
-  $("who").textContent = "signed in";
   render();
 }
 
 $("save-chain").onclick = async () => {
-  $("chain-state").textContent = "saving…";
+  $("chain-state").textContent = "…";
   try {
-    const result = await api("/api/models/chain", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chains: state.chains }) });
+    const result = await api("/api/models/chain", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ chains: state.chains }) });
     state.chains = result.chains;
-    $("chain-state").textContent = "saved to " + result.saved_to;
+    $("chain-state").textContent = result.saved_to;
     renderChains();
   } catch (err) { $("chain-state").textContent = err.message; }
 };
 
-load().catch((err) => { $("who").textContent = err.message; });
+document.addEventListener("nawa:applied", () => { if (state.providers.length) render(); });
+load().catch((err) => { $("secrets").textContent = err.message; });
 </script>
 </body></html>

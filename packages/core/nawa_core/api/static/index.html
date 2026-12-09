@@ -1,75 +1,62 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Nawa</title>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Nawa</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-:root { --bg:#0f1218; --card:#131926; --line:#1e2530; --ink:#e6edf3; --dim:#8b949e; --acc:#4493f8; }
-* { box-sizing:border-box; }
-body { margin:0; font-family:system-ui,-apple-system,"DejaVu Sans",sans-serif; background:var(--bg); color:var(--ink); }
-header { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); }
-header h1 { font-size:16px; margin:0; font-weight:650; }
-.tag { font-size:11.5px; color:var(--dim); }
-main { max-width:900px; margin:0 auto; padding:22px 18px 60px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
-h2 { font-size:12px; text-transform:uppercase; letter-spacing:.7px; color:var(--dim); margin:0 0 12px; }
-label { display:block; font-size:12.5px; color:var(--dim); margin:8px 0 4px; }
-input, textarea { width:100%; background:#0b0e14; color:var(--ink); border:1px solid var(--line);
-  border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; }
-button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:13.5px;
-  font-weight:600; cursor:pointer; }
-button.ghost { background:#21262d; color:var(--ink); border:1px solid var(--line); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-.row { display:flex; gap:10px; align-items:center; }
-pre { background:#0b0e14; border:1px solid var(--line); border-radius:8px; padding:12px; white-space:pre-wrap;
-  font-size:13px; margin:0; min-height:60px; }
-.hint { font-size:12px; color:var(--dim); margin-top:8px; }
-.err { color:#ff7b72; font-size:13px; margin-top:8px; }
-ul { list-style:none; padding:0; margin:0; }
-li { padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
-li:last-child { border-bottom:0; }
-.badge { font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
-.hidden { display:none; }
-</style></head>
-<body>
-<header><h1>Nawa</h1><span class="tag" id="who">not signed in</span>
-  <a href="/models.html" style="color:#8b949e;font-size:13.5px;text-decoration:none">Models</a><span style="flex:1"></span><button class="ghost hidden" id="logout">Sign out</button></header>
-<main>
+<link rel="stylesheet" href="/theme.css">
+</head><body>
+<header class="top">
+  <span class="brand" data-i18n="app.name">Nawa</span>
+  <nav><a href="/" class="on" data-i18n="nav.dashboard">Dashboard</a>
+       <a href="/models.html" data-i18n="nav.models">Models</a></nav>
+  <span class="spacer"></span>
+  <div class="controls">
+    <button class="toggle" id="lang-toggle">العربية</button>
+    <button class="toggle" id="theme-toggle">Dark</button>
+    <button class="toggle hidden" id="logout" data-i18n="auth.signout">Sign out</button>
+  </div>
+</header>
+<main class="narrow">
   <section class="card" id="login-card">
-    <h2>Sign in</h2>
-    <label for="email">Email</label><input id="email" autocomplete="username">
-    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
-    <div class="row" style="margin-top:14px"><button id="login">Sign in</button></div>
+    <h2 class="plain" data-i18n="auth.title">Sign in</h2>
+    <label for="email" data-i18n="auth.email">Email</label>
+    <input id="email" autocomplete="username">
+    <label for="password" style="margin-top:10px" data-i18n="auth.password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button class="btn block" id="login" data-i18n="auth.submit">Sign in</button>
     <div class="err hidden" id="login-err"></div>
-    <p class="hint">Accounts are created on the machine with
-      <code>python3 -m nawa_core.api.server --create-owner you@example.com 'a long password'</code>.</p>
+    <p class="hint"><span data-i18n="auth.hint">Accounts are created on this machine with:</span>
+      <code class="ltr">python3 -m nawa_core.api.server --create-owner you@example.com 'a long password'</code></p>
   </section>
 
   <section class="hidden" id="app">
     <div class="card">
-      <h2>Start a run</h2>
-      <textarea id="goal" rows="2" placeholder="What should it do?"></textarea>
-      <div class="row" style="margin-top:10px"><button id="create">Create run</button>
-        <span class="badge" id="create-state"></span></div>
+      <div class="step"><span class="num">1</span><h2 class="section-title" data-i18n="runs.new">Start a run</h2></div>
+      <textarea id="goal" rows="2" data-i18n-ph="runs.goal" placeholder="What should it do?"></textarea>
+      <button class="btn block" id="create" data-i18n="runs.create">Create run</button>
+      <p class="hint" id="create-state"></p>
     </div>
     <div class="card">
-      <h2>Your runs</h2>
-      <ul id="runs"><li class="tag">no runs yet</li></ul>
+      <div class="step"><span class="num">2</span><h2 class="section-title" data-i18n="runs.mine">Your runs</h2></div>
+      <ul class="list" id="runs"><li class="hint" data-i18n="runs.empty">no runs yet</li></ul>
     </div>
     <div class="card">
-      <h2>Chat</h2>
-      <div class="row" style="margin-bottom:8px"><span class="badge" id="model">model: unknown</span></div>
-      <textarea id="message" rows="2" placeholder="Ask the engine something."></textarea>
-      <div class="row" style="margin-top:10px">
-        <button id="send">Send</button>
-        <button class="ghost" id="stop" disabled>Stop</button>
-        <span class="badge" id="stream-state"></span>
+      <div class="step"><span class="num">3</span><h2 class="section-title" data-i18n="chat.title">Chat</h2></div>
+      <p class="hint" style="margin:0 0 10px"><span data-i18n="chat.model">model</span>:
+        <b class="ltr" id="model">—</b></p>
+      <textarea id="message" rows="2" data-i18n-ph="chat.placeholder" placeholder="Ask the engine something."></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <button class="btn" id="send" data-i18n="chat.send">Send</button>
+        <button class="btn ghost" id="stop" disabled data-i18n="chat.stop">Stop</button>
+        <span class="pill" id="stream-state" data-i18n="chat.idle">idle</span>
       </div>
-      <pre id="out" style="margin-top:12px"></pre>
+      <pre class="out" id="out"></pre>
       <div class="err hidden" id="chat-err"></div>
     </div>
   </section>
 </main>
+<script src="/app.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+const t = (key) => window.nawaUI.t(key);
 let controller = null;
 
 async function api(path, options = {}) {
@@ -82,21 +69,29 @@ async function api(path, options = {}) {
 async function refresh() {
   try {
     const me = await api("/api/me");
-    $("who").textContent = me.user.email + " · " + me.user.role;
     $("login-card").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("logout").classList.remove("hidden");
     const { runs } = await api("/api/runs");
     const list = $("runs");
     list.innerHTML = "";
-    if (!runs.length) list.innerHTML = '<li class="tag">no runs yet</li>';
+    if (!runs.length) {
+      const li = document.createElement("li");
+      li.className = "hint"; li.textContent = t("runs.empty");
+      list.appendChild(li);
+    }
     for (const run of runs) {
       const li = document.createElement("li");
-      li.textContent = run.goal + "  ·  " + run.status;
+      const goal = document.createElement("span");
+      goal.textContent = run.goal;
+      const pill = document.createElement("span");
+      pill.className = "pill"; pill.textContent = run.status;
+      const stamp = document.createElement("span");
+      stamp.className = "pill ltr"; stamp.textContent = (run.created_at || "").slice(0, 19).replace("T", " ");
+      li.append(goal, pill, stamp);
       list.appendChild(li);
     }
   } catch (err) {
-    $("who").textContent = "not signed in";
     $("login-card").classList.remove("hidden");
     $("app").classList.add("hidden");
     $("logout").classList.add("hidden");
@@ -114,24 +109,19 @@ $("login").onclick = async () => {
   }
 };
 
-$("logout").onclick = async () => {
-  await api("/api/logout", { method: "POST" });
-  await refresh();
-};
+$("logout").onclick = async () => { await api("/api/logout", { method: "POST" }); await refresh(); };
 
 $("create").onclick = async () => {
   const goal = $("goal").value.trim();
   if (!goal) return;
-  $("create-state").textContent = "creating…";
+  $("create-state").textContent = t("runs.creating");
   try {
     await api("/api/runs", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ goal }) });
     $("goal").value = "";
-    $("create-state").textContent = "created";
+    $("create-state").textContent = t("runs.created");
     await refresh();
-  } catch (err) {
-    $("create-state").textContent = err.message;
-  }
+  } catch (err) { $("create-state").textContent = err.message; }
 };
 
 $("send").onclick = async () => {
@@ -139,7 +129,7 @@ $("send").onclick = async () => {
   if (!message) return;
   $("out").textContent = "";
   $("chat-err").classList.add("hidden");
-  $("stream-state").textContent = "streaming";
+  $("stream-state").textContent = t("chat.streaming");
   $("send").disabled = true; $("stop").disabled = false;
   controller = new AbortController();
   try {
@@ -161,14 +151,14 @@ $("send").onclick = async () => {
         const data = (frame.match(/^data: (.+)$/m) || [])[1];
         if (!event || !data) continue;
         const payload = JSON.parse(data);
-        if (event === "model") $("model").textContent = "model: " + payload.model;
+        if (event === "model") $("model").textContent = payload.model;
         if (event === "delta") $("out").textContent += payload.text;
         if (event === "error") { $("chat-err").textContent = payload.error; $("chat-err").classList.remove("hidden"); }
       }
     }
-    $("stream-state").textContent = "finished";
+    $("stream-state").textContent = t("chat.finished");
   } catch (err) {
-    $("stream-state").textContent = err.name === "AbortError" ? "stopped" : "failed";
+    $("stream-state").textContent = t(err.name === "AbortError" ? "chat.stopped" : "chat.failed");
     if (err.name !== "AbortError") { $("chat-err").textContent = err.message; $("chat-err").classList.remove("hidden"); }
   } finally {
     $("send").disabled = false; $("stop").disabled = true; controller = null;
@@ -176,6 +166,7 @@ $("send").onclick = async () => {
 };
 
 $("stop").onclick = () => { if (controller) controller.abort(); };
+document.addEventListener("nawa:applied", () => { if (!$("stream-state").dataset.busy) { } });
 refresh();
 </script>
 </body></html>

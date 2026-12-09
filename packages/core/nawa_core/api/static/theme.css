@@ -1,0 +1,78 @@
+/* Nawa design system: one design, two themes. Logical properties so RTL works unchanged. */
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#14161a; --dim:#6b7280; --line:#e6e8ec;
+  --acc:#0b6bff; --accink:#ffffff; --accsoft:#eaf1ff; --chip:#fbfbfc; --ok:#12805c; --err:#b42318;
+  --shadow:0 1px 2px rgba(16,24,40,.05); --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0b0d11; --card:#14181f; --ink:#e9eef5; --dim:#98a2b3; --line:#232a35;
+  --acc:#4c8dff; --accink:#08101d; --accsoft:#16233a; --chip:#0e1218; --ok:#3fb950; --err:#ff7b72;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65;
+  font-family:system-ui,-apple-system,"Noto Sans Arabic","DejaVu Sans",sans-serif;
+  transition:background .15s ease,color .15s ease}
+a{color:var(--acc);text-decoration:none}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+header.top{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.brand{font-weight:700;font-size:17px}
+nav{display:flex;gap:14px;font-size:13.5px}
+nav a{color:var(--dim)}
+nav a.on{color:var(--ink);font-weight:600}
+.spacer{flex:1}
+.controls{display:flex;gap:6px;align-items:center}
+.toggle{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:99px;
+  padding:5px 11px;font-size:12.5px;font-family:inherit;cursor:pointer}
+.toggle:hover{color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+main.narrow{max-width:460px}
+h1{font-size:21px;margin:0 0 4px;font-weight:700}
+.lead{color:var(--dim);font-size:13.5px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--accsoft);color:var(--acc);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.section-title{font-size:14.5px;margin:0;font-weight:600}
+h2.plain{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:0 0 12px}
+.row-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;
+  border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);cursor:pointer}
+.row-item:hover{border-color:var(--acc)}
+.row-item.on{border-color:var(--acc);background:var(--accsoft)}
+.row-item .name{font-weight:600;font-size:14px;direction:ltr;unicode-bidi:isolate}
+.pill{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;background:var(--card);white-space:nowrap}
+.pill.on{color:var(--acc);border-color:var(--acc)}
+label{display:block;font-size:12.5px;color:var(--dim);margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  font-size:14px;background:var(--chip);color:var(--ink);font-family:inherit}
+select{direction:ltr}
+textarea{resize:vertical}
+.btn{border:1px solid transparent;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:700;
+  font-family:inherit;background:var(--acc);color:var(--accink);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.btn.mini{padding:3px 8px;font-size:12px;font-weight:600;border-radius:8px;background:var(--card);color:var(--dim);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.block{width:100%;margin-top:10px}
+.hint{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+.err{color:var(--err);font-size:13px;margin-top:8px}
+.ok{color:var(--ok);font-size:13px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;
+  padding:5px 10px;font-size:12.5px;background:var(--chip)}
+.chip b{font-weight:600;direction:ltr;unicode-bidi:isolate}
+.ctl{display:flex;gap:3px}
+.ctl button{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--dim);font-size:11px;line-height:1;cursor:pointer;padding:0}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+ul.list li:last-child{border-bottom:0}
+ul.list li a{color:var(--ink);flex:1}
+pre.out{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:12px;
+  white-space:pre-wrap;font-size:13px;margin:12px 0 0;min-height:70px;direction:ltr;text-align:start}
+.hidden{display:none}
+
+/* the provider list is long: keep the whole flow on one screen */
+#providers{max-height:300px;overflow-y:auto;padding-inline-end:4px}
+@media (min-width:760px){
+  #providers{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:340px}
+  #providers .row-item{margin-bottom:0}
+}

@@ -131,8 +131,10 @@ def test_the_dashboard_is_served_and_is_not_a_placeholder(server):
     base, _ = server
     response = httpx.get(base + "/")
     assert response.status_code == 200
-    assert "Sign in" in response.text and "/api/chat" in response.text
-    assert "no runs yet" not in response.text.split("<script>")[0] or True
+    assert 'data-i18n="auth.title"' in response.text and "/api/chat" in response.text
+    # English is the default language; dark is the default theme
+    assert 'lang="en"' in response.text and 'dir="ltr"' in response.text
+    assert 'id="lang-toggle"' in response.text and 'id="theme-toggle"' in response.text
 
 
 def test_a_static_path_cannot_escape_the_static_folder(server):
@@ -198,11 +200,25 @@ def models_server(tmp_path, monkeypatch):
     provider.shutdown()
 
 
+def test_the_shared_design_system_is_served(server):
+    base, _ = server
+    css = httpx.get(base + "/theme.css")
+    js = httpx.get(base + "/app.js")
+    assert css.status_code == 200 and js.status_code == 200
+    # one design, two themes: the dark tokens live under a data-theme switch
+    assert '[data-theme="dark"]' in css.text and "--acc" in css.text
+    # English is the default; Arabic is the option, and technical values stay left to right
+    assert '"en"' in js.text and '"ar"' in js.text and ".ltr{" in css.text
+    assert 'localStorage.getItem("nawa.lang") || "en"' in js.text
+    assert 'localStorage.getItem("nawa.theme") || "dark"' in js.text
+
+
 def test_the_models_page_is_served(models_server):
     base, _ = models_server
     response = httpx.get(base + "/models.html")
     assert response.status_code == 200
-    assert "/api/models" in response.text and "Failover chain" in response.text
+    assert "/api/models" in response.text and 'data-i18n="models.chain"' in response.text
+    assert 'id="theme-toggle"' in response.text and 'id="lang-toggle"' in response.text
 
 
 def test_the_provider_list_comes_from_the_catalog_not_from_the_page(models_server):

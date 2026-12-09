@@ -3,7 +3,11 @@
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 9 December 2026, 22:25 EET. Test suite: **133 passed** (`python3 -m pytest`, 13.77 s).
+Last updated: 9 December 2026, 22:35 EET. Test suite: **134 passed** (`python3 -m pytest`, 14.24 s).
+
+Product defaults, decided by the owner: **English is the default language, Arabic is the option**
+(Arabic stays for client-facing reports), **dark is the default theme, light is the alternate**,
+and technical values (provider names, model ids, paths, hashes) stay left to right in both.
 
 ## Phase 1 - System foundation
 
@@ -38,6 +42,15 @@ Last updated: 9 December 2026, 22:25 EET. Test suite: **133 passed** (`python3 -
   `user.manage`, ...); a member cannot promote anyone, an admin cannot touch an owner.
 - Isolation: a user cannot read another user's run; `read_any` reads without taking ownership.
 - Audit log is hash-chained and verifies.
+
+### Design system (workstream 4)
+- `static/theme.css`: one design, two themes. Light and dark are the same tokens under
+  `[data-theme="dark"]`, so every screen switches together. Logical CSS properties, so RTL needs no
+  separate stylesheet.
+- `static/app.js`: English/Arabic strings for every label, `dir`/`lang` switched at the root,
+  `.ltr` isolation for technical values, and the chosen theme and language remembered in
+  `localStorage`. Defaults: `en` + `dark`.
+- Applied to both screens (dashboard and models), not one page.
 
 ### Workstream 4, what is real
 - `packages/core/nawa_core/api/server.py`: stdlib HTTP server, HTTP/1.1, real chunked SSE.
