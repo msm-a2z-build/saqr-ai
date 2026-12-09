@@ -300,3 +300,28 @@ The CLI now serves the ASGI app through uvicorn. The standard library server is 
 Test suite: 152 passed (7 new in `tests/test_fastapi_api.py`: cookie and bearer auth, the error
 shape, run creation and isolation, the audit chain, approvals decided once, the chat stream
 recording a run, and the pages plus the OpenAPI schema).
+
+## The front end moves to Next.js, React, TypeScript and Tailwind
+
+`apps/web` is a Next.js app router project in TypeScript with Tailwind, and it talks to the same API
+the first pages did: login, runs, run detail with items and the audit chain, approvals, models and
+the chat stream. The design tokens are the ones the first pages used, so the look carried over:
+dark by default, English by default, Arabic one click, `PRODUCT` in `src/lib/i18n.ts` still the only
+place the product name lives.
+
+It builds as a static export and the export is committed at `apps/web/out`, so the internal
+deployment stays one process on one port with no Node on the target machine. FastAPI serves the
+build at `/` and the first pages at `/legacy` until they are deleted. The tradeoff is stated in the
+docs: no SSR, no server actions.
+
+The screens were checked the way they will be used: a real server, a real login, real rows in the
+database (a finished run with a question, an answer and a scope check; two pending approvals and one
+denied), then headless Chrome at desktop and phone widths. Three defects came out of looking at the
+pixels rather than the code: the shared list styles were never ported, so runs and audit rows lost
+their layout; the header did not wrap, so the Arabic phone view was pushed off the right edge; and
+the model picker joined every model into one option instead of listing them. All three are fixed and
+re-checked in the screenshots.
+
+Gemini's bundled model list was corrected from a live check: `gemini-2.5-flash` is listed for a
+free-tier key but answers 404 for new users, so the defaults are `gemini-flash-latest` and
+`gemini-3.5-flash-lite`.

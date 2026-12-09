@@ -10,6 +10,7 @@ FastAPI's default 422 envelope.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -21,6 +22,11 @@ from pydantic import BaseModel, Field
 from ..db.accounts import User
 from ..db.store import Database
 from .server import STATIC, Api
+
+# The built front end. `apps/web` is a Next.js static export, committed so the product runs as one
+# Python process on a machine with no Node at all. Rebuild it with `npm run build` in apps/web.
+REPO = Path(__file__).resolve().parents[4]
+WEB_OUT = REPO / "apps" / "web" / "out"
 
 
 # ---- request and response models -------------------------------------------------
@@ -270,10 +276,19 @@ def create_app(db: Database, router=None) -> FastAPI:
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )
 
-    # ---- the pages
-    @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(STATIC / "index.html")
+    # ---- the pages: the built Next.js app at the root, the first pages kept at /legacy
+    app.mount("/legacy", StaticFiles(directory=str(STATIC), html=True), name="legacy")
 
-    app.mount("/", StaticFiles(directory=str(STATIC), html=True), name="static")
+    if WEB_OUT.is_dir():
+        @app.get("/", include_in_schema=False)
+        def index() -> FileResponse:
+            return FileResponse(WEB_OUT / "index.html")
+
+        app.mount("/", StaticFiles(directory=str(WEB_OUT), html=True), name="web")
+    else:  # a source checkout with no build yet still serves something real
+        @app.get("/", include_in_schema=False)
+        def index() -> FileResponse:
+            return FileResponse(STATIC / "index.html")
+
+        app.mount("/", StaticFiles(directory=str(STATIC), html=True), name="static")
     return app

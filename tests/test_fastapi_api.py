@@ -151,8 +151,9 @@ def test_the_dashboard_and_the_schema_are_served(client):
     page = client.get("/")
     assert page.status_code == 200
     assert "Saqr AI" in page.text
-    assert client.get("/models.html").status_code == 200
-    assert client.get("/approvals.html").status_code == 200
+    # the first pages are still reachable under /legacy until the port is finished
+    assert client.get("/legacy/models.html").status_code == 200
+    assert client.get("/legacy/approvals.html").status_code == 200
     schema = client.get("/api/openapi.json").json()
     assert "/api/runs" in schema["paths"] and "/api/chat" in schema["paths"]
     assert json.dumps(schema).count("goal") >= 1

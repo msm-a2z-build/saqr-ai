@@ -1,0 +1,181 @@
+/* The API client. One place that knows the paths, the token, and the error shape
+   (`{"error": "..."}`), so no page invents its own fetch. */
+
+export type User = { id: string; email: string; role: string };
+export type Run = {
+  id: string;
+  user_id: string;
+  goal: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+export type RunItem = { id: string; kind: string; payload: Record<string, unknown>; ts: string };
+export type AuditEntry = {
+  action?: string;
+  detail?: string | Record<string, unknown>;
+  ts?: string;
+  hash?: string;
+  chain_ok?: boolean;
+  broken_at?: number | null;
+};
+export type Approval = {
+  id: string;
+  user_id: string;
+  run_id: string | null;
+  tool: string;
+  capability: string;
+  target: string | null;
+  reason: string;
+  status: string;
+  created_at: string;
+  decided_at: string | null;
+  decided_by: string | null;
+  note: string | null;
+};
+export type Provider = {
+  name: string;
+  kind: string;
+  base_url: string | null;
+  free: boolean;
+  key_env: string | null;
+  has_key: boolean;
+  last4: string | null;
+  models: string[];
+  source: string | null;
+  fetched_at: string | null;
+  note: string;
+  error: string | null;
+};
+export type ModelsState = {
+  providers: Provider[];
+  chains: Record<string, string[]>;
+  secrets: { path: string; mode: string | null };
+};
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+    this.name = "ApiError";
+  }
+}
+
+const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(BASE + path, {
+    ...init,
+    credentials: "same-origin",
+    headers: { "content-type": "application/json", ...(init.headers ?? {}) },
+  });
+  const text = await response.text();
+  let payload: unknown = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = null;
+  }
+  if (!response.ok) {
+    const message =
+      payload && typeof payload === "object" && "error" in payload
+        ? String((payload as { error: unknown }).error)
+        : `request failed (${response.status})`;
+    throw new ApiError(response.status, message);
+  }
+  return payload as T;
+}
+
+export const get = <T,>(path: string) => api<T>(path);
+export const post = <T,>(path: string, body: unknown) =>
+  api<T>(path, { method: "POST", body: JSON.stringify(body) });
+
+/* ---- endpoints ---- */
+
+export const signIn = (email: string, password: string) =>
+  post<{ token: string; user: User }>("/api/login", { email, password });
+
+export const signOut = () => post<{ ok: boolean }>("/api/logout", {});
+
+export const me = () => get<{ user: User; permissions: string[] }>("/api/me");
+
+export const listRuns = () => get<{ runs: Run[] }>("/api/runs");
+
+export const createRun = (goal: string) => post<{ run: Run }>("/api/runs", { goal });
+
+export const runDetail = (id: string) =>
+  get<{ run: Run; items: RunItem[] }>(`/api/runs/${encodeURIComponent(id)}`);
+
+export const runAudit = (id: string) =>
+  get<{ audit: AuditEntry[] }>(`/api/runs/${encodeURIComponent(id)}/audit`);
+
+export const listApprovals = () =>
+  get<{ pending: Approval[]; recent: Approval[] }>("/api/approvals");
+
+export const decideApproval = (id: string, decision: "allow" | "deny", note = "") =>
+  post<{ approval: Approval }>(`/api/approvals/${encodeURIComponent(id)}`, { decision, note });
+
+export const modelsState = () => get<ModelsState>("/api/models");
+
+export const saveKey = (provider: string, key: string) =>
+  post<Record<string, unknown>>("/api/models/key", { provider, key });
+
+export const refreshModels = (provider: string) =>
+  post<Record<string, unknown>>("/api/models/refresh", { provider });
+
+export const saveChains = (chains: Record<string, string[]>) =>
+  post<{ chains: Record<string, string[]> }>("/api/models/chain", { chains });
+
+/* ---- the chat stream ---- */
+
+export type ChatEvent = { event: string; data: Record<string, unknown> };
+
+export async function* streamChat(
+  message: string,
+  signal: AbortSignal,
+): AsyncGenerator<ChatEvent> {
+  const response = await fetch(BASE + "/api/chat", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ message }),
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    throw new ApiError(response.status, `chat failed (${response.status})`);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let split: number;
+    while ((split = buffer.indexOf("\n\n")) >= 0) {
+      const raw = buffer.slice(0, split);
+      buffer = buffer.slice(split + 2);
+      const parsed = parseEvent(raw);
+      if (parsed) yield parsed;
+    }
+  }
+  const tail = parseEvent(buffer);
+  if (tail) yield tail;
+}
+
+function parseEvent(raw: string): ChatEvent | null {
+  const lines = raw.split("\n");
+  let event = "message";
+  const dataLines: string[] = [];
+  for (const line of lines) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+  }
+  if (!dataLines.length) return null;
+  try {
+    return { event, data: JSON.parse(dataLines.join("\n")) as Record<string, unknown> };
+  } catch {
+    return { event, data: {} };
+  }
+}

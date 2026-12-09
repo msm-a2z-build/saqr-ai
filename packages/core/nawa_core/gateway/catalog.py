@@ -32,7 +32,11 @@ BUNDLED: dict[str, dict] = {
                   "models": ["claude-sonnet-4-5", "claude-opus-4-1", "claude-haiku-4-5"]},
     "gemini": {"kind": "gemini", "base_url": "https://generativelanguage.googleapis.com/v1beta",
                "key_env": "GEMINI_API_KEY", "list": "gemini", "free": True,
-               "models": ["gemini-2.5-pro", "gemini-2.5-flash"]},
+               # verified live against a real free-tier key on 2026-12-09: gemini-2.5-flash is
+               # listed for the key but answers 404 for new users, so the alias and the current
+               # flash-lite model are the safe defaults.
+               "models": ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-pro",
+                          "gemini-2.5-flash-lite", "gemini-pro-latest"]},
     "openrouter": {"kind": "openai_compat", "base_url": "https://openrouter.ai/api/v1",
                    "key_env": "OPENROUTER_API_KEY", "list": "openai", "free": True,
                    "models": ["deepseek/deepseek-chat-v3-0324:free"]},

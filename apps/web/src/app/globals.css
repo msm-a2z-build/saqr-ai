@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Saqr AI design system: one design, two themes. Logical properties so RTL works unchanged.
+   The tokens are the same ones the first pages used, so the look does not change with the stack. */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #14161a;
+  --dim: #6b7280;
+  --line: #e6e8ec;
+  --acc: #0b6bff;
+  --accink: #ffffff;
+  --accsoft: #eaf1ff;
+  --chip: #fbfbfc;
+  --ok: #12805c;
+  --err: #b42318;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+[data-theme="dark"] {
+  --bg: #0b0d11;
+  --card: #14181f;
+  --ink: #e9eef5;
+  --dim: #98a2b3;
+  --line: #232a35;
+  --acc: #4c8dff;
+  --accink: #08101d;
+  --accsoft: #16233a;
+  --chip: #0e1218;
+  --ok: #3fb950;
+  --err: #ff7b72;
+  --shadow: none;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.65;
+    font-family: system-ui, -apple-system, "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  a {
+    color: var(--acc);
+    text-decoration: none;
+  }
+  h1 {
+    font-size: 21px;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+  .card {
+    @apply bg-card border border-line rounded-card p-4 mb-3.5;
+    box-shadow: var(--shadow);
+  }
+  .lead {
+    @apply text-dim text-[13.5px] mb-4;
+  }
+  .section-title {
+    @apply text-[14.5px] font-semibold m-0;
+  }
+  h2.plain {
+    @apply text-[12px] uppercase tracking-[0.6px] text-dim mb-3 font-normal;
+  }
+  .row-item {
+    @apply flex items-center justify-between gap-2.5 px-3 py-2.5 border border-line rounded-xl mb-2 bg-card cursor-pointer;
+  }
+  .row-item:hover {
+    border-color: var(--acc);
+  }
+  .row-item.on {
+    border-color: var(--acc);
+    background: var(--accsoft);
+  }
+  .pill {
+    @apply text-[11px] text-dim border border-line rounded-full px-2 py-0 bg-card whitespace-nowrap;
+  }
+  .pill.on {
+    color: var(--acc);
+    border-color: var(--acc);
+  }
+  label {
+    @apply block text-[12.5px] text-dim mb-1.5;
+  }
+  input,
+  select,
+  textarea {
+    @apply w-full border border-line rounded-xl px-3.5 py-3 text-sm bg-chip text-ink font-[inherit];
+  }
+  select {
+    direction: ltr;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .btn {
+    @apply border border-transparent rounded-xl px-4 py-3 text-[14.5px] font-bold font-[inherit] bg-acc cursor-pointer;
+    color: var(--accink);
+  }
+  .btn.ghost {
+    @apply bg-card text-ink border-line font-semibold;
+  }
+  .btn.mini {
+    @apply px-2 py-0.5 text-xs font-semibold rounded-lg bg-card text-dim border-line;
+  }
+  .btn:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+  .btn.block {
+    @apply w-full mt-2.5;
+  }
+  .hint {
+    @apply text-[12.5px] text-dim mt-2.5;
+  }
+  .err {
+    @apply text-[13px] mt-2;
+    color: var(--err);
+  }
+  .ok {
+    @apply text-[13px] mt-2;
+    color: var(--ok);
+  }
+  .chip {
+    @apply flex items-center gap-1.5 border border-line rounded-full px-2.5 py-1 text-[12.5px] bg-chip;
+  }
+  .toggle {
+    @apply border border-line bg-card text-dim rounded-full px-2.5 py-1 text-[12.5px] font-[inherit] cursor-pointer;
+  }
+  .toggle:hover {
+    color: var(--ink);
+  }
+  .num {
+    @apply w-[22px] h-[22px] rounded-full bg-accsoft text-acc text-xs font-bold grid place-items-center shrink-0;
+  }
+  .step {
+    @apply flex items-center gap-2 mb-3;
+  }
+  .top {
+    @apply flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3 border-b border-line bg-card;
+  }
+  .brand {
+    @apply font-bold text-[17px];
+  }
+  .nav {
+    @apply flex flex-wrap gap-x-3.5 gap-y-1 text-[13.5px];
+  }
+  .nav a {
+    color: var(--dim);
+  }
+  .nav a.on {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .wrap {
+    @apply max-w-[960px] mx-auto px-4 pt-5 pb-16;
+  }
+  .wrap.narrow {
+    @apply max-w-[460px];
+  }
+  ul.list {
+    @apply list-none p-0 m-0;
+  }
+  ul.list li {
+    @apply flex flex-wrap items-center gap-2.5 py-2.5 border-b border-dashed border-line text-[13.5px];
+  }
+  ul.list li:last-child {
+    border-bottom: 0;
+  }
+  ul.list li a {
+    color: var(--ink);
+    flex: 1 1 60%;
+  }
+  .out {
+    @apply bg-chip border border-line rounded-xl p-3 whitespace-pre-wrap text-[13px] mt-3 min-h-[70px];
+    direction: ltr;
+    text-align: start;
+  }
+}

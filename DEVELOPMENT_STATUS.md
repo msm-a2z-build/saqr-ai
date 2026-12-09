@@ -41,6 +41,13 @@ when the owner asks for it, because renaming the package touches every import.
 - Intelligent routing by cost/speed/quality: the chain is ordered by the user, not scored by us.
 
 ### Workstream 2, what is real
+- The API is a FastAPI + Pydantic application (`api/app.py`); the standard library server is kept
+  behind `--engine stdlib` as a fallback and is still tested.
+- The front end is Next.js 15.5.29 + React 19 + TypeScript 5.6 + Tailwind 3.4 in `apps/web`, built as
+  a static export (`npm run build`) and committed at `apps/web/out` so the product runs as one Python
+  process on a machine with no Node. FastAPI serves it at `/`, and the first HTML pages stay at
+  `/legacy` until they are deleted. Tradeoff, stated plainly: a static export has no SSR and no
+  server actions, which this internal console does not need.
 - SQLite with hand-written migrations (versions 1 and 3), applied once, idempotent.
 - PostgreSQL through the same store code: `db/schema_pg.py` holds the Postgres migrations and
   `db/postgres.py` is a thin connection shim that translates the one query dialect (`?`) into
@@ -118,9 +125,7 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. Next.js + TypeScript + Tailwind front end against the same endpoints. The API itself is on
-   FastAPI + Pydantic now (`api/app.py`); the standard library server remains behind
-   `--engine stdlib` as a fallback and is still tested.
-3. Redis + Celery for jobs, Playwright for browser work, Docker for packaging, pgvector when
-   embeddings land.
+2. Redis + Celery for jobs, Playwright for browser work, Docker for packaging, then the run
+   executor that drives the engine over HTTP with approvals attached.
+3. pgvector when embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.
