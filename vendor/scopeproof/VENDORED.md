@@ -52,6 +52,5 @@ that breaks the security module fails the platform build. Two sample engagement 
 `PUSH_NOTES.md` inside this tree is the security agent's to maintain and has been stale before; this file
 is the record of what was vendored and when.
 
-One thing in the shipped `README.md` is still wrong, left exactly as it came: it describes the NVD pull as
-a 7-day window, while `scopeproof/intel.py` asks NVD for 30 days (`fetch_nvd(days=30)`) capped by pages
-(10 pages of 2,000). The code is the behaviour; the sentence in the README is not.
+The shipped `README.md` states the NVD pull as 30 days stopping at 4,000 rows, which is what
+`scopeproof/intel.py` asks for (`fetch_nvd(days=30)`, 10 pages of 2,000, stopping at the row cap).
