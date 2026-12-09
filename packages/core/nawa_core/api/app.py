@@ -229,6 +229,21 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    @app.post("/api/runs/{run_id}/execute", status_code=202)
+    def execute_run(run_id: str, user: User = Depends(session)) -> dict:
+        """Queue the run on a worker. The answer lands in the database, not in this request."""
+        status, payload = api.run_detail(user, run_id)
+        if status >= 400:
+            fail(status, payload)
+        try:
+            from ..jobs.tasks import answer_run
+
+            task = answer_run.delay(api.db.dsn, run_id, user.id)
+        except Exception as exc:  # noqa: BLE001 - a broker that is down is a 503, not a 500
+            raise HTTPException(status_code=503, detail="the job queue is not reachable: " + str(exc)[:160])
+        api.db.audit("run.enqueue", run_id, {"task_id": task.id}, user_id=user.id)
+        return {"run_id": run_id, "task_id": task.id, "status": "queued"}
+
     # ---- approvals
     @app.get("/api/approvals", response_model=ApprovalsOut)
     def list_approvals(user: User = Depends(session)) -> dict:

@@ -6,7 +6,15 @@ import { Suspense, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
 import type { Key } from "@/lib/i18n";
-import { ApiError, runAudit, runDetail, type AuditEntry, type Run, type RunItem } from "@/lib/api";
+import {
+  ApiError,
+  executeRun,
+  runAudit,
+  runDetail,
+  type AuditEntry,
+  type Run,
+  type RunItem,
+} from "@/lib/api";
 
 const KIND: Record<string, Key> = {
   "chat.question": "run.kind.chat.question",
@@ -35,6 +43,8 @@ function RunDetail() {
   const [items, setItems] = useState<RunItem[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [error, setError] = useState("");
+  const [queueing, setQueueing] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!runId) {
@@ -57,7 +67,27 @@ function RunDetail() {
     return () => {
       alive = false;
     };
-  }, [runId]);
+  }, [runId, reload]);
+
+  // while the worker has it, keep reading until the status settles
+  useEffect(() => {
+    if (!run || (run.status !== "queued" && run.status !== "running")) return;
+    const timer = setTimeout(() => setReload((value) => value + 1), 2000);
+    return () => clearTimeout(timer);
+  }, [run]);
+
+  const queue = async () => {
+    setQueueing(true);
+    setError("");
+    try {
+      await executeRun(runId);
+      setReload((value) => value + 1);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "the run was not queued");
+    } finally {
+      setQueueing(false);
+    }
+  };
 
   const summary = audit.find((entry) => typeof entry.chain_ok === "boolean");
 
@@ -76,6 +106,13 @@ function RunDetail() {
           </>
         ) : null}
       </p>
+      {run && run.status !== "running" ? (
+        <p className="mt-2">
+          <button className="btn mini" onClick={queue} disabled={queueing}>
+            {queueing ? "…" : "Run it on a worker"}
+          </button>
+        </p>
+      ) : null}
       {error ? <p className="err">{error}</p> : null}
 
       <div className="card">

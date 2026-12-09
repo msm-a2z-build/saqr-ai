@@ -325,3 +325,24 @@ re-checked in the screenshots.
 Gemini's bundled model list was corrected from a live check: `gemini-2.5-flash` is listed for a
 free-tier key but answers 404 for new users, so the defaults are `gemini-flash-latest` and
 `gemini-3.5-flash-lite`.
+
+## Jobs move to Celery over Redis
+
+`jobs/app.py` builds the Celery application, with `NAWA_REDIS_URL` choosing the broker and the task
+module in `include` (a worker started with `-A nawa_core.jobs.app:celery_app` imports its handler; a
+worker without it silently receives jobs it cannot run, which is exactly the bug the real-broker test
+caught first). `jobs/tasks.py` has one task: open the database from the DSN it is handed, ask the
+configured model chain the run's goal, record the question, the answer, the status and an audit
+entry. `POST /api/runs/<id>/execute` queues it and returns 202 with the task id; a broker that is down
+is a 503 with the reason, not a hung request. The run page shows a button and polls until the status
+settles.
+
+The test that matters starts a real Redis (redislite bundles the server binary) and a real Celery
+worker process, sends a job over the broker, and then reads the database to see what the worker did.
+No model key is available to that worker, so the honest result is a failed run with the reason in an
+item, and that is what the test asserts.
+
+Docker packaging is written (`Dockerfile`, `docker-compose.yml` with API, worker, Postgres and Redis,
+secrets in a volume, health checks) and is untested: there is no Docker on this machine.
+
+Test suite: 156 passed.

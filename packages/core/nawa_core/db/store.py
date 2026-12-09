@@ -72,6 +72,7 @@ class _Base:
 class Database(_Base):
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
+        self.dsn = self.path      # what a worker needs to open the same database
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
@@ -100,5 +101,6 @@ def open_database(path: str | None = None):
         db = PostgresDatabase(str(target))
     else:
         db = Database(target)
+    db.dsn = str(target)   # the worker gets the same database handle from this one string
     db.migrate()
     return db

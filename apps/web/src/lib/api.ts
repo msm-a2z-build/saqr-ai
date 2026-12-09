@@ -110,6 +110,12 @@ export const runDetail = (id: string) =>
 export const runAudit = (id: string) =>
   get<{ audit: AuditEntry[] }>(`/api/runs/${encodeURIComponent(id)}/audit`);
 
+export const executeRun = (id: string) =>
+  post<{ run_id: string; task_id: string; status: string }>(
+    `/api/runs/${encodeURIComponent(id)}/execute`,
+    {},
+  );
+
 export const listApprovals = () =>
   get<{ pending: Approval[]; recent: Approval[] }>("/api/approvals");
 

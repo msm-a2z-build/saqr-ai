@@ -48,6 +48,11 @@ when the owner asks for it, because renaming the package touches every import.
   process on a machine with no Node. FastAPI serves it at `/`, and the first HTML pages stay at
   `/legacy` until they are deleted. Tradeoff, stated plainly: a static export has no SSR and no
   server actions, which this internal console does not need.
+- Jobs run on Celery with Redis as the broker (`jobs/`). `POST /api/runs/<id>/execute` queues a run;
+  the worker opens the same database from the DSN it is given, writes the question and the answer,
+  moves the status and appends to the same audit chain. `NAWA_REDIS_URL` selects the broker.
+- Docker packaging exists (`Dockerfile`, `docker-compose.yml` for API, worker, Postgres and Redis)
+  and is NOT tested: there is no Docker on this machine.
 - SQLite with hand-written migrations (versions 1 and 3), applied once, idempotent.
 - PostgreSQL through the same store code: `db/schema_pg.py` holds the Postgres migrations and
   `db/postgres.py` is a thin connection shim that translates the one query dialect (`?`) into
@@ -125,7 +130,7 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. Redis + Celery for jobs, Playwright for browser work, Docker for packaging, then the run
-   executor that drives the engine over HTTP with approvals attached.
+2. Playwright for browser automation, then the run executor that drives the tool-using engine with
+   an approval callback attached.
 3. pgvector when embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.

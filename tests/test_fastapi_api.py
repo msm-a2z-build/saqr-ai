@@ -147,6 +147,35 @@ def test_chat_streams_and_records_a_run(client):
     assert items[1]["payload"]["text"] == "one two three"
 
 
+def test_executing_a_run_queues_it_and_reports_a_dead_broker(client, monkeypatch):
+    headers = sign_in(client)
+    run_id = client.post("/api/runs", json={"goal": "queue me"}, headers=headers).json()["run"]["id"]
+
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    class Queued:
+        id = "task-1234"
+
+    monkeypatch.setattr(jobs_tasks.answer_run, "delay", lambda *args: Queued())
+    accepted = client.post(f"/api/runs/{run_id}/execute", headers=headers)
+    assert accepted.status_code == 202
+    assert accepted.json() == {"run_id": run_id, "task_id": "task-1234", "status": "queued"}
+    actions = [row["action"] for row in client.db.conn.execute("SELECT action FROM audit_log")]
+    assert "run.enqueue" in actions
+
+    def dead_broker(*args):
+        raise ConnectionError("connection refused")
+
+    monkeypatch.setattr(jobs_tasks.answer_run, "delay", dead_broker)
+    broken = client.post(f"/api/runs/{run_id}/execute", headers=headers)
+    assert broken.status_code == 503
+    assert "not reachable" in broken.json()["error"]
+
+    # somebody else's run cannot be queued, and does not even confirm it exists
+    member = sign_in(client, "member@example.com", "member password 1")
+    assert client.post(f"/api/runs/{run_id}/execute", headers=member).status_code == 404
+
+
 def test_the_dashboard_and_the_schema_are_served(client):
     page = client.get("/")
     assert page.status_code == 200

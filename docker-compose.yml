@@ -1,0 +1,64 @@
+# Saqr AI on one machine: the API, a worker, Postgres and Redis.
+# Not tested on the build machine: there is no Docker there, and the report says so.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: saqr
+      POSTGRES_PASSWORD: saqr
+      POSTGRES_DB: saqr
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saqr -d saqr"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NAWA_REDIS_URL: redis://redis:6379/0
+      NAWA_SECRETS: /secrets/secrets.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - secrets:/secrets
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python3", "-m", "celery", "-A", "nawa_core.jobs.app:celery_app", "worker",
+              "--loglevel=info", "--concurrency=1", "--pool=solo"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NAWA_REDIS_URL: redis://redis:6379/0
+      NAWA_SECRETS: /secrets/secrets.env
+    volumes:
+      - secrets:/secrets
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  secrets:
