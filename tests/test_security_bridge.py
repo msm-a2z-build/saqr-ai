@@ -104,3 +104,29 @@ def test_the_endpoint_serves_the_same_shape(tmp_path, monkeypatch):
     body = response.json()
     assert body["available"] is True and body["counts"]["findings"] == 1
     assert body["integrity"]["ok"] is True
+
+
+def test_a_findings_verdict_is_read_from_the_store_with_its_reason(tmp_path):
+    """The console shows the verdict class and the reason, not a badge of its own making."""
+    path = make_security_db(tmp_path / "evidence.sqlite")
+    from scopeproof.evidence import Store
+
+    store = Store(str(path))
+    store.add_verification("eng-1", {
+        "finding_id": "fnd-1", "verdict": "Needs Manual Verification", "confidence": "low",
+        "reportable": False, "checks": [], "reasons": ["the claim's severity is not backed"],
+        "requires_manual": ["impact: severity is high but no impact is stated"],
+        "repro": None, "verifier": "run-1-verifier", "producer": "agent-producer",
+        "finding_version": 1,
+    })
+
+    result = bridge.summary(path)
+
+    finding = result["findings"][0]
+    assert finding["verdict"]["verdict"] == "Needs Manual Verification"
+    assert finding["verdict"]["reportable"] is False
+    assert "severity" in finding["verdict"]["reason"]
+    assert result["counts"]["by_verdict"]["Needs Manual Verification"] == 1
+    assert result["counts"]["reportable"] == 0
+    # a finding with no catalogue index carries no weakness label rather than a guess
+    assert finding["weakness"] is None

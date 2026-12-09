@@ -11,6 +11,7 @@ that must appear verbatim in the exchange it cites. If a link in that chain no l
 """
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from pathlib import Path
@@ -73,6 +74,36 @@ def summary(path: Path | None = None) -> dict:
         conn.close()
 
 
+def _weakness_labels(findings) -> dict:
+    """CWE and CAPEC for the findings a catalogue can actually label.
+
+    The module's own `catalogue.for_finding` answers this, from the intel index named by
+    NAWA_SECURITY_CATALOGUE. With no index, or no module, the map is empty and the console shows no
+    label: a finding that cannot be labelled stays unlabelled rather than being guessed at.
+    """
+    path = os.environ.get("NAWA_SECURITY_CATALOGUE") or ""
+    if not path or not findings:
+        return {}
+    try:
+        import sys
+
+        root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from scopeproof import catalogue
+    except Exception:  # noqa: BLE001 - no catalogue module is a stated absence, not an error
+        return {}
+    labels = {}
+    for finding in findings:
+        try:
+            weak = catalogue.for_finding(path, finding)
+        except Exception:  # noqa: BLE001
+            weak = {}
+        if weak:
+            labels[finding["id"]] = {"cwe": weak.get("cwe"), "capec": weak.get("capec") or []}
+    return labels
+
+
 def _read(conn: sqlite3.Connection, path: Path) -> dict:
     engagements = []
     for row in conn.execute(
@@ -107,6 +138,35 @@ def _read(conn: sqlite3.Connection, path: Path) -> dict:
             "quote": row["quote"], "no_traffic_reason": row["no_traffic_reason"],
         })
 
+    # the verifier's verdict per finding, read from the store: class, confidence and the reason given.
+    # Nothing here decides a verdict; a finding with no verdict row reads as None.
+    verdicts = {}
+    try:
+        for row in conn.execute(
+                "SELECT finding_id, verdict, confidence, reportable, reasons FROM verifications "
+                "ORDER BY id").fetchall():
+            reasons = row["reasons"]
+            try:
+                reasons = json.loads(reasons or "[]")
+            except (TypeError, ValueError):
+                reasons = [reasons] if reasons else []
+            verdicts[row["finding_id"]] = {
+                "verdict": row["verdict"], "confidence": row["confidence"],
+                "reportable": bool(row["reportable"]),
+                "reason": (reasons or [""])[0],
+            }
+    except sqlite3.OperationalError:
+        verdicts = {}
+    labels = _weakness_labels(findings)
+    for finding in findings:
+        finding["verdict"] = verdicts.get(finding["id"])
+        finding["weakness"] = labels.get(finding["id"])
+
+    by_verdict = {}
+    for finding in findings:
+        name = (finding["verdict"] or {}).get("verdict") or "no verdict yet"
+        by_verdict[name] = by_verdict.get(name, 0) + 1
+
     exchanges = conn.execute("SELECT COUNT(*) FROM exchanges").fetchone()[0]
     plans_pending = conn.execute(
         "SELECT COUNT(*) FROM plans WHERE status IN ('proposed','pending')").fetchone()[0]
@@ -129,6 +189,9 @@ def _read(conn: sqlite3.Connection, path: Path) -> dict:
         "engagements": sorted(by_id.values(), key=lambda item: item["id"]),
         "findings": findings,
         "counts": {"engagements": len(by_id), "findings": len(findings), "exchanges": exchanges,
-                   "plans_pending": plans_pending, "by_severity": by_severity},
+                   "plans_pending": plans_pending, "by_severity": by_severity,
+                   "by_verdict": by_verdict,
+                   "reportable": sum(1 for f in findings
+                                     if (f["verdict"] or {}).get("reportable"))},
         "integrity": {"ok": not broken, "broken": broken},
     }
