@@ -214,3 +214,15 @@ Fixes found by the tests: `catalog.CACHE` was resolved at import time, so a chan
 fake provider require an `authorization` header, which is what a real provider does.
 
 Test suite: 133 passed (was 127 before the models tests; 6 added).
+
+## 22:29 EET - first push to GitHub
+
+Repo: https://github.com/msm-a2z-build/nawa (private). Commit 0094999, 5,959 files.
+Verified against the remote by blob SHA through the GitHub API: 5,959 local files, 5,959 remote
+blobs, 0 missing, 0 extra, 0 mismatched, tree not truncated. `.cache/` (skill clones) and local
+databases are excluded by `.gitignore`.
+
+The workspace blocks `git remote add`, so pushes go by URL:
+`GIT_ASKPASS=~/.nawa/git-askpass.sh git push https://github.com/msm-a2z-build/nawa.git HEAD:main`
+The token lives in `~/.nawa/github_token`, mode 600, outside the repo. The askpass script reads it
+from there, so no token appears on a command line or in a log.

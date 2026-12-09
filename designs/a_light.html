@@ -1,0 +1,75 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تصميم أ</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14161a;--dim:#6b7280;--line:#e6e8ec;--acc:#0b6bff;--accsoft:#eaf1ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.7}
+.wrap{max-width:430px;margin:0 auto;padding:18px 16px 28px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand{font-weight:700;font-size:19px}
+.tag{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:#fff}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--accsoft);color:var(--acc);font-size:12px;font-weight:700;display:grid;place-items:center}
+.step h2{font-size:14.5px;margin:0;font-weight:600}
+.prov{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.prov.on{border-color:var(--acc);background:var(--accsoft)}
+.name{font-weight:600;direction:ltr;font-size:14px}
+.pill{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;background:#fff}
+.pill.on{color:var(--acc);border-color:#bcd3ff}
+label{display:block;font-size:12.5px;color:var(--dim);margin-bottom:6px}
+input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:14px;background:#fbfbfc;color:var(--ink)}
+input::placeholder{color:#9aa1ac}
+button{width:100%;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;font-family:inherit;background:var(--acc);color:#fff;margin-top:10px}
+.hint{font-size:12px;color:var(--dim);margin:10px 0 0}
+select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:14px;background:#fbfbfc;color:var(--ink);direction:ltr;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 10px 6px 12px;font-size:12.5px;background:#fbfbfc}
+.chip b{font-weight:600;direction:ltr}
+.ctl{display:flex;gap:4px}
+.ctl span{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--dim);background:#fff}
+.foot{font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
+.note{font-size:12px;color:var(--dim);margin:0 0 14px;border-right:3px solid var(--acc);padding-right:10px}
+</style></head><body><div class="wrap">
+<div class="top"><span class="brand">نوا</span><span class="tag">تصميم مقترح — أ</span><span style="flex:1"></span><span class="tag">الموديلات</span></div>
+<h1>اربط موديل في خطوة واحدة</h1>
+<p class="sub">اختار المزود، حط المفتاح، اختار الموديل. خلاص.</p>
+<p class="note">دي معاينة تصميم، مش الصفحة الشغالة.</p>
+
+<div class="card">
+  <div class="step"><span class="num">١</span><h2>اختار المزود</h2></div>
+  <div class="prov on"><span class="name">OpenAI</span><span class="pill on">مختار</span></div>
+  <div class="prov"><span class="name">Anthropic</span><span class="pill">محتاج مفتاح</span></div>
+  <div class="prov"><span class="name">Google Gemini</span><span class="pill">محتاج مفتاح</span></div>
+  <div class="prov"><span class="name">OpenRouter</span><span class="pill">محتاج مفتاح</span></div>
+  <div class="prov"><span class="name">Ollama</span><span class="pill">محلي، بدون مفتاح</span></div>
+</div>
+
+<div class="card">
+  <div class="step"><span class="num">٢</span><h2>حط مفتاح OpenAI</h2></div>
+  <label for="k">المفتاح بيتحفظ على جهازك بس</label>
+  <input id="k" type="password" placeholder="الصق المفتاح هنا">
+  <button>حفظ وجيب الموديلات</button>
+  <p class="hint">بمجرد الحفظ بنسأل المزود نفسه عن الموديلات المتاحة لمفتاحك.</p>
+</div>
+
+<div class="card">
+  <div class="step"><span class="num">٣</span><h2>اختار الموديل</h2></div>
+  <select><option>gpt-4o</option><option>gpt-4.1</option><option>o3</option></select>
+  <p class="hint">القائمة جاية من المزود: 3 موديلات متاحة للمفتاح ده.</p>
+</div>
+
+<div class="card">
+  <div class="step"><span class="num">٤</span><h2>ترتيب البدائل</h2></div>
+  <div class="chips">
+    <span class="chip"><b>1. OpenAI</b><span class="ctl"><span>↑</span><span>↓</span><span>×</span></span></span>
+    <span class="chip"><b>2. Anthropic</b><span class="ctl"><span>↑</span><span>↓</span><span>×</span></span></span>
+    <span class="chip"><b>3. Gemini</b><span class="ctl"><span>↑</span><span>↓</span><span>×</span></span></span>
+    <span class="chip"><b>4. rules</b><span class="ctl"><span>↑</span><span>↓</span><span>×</span></span></span>
+  </div>
+  <p class="hint">لو الأول خلص أو رفض، بننزل للي بعده ونسجل الحركة.</p>
+</div>
+<p class="foot">المفاتيح على جهازك فقط — مش في قاعدة بيانات ومش عندنا.</p>
+</div></body></html>
