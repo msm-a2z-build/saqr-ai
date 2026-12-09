@@ -1,0 +1,94 @@
+# Mobile playbook: techniques that run in order against one package.
+#
+# The same shape as the network playbook: a technique, what it looks for, a proof the runner checks,
+# and a selector that decides whether the entry applies at all.
+
+domain: mobile
+version: 1
+source: "Saqr AI mobile playbook, written here; the checks are the ones in scopeproof.mobile"
+
+entries:
+  - id: mob-manifest-001
+    domain: mobile
+    title: Decode the manifest and record what the package declares
+    technique: >
+      Decode the binary AndroidManifest.xml and record the package name, the version, the minimum and
+      target SDK, every declared permission, and every component with whether it is exported and
+      whether a permission protects it.
+    looks_for: the package's declared identity, permissions and component surface
+    proof: {kind: records, record_kind: file, min: 1}
+    severity_hint: info
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}
+
+  - id: mob-exported-001
+    domain: mobile
+    title: Look for a content provider any app on the device can reach
+    technique: >
+      Report an exported provider that declares no permission, which lets any installed app query or
+      write the content it publishes.
+    looks_for: an exported provider with no permission
+    proof: {kind: finding, check_id: android-exported-provider}
+    severity_hint: high
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}
+
+  - id: mob-debuggable-001
+    domain: mobile
+    title: Check whether the package was built debuggable
+    technique: >
+      Read android:debuggable on the application element and report it when it is true, because a
+      debuggable package exposes its process memory to anything that can attach.
+    looks_for: a release package built with debuggable on
+    proof: {kind: finding, check_id: android-debuggable}
+    severity_hint: high
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}
+
+  - id: mob-backup-001
+    domain: mobile
+    title: Check whether app data can leave the device through a backup
+    technique: >
+      Read android:allowBackup together with the package's own backup rule, and report the state only
+      when the rule does not exclude the domains that carry credentials and session state.
+    looks_for: app data that a backup can copy off the device
+    proof: {kind: finding, check_id: android-allow-backup}
+    severity_hint: medium
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}
+
+  - id: mob-cleartext-001
+    domain: mobile
+    title: Check whether the package permits cleartext HTTP
+    technique: >
+      Read the application's cleartext setting and its network security config, and report cleartext
+      as permitted only when the config does not deny it at the base config.
+    looks_for: an app that will send a request in the clear
+    proof: {kind: finding, check_id: android-cleartext-traffic}
+    severity_hint: medium
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}
+
+  - id: mob-credential-001
+    domain: mobile
+    title: Look for a credential compiled into the package
+    technique: >
+      Read the printable strings out of the package's dex files and report each one shaped like a
+      cloud key, a private key, a bearer token or a URL with a password in it, with the value masked.
+    looks_for: a credential shipped inside the app
+    proof: {kind: finding, check_id: android-hardcoded-credential}
+    severity_hint: high
+    selector: {target_kind: [apk]}
+    steps:
+      - tool: mobile_audit
+        args: {}

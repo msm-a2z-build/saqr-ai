@@ -1,0 +1,138 @@
+"""Run a playbook: pick the entries that apply, chain them, and keep one result per entry.
+
+The dispatcher is the only place a step meets a tool, and it meets it the way everything else does:
+the module's registry decides the permission, the worker registry decides where it runs, the scope
+gate decides whether this target may be touched at all, and a person approves each call. An entry
+whose step cannot run is recorded as not run with the reason the tool gave, never as an entry that
+found nothing.
+"""
+from __future__ import annotations
+
+import ipaddress
+import time
+import urllib.parse
+from pathlib import Path
+
+PLAYBOOKS = Path(__file__).resolve().parents[4] / "playbooks"
+
+
+def facts_for(target: str, extra: dict | None = None) -> dict:
+    """What the selectors are matched against: what kind of thing this target is."""
+    facts = dict(extra or {})
+    if target.lower().endswith(".apk"):
+        facts.setdefault("target_kind", ["apk"])
+        return facts
+    parts = urllib.parse.urlsplit(target if "//" in target else "//" + target)
+    kinds = ["url"]
+    host = parts.hostname or ""
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        if host:
+            kinds.append("domain")
+    facts["target_kind"] = kinds
+    if parts.port:
+        facts.setdefault("port", [str(parts.port)])
+    if parts.scheme:
+        facts.setdefault("scheme", [parts.scheme])
+    return facts
+
+
+def _findings_from(records) -> list:
+    """A vulnerability record becomes a finding row keyed by the template that matched."""
+    out = []
+    for record in records or []:
+        if (record or {}).get("kind") != "vulnerability":
+            continue
+        data = record.get("data") or {}
+        out.append({"check_id": data.get("template") or "", "title": data.get("name") or "",
+                    "severity": data.get("severity") or "info",
+                    "matched_at": data.get("matched_at") or ""})
+    return out
+
+
+def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=print,
+                 gate=None, store=None, audit=None) -> dict:
+    """Load one playbook file and run it against one target."""
+    import sys
+
+    root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof import playbook as engine
+    from scopeproof import tools as module_tools
+
+    from ..security import installer, workers
+
+    entries = engine.load(path)
+    facts = facts_for(target)
+
+    registry = module_tools.Registry(permissions={name: "ask" for name in ("nmap", "httpx",
+                                                                          "nuclei", "subfinder")})
+    registry.workers = workers.declared(data_dir)
+    runner = module_tools.Runner(registry, gate=gate, audit=audit, store=store, approver=approver,
+                                 timeout=180)
+
+    def dispatch(entry, step):
+        name = str(step.get("tool") or "")
+        if name == "mobile_audit":
+            # a package audit is a file read, so it needs no scope gate, but it does go through the
+            # same funnel: the policy decides, an approval names the file, the call is recorded
+            from ..errors import ApprovalRequired, PolicyDenied
+            from ..policy import Policy
+            from ..tools.base import CallContext, ToolCall
+            from ..tools.mobile_tool import MobileAuditTool
+            from ..tools.registry import ToolRegistry
+
+            ctx = CallContext(run_id="playbook", scope=None,
+                              workdir=Path(data_dir or ".").expanduser(), approval=approver)
+            try:
+                result = ToolRegistry([MobileAuditTool()]).dispatch(
+                    ToolCall(tool="mobile_audit", args={"path": target}), ctx, Policy())
+            except (PolicyDenied, ApprovalRequired) as exc:
+                return {"ok": False, "why": type(exc).__name__ + ": " + str(exc)[:200]}
+            if not result.ok:
+                return {"ok": False, "why": (result.error or "the audit returned nothing")[:200]}
+            report = result.output or {}
+            return {"ok": True, "exit_code": 0,
+                    "records": [{"kind": "file", "data": {"package": report.get("package"),
+                                                          "sha256": report.get("sha256"),
+                                                          "bytes": report.get("bytes")}}],
+                    "findings": report.get("findings") or []}
+        if name not in ("nmap", "httpx", "nuclei", "subfinder"):
+            return {"ok": False, "why": "this dispatcher cannot run " + (name or "an unnamed tool")}
+        found = installer.probe(name)
+        identified, why_not = installer.identity_ok(name, found)
+        if found["present"] and not identified:
+            return {"ok": False, "why": why_not}
+        from .runner import _skip_reason, _tool_args
+
+        skipped = _skip_reason(name, target)
+        if skipped:
+            return {"ok": False, "why": skipped}
+        args = _tool_args(name, target)
+        for key, value in (step.get("args") or {}).items():
+            if isinstance(value, list):
+                args[key] = [str(part).replace("{nuclei_templates}",
+                                               str(Path(__file__).resolve().parent /
+                                                   "nuclei_templates")) for part in value]
+            else:
+                args[key] = value
+        try:
+            picked = workers.pick(name, data_dir)
+        except workers.NoWorker as exc:
+            return {"ok": False, "why": str(exc)}
+        started = time.time()
+        try:
+            result = runner.run(name, args, target=args["target"], gate_target=target,
+                                engagement_id=str(getattr(store, "engagement_id", "") or ""),
+                                worker_id=picked["worker"])
+        except module_tools.ToolError as exc:
+            return {"ok": False, "why": type(exc).__name__ + ": " + str(exc)[:200],
+                    "elapsed_ms": int((time.time() - started) * 1000)}
+        return {"ok": True, "records": result.get("records") or [],
+                "findings": _findings_from(result.get("records")),
+                "exit_code": result.get("exit_code"),
+                "elapsed_ms": int((time.time() - started) * 1000)}
+
+    return engine.run(entries, facts, dispatch, emit=emit)

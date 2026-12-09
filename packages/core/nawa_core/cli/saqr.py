@@ -676,6 +676,84 @@ def cmd_app(args) -> int:
     return 0
 
 
+def cmd_playbook(args) -> int:
+    """Run one playbook against one target, one result row per entry."""
+    _module_path()
+    from nawa_core.security import playbook_run, workers
+
+    path = Path(args.playbook)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    if not path.exists():
+        print("no playbook at " + str(path))
+        return 2
+    data_dir = Path(args.data_dir or Path.home() / ".nawa" / "playbook")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    if args.worker:
+        tools = [name.strip() for name in args.worker.split(",") if name.strip()]
+        workers.register(args.worker_id, tools, str(data_dir),
+                         note="declared on the command line for this run")
+
+    def approver(*asked) -> bool:
+        # two callers ask for approval in this command: the module's runner asks with
+        # (tool name, its arguments) and the platform registry asks with (call, reason, hash)
+        if len(asked) == 2:
+            tool, tool_args = asked
+        else:
+            call = asked[0]
+            tool, tool_args = call.tool, call.args
+        if args.yes:
+            return True
+        print("    " + str(tool) + " would run " + str(tool_args))
+        try:
+            answer = input("    approve this call? [y/N] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return False
+        return answer in ("y", "yes")
+
+    gate = None
+    if not args.target.lower().endswith(".apk"):
+        # a playbook sends traffic, so it runs under a signed scope like everything else; the gate
+        # is what refuses a step whose target is outside it
+        from scopeproof.scope import ScopeGate
+
+        from nawa_core.security.runner import engagement_from_scope
+
+        try:
+            ports = tuple(int(part) for part in args.ports.split(",") if part.strip())
+            scope, host = _scope_for(args.target, ports, args.minutes)
+        except Exception as exc:
+            print("cannot sign a scope for " + args.target + ": " + str(exc)[:200])
+            return 2
+        if args.allow_private:
+            _relax_private(scope)
+        engagement = engagement_from_scope(scope, "playbook-" + uuid.uuid4().hex[:8])
+        gate = ScopeGate(engagement)
+        print("scope " + scope.id + " signed for " + ", ".join(
+            entry.host for entry in engagement.scope) + ", expires " + str(scope.expires_at))
+
+    print("saqr playbook " + path.name + " against " + args.target)
+    result = playbook_run.run_playbook(path, args.target, data_dir=str(data_dir),
+                                       approver=approver, emit=print, gate=gate)
+    print()
+    print("entries " + str(result["entries"]) + ", ran " + str(result["ran"]) + ", not run " +
+          str(result["not_run"]) + ", not applicable " + str(result["not_applicable"]))
+    proven = [row["id"] for row in result["rows"] if row["status"] == "ran" and row["proof_met"]]
+    print("proved: " + (", ".join(proven) if proven else "nothing, and that is a result"))
+    for row in result["rows"]:
+        if row["status"] == "ran" and not row["proof_met"]:
+            print("  ran and proved nothing: " + row["id"] + " (" + str(row.get("proof_why")) + ")")
+        elif row["status"] != "ran":
+            print("  " + row["status"] + ": " + row["id"] + " - " + str(row["why"])[:160])
+    if args.json:
+        print(json.dumps({"entries": result["entries"], "ran": result["ran"],
+                          "not_run": result["not_run"],
+                          "not_applicable": result["not_applicable"],
+                          "rows": [{key: value for key, value in row.items() if key != "findings"}
+                                   for row in result["rows"]]}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_chat(args) -> int:
     from nawa_core.cli.chat import cmd_chat as run_chat
 
@@ -725,6 +803,21 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
     run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
+
+    book = sub.add_parser("playbook", help="run a playbook against one target, one row per entry")
+    book.add_argument("playbook", help="the playbook file, for example playbooks/network.yaml")
+    book.add_argument("target", help="the URL or package path the playbook runs against")
+    book.add_argument("--data-dir", default="", help="where the worker registry lives")
+    book.add_argument("--worker-id", default="local", help="the worker id these tools are declared under")
+    book.add_argument("--worker", default="nmap,httpx,nuclei,subfinder",
+                      help="comma-separated tools to declare for that worker")
+    book.add_argument("--yes", action="store_true", help="approve every step without prompting")
+    book.add_argument("--ports", default="443", help="ports the scope is signed for, default 443")
+    book.add_argument("--minutes", type=int, default=60, help="how long the authorisation lasts")
+    book.add_argument("--allow-private", action="store_true",
+                      help="allow a loopback or private address, which the module refuses by default")
+    book.add_argument("--json", action="store_true", help="also print the per-entry rows as JSON")
+    book.set_defaults(func=cmd_playbook)
 
     app = sub.add_parser("app", help="audit one mobile package and store its findings")
     app.add_argument("path", help="the .apk to read")

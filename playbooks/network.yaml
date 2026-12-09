@@ -1,0 +1,97 @@
+# Network playbook: techniques that run in order against one host in scope.
+#
+# Each entry states the technique, what it looks for, and how its result is proved. A proof is
+# machine-checked against what the step returned, so "ran and proved nothing" is a result and an
+# entry that never ran is a different result again.
+#
+# `selector` decides whether an entry applies to a target at all. An entry whose selector does not
+# match is recorded as not applicable with the reason; it is never counted as coverage.
+
+domain: network
+version: 1
+source: "Saqr AI network playbook, written here; no third-party list is imported"
+
+entries:
+  - id: net-ports-001
+    domain: network
+    title: Connect scan the ports the scope names
+    technique: >
+      Open a TCP connection to each port the run is signed for and record the state nmap reports
+      for it, with the service nmap attributes to the port from its own table.
+    looks_for: listening services on the ports in scope
+    proof: {kind: records, record_kind: port, min: 1}
+    severity_hint: info
+    selector: {target_kind: [url]}
+    steps:
+      - tool: nmap
+        args: {}
+
+  - id: net-http-001
+    domain: network
+    title: Probe the URL and read what the server says it is
+    technique: >
+      Send one GET with the projectdiscovery probe and record the status, the title, the web server
+      banner and the technologies the page and its headers advertise.
+    looks_for: an HTTP endpoint, its status, and the technology it advertises
+    proof: {kind: records, record_kind: endpoint, min: 1}
+    severity_hint: info
+    selector: {target_kind: [url]}
+    steps:
+      - tool: httpx
+        args: {}
+
+  - id: net-header-001
+    domain: network
+    title: Check for the headers a browser needs the site to send
+    technique: >
+      Run the shipped template that matches a 200 response with no X-Frame-Options header, which is
+      the condition a clickjacking report needs before anything else is claimed.
+    looks_for: a 200 response that does not send X-Frame-Options
+    proof: {kind: finding, check_id: saqr-missing-security-header}
+    severity_hint: info
+    selector: {target_kind: [url]}
+    steps:
+      - tool: nuclei
+        args: {templates: ["-t", "{nuclei_templates}"]}
+
+  - id: net-exposure-001
+    domain: network
+    title: Ask for the environment file and read whether it is served
+    technique: >
+      Request /.env and match a body whose lines are shaped like KEY=value while the response is not
+      an HTML error page, so a 200 that returns the site's own 404 page does not count.
+    looks_for: an environment file served as text, which normally carries application keys
+    proof: {kind: finding, check_id: saqr-exposed-env-file}
+    severity_hint: high
+    selector: {target_kind: [url]}
+    steps:
+      - tool: nuclei
+        args: {templates: ["-t", "{nuclei_templates}"]}
+
+  - id: net-listing-001
+    domain: network
+    title: Check whether a directory is listed instead of served as a page
+    technique: >
+      Request the site root and match a body whose title element is a generated directory index, so
+      a page that mentions the words does not match.
+    looks_for: a generated directory index in place of a page
+    proof: {kind: finding, check_id: saqr-directory-listing}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: nuclei
+        args: {templates: ["-t", "{nuclei_templates}"]}
+
+  - id: net-subdomain-001
+    domain: network
+    title: Enumerate subdomains from passive sources
+    technique: >
+      Ask the passive sources subfinder aggregates for names under the target domain and record each
+      name it returns, so a later entry can decide which of them are in scope.
+    looks_for: hostnames under the target domain that the passive sources already know
+    proof: {kind: records, record_kind: host, min: 1}
+    severity_hint: info
+    selector: {target_kind: [domain]}
+    steps:
+      - tool: subfinder
+        args: {}
