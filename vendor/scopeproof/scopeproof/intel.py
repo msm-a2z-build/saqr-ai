@@ -280,3 +280,45 @@ def update(path: str, sources=("kev", "nvd", "ghsa"), nvd_days: int = 30,
     report["elapsed_s"] = round(time.time() - started, 1)
     report["stats"] = index.stats()
     return report
+
+# ---------------------------------------------------------------- leads
+LEAD_NOTE = ("a retrieved record is a lead to test, never a finding: nothing here has been "
+             "verified against the target")
+
+
+def leads(db_path: str, tech=(), packages=(), limit: int = 5) -> list:
+    """Advisories that mention this technology, marked as leads.
+
+    Called by the planner and by the checks so a retrieved record can steer a test. It is
+    never written as a finding: the verifier only accepts what the engine recorded.
+    """
+    if not db_path or not os.path.exists(db_path):
+        return []
+    index = Index(db_path)
+    rows = index.match(tech=tech, packages=packages, limit=limit)
+    out = []
+    for row in rows:
+        out.append({
+            "is_lead": True,
+            "source": row.get("source") or "",
+            "adv_id": row.get("adv_id") or "",
+            "title": row.get("title") or "",
+            "severity": row.get("severity") or "",
+            "exploited": bool(row.get("exploited")),
+            "url": row.get("url") or "",
+            "note": LEAD_NOTE,
+        })
+    return out
+
+
+def lead_line(rows) -> str:
+    """One line for a proposal's rationale. Says out loud that these are not findings."""
+    if not rows:
+        return ""
+    parts = []
+    for row in rows[:3]:
+        parts.append(row["adv_id"] + (" (KEV)" if row.get("exploited") else "")
+                     + (", " + row["source"] if row.get("source") else ""))
+    return ("Retrieved leads, to test and not to report: " + "; ".join(parts)
+            + ". " + LEAD_NOTE + ".")
+

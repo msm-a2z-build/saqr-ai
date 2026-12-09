@@ -194,11 +194,16 @@ def hints(surface: Surface) -> dict:
     }
 
 
-def plan(surface: Surface) -> list:
-    """Ranked proposals for this page. Pure function: no network, no store."""
-    from . import active
+def plan(surface: Surface, leads=None) -> list:
+    """Ranked proposals for this page. Pure function: no network, no store.
+
+    ``leads`` are retrieved advisory records the caller looked up. They shape the rationale
+    and travel with the proposal, and they are never turned into a finding here.
+    """
+    from . import active, intel
 
     facts = hints(surface)
+    lead_text = intel.lead_line(leads or [])
     proposals = []
     for index, test in enumerate(active.TESTS):
         why = test.applies(surface, facts)
@@ -210,7 +215,7 @@ def plan(surface: Surface) -> list:
         proposals.append({
             "test_id": test.id,
             "title": test.title,
-            "why": why,
+            "why": (why + (" " + lead_text if lead_text else "")),
             "target": surface.url,
             "requests": requests,
             "request_count": len(requests),
@@ -220,6 +225,7 @@ def plan(surface: Surface) -> list:
             "safe_because": test.safe_because,
             "priority": index + 1,
             "evidence_id": surface.evidence_id,
+            "leads": list(leads or []),
         })
     return proposals
 

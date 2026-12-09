@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:24 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:26 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-3c9ffa1 docs: the user's 29-section offensive spec verbatim with provenance, plus a requirement-by-requirement status file; killswitch: stop switch read on every request, CLI stop/resume/stats
-0c01699 mcp: MCP client (streamable http, sse, stdio) with per-tool permissions, and a Burp provider that gates every send through the scope and the stop switch; README rewritten to state what works, what is specified, and which tools are not integrated
-8a35e90 readme: cite the commit that added the MCP client
 52fe9dd docs: push notes for whoever vendors this tree
 2080f22 verify: independent verification engine with the five verdict classes; one agent may not approve its own finding
 c7c375e docs: record the verification engine in the README and in SPEC_STATUS section 20
@@ -22,12 +19,15 @@ d224ccd readme: cite the commit that added the tool registry
 e435302 docs: regenerate push notes from this head
 a65cc0e console: numbers, verification verdicts and tool runs read from the evidence database; stats reports verdicts, tool runs and the intel index
 59f0299 readme: cite the commit that added the console panels
+af7692b docs: regenerate push notes from this head
+6eebb44 intel: query the index at run time from the planner; every retrieved record travels as a lead and never as a finding
+f84b244 docs: cite the commit that wired the index into the planner
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 199 tests
+python3 -m unittest discover -s tests      # 204 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

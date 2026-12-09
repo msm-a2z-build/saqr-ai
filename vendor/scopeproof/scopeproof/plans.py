@@ -17,11 +17,32 @@ from __future__ import annotations
 import json
 import uuid
 
-from . import active, planner
+from . import active, intel, planner
 from .httpclient import Blocked
 
+#: where the local advisory index lives, relative to the working directory
+INTEL_DB = "intel/cve.db"
 
-def build(engagement, store, audit, client, urls=None) -> dict:
+
+def _leads_for(surface, intel_db: str) -> list:
+    """Ask the index about the technology this page advertises. Leads only, never findings."""
+    if not intel_db:
+        return []
+    raw = getattr(surface, "tech", None) or []
+    tech = []
+    for hint in raw:
+        if isinstance(hint, dict):
+            tech.append(str(hint.get("name") or hint.get("tech") or ""))
+        else:
+            tech.append(str(hint))
+    tech = [name for name in tech if name]
+    packages = [name for name in (surface.param_names or []) if name]
+    if not tech and not packages:
+        return []
+    return intel.leads(intel_db, tech=tuple(tech), packages=tuple(packages[:5]), limit=5)
+
+
+def build(engagement, store, audit, client, urls=None, intel_db: str = INTEL_DB) -> dict:
     """Propose tests for the pages already recorded, or for the URLs given."""
     surfaces, blocked = [], []
     if urls:
@@ -41,8 +62,11 @@ def build(engagement, store, audit, client, urls=None) -> dict:
             surfaces.append(planner.analyze(record))
 
     proposals, notes = [], []
+    lead_count = 0
     for surface in surfaces:
-        proposals.extend(planner.plan(surface))
+        leads = _leads_for(surface, intel_db)
+        lead_count += len(leads)
+        proposals.extend(planner.plan(surface, leads=leads))
         notes.extend(planner.manual_notes(surface))
 
     added = store.add_plans(engagement.id, proposals)
@@ -56,6 +80,7 @@ def build(engagement, store, audit, client, urls=None) -> dict:
         "proposed": len(added),
         "proposed_total": len(proposals),
         "manual_notes": len(notes),
+        "leads": lead_count,
     })
     return {
         "pages": [s.to_dict() for s in surfaces],

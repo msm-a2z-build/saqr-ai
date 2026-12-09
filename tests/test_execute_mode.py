@@ -316,10 +316,23 @@ def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch
     kinds = [item["kind"] for item in RunStore(db).items(owner, run_id)]
     assert "security.engagement" in kinds and "security.plan" in kinds
     assert "security.outcome" in kinds and "security.summary" in kinds
+    assert "security.verification" in kinds and "security.report_set" in kinds
     summary = [item for item in RunStore(db).items(owner, run_id)
                if item["kind"] == "security.summary"][0]["payload"]
     assert summary["approved"] >= 1
     assert summary["declined"] == 0
+    # every finding the run produced was put through the verifier, and only verdicts are reportable
+    assert summary["findings"] >= 1
+    assert summary["verified"] == summary["findings"]
+    assert summary["reportable"] + summary["refused"] == summary["verified"]
+    report_set = [item for item in RunStore(db).items(owner, run_id)
+                  if item["kind"] == "security.report_set"][0]["payload"]
+    from scopeproof.evidence import Store as EvidenceStore
+    verdicts = EvidenceStore(str(evidence_db)).latest_verdicts(summary["engagement"])
+    for finding_id in report_set["reportable"]:
+        assert verdicts[finding_id]["reportable"] == 1, finding_id
+    for row in report_set["refused"]:
+        assert row["verdict"] not in ("Confirmed", "Strong Evidence", "Informational")
     db.close()
 
     # the module recorded the traffic it sent, and the bridge reads it back

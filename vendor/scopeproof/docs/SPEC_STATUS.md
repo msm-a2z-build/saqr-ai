@@ -276,7 +276,7 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 
 | # | Requirement | Status | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | تحليل CVEs. | not started |  |  |
+| 1 | تحليل CVEs. | partial | the planner asks the local index about the technology a recorded page advertises and attaches what it finds to each proposal as a lead, labelled as not a finding (tests/test_leads.py, 6eebb44) | the checks do not query it yet, and the index currently holds a recent window rather than the full archive |
 | 2 | تحليل Advisories. | not started |  |  |
 | 3 | تحليل Security Patches. | not started |  |  |
 | 4 | مقارنة الإصدارات قبل وبعد الإصلاح. | not started |  |  |
@@ -721,8 +721,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 70 |
-| not started | 453 |
+| partial | 71 |
+| not started | 452 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

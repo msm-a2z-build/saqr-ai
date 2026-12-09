@@ -6,12 +6,19 @@ proposal through the platform's own approval store, and only then lets the modul
 ones. Every request still passes the module's scope gate, so a proposal that names a host outside the
 engagement is refused there too.
 
-Nothing here re-implements the module. It calls `scopeproof.plans.build`, `Store.decide_plan` and
-`scopeproof.plans.run_approved`, which is why a re-vendor that changes the module's internals does not
-need this file rewritten.
+After the approved tests run, every finding the run produced goes through the module's independent
+verifier, and the run's report set is built from verdict rows, not from the findings themselves: a
+finding the verifier will not confirm is recorded as refused, with the reason, and stays out. The module's
+own gate (`verify.assert_reportable`) is the last thing before the report set is written, so a wiring
+mistake raises instead of shipping an unconfirmed finding.
+
+Nothing here re-implements the module. It calls `scopeproof.plans.build`, `Store.decide_plan`,
+`scopeproof.plans.run_approved`, `scopeproof.verify.claim_from_store` and `Verifier.verify`, which is why
+a re-vendor that changes the module's internals does not need this file rewritten.
 """
 from __future__ import annotations
 
+import urllib.parse
 from pathlib import Path
 
 from ..db.accounts import User
@@ -74,6 +81,83 @@ def urls_from_scope(scope) -> list[str]:
             if root not in urls:
                 urls.append(root)
     return urls
+
+
+def verify_engagement(engagement, store, audit, gate, client, run_id: str,
+                      live: bool = False, verifier_id: str | None = None) -> dict:
+    """Verify every finding, then build the report set from the verdicts.
+
+    The verdict comes from the module's verifier and is read back from the store: nothing here decides
+    whether a finding is good. `live` re-sends each claim's request once; it is off by default because a
+    re-send is traffic the approval gate never saw, so a run records "not re-run" instead of Confirmed.
+    """
+    from scopeproof import verify as verify_mod
+
+    verifier_agent = verifier_id or ("run-" + run_id + "-verifier")
+    seed_pages = {}
+    for exchange in store.exchanges(engagement.id, limit=200):
+        if exchange.get("status") == 200:
+            path = urllib.parse.urlsplit(exchange.get("url") or "").path or "/"
+            seed_pages.setdefault(path, exchange.get("body_sha256")
+                                  or verify_mod.body_hash(exchange.get("resp_body") or ""))
+    verifier = verify_mod.Verifier(engagement, gate, store, agent_id=verifier_agent,
+                                   seed_pages=seed_pages)
+
+    verdicts, refused = [], []
+    for finding in store.findings(engagement.id):
+        claim = verify_mod.claim_from_store(store, finding["id"])
+        repro, note = None, ""
+        if live and client is not None and claim.get("url"):
+            try:
+                record = client.fetch(claim["url"], "GET")
+                repro = {"url": claim["url"], "status": record.get("status"),
+                         "body_sha256": verify_mod.body_hash(record.get("resp_body") or ""),
+                         "final_url": record.get("final_url"),
+                         "exchange_id": record.get("evidence_id")}
+            except Exception as exc:  # noqa: BLE001 - a failed re-send is a note, not a verdict
+                note = type(exc).__name__ + ": " + str(exc)[:160]
+        try:
+            verdict = verifier.verify(claim, repro=repro)
+        except verify_mod.VerificationRefused as exc:
+            # the verifier would not judge this one (it is the producer, or the claim is unusable)
+            refused.append({"finding_id": claim["id"], "verdict": "Refused",
+                            "reason": str(exc)[:300]})
+            audit.append({"event": "verify_refused", "finding": claim["id"],
+                          "reason": str(exc)[:300], "verifier": verifier_agent})
+            continue
+        if note:
+            verdict["requires_manual"].append("re-run failed: " + note)
+        store.add_verification(engagement.id, {**verdict, "finding_version": claim["version"]})
+        audit.append({"event": "verify", "finding": claim["id"], "verdict": verdict["verdict"],
+                      "confidence": verdict["confidence"], "verifier": verifier_agent,
+                      "live": bool(repro)})
+        verdicts.append(verdict)
+
+    report_set = [verdict for verdict in verdicts if verdict.get("reportable")]
+    for verdict in verdicts:
+        if verdict.get("reportable"):
+            continue
+        refused.append({"finding_id": verdict.get("finding_id"),
+                        "verdict": verdict.get("verdict"),
+                        "reason": (verdict.get("reasons") or ["no reason recorded"])[0]})
+    # the module's gate, on what we are about to call reportable: it raises if anything slipped in
+    verify_mod.assert_reportable(report_set)
+
+    return {
+        "verifier": verifier_agent,
+        "live": bool(live),
+        "summary": verify_mod.summarize(verdicts),
+        "verdicts": [{"finding_id": verdict.get("finding_id"), "verdict": verdict.get("verdict"),
+                      "confidence": verdict.get("confidence"),
+                      "reportable": bool(verdict.get("reportable")),
+                      "reason": (verdict.get("reasons") or [""])[0],
+                      "requires_manual": verdict.get("requires_manual") or [],
+                      "producer": verdict.get("producer"),
+                      "agreement": verdict.get("agreement")}
+                     for verdict in verdicts],
+        "report_set": [verdict.get("finding_id") for verdict in report_set],
+        "refused": refused,
+    }
 
 
 def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] | None = None,
@@ -162,11 +246,25 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
                     for result in outcome.get("results", [])],
         "findings": len(findings),
     })
+    verification = verify_engagement(engagement, store, audit, ScopeGate(engagement), client, run_id)
+    runs.add_item(user, run_id, "security.verification", verification)
+    runs.add_item(user, run_id, "security.report_set", {
+        "reportable": verification["report_set"],
+        "refused": verification["refused"],
+        "verifier": verification["verifier"],
+        "live": verification["live"],
+    })
     summary = {"ok": True, "engagement": engagement.id, "proposed": len(proposed),
-               "approved": len(approved), "declined": len(declined), "findings": len(findings)}
+               "approved": len(approved), "declined": len(declined), "findings": len(findings),
+               "verified": verification["summary"]["total"],
+               "reportable": len(verification["report_set"]),
+               "refused": len(verification["refused"]),
+               "verdicts": verification["summary"]["by_verdict"]}
     runs.add_item(user, run_id, "security.summary", summary)
     runs.set_status(user, run_id, "done")
     db.audit("run.security", run_id,
-             {"engagement": engagement.id, "approved": len(approved), "findings": len(findings)},
+             {"engagement": engagement.id, "approved": len(approved), "findings": len(findings),
+              "reportable": len(verification["report_set"]),
+              "refused": len(verification["refused"])},
              user_id=user.id)
     return {"run_id": run_id, "status": "done", "summary": summary}

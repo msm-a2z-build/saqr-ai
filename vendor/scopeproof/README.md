@@ -83,9 +83,10 @@ What that is not: coverage from 2000 to now. The NVD pull asks for records modif
 before 2017 and 4,258 are dated 2026. Against NVD's own count of 384,864 CVE records, that is
 about 1.5 percent. Exploit-DB, Metasploit modules and nuclei templates are not in the index at
 all; KEV is the only exploitation-grade source present.
-The index is read by `scopeproof intel query` and by nothing else: the scanner, planner, agent
-loop and report writer do not consult it, so it is stored and reachable rather than wired into
-detection.
+The index is read in two places. `scopeproof intel query` asks it a question directly, and the
+planner asks it about the technology a recorded page advertises when it proposes tests: what it
+finds travels with the proposal as a lead, marked as a lead, and never becomes a finding. The
+scanner, the agent loop and the report writer do not consult it.
 Proof: `scopeproof/intel.py`, `tests/test_intel.py`. Commit `1acad4b`.
 
 ### Report writer with Arabic and English PDF export

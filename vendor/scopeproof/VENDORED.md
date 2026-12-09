@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `af7692b` (the archive `scopeproof-af7692b.zip`),
-  199 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `a2f14f5` (the archive `scopeproof-a2f14f5.zip`),
+  204 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (199 tests).
+  `python3 -m unittest discover -s tests` (204 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -32,6 +32,12 @@ a table of verification verdicts with confidence and the reason each was given, 
 with result and record count. `scopeproof stats` prints the same counts plus the intel index size. Those
 verdict rows are the shape a platform run reads: a run takes the verdict class and its reason from the
 store rather than re-deriving one from the finding.
+
+The local CVE index is wired into the planner: it is queried about the technology a recorded page
+advertises, and what comes back travels with each proposal as a lead, marked as a lead and never entering
+the findings list. The index file itself is not vendored (`*.db` is ignored), so with no index on a machine
+the lead path returns nothing and a run behaves as before. A lead is not a finding and the two lists are
+never merged.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH
