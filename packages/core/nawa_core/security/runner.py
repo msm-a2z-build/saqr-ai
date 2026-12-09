@@ -163,7 +163,7 @@ def verify_engagement(engagement, store, audit, gate, client, run_id: str,
 
 
 def coverage_record(engagement, store, built, proposed, approved, declined, outcome, verification,
-                    scope=None, tool_pass=None) -> dict:
+                    scope=None, tool_pass=None, accounts=None) -> dict:
     """What this run covered, what it skipped and why. The run's exit condition, not a severity count.
 
     Four inputs make it honest, and each is stated even when it is empty: which planned tools ran and
@@ -214,6 +214,21 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
             "why": "this run does not dispatch to external tools yet: the module's recon tool pass is not "
                    "wired into the platform run, so no tool-based coverage is claimed"})
 
+    # An account the run asked for and did not get is a coverage fact: the tests still ran, and they ran
+    # against the signed-out view. Saying so here is what stops the record from reading as covered.
+    accounts_out = []
+    for row in accounts or []:
+        supplied = bool(row.get("supplied", row.get("used")))
+        accounts_out.append({
+            "role": row.get("role"), "header": row.get("header"),
+            "what": row.get("what") or "the proposals this run planned",
+            "supplied": supplied,
+            "why": None if supplied else ("declined at the terminal account request, so every test in "
+                                          "this run saw the signed-out view")})
+        if not supplied:
+            skipped.append({"what": "account session for role " + str(row.get("role")),
+                            "why": accounts_out[-1]["why"]})
+
     budget = {"requests_sent": requests_sent,
               "requests_budget": getattr(scope, "max_requests_total", None)}
     budget["cut_off"] = bool(budget["requests_budget"] is not None
@@ -233,13 +248,18 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
         "skipped": skipped,
         "tools": tools,
         "budget": budget,
+        "accounts": accounts_out,
         "report": {"findings": verification["summary"]["total"],
                    "reportable": findings_in_report,
                    "refused": len(verification["refused"]),
                    "by_verdict": verification["summary"]["by_verdict"]},
         "plain": ("covered: " + str(len(tested)) + " test(s) ran, " + str(len(skipped)) +
                   " item(s) skipped with a reason; " + str(findings_in_report) +
-                  " finding(s) reached the report set"),
+                  " finding(s) reached the report set" +
+                  ("; accounts: " + ", ".join(str(row["role"]) + (" supplied" if row["supplied"]
+                                                              else " declined")
+                                                for row in accounts_out)
+                   if accounts_out else "")),
         "nothing_found": findings_in_report == 0,
         "note": ("this run reached no reportable finding; that is a result, not a failure, and the "
                  "coverage record above is what it is measured by"

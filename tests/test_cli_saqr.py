@@ -131,3 +131,130 @@ def test_a_fact_the_policy_never_states_is_printed_as_not_stated(tmp_path, capsy
     saqr._check_program(profile, "http://127.0.0.1:8931/")
 
     assert "rate limit: not stated" in capsys.readouterr().out
+
+
+def test_an_account_request_names_the_role_and_never_echoes_the_value(monkeypatch, capsys):
+    import getpass
+
+    seen = {}
+    monkeypatch.setattr("nawa_core.security.sessions.put",
+                        lambda rid, header, value: seen.update({"id": rid, "header": header,
+                                                                "value": value}))
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": "session=abc123")
+
+    assert saqr._ask_account("admin", "Cookie", "https://staging.example.com", "acct-1") is True
+    out = capsys.readouterr().out
+    assert "role: admin" in out
+    assert "what it would test" in out
+    assert "signed-in view of that account" in out
+    assert "not written to the audit chain, the evidence store or the run record" in out
+    assert "dropped when the run ends" in out
+    assert "abc123" not in out
+    assert seen == {"id": "acct-1", "header": "Cookie", "value": "session=abc123"}
+
+
+def test_a_blank_account_answer_runs_without_a_session_and_stores_nothing(monkeypatch, capsys):
+    import getpass
+
+    seen = {}
+    monkeypatch.setattr("nawa_core.security.sessions.put",
+                        lambda *a, **k: seen.update({"put": True}))
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": "")
+
+    assert saqr._ask_account("admin", "Cookie", "https://example.com", "acct-2") is False
+    assert "signed-out view" in capsys.readouterr().out
+    assert seen == {}
+
+
+def test_two_accounts_are_two_requests_and_a_header_the_module_does_not_redact_is_refused():
+    assert saqr._account_specs(["admin", "customer:Authorization"]) == [
+        ("admin", "Cookie"), ("customer", "Authorization")]
+    with pytest.raises(SystemExit) as refused:
+        saqr._account_specs(["admin:X-Session"])
+    assert "must be one the module redacts" in str(refused.value)
+    with pytest.raises(SystemExit):
+        saqr._account_specs([":Cookie"])
+
+
+def test_a_session_header_rides_on_every_request_without_touching_the_frozen_plan():
+    sent = []
+
+    class Inner:
+        def fetch(self, url, method="GET", extra_headers=None):
+            sent.append({"url": url, "method": method, "headers": extra_headers or {}})
+            return {"status": 200}
+
+    client = saqr._SessionClient(Inner(), {"Cookie": "session=abc123"})
+    client.fetch("https://example.com/a", "GET")
+    client.fetch("https://example.com/b", "GET", {"Accept": "application/json"})
+
+    assert sent[0]["headers"] == {"Cookie": "session=abc123"}
+    assert sent[1]["headers"] == {"Cookie": "session=abc123", "Accept": "application/json"}
+
+
+def test_benchmark_mode_refuses_an_account_request_it_cannot_answer(capsys):
+    assert saqr.main(["run", "--benchmark", "--account", "admin",
+                      "--targets", "/nonexistent/targets.txt"]) == 2
+    assert "cannot answer an account request" in capsys.readouterr().err
+
+
+def test_the_coverage_record_says_which_account_was_asked_for_and_what_happened(tmp_path):
+    from nawa_core.security.runner import coverage_record
+
+    class Engagement:
+        id = "eng-1"
+
+    class Scope:
+        max_requests_total = 100
+
+    verification = {"report_set": [], "refused": [], "verdicts": [],
+                    "summary": {"total": 0, "by_verdict": {}}}
+    accounts = [{"role": "admin", "header": "Cookie", "supplied": True,
+                 "what": "the proposals planned against https://example.com"},
+                {"role": "customer", "header": "Cookie", "supplied": False,
+                 "what": "the proposals planned against https://example.com"}]
+
+    coverage = coverage_record(Engagement(), None, {}, [], [], [], {}, verification,
+                              scope=Scope(), accounts=accounts)
+
+    assert [row["role"] for row in coverage["accounts"]] == ["admin", "customer"]
+    assert coverage["accounts"][0]["supplied"] is True
+    assert coverage["accounts"][1]["supplied"] is False
+    assert "signed-out view" in coverage["accounts"][1]["why"]
+    assert any(item["what"] == "account session for role customer" for item in coverage["skipped"])
+    assert "accounts: admin supplied, customer declined" in coverage["plain"]
+
+
+def test_a_session_left_behind_by_a_killed_run_is_swept_before_the_next_one_asks(vault_path):
+    from nawa_core.security import sessions
+
+    sessions.put("acct_leftover", "Cookie", "session=abc123")
+
+    assert sessions.sweep() == ["SECURITY_SESSION_ACCT_LEFTOVER"]
+    assert sessions.headers("acct_leftover") == {}
+    assert sessions.ids() == []
+
+    # a session the current run opened is not swept out from under it
+    sessions.put("acct_current", "Cookie", "session=abc123")
+    assert sessions.sweep(keep=["acct_current"]) == []
+    assert sessions.headers("acct_current") == {"Cookie": "session=abc123"}
+
+
+def test_dropping_sessions_forgets_them_all(vault_path):
+    from nawa_core.security import sessions
+
+    sessions.put("acct_a", "Cookie", "session=one")
+    sessions.put("acct_b", "Authorization", "Bearer two")
+    opened = ["acct_a", "acct_b"]
+
+    saqr._drop_sessions(opened)
+
+    assert sessions.ids() == []
+    saqr._drop_sessions(opened)  # twice is not an error
+
+
+@pytest.fixture
+def vault_path(tmp_path, monkeypatch):
+    path = tmp_path / "secrets.env"
+    monkeypatch.setenv("NAWA_SECRETS", str(path))
+    return path

@@ -14,6 +14,12 @@ result file, so a benchmark run cannot quietly approve more than it says.
 
 The module's own subcommands are passed through rather than wrapped thin, and the command is printed
 before it runs, so anyone using this can see exactly what executed.
+
+`--account ROLE[:HEADER]` makes the run ask, in the terminal, for a session credential for that role. The
+request names the role and what it would test, the value is typed without echo, it is held for that run
+only, and it is dropped when the run ends. It is never written to the audit chain, the evidence store or
+the run record, and the header it travels in is one the module redacts before it stores a request. Two
+accounts are two requests.
 """
 from __future__ import annotations
 
@@ -106,6 +112,113 @@ def read_only_approver(plan: dict) -> tuple[bool, str]:
                   ", ".join(sorted(methods)) + ")")
 
 
+class _SessionClient:
+    """The module's client with a session header merged into every request it sends.
+
+    The header is held in memory for the length of the run. It is never written into a proposal, so an
+    approval still freezes exactly the requests the person was shown, and it never appears in the run
+    record: the header name is one the module redacts before it stores an exchange.
+    """
+
+    def __init__(self, inner, headers: dict):
+        self._inner = inner
+        self._headers = dict(headers or {})
+
+    def fetch(self, url: str, method: str = "GET", extra_headers=None):
+        merged = dict(self._headers)
+        merged.update(extra_headers or {})
+        return self._inner.fetch(url, method, merged or None)
+
+
+def _account_specs(specs) -> list[tuple[str, str]]:
+    """`--account ROLE[:HEADER]`, once per account. Two accounts are two requests."""
+    _module_path()
+    from nawa_core.security import sessions
+
+    out = []
+    for spec in specs or []:
+        role, _, header = str(spec).partition(":")
+        role = role.strip()
+        if not role:
+            raise SystemExit("an account request needs a role, given as --account ROLE[:HEADER]")
+        try:
+            header = sessions.check_header(header.strip() or "Cookie")
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        out.append((role, header))
+    return out
+
+
+def _ask_account(role: str, header: str, target: str, request_id: str) -> bool:
+    """Ask for one account's credential in the terminal, without echo. True when a session was stored."""
+    _module_path()
+    from nawa_core.security import sessions
+
+    print()
+    print("account request")
+    print("  role: " + role)
+    print("  what it would test: the proposals this run plans against " + target + ", each sent with the "
+          "signed-in view of that account instead of the signed-out one")
+    print("  how it is sent: " + header + " on each approved request, in addition to the headers printed "
+          "with the proposal")
+    print("  this session only: the value is held for this run, it is not written to the audit chain, the "
+          "evidence store or the run record, and it is dropped when the run ends")
+    print("  the module redacts " + header + " before it stores a request, so the value cannot reach the "
+          "evidence database")
+    try:
+        value = getpass.getpass("  " + header + " value (hidden, blank to run without an account): ")
+    except (EOFError, KeyboardInterrupt):
+        value = ""
+    if not value.strip():
+        print("  nothing entered: the run continues without a session, so every test sees the signed-out "
+              "view")
+        return False
+    try:
+        sessions.put(request_id, header, value.strip())
+    except ValueError as exc:
+        print("  not stored: " + str(exc))
+        return False
+    print("  stored in the vault for this run only")
+    return True
+
+
+def _drop_sessions(opened) -> None:
+    """Forget every session this process opened. Safe to call twice, and safe when none were opened."""
+    _module_path()
+    from nawa_core.security import sessions
+
+    for request_id in list(opened or ()):
+        sessions.drop(request_id)
+
+
+def _guard_sessions(opened: list) -> None:
+    """Drop the session when this process ends, including on Ctrl-C, SIGTERM and a closed terminal.
+
+    A SIGKILL cannot be caught, which is why every run also sweeps what an earlier process left behind
+    (`sessions.sweep`) before it asks for a credential of its own.
+    """
+    import atexit
+    import signal
+
+    atexit.register(_drop_sessions, opened)
+    for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+        number = getattr(signal, name, None)
+        if number is None:
+            continue
+        previous = signal.getsignal(number)
+
+        def handler(signum, frame, previous=previous):
+            _drop_sessions(opened)
+            if callable(previous):
+                previous(signum, frame)
+            raise SystemExit(128 + signum)
+
+        try:
+            signal.signal(number, handler)
+        except (ValueError, OSError):
+            continue
+
+
 def _load_program(spec: str) -> dict:
     """A program's published policy, from a file or a URL, parsed into a profile."""
     _module_path()
@@ -164,7 +277,7 @@ def _check_program(profile: dict, target: str, emit=print) -> bool:
 
 
 def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
-                    emit=print) -> dict:
+                    emit=print, session_headers: dict | None = None, accounts: list | None = None) -> dict:
     """Plan, approve, run, verify and record coverage for one signed scope."""
     _module_path()
     from scopeproof import plans
@@ -185,6 +298,10 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     audit = AuditLog(str(path.parent / "audit.jsonl"))
     gate = ScopeGate(engagement)
     client = GatedClient(engagement, gate, store, audit)
+    if session_headers:
+        client = _SessionClient(client, session_headers)
+        emit("session: every request this run sends carries " +
+             ", ".join(sorted(session_headers)) + " (value redacted everywhere it is recorded)")
     emit(f"evidence {path}")
     emit(f"engagement {engagement.id}, scope entries {', '.join(e.host for e in engagement.scope)}")
 
@@ -235,7 +352,7 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
 
     verification = verify_engagement(engagement, store, audit, gate, client, run_id)
     coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
-                              verification, scope=scope)
+                              verification, scope=scope, accounts=accounts)
 
     emit("\nfindings")
     if not verification["verdicts"]:
@@ -264,6 +381,10 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
         emit(f"  skipped: {row['what']} - {row['why']}")
     emit(f"  budget: {coverage['budget']['requests_sent']} request(s) sent, "
          f"budget {coverage['budget']['requests_budget']}")
+    for row in coverage.get("accounts") or []:
+        emit("  account: role " + str(row["role"]) + " - would test " + str(row["what"]) + "; " +
+             ("supplied, used for this run only" if row["supplied"] else
+              "declined, so this run saw the signed-out view"))
     if coverage["note"]:
         emit("  " + coverage["note"])
 
@@ -273,12 +394,19 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
             "skipped": coverage["skipped"], "budget": coverage["budget"],
             "report": coverage["report"], "reportable": verification["report_set"],
             "refused": verification["refused"], "verdicts": verification["verdicts"],
-            "decisions": decisions}
+            "accounts": accounts or [], "decisions": decisions}
 
 
 def cmd_run(args) -> int:
     if args.benchmark:
+        if args.account:
+            print("benchmark mode cannot answer an account request: drop --account, or run without "
+                  "--benchmark so the terminal can ask", file=sys.stderr)
+            return 2
         return _benchmark(args)
+    _module_path()
+    from nawa_core.security import sessions
+
     scope, host = _scope_for(args.url, _ports(args.ports), args.minutes)
     print(f"saqr: {host} on ports {', '.join(str(p) for p in scope.targets[0].ports)}")
     print(f"scope {scope.id} signed by {scope.signed_by}, expires {scope.expires_at.isoformat()}")
@@ -294,8 +422,37 @@ def cmd_run(args) -> int:
     approver = (lambda plan: (True, "approved by --yes, which approves every proposal"))
     if not args.yes:
         approver = _ask_terminal
-    result = _execute_target(scope, host, args.url if "://" in args.url else "https://" + args.url,
-                             approver, data_dir=args.data_dir)
+    target = args.url if "://" in args.url else "https://" + args.url
+    stale = sessions.sweep()
+    if stale:
+        print("swept " + str(len(stale)) + " session(s) an earlier run left behind: " +
+              ", ".join(stale))
+    session_headers, accounts, opened = {}, [], []
+    _guard_sessions(opened)
+    for role, header in _account_specs(args.account):
+        request_id = "acct_" + uuid.uuid4().hex[:8]
+        if args.yes:
+            print("account request for role " + role + " skipped: --yes approves proposals but cannot "
+                  "answer an account request, so run without --yes to give a session")
+            accounts.append({"role": role, "header": header, "supplied": False,
+                             "what": ("the proposals planned against " + target + ", each sent with the "
+                                      "signed-in view of that account")})
+            continue
+        supplied = _ask_account(role, header, target, request_id)
+        if supplied:
+            session_headers.update(sessions.headers(request_id))
+            opened.append(request_id)
+        accounts.append({"role": role, "header": header, "supplied": supplied,
+                         "what": ("the proposals planned against " + target + ", each sent with the "
+                                  "signed-in view of that account")})
+    try:
+        result = _execute_target(scope, host, target, approver, data_dir=args.data_dir,
+                                 session_headers=session_headers, accounts=accounts)
+    finally:
+        for request_id in opened:
+            sessions.drop(request_id)
+        if opened:
+            print("session dropped: " + ", ".join(row["role"] for row in accounts if row["supplied"]))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -389,6 +546,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--program", default="",
                      help="a bug bounty program's published policy, a file or a URL, checked before "
                           "any traffic")
+    run.add_argument("--account", action="append", default=[], metavar="ROLE[:HEADER]",
+                     help="ask in the terminal for a session credential for this role, used for this run "
+                          "only (repeat once per account); HEADER defaults to Cookie and must be one the "
+                          "module redacts")
     run.add_argument("--benchmark", action="store_true",
                      help="benchmark mode: run a list of targets with the read-only approval policy")
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")

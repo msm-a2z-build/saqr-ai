@@ -65,3 +65,28 @@ def test_a_header_with_a_newline_or_a_colon_in_its_name_is_refused():
         sessions.put("req-4", "Cookie", "value\r\nInjected: 1")
     with pytest.raises(ValueError):
         sessions.put("req-4", "Co:okie", "value")
+
+
+def test_a_session_header_must_be_one_the_module_redacts(vault):
+    """A header the module stores in clear would put the credential in the evidence database."""
+    from scopeproof.httpclient import SENSITIVE_HEADERS
+
+    # set-cookie is a response header, so it is the one redacted name a session never sends
+    assert {name.lower() for name in sessions.REDACTED_HEADERS} == SENSITIVE_HEADERS - {"set-cookie"}
+
+    with pytest.raises(ValueError) as refused:
+        sessions.put("req-3", "X-Session", "abc123")
+    assert "must be one the module redacts" in str(refused.value)
+    assert not vault.exists() or "abc123" not in vault.read_text()
+
+
+def test_a_session_is_dropped_on_the_way_out_even_when_the_work_failed(vault):
+    sessions.put("req-4", "Cookie", "session=abc123")
+
+    with pytest.raises(RuntimeError):
+        with sessions.session("req-4") as headers:
+            assert headers == {"Cookie": "session=abc123"}
+            raise RuntimeError("the run blew up")
+
+    assert sessions.headers("req-4") == {}
+    assert sessions.describe("req-4")["provided"] is False
