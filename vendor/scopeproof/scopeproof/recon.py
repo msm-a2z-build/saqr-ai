@@ -304,6 +304,106 @@ def passive_subdomains_all(domain: str, audit, allowed: list, timeout: float = 2
             "counts": {row["source"]: len(row.get("names", [])) for row in per_source}}
 
 
+# ---------------------------------------------------------------- external tools
+
+#: tool -> what it is asked for, and how the arguments are built for one target
+TOOL_PLAN = (
+    ("subfinder", "subdomains", "domain"),
+    ("amass", "subdomains", "domain"),
+    ("httpx", "http probing", "url"),
+    ("nmap", "ports and services", "host"),
+)
+
+
+def _tool_args(name: str, kind: str, value: str, ports) -> dict:
+    if name in ("subfinder", "amass"):
+        return {"domain": value}
+    if name == "nmap":
+        args = {"target": value}
+        if ports:
+            args["ports"] = "-p" + ",".join(str(port) for port in ports)
+        return args
+    return {"target": value}
+
+
+def tool_pass(hosts, domain: str, runner, audit, ports=()) -> dict:
+    """Run the external tools the registry says are present and permitted, one at a time.
+
+    Every planned tool gets a line in the coverage record either way: it ran and produced N
+    normalized records, or it did not run and why. A tool that is absent, denied, or has no
+    permission granted leaves the same kind of line, so a report can say the test was not
+    performed rather than leaving a silent gap.
+    """
+    coverage, records = [], []
+    for name, purpose, kind in TOOL_PLAN:
+        tool = runner.registry.catalog.get(name)
+        if tool is None:
+            continue
+        probe = runner.registry.probe(name)
+        if not probe.get("healthy"):
+            coverage.append({"tool": name, "purpose": purpose, "status": "not run",
+                             "reason": probe.get("reason") or "not present on this machine"})
+            continue
+        permission = runner.registry.permission(name)
+        if permission != "allow":
+            coverage.append({"tool": name, "purpose": purpose, "status": "not run",
+                             "reason": "permission is " + permission
+                                       + ", and a recon pass does not grant it"})
+            continue
+        targets = [domain] if kind == "domain" else list(hosts)
+        if not targets:
+            coverage.append({"tool": name, "purpose": purpose, "status": "not run",
+                             "reason": "nothing to point it at"})
+            continue
+        produced = 0
+        for value in targets:
+            args = _tool_args(name, kind, value, ports)
+            target = "" if kind == "domain" else (
+                value if "://" in value else "https://" + value)
+            try:
+                result = runner.run(name, args, target=target)
+            except Exception as exc:  # noqa: BLE001 - the reason is the point
+                coverage.append({"tool": name, "purpose": purpose, "status": "not run",
+                                 "target": value, "reason": str(exc)})
+                continue
+            produced += result.get("record_count", 0)
+            records.extend(dict(record, tool=name, target=value)
+                           for record in result.get("records", []))
+        coverage.append({"tool": name, "purpose": purpose, "status": "ran",
+                         "records": produced, "targets": len(targets)})
+    if audit is not None:
+        audit.append({"event": "tool_pass",
+                      "ran": [row["tool"] for row in coverage if row["status"] == "ran"],
+                      "not_run": [row["tool"] for row in coverage if row["status"] != "ran"]})
+    return {"coverage": coverage, "records": records,
+            "counts": {"ran": sum(1 for row in coverage if row["status"] == "ran"),
+                       "not_run": sum(1 for row in coverage if row["status"] != "ran"),
+                       "records": len(records)}}
+
+
+def merge_tool_records(surface: dict, records) -> dict:
+    """Fold the normalized records from external tools into the surface, keeping the source."""
+    for record in records or []:
+        kind = record.get("kind")
+        data = record.get("data") or {}
+        tool = record.get("tool", "")
+        if kind == "host":
+            name = data.get("host") or data.get("name") or data.get("url") or ""
+            if not name:
+                continue
+            surface.setdefault("tool_hosts", []).append({"host": name, "tool": tool})
+            if name not in [row.get("host") for row in surface.get("hosts", [])]:
+                surface["hosts"].append({"host": name, "url": "", "status": None, "title": "",
+                                         "tech": [], "evidence_id": None, "source": tool})
+        elif kind == "port":
+            surface.setdefault("tool_ports", []).append(dict(data, tool=tool))
+        elif kind == "endpoint":
+            surface.setdefault("tool_endpoints", []).append(dict(data, tool=tool))
+        elif kind == "technology":
+            surface.setdefault("tool_tech", []).append(dict(data, tool=tool))
+    return surface
+
+
 # ---------------------------------------------------------------- the run
 
 def run(engagement, client, audit, seeds, max_pages: int = 25, max_js: int = 25) -> dict:

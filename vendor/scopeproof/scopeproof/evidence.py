@@ -105,6 +105,24 @@ CREATE TABLE IF NOT EXISTS tool_runs (
   stderr_tail TEXT,
   worker TEXT
 );
+CREATE TABLE IF NOT EXISTS program_profiles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  handle TEXT NOT NULL,
+  imported_at TEXT NOT NULL,
+  digest TEXT, source TEXT, payload TEXT
+);
+CREATE TABLE IF NOT EXISTS program_changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  handle TEXT NOT NULL,
+  detected_at TEXT NOT NULL,
+  material INTEGER, summary TEXT, payload TEXT
+);
+CREATE TABLE IF NOT EXISTS inventory_snapshots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  engagement_id TEXT NOT NULL,
+  generated_at TEXT NOT NULL,
+  total INTEGER, counts TEXT, payload TEXT
+);
 CREATE TABLE IF NOT EXISTS inventory (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   engagement_id TEXT NOT NULL,
@@ -612,6 +630,117 @@ class Store:
                 added += 1
             self._conn.commit()
         return added
+
+    # ---- program profiles ---------------------------------------------
+    def add_program_profile(self, handle: str, profile: dict) -> int:
+        with self._lock:
+            cursor = self._conn.execute(
+                "INSERT INTO program_profiles (handle, imported_at, digest, source, payload)"
+                " VALUES (?,?,?,?,?)",
+                (
+                    handle, profile.get("imported_at") or utcnow(),
+                    profile.get("digest", ""), profile.get("source", ""),
+                    json.dumps(profile, ensure_ascii=False),
+                ),
+            )
+            self._conn.commit()
+            return int(cursor.lastrowid)
+
+    def latest_program_profile(self, handle: str):
+        """The newest profile for this program, or None when it was never imported."""
+        row = self._conn.execute(
+            "SELECT payload FROM program_profiles WHERE handle=? ORDER BY id DESC LIMIT 1",
+            (handle,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            return json.loads(row["payload"])
+        except ValueError:
+            return None
+
+    def program_profiles(self, handle: str) -> list:
+        rows = self._conn.execute(
+            "SELECT id, handle, imported_at, digest, source FROM program_profiles"
+            " WHERE handle=? ORDER BY id", (handle,)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def add_program_change(self, handle: str, changes: dict, detected_at: str = "") -> int:
+        with self._lock:
+            cursor = self._conn.execute(
+                "INSERT INTO program_changes (handle, detected_at, material, summary, payload)"
+                " VALUES (?,?,?,?,?)",
+                (
+                    handle, detected_at or utcnow(), 1 if changes.get("material") else 0,
+                    changes.get("summary", ""), json.dumps(changes, ensure_ascii=False),
+                ),
+            )
+            self._conn.commit()
+            return int(cursor.lastrowid)
+
+    def program_changes(self, handle: str) -> list:
+        rows = self._conn.execute(
+            "SELECT id, handle, detected_at, material, summary FROM program_changes"
+            " WHERE handle=? ORDER BY id", (handle,)
+        ).fetchall()
+        out = []
+        for row in rows:
+            item = dict(row)
+            item["material"] = bool(item.get("material"))
+            out.append(item)
+        return out
+
+    # ---- inventory snapshots -----------------------------------------
+    def add_inventory_snapshot(self, engagement_id: str, built: dict) -> int:
+        """Keep a whole inventory, so a re-scan has something to compare against later."""
+        with self._lock:
+            cursor = self._conn.execute(
+                "INSERT INTO inventory_snapshots"
+                " (engagement_id, generated_at, total, counts, payload) VALUES (?,?,?,?,?)",
+                (
+                    engagement_id, built.get("generated_at") or utcnow(),
+                    int(built.get("total") or 0),
+                    json.dumps(built.get("counts") or {}, sort_keys=True),
+                    json.dumps(built, ensure_ascii=False),
+                ),
+            )
+            self._conn.commit()
+            return int(cursor.lastrowid)
+
+    def inventory_snapshots(self, engagement_id: str) -> list:
+        rows = self._conn.execute(
+            "SELECT id, engagement_id, generated_at, total, counts FROM inventory_snapshots"
+            " WHERE engagement_id=? ORDER BY id", (engagement_id,)
+        ).fetchall()
+        out = []
+        for row in rows:
+            item = dict(row)
+            try:
+                item["counts"] = json.loads(item.get("counts") or "{}")
+            except ValueError:
+                item["counts"] = {}
+            out.append(item)
+        return out
+
+    def inventory_snapshot(self, engagement_id: str, snapshot_id=None):
+        """The named snapshot, or the newest one for the engagement when none is named."""
+        if snapshot_id:
+            row = self._conn.execute(
+                "SELECT payload FROM inventory_snapshots WHERE engagement_id=? AND id=?",
+                (engagement_id, int(snapshot_id)),
+            ).fetchone()
+        else:
+            row = self._conn.execute(
+                "SELECT payload FROM inventory_snapshots WHERE engagement_id=?"
+                " ORDER BY id DESC LIMIT 1", (engagement_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        try:
+            return json.loads(row["payload"])
+        except ValueError:
+            return None
 
     def inventory(self, engagement_id: str) -> list:
         rows = self._conn.execute(

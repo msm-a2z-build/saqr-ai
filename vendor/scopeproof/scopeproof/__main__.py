@@ -509,6 +509,163 @@ def cmd_ports(args):
     return 0
 
 
+def cmd_program(args):
+    """Import a program's policy, bind a task to it, and keep the change history."""
+    from . import program
+
+    def load_profile():
+        if args.file:
+            try:
+                with open(args.file, encoding="utf-8") as fh:
+                    return json.load(fh)
+            except (OSError, ValueError) as exc:
+                print("cannot read the profile: " + str(exc), file=sys.stderr)
+                return None
+        if not args.handle:
+            print("give --file for a profile or --handle to read the stored one", file=sys.stderr)
+            return None
+        profile = store.latest_program_profile(args.handle)
+        if profile is None:
+            print("no profile is stored for " + args.handle, file=sys.stderr)
+            return None
+        return profile
+
+    store = None
+    if args.store or not args.file:
+        store = Store(os.path.join(args.data_dir or "data", "evidence.db"))
+
+    if args.action == "import":
+        try:
+            with open(args.policy, encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError as exc:
+            print("cannot read the policy text: " + str(exc), file=sys.stderr)
+            return 2
+        profile = program.parse_policy(text, source=args.source, handle=args.handle,
+                                       platform=args.platform)
+        print("program {handle}  {in_scope} in scope  {out_of_scope} out of scope  "
+              "{accepted_classes} accepted classes  {excluded_classes} excluded".format(
+                  handle=profile["handle"] or "(unnamed)", **profile["counts"]))
+        print("rate limit per minute: " + str(profile["rate_limit_per_minute"] or "not stated"))
+        print("automation prohibited: " + str(profile["automation_prohibited"]))
+        if profile["not_stated"]:
+            print("not stated in this policy: " + ", ".join(profile["not_stated"]))
+        for row in profile["in_scope"][:10]:
+            print("  in  {type:<8} {asset:<40} {line}".format(
+                type=row["type"], asset=row["asset"][:40], line=row["line"][:60]))
+        for row in profile["out_of_scope"][:10]:
+            print("  out {type:<8} {asset:<40} {line}".format(
+                type=row["type"], asset=row["asset"][:40], line=row["line"][:60]))
+        if args.out:
+            program_write(profile, args.out)
+            print("profile written to " + args.out)
+        if args.store:
+            previous = store.latest_program_profile(args.handle)
+            store.add_program_profile(args.handle, profile)
+            print("stored profile for " + args.handle)
+            if previous is not None:
+                changes = program.diff_profiles(previous, profile)
+                store.add_program_change(args.handle, changes)
+                print("change since the last import: " + changes["summary"])
+                for key in ("added_in_scope", "removed_in_scope", "added_out_of_scope",
+                            "removed_out_of_scope"):
+                    for kind, asset in changes[key]:
+                        print("  " + key.replace("_", " ") + ": " + kind + " " + asset)
+                if changes["rate_limit"]["old"] != changes["rate_limit"]["new"]:
+                    print("  rate limit " + str(changes["rate_limit"]["old"]) + " -> "
+                          + str(changes["rate_limit"]["new"]))
+            else:
+                print("first import for this program, so there is nothing to compare")
+        return 0
+
+    if args.action == "show":
+        profile = load_profile()
+        if profile is None:
+            return 2
+        print("program " + (profile.get("handle") or "(unnamed)")
+              + "  imported " + profile.get("imported_at", "")
+              + "  digest " + profile.get("digest", "")[:12])
+        print("counts " + json.dumps(profile["counts"], sort_keys=True))
+        print("rate limit per minute: " + str(profile.get("rate_limit_per_minute") or "not stated"))
+        print("automation prohibited: " + str(profile.get("automation_prohibited")))
+        print("not stated: " + (", ".join(profile.get("not_stated", [])) or "nothing"))
+        for name in ("rate", "accounts", "data", "window", "automation"):
+            for row in profile["constraints"].get(name, []):
+                print("  {name:<11} {line}".format(name=name, line=row["line"][:100]))
+        for row in profile.get("accepted_classes", [])[:10]:
+            print("  accepted    " + row["line"][:100])
+        for row in profile.get("excluded_classes", [])[:10]:
+            print("  excluded    " + row["line"][:100])
+        if args.out:
+            program_write(profile, args.out)
+        return 0
+
+    if args.action == "validate":
+        profile = load_profile()
+        if profile is None:
+            return 2
+        report = program.validate_task(profile, args.target, methods=args.method or (),
+                                       automation=args.automation,
+                                       uses_accounts=args.uses_accounts)
+        for row in report["targets"]:
+            print("{verdict:<6} {target:<50} {why}".format(
+                verdict="in" if row["in_scope"] else "OUT", target=row["target"][:50],
+                why=row.get("reason") or row.get("matched", "")))
+        for hit in report["constraint_hits"]:
+            print("constraint  {constraint:<11} {line}".format(
+                constraint=hit["constraint"], line=(hit.get("line") or hit["reason"])[:100]))
+        print("verdict: " + report["verdict"] + "  checked " + str(report["checked"])
+              + "  refused " + str(len(report["refused"])))
+        if args.out:
+            program_write(report, args.out)
+            print("scope validation report written to " + args.out)
+        return 0 if report["ok"] else 1
+
+    if args.action == "diff":
+        try:
+            with open(args.old, encoding="utf-8") as fh:
+                old = json.load(fh)
+            with open(args.new, encoding="utf-8") as fh:
+                new = json.load(fh)
+        except (OSError, ValueError) as exc:
+            print("cannot read both profiles: " + str(exc), file=sys.stderr)
+            return 2
+        changes = program.diff_profiles(old, new)
+        print(changes["summary"])
+        for key in ("added_in_scope", "removed_in_scope", "added_out_of_scope",
+                    "removed_out_of_scope"):
+            for kind, asset in changes[key]:
+                print("  " + key.replace("_", " ") + ": " + kind + " " + asset)
+        print("material: " + str(changes["material"]))
+        return 0
+
+    if args.action == "engagement":
+        profile = load_profile()
+        if profile is None:
+            return 2
+        if not args.authorization_ref:
+            print("refused: an engagement needs a written authorization reference",
+                  file=sys.stderr)
+            return 2
+        engagement = program.to_engagement(profile, args.id or "eng-" + (args.handle or "program"),
+                                          client=args.handle, authorized_by=args.authorized_by,
+                                          authorization_ref=args.authorization_ref)
+        program_write(engagement, args.out or "engagement.json")
+        print("engagement written to " + (args.out or "engagement.json")
+              + "  scope entries " + str(len(engagement["scope"]))
+              + "  min interval ms " + str(engagement["min_interval_ms"]))
+        return 0
+
+    print("unknown action " + args.action, file=sys.stderr)
+    return 2
+
+
+def program_write(payload, path):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, ensure_ascii=False)
+    return path
+
+
 def cmd_assets(args):
     """Build the asset inventory: one row per asset, with its source and discovery date."""
     from . import inventory
@@ -536,14 +693,28 @@ def cmd_assets(args):
             print(verdict + entry.get("url", "") + "  status " + str(entry.get("status"))
                   + ("  " + entry["blocked"] if entry.get("blocked") else "")
                   + ("  " + entry["note"] if entry.get("note") else ""))
-    built = inventory.build(surface, files)
-    if args.previous:
+    exchange_times = {row["id"]: row.get("ts") for row in
+                      store.exchanges(engagement.id, limit=100000) if row.get("ts")}
+    built = inventory.build(surface, files, exchange_times=exchange_times)
+    if getattr(args, "history", False):
+        snapshots = store.inventory_snapshots(engagement.id)
+        print("stored inventories " + str(len(snapshots)))
+        for row in snapshots:
+            print("  {id:>3}  {generated_at}  {total} assets".format(**row))
+    previous = None
+    if args.previous == "latest":
+        previous = store.inventory_snapshot(engagement.id)
+        if previous is None:
+            print("no inventory is stored for this engagement yet", file=sys.stderr)
+            return 2
+    elif args.previous:
         try:
             with open(args.previous, encoding="utf-8") as fh:
                 previous = json.load(fh)
         except (OSError, ValueError) as exc:
             print("cannot read the previous inventory: " + str(exc), file=sys.stderr)
             return 2
+    if previous is not None:
         diff = inventory.compare(previous, built)
         built["diff"] = {k: v for k, v in diff.items() if k != "added" and k != "removed"}
         built["diff"]["added_count"] = len(diff["added"])
@@ -554,6 +725,30 @@ def cmd_assets(args):
             print("gone     " + row["kind"] + "  " + row["value"])
         print("added " + str(len(diff["added"])) + "  removed " + str(len(diff["removed"]))
               + "  unchanged " + str(diff["unchanged"]))
+    if getattr(args, "evidence_check", False):
+        known = [row["id"] for row in store.exchanges(engagement.id, limit=100000)]
+        built["evidence"] = inventory.evidence_check(built, known)
+        print("evidence backed {backed}  unbacked {unbacked}  without evidence "
+              "{without_evidence}  of {checked}".format(**built["evidence"]))
+    if getattr(args, "orphans", False):
+        built["orphans"] = inventory.orphans(built)
+        print("orphans " + str(built["orphans"]["count"]))
+        for row in built["orphans"]["orphans"][:10]:
+            print("  {kind:<10} {value:<50} {note}".format(**row))
+    if getattr(args, "endpoints", False):
+        built["endpoints"] = inventory.endpoints(built)
+        summary = built["endpoints"]
+        print("endpoints {count}  with parameters {with_parameters}  parameters {parameters}".format(
+            count=summary["count"], with_parameters=summary["with_parameters"],
+            parameters=", ".join(summary["parameters"]) or "none"))
+        for row in summary["endpoints"][:15]:
+            print("  {method:<5} {path:<45} params {params}  sources {sources}".format(
+                method=row["method"], path=row["path"][:45],
+                params=",".join(row["parameters"]) or "-", sources=",".join(row["sources"])))
+    if getattr(args, "store", False):
+        snapshot_id = store.add_inventory_snapshot(engagement.id, built)
+        built["snapshot_id"] = snapshot_id
+        print("stored as inventory snapshot " + str(snapshot_id))
     if getattr(args, "graph", False):
         built["graph"] = inventory.graph(built)
         print("graph " + str(built["graph"]["counts"]))
@@ -604,6 +799,25 @@ def cmd_recon(args):
             found["in_scope"] = in_scope
             found["outside_scope"] = len(found.get("names", [])) - len(in_scope)
             surface.setdefault("subdomains", []).append(found)
+    if getattr(args, "tools", False):
+        from . import tools as tools_mod
+        registry = tools_mod.Registry()
+        for name in (args.tool_allow or []):
+            registry.set(name, tools_mod.ALLOW)
+        runner = tools_mod.Runner(registry, gate=scanner.gate, audit=audit, store=store)
+        root = engagement.scope[0].host.lstrip("*.") if engagement.scope else ""
+        domain = args.domain or ".".join(root.split(".")[-2:])
+        hosts = sorted({row.get("host") for row in surface.get("hosts", []) if row.get("host")})
+        pass_result = recon.tool_pass(hosts, domain, runner, audit,
+                                      ports=engagement.scan_ports)
+        recon.merge_tool_records(surface, pass_result["records"])
+        surface["tool_coverage"] = pass_result["coverage"]
+        for row in pass_result["coverage"]:
+            print("tool {tool:<10} {status:<8} {detail}".format(
+                tool=row["tool"], status=row["status"],
+                detail=("records " + str(row.get("records", 0))) if row["status"] == "ran"
+                else row.get("reason", "")))
+        print("tool pass: " + str(pass_result["counts"]))
     out = recon.write(surface, args.out)
     counts = surface["counts"]
     print("surface written to " + out)
@@ -1041,13 +1255,47 @@ def main(argv=None):
     pt.add_argument("--allow-remote-model", action="store_true")
     pt.set_defaults(func=cmd_ports)
 
+    prg = sub.add_parser("program", help="read a bug bounty program's policy and hold to it")
+    prg.add_argument("action", choices=["import", "show", "validate", "diff", "engagement"])
+    prg.add_argument("--policy", default="", help="the policy text file to import")
+    prg.add_argument("--file", default="", help="a profile JSON file to read")
+    prg.add_argument("--handle", default="", help="the program handle, e.g. hackerone")
+    prg.add_argument("--platform", default="", help="hackerone, bugcrowd, or the program's own")
+    prg.add_argument("--source", default="", help="where the policy text came from")
+    prg.add_argument("--out", default="", help="write the result here")
+    prg.add_argument("--target", action="append", default=[], help="a target to validate")
+    prg.add_argument("--method", action="append", default=[], help="a method the task will use")
+    prg.add_argument("--automation", action="store_true",
+                     help="the task uses automated tools or high-volume traffic")
+    prg.add_argument("--uses-accounts", dest="uses_accounts", action="store_true",
+                     help="the task needs accounts on the target")
+    prg.add_argument("--old", default="", help="the older profile for diff")
+    prg.add_argument("--new", default="", help="the newer profile for diff")
+    prg.add_argument("--id", default="", help="the engagement id to write")
+    prg.add_argument("--authorized-by", dest="authorized_by", default="")
+    prg.add_argument("--authorization-ref", dest="authorization_ref", default="")
+    prg.add_argument("--store", action="store_true", help="keep the profile and its changes")
+    prg.add_argument("--data-dir", default="")
+    prg.set_defaults(func=cmd_program)
+
     asr = sub.add_parser("assets", help="build the asset inventory with provenance")
     asr.add_argument("--engagement", required=True)
     asr.add_argument("--surface", default="recon.json")
     asr.add_argument("--out", default="inventory.json")
-    asr.add_argument("--previous", default="")
+    asr.add_argument("--previous", default="",
+                     help='an inventory file, or "latest" for the newest one stored here')
+    asr.add_argument("--store", action="store_true",
+                     help="keep this inventory in the database for a later re-scan to compare")
+    asr.add_argument("--history", action="store_true",
+                     help="list the inventories stored for this engagement")
+    asr.add_argument("--endpoints", action="store_true",
+                     help="write the endpoint inventory: method, parameters, sources, dates")
     asr.add_argument("--fetch", action="store_true",
                      help="also fetch robots.txt, sitemap.xml and security.txt through the gate")
+    asr.add_argument("--evidence-check", dest="evidence_check", action="store_true",
+                     help="check every asset's evidence id against the exchanges the store holds")
+    asr.add_argument("--orphans", action="store_true",
+                     help="list assets nothing the crawl reached links to")
     asr.add_argument("--graph", action="store_true",
                      help="also write the asset relationship graph")
     asr.add_argument("--score", action="store_true",
@@ -1122,6 +1370,11 @@ def main(argv=None):
             p.add_argument("--max-js", type=int, default=25)
             p.add_argument("--subdomains", action="store_true",
                            help="also ask the engagement's listed passive sources for names")
+            p.add_argument("--tools", action="store_true",
+                           help="run the external tools the registry reports present and allowed")
+            p.add_argument("--domain", default="", help="the domain to enumerate")
+            p.add_argument("--tool-allow", action="append", default=[],
+                           help="allow this tool for the run by name; nothing is allowed otherwise")
         if name == "scan":
             p.add_argument("--url", action="append", default=[])
             p.add_argument("--urls-file", default="")

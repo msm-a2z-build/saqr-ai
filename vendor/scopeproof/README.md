@@ -87,6 +87,25 @@ Measured on the recorded engagement: 35 assets (25 endpoints, 1 host, 9 JavaScri
 second run compared at 0 added, 0 removed, 35 unchanged.
 Proof: `scopeproof/inventory.py`, `tests/test_inventory.py`. Commit 4afe657.
 
+### Endpoint inventory: one row per endpoint, with its parameters and its own date
+`scopeproof assets --endpoints` writes the endpoint inventory. An endpoint's identity is
+method, host and path, so `/item` and `/item?id=7` are one row that carries both parameter
+names instead of two rows that hide the link, with the raw URLs kept as variants and every
+source listed on the row. A form's inputs become parameters of the endpoint it posts to, and
+an endpoint that came from a dispatched tool keeps the tool's name as its source. Trailing
+slashes and default ports are normalised away. Live on the recorded engagement this took the
+inventory from 35 rows to 34 by merging one such pair, and reported 24 endpoints with 0
+carrying parameters, which is the honest answer for a static single-page app with no forms.
+The seen time is the time of the recorded response itself when the evidence store knows that
+id, and `seen_source` says `exchange` or `run` so the difference is visible rather than
+assumed: live, 34 of 34 assets carried their exchange time.
+The inventory is also kept per engagement in the database, so a re-scan has something to
+compare against without an operator keeping files: `assets --store` keeps this run,
+`assets --history` lists every stored run, and `assets --previous latest` compares against
+the newest one. Two stored live runs compared at 0 added, 0 removed, 34 unchanged.
+Proof: `scopeproof/inventory.py`, `scopeproof/evidence.py`, `tests/test_inventory_endpoints.py`
+(10 tests). Commit `e6c1ee5`.
+
 ### Subdomain discovery from three passive sources, only the ones the engagement names
 `scopeproof recon --subdomains` asks each passive source the engagement lists for names under
 the domain: crt.sh certificate transparency, certspotter issuances, and AlienVault OTX passive
@@ -98,6 +117,28 @@ answer 502 and the surface said exactly that, with 0 names. The other two source
 their parsers and not yet by a live query, because the recorded engagement names only crt.sh and
 extending that list is the engagement owner's decision, not mine.
 Proof: `scopeproof/recon.py`, `tests/test_subdomains.py`. Commit 50f2674.
+
+### Program policy: read once, then held to
+A program's published policy is the rule the whole hunt runs under, so `scopeproof program`
+reads it as data and keeps the receipt. `program import` turns a policy into a profile: in and
+out-of-scope assets typed as domain, wildcard, url, api, mobile or source; rate, account, data
+and testing-window constraints; accepted and excluded vulnerability classes; the reward table
+with its amounts. Every extracted fact carries the verbatim line and the section it came from,
+and anything the text does not state is listed as not stated rather than defaulted: on the real
+HackerOne policy the rate limit is not stated, and the profile says so.
+`program validate` answers whether a task is inside those terms, asset by asset, and
+`conflicts()` names each disagreement with the policy line that decides it: a target the program
+never named, automation where the policy prohibits it, a rate above the limit, a class the
+program says it will not pay for. `program engagement` builds an engagement from the in-scope
+assets and refuses to write one without a written authorization reference. `program import
+--store` keeps every import and records what a re-import changed, so a policy that quietly
+narrowed or widened its scope shows up as a named, material change.
+Proven on the real policy at https://hackerone.com/security, read 2026-12-10 and recorded in
+`docs/evidence/hackerone-security-policy.txt`: 11 in-scope assets with their reward rows, 38
+excluded finding classes, automation prohibited, rate limit not stated, `docs.hackerone.com`
+and `hackerone.zendesk.com` refused as not named, and a re-import reporting "policy text
+unchanged".
+Proof: `scopeproof/program.py`, `tests/test_program.py` (28 tests). Commit `d8a3617`.
 
 ### Two-session BOLA / IDOR detection
 Two isolated browser contexts, two logins, then every GET the first account made with a 200 is
@@ -203,6 +244,21 @@ subfinder lines, semgrep json, trivy json, and the platform's own recon and brow
 tested on recorded output. A parser is not an integration: none of those external binaries is
 installed here, so none of them has ever been run by this platform.
 Proof: `scopeproof/tools.py`, `tests/test_tools.py` (32 tests). Commit `3eb34fd`.
+
+### Recon that reaches the tools, and says so when it cannot
+`scopeproof recon --tools` puts the planned tools in front of the surface. `recon.tool_pass()`
+walks subfinder, amass, httpx and nmap, asks the registry whether each one is present and
+permitted, runs the ones that are, and folds their normalized records into the surface through
+`merge_tool_records()`. Every planned tool gets a line in the coverage record either as `ran`
+with a record count or as `not run` with the reason, and that record is written into the surface
+JSON as `tool_coverage` and printed, so a recon report cannot look complete while a tool was
+quietly skipped. Nothing is allowed unless the run names it: `--tool-allow subfinder` allows
+that one tool for that one run, and the engagement's own permissions still decide the rest.
+Measured here: `recon --tools` on demos.tolvix.xyz reported subfinder, httpx and nmap not run,
+httpx refused because the binary on PATH is a different program with the same name.
+Proof: `scopeproof/recon.py`, `tests/test_recon_tools.py` (5 tests). Commit `6ae4df9`.
+The ran path is proven with a stub binary on PATH, not with the real tool, because none of the
+four is installed here.
 
 ### Capabilities a control plane can register, and a call pinned to one worker
 `scopeproof tools discover --json` prints a capability manifest rather than a paragraph: the schema,

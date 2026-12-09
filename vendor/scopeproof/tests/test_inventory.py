@@ -167,6 +167,34 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(hosts[0]["priority"], 0)
         self.assertEqual(hosts[0]["reasons"], [])
 
+    def test_every_asset_is_checked_against_the_exchanges_the_store_holds(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        backed = inventory.evidence_check(built, [1, 2, 3])
+        self.assertEqual(backed["unbacked"], 0)
+        # the fixture's secret row carries no evidence id, so it is counted on its own
+        self.assertEqual(backed["backed"] + backed["without_evidence"], built["total"])
+        partial = inventory.evidence_check(built, [1])
+        self.assertGreater(partial["unbacked"], 0)
+        self.assertTrue(partial["unbacked_rows"][0]["missing_evidence"])
+
+    def test_an_asset_with_no_evidence_id_is_counted_separately(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        built["assets"].append({"id": "x", "kind": "product", "value": "nginx", "host": "h",
+                                "sources": [{"source": "fingerprint", "evidence_id": None,
+                                             "seen": "2026-12-10T00:00:00+00:00"}],
+                                "first_seen": "", "last_seen": ""})
+        found = inventory.evidence_check(built, [1, 2, 3])
+        self.assertEqual(found["without_evidence"], 2)
+
+    def test_an_asset_found_only_in_a_sitemap_is_an_orphan(self):
+        files = [{"url": "https://example.com/sitemap.xml", "status": 200, "evidence_id": 5,
+                  "parsed": inventory.parse_sitemap(SITEMAP)}]
+        built = inventory.build(surface(), files, now="2026-12-10T00:00:00+00:00")
+        found = inventory.orphans(built)
+        values = {row["value"] for row in found["orphans"]}
+        self.assertIn("GET https://example.com/pricing", values)
+        self.assertNotIn("GET https://example.com/login", values)
+
 
 if __name__ == "__main__":
     unittest.main()

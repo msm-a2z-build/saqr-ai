@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `53d8ffc` (the archive `scopeproof-53d8ffc.zip`),
-  278 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `d1c0f11` (the archive `scopeproof-d1c0f11.zip`),
+  324 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (278 tests).
+  `python3 -m unittest discover -s tests` (324 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -104,6 +104,15 @@ reason and carried in `refused_ports`, a scope that names ports with no `scan_po
 test proves an out-of-scope port never opens a socket. Each connection is its own audit event, not an HTTP
 exchange. No UDP, no SYN scan, nothing ever written to an open port. A port number alone names no service;
 only a real banner does.
+
+A bug bounty program's published policy is read into a profile, and every fact in it keeps the verbatim
+line and the section it came from. A fact the text never states goes on a `not_stated` list rather than
+being defaulted, so a policy that names no rate limit has not granted one. It extracts in-scope assets
+(domain, wildcard, url, api, mobile, source), out-of-scope assets, rate, account, data and testing-window
+rules, an automation-prohibited flag, and accepted and excluded vulnerability classes. `program validate`
+writes a Scope Validation Report with one row per target marked in or out and the line that decided it, and
+exits non-zero when anything is refused; `conflicts()` names each disagreement with the policy and how it
+resolves. Pointing the terminal at a program and a target before any traffic is the intended use.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

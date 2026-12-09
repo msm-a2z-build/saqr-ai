@@ -1,33 +1,33 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:41 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:52 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-aa4daf6 tools: print a capability manifest a control plane can register, and pin a call to a declared worker with the refusal recorded
-693720a docs: cite the commit behind the capability and worker rows
-4c4d12c docs: regenerate push notes from this head
-cc09e3c docs: write the Burp note plainly, with the install steps, the cost and the artifacts that would prove it
-8451bd8 docs: regenerate push notes from this head
-50f2674 recon: three passive subdomain sources, each parsed on its own and only when the engagement names it, with a failure recorded as a failure
-ddb62a2 docs: cite the commit behind the subdomain rows
-f08f896 docs: regenerate push notes from this head
-0d9c4dd assets: write the asset graph with named relations and a priority per asset, with the reasons kept
-12959ad docs: cite the commit behind the graph and priority rows
-c67bd18 docs: regenerate push notes from this head
-d8287c4 ports: connect-scan only the ports the engagement named, gated per host and port, capped by its own attempt budget, with a recorded refusal instead of a silent stop
-fa51a44 docs: cite the commit behind the ports row
-7b9a53f docs: regenerate push notes from this head
-a69db56 ports: cross-check scan_ports against the scope entry and take the narrower list, refusing the rest with its reason
+53d8ffc docs: regenerate push notes from this head
+613e91f assets: check every asset against the stored exchanges, and list the ones nothing links to
+6125fd4 docs: cite the commit behind the evidence and orphan rows
+dc17add docs: regenerate push notes from this head
+a4a6407 docs: move the tool integration and normalized schema rows off not-started, with the gap that none of the four binaries has been executed here
+f185034 docs: cite the commit
+263b9e2 docs: regenerate push notes from this head
+6ae4df9 recon dispatches to the external tools and records what did not run
+0258cb3 docs: cite the recon tool dispatch
+0c51e0a docs: regenerate push notes from this head
+e6c1ee5 endpoint inventory: canonical identity, exchange-time provenance, stored history
+389752a docs: cite the endpoint inventory, its provenance and its stored history
+9d5c03f docs: regenerate push notes from this head
+d8a3617 program intelligence: read a bug bounty policy and hold the work to it
+a73ca71 docs: section 2 rows and the program policy section cite d8a3617
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 278 tests
+python3 -m unittest discover -s tests      # 324 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip
