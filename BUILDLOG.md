@@ -359,3 +359,22 @@ it goes to, so a test that looked for the other label waited forever. The test n
 the button actually shows.
 
 Test suite: 157 passed.
+
+## The engine runs from a run row
+
+`engine/executor.py` is the wiring that was missing between a run in the database and the engine that
+does the work: it builds the tool registry, takes a signed scope, applies the policy, hands the engine
+an approval callback backed by the approvals store, and writes what happened back into the run's
+items (each tool call with its decision and rule, the summary, and the engine's own audit chain). The
+approval callback asks, then waits for a person; an approval nobody answers expires and the tool does
+not run, which the run records instead of hanging a worker.
+
+Three things the tests caught, all real: the engine refuses an unsigned scope, a scope cannot be
+signed without at least one target, and `LocalMemoryStore` takes a TTL in days rather than a path. The
+last one means the engine's memory is per run for now, and that is stated rather than implied.
+
+Not wired yet: the API and the worker still run the plain answer task. Passing a signed scope and a
+mode through `POST /api/runs/<id>/execute` is the next step, and it is the only thing between this
+module and a run a person can start from the console.
+
+Test suite: 159 passed.

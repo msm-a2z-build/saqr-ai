@@ -132,7 +132,8 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. The run executor that drives the tool-using engine with an approval callback attached, with
-   Playwright as the automation the engine drives.
+2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
+   the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
+   automation the engine drives.
 3. pgvector when embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.
