@@ -140,6 +140,24 @@ and `hackerone.zendesk.com` refused as not named, and a re-import reporting "pol
 unchanged".
 Proof: `scopeproof/program.py`, `tests/test_program.py` (28 tests). Commit `d8a3617`.
 
+### Research planning from what was actually found
+`scopeproof program coverage` compares the program's in-scope assets with what has been
+recorded: an inventory row on the host, a finding, or a plan. It reports per asset type how
+many are covered, lists every asset with nothing against it, and says what counted as
+coverage, so "uncovered" is a checkable statement rather than a feeling.
+`program paths` maps a discovered function to the research paths it opens, with the asset row
+that produced it: a login endpoint opens session and account flows, an API endpoint opens
+object authorisation, an upload opens file handling, a checkout opens business logic, and so
+on through twelve rules. `program priority` ranks those paths from facts: the program's own
+reward ceiling for the host, whether the asset carries parameters, whether it is a form or a
+panel, and whether anything has been recorded there yet. `program plan` writes the ordered
+plan with the policy's constraints and excluded classes attached to every task.
+A path whose host the program does not cover is never suggested. `paths()` drops it and
+`outside_scope()` reports what was dropped. Run against the real HackerOne profile with a
+recorded inventory of a different site, the plan comes back with 0 tasks, 11 uncovered assets
+and every discovered asset listed as outside the scope, which is the right answer.
+Proof: `scopeproof/research.py`, `tests/test_research.py` (14 tests). Commit `f6d768a`.
+
 ### Two-session BOLA / IDOR detection
 Two isolated browser contexts, two logins, then every GET the first account made with a 200 is
 replayed from the second account's cookies. An anonymous baseline is fetched first: if an

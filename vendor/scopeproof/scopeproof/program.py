@@ -169,7 +169,7 @@ def constraints_in(text: str) -> dict:
     found = {"rate": [], "accounts": [], "data": [], "window": [], "automation": []}
     for raw in (text or "").splitlines():
         line = _clean(raw)
-        if not line:
+        if not line or line.startswith("#"):
             continue
         low = line.lower()
         match = RATE_RE.search(line)

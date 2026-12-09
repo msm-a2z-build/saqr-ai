@@ -1,17 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:52 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:58 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-53d8ffc docs: regenerate push notes from this head
-613e91f assets: check every asset against the stored exchanges, and list the ones nothing links to
-6125fd4 docs: cite the commit behind the evidence and orphan rows
-dc17add docs: regenerate push notes from this head
-a4a6407 docs: move the tool integration and normalized schema rows off not-started, with the gap that none of the four binaries has been executed here
 f185034 docs: cite the commit
 263b9e2 docs: regenerate push notes from this head
 6ae4df9 recon dispatches to the external tools and records what did not run
@@ -22,12 +17,17 @@ e6c1ee5 endpoint inventory: canonical identity, exchange-time provenance, stored
 9d5c03f docs: regenerate push notes from this head
 d8a3617 program intelligence: read a bug bounty policy and hold the work to it
 a73ca71 docs: section 2 rows and the program policy section cite d8a3617
+d1c0f11 docs: regenerate push notes from this head
+f6d768a research planning: coverage gaps, paths from what was found, priority and a plan
+a5b432d docs: section 2 planning rows and the research section cite f6d768a
+5093c54 docs: regenerate push notes from this head
+a553831 findings state the impact they observed, or they are refused at creation
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 324 tests
+python3 -m unittest discover -s tests      # 350 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

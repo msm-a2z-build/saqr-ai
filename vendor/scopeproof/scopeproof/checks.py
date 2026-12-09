@@ -57,8 +57,20 @@ def _body_quote(exchange: dict, pattern: str):
     return quote[:QUOTE_CAP] if len(quote) >= QUOTE_MIN else None
 
 
+HIGH_SEVERITIES = ("critical", "high")
+
+
+class FindingRefused(ValueError):
+    """A passive check claimed a high severity without stating an observed impact."""
+
+
 def _finding(check_id, title, severity, fact, inference, remediation, quote,
-             exchange, extra=None):
+             exchange, extra=None, impact=""):
+    impact = (impact or "").strip()
+    if severity in HIGH_SEVERITIES and not impact:
+        raise FindingRefused(
+            check_id + " claims severity " + str(severity) + " but states no observed impact; "
+            "a check that cannot say what the exposure gave away must not claim it")
     finding = {
         "check_id": check_id,
         "title": title,
@@ -68,6 +80,7 @@ def _finding(check_id, title, severity, fact, inference, remediation, quote,
         "description": inference,
         "remediation": remediation,
         "quote": quote,
+        "impact": impact,
         "proof_level": "recorded_activity",
         "source": f"check:{check_id}",
         "url": exchange.get("url"),
@@ -99,7 +112,11 @@ def run_checks(exchange: dict) -> list:
                 "A client cannot tell this host from an interception proxy, so the "
                 "connection carries no identity guarantee.",
                 "Install a certificate from a trusted public CA and renew it automatically.",
-                f"subject={tls.get('subject')} issuer={tls.get('issuer')}", exchange))
+                f"subject={tls.get('subject')} issuer={tls.get('issuer')}", exchange,
+                impact=("the certificate the server presented was signed by "
+                        + str(tls.get("issuer") or "the host itself") +
+                        ", so nothing ties this host to a trusted authority and any "
+                        "interception proxy can present the same kind of certificate")))
         if isinstance(days, int) and days < 30:
             out.append(_finding(
                 "tls-expiring", f"TLS certificate expires in {days} days", "medium",
@@ -162,7 +179,11 @@ def run_checks(exchange: dict) -> list:
             "responses.",
             "Replace the wildcard with an explicit allowlist of origins and never reflect an "
             "arbitrary Origin header when credentials are allowed.",
-            _line_quote(exchange, "access-control-allow-origin") or block, exchange))
+            _line_quote(exchange, "access-control-allow-origin") or block, exchange,
+            impact=("the response returned Access-Control-Allow-Origin: " + acao
+                    + " together with Access-Control-Allow-Credentials: " + acac
+                    + ", so any site a signed-in visitor opens can read this endpoint's "
+                      "authenticated response")))
     elif acao == "*":
         out.append(_finding(
             "cors-wildcard", "CORS allows any origin", "medium",
@@ -178,7 +199,10 @@ def run_checks(exchange: dict) -> list:
             "Reflecting whatever the caller sends usually means the endpoint trusts any "
             "origin, which defeats the point of the header.",
             "Match the Origin against a fixed allowlist instead of echoing it.",
-            _line_quote(exchange, "access-control-allow-origin") or block, exchange))
+            _line_quote(exchange, "access-control-allow-origin") or block, exchange,
+            impact=("the response echoed Access-Control-Allow-Origin: " + acao
+                    + ", an origin that is not the site's own, so the caller's origin can read "
+                      "this response from a visitor's browser")))
 
     for cookie in headers.get("set-cookie", []):
         name = cookie.split("=", 1)[0].strip() or "cookie"

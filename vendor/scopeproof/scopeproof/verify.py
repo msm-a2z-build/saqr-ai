@@ -36,6 +36,11 @@ VERDICTS = (
 REPORTABLE = ("Confirmed", "Strong Evidence", "Informational")
 
 HIGH_SEVERITIES = ("critical", "high")
+
+#: checks whose re-run is the same read the approval already covered: a plain GET of a
+#: well-known path, no payload, no state change. These are re-sent even without --live, so the
+#: reproducible check answers about the live site instead of being skipped.
+REPLAY_BY_DEFAULT = ("active-exposed-path",)
 QUOTE_MIN = 12
 
 

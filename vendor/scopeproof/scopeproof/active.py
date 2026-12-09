@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import re
 import urllib.parse
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from typing import Callable
 
@@ -79,8 +80,28 @@ def _quote_around(body: str, needle: str, before: int = 40, after: int = 60) -> 
     return text[:QUOTE_CAP]
 
 
+HIGH_SEVERITIES = ("critical", "high")
+
+#: every refusal this process made, so a run can report a check that tried to claim more than
+#: it observed instead of quietly producing nothing
+REFUSALS = []
+
+
+class FindingRefused(ValueError):
+    """A check claimed a high severity without stating an impact it actually observed.
+
+    The verifier refuses such a finding later, which is correct and too late: the check should
+    never have made the claim. Raising here puts the refusal where the mistake is made.
+    """
+
+
 def _finding(check_id, title, severity, fact, inference, remediation, quote, record,
-             source, plan=None):
+             source, plan=None, impact="", extra=None):
+    impact = (impact or "").strip()
+    if severity in HIGH_SEVERITIES and not impact:
+        raise FindingRefused(
+            check_id + " claims severity " + str(severity) + " but states no observed impact; "
+            "a check that cannot say what the exposure gave away must not claim it")
     finding = {
         "check_id": check_id,
         "title": title,
@@ -90,6 +111,7 @@ def _finding(check_id, title, severity, fact, inference, remediation, quote, rec
         "description": inference,
         "remediation": remediation,
         "quote": quote,
+        "impact": impact,
         "proof_level": "recorded_activity",
         "source": source,
         "url": record.get("url"),
@@ -98,6 +120,8 @@ def _finding(check_id, title, severity, fact, inference, remediation, quote, rec
     }
     if plan:
         finding["plan_id"] = plan.get("id")
+    if extra:
+        finding.update(extra)
     return finding
 
 
@@ -167,6 +191,9 @@ def _reflection_analyze(pairs) -> list:
             "Encode output by context (HTML entities in HTML, quoted strings in JavaScript) and "
             "add a Content-Security-Policy that refuses inline script.",
             quote, record, "active:param-reflection",
+            impact=("the response body carried the caller's marker " + marker +
+                    " verbatim, so a value the caller supplies is rendered by the page "
+                    "without encoding"),
         ))
     return out
 
@@ -229,6 +256,9 @@ def _sql_analyze(pairs) -> list:
                     "Use parameterised queries for every value, and return a generic error page "
                     "with the detail written to the server log instead.",
                     quote, record, "active:param-sqli-error",
+                    impact=("the response returned the database's own error text (" + signature +
+                            "), which discloses the engine and the shape of the query to anyone "
+                            "who sends a quote"),
                 ))
                 break
     return out
@@ -287,6 +317,8 @@ def _redirect_analyze(pairs) -> list:
             "Accept only relative paths, or match the destination against an allow-list of "
             "hosts before redirecting.",
             f"Location: {location}"[:QUOTE_CAP], record, "active:open-redirect",
+            impact=("the response sent the visitor to " + location +
+                    ", a host the caller chose, from a page on the client's own domain"),
         ))
     return out
 
@@ -341,6 +373,11 @@ def _cors_analyze(pairs) -> list:
             "Return Access-Control-Allow-Origin only for the origins that need it, from an "
             "allow-list, and never combine a reflected origin with credentials.",
             f"Access-Control-Allow-Origin: {allow}"[:QUOTE_CAP], record, "active:cors-origin",
+            impact=("the response echoed Access-Control-Allow-Origin: " + allow
+                    + (" and allowed credentials, so any site can read a signed-in visitor's "
+                       "data from this endpoint" if creds else
+                       " without credentials, so any site can read what this endpoint returns "
+                       "to an anonymous caller")),
         ))
     return out
 
@@ -378,6 +415,111 @@ def _paths_build(surface, facts) -> list:
     return requests
 
 
+GIT_REMOTE_RE = re.compile(r"^\s*url\s*=\s*(.+)$", re.M)
+GIT_SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]", re.M)
+ENV_LINE_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", re.M)
+SECRET_NAME_RE = re.compile(r"pass|secret|token|key|credential|pwd|private|auth", re.I)
+
+
+def _fingerprint(value: str) -> dict:
+    """A secret reduced to what proves it was seen, without carrying it."""
+    value = value.strip().strip('"').strip("'")
+    return {"length": len(value),
+            "sha256_12": hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12]}
+
+
+def _redact_url(url: str) -> str:
+    """A remote URL with any embedded credential replaced, so the finding does not leak it."""
+    parts = urllib.parse.urlsplit(url.strip())
+    if "@" not in parts.netloc:
+        return url.strip()
+    userinfo, _, host = parts.netloc.rpartition("@")
+    user = userinfo.split(":")[0]
+    return urllib.parse.urlunsplit(parts._replace(netloc=user + ":***@" + host))
+
+
+def _safe_quote(path: str, body: str) -> str:
+    """A quote from the response that proves the exposure without carrying the secret.
+
+    The verifier checks that a finding's quote appears verbatim in the record, so the quote has
+    to be a contiguous piece of the body. For a file that holds secrets, the proof is the shape
+    of a line, not its value: the variable name and the equals sign, or the section header of a
+    git config. The values themselves are recorded as a length and a hash by _impact_for_path.
+    """
+    text = (body or "").strip()
+    if path == "/.env":
+        match = re.search(r"(?m)^[A-Za-z_][A-Za-z0-9_]*\s*=", body or "")
+        if match:
+            return match.group(0)[:QUOTE_CAP]
+    if path == "/.git/config":
+        match = re.search(r"(?m)^\s*\[[^\]]+\]", body or "")
+        if match:
+            return match.group(0).strip()[:QUOTE_CAP]
+    return text[:QUOTE_CAP]
+
+
+def _impact_for_path(path: str, body: str, record: dict):
+    """What this response gave away: impact text, whether it is an exposure, secret prints.
+
+    The second value is False when a 200 does not show the content the path promised, so the
+    caller does not claim a severity the response cannot support. The third holds one
+    fingerprint per credential-shaped value: name, length and hash, never the value.
+    """
+    secrets = []
+    if path == "/.git/config":
+        sections = GIT_SECTION_RE.findall(body)
+        if not sections:
+            return ("the response was 200 but carried no git configuration section, so what it "
+                    "gave away is not established", False, [])
+        remotes = [match.group(1).strip() for match in GIT_REMOTE_RE.finditer(body)]
+        disclosed = ""
+        if remotes:
+            safe = [_redact_url(url) for url in remotes]
+            embedded = any("@" in url for url in remotes)
+            disclosed = ("; it names " + str(len(remotes)) + " remote url(s): "
+                         + ", ".join(safe[:3])
+                         + (" and a url embeds a credential" if embedded else
+                            " with no credential in the url"))
+            for url in remotes:
+                netloc = urllib.parse.urlsplit(url).netloc
+                if "@" in netloc:
+                    password = netloc.rpartition("@")[0].partition(":")[2]
+                    if password:
+                        secrets.append(dict(_fingerprint(password), name="git remote password"))
+        return ("the repository configuration was returned with " + str(len(sections))
+                + " section(s) (" + ", ".join(sections[:4]) + ")" + disclosed
+                + ", which tells an attacker where the source lives and how it is built",
+                True, secrets)
+    if path == "/.env":
+        rows = ENV_LINE_RE.findall(body)
+        if not rows:
+            return ("the response was 200 but carried no KEY=value lines, so no variable names "
+                    "are established", False, [])
+        for name, value in rows:
+            if value.strip() and SECRET_NAME_RE.search(name):
+                secrets.append(dict(_fingerprint(value), name=name))
+        shown = ", ".join(name for name, _value in rows[:5])
+        if len(rows) > 5:
+            shown += " and " + str(len(rows) - 5) + " more"
+        tail = ""
+        if secrets:
+            tail = ("; " + str(len(secrets)) + " of them look like credentials and are recorded "
+                    "by name, length and hash only: "
+                    + ", ".join(row["name"] + " (" + str(row["length"]) + " chars, sha256 "
+                                + row["sha256_12"] + ")" for row in secrets[:3]))
+        return ("the environment file was returned and exposes " + str(len(rows))
+                + " variable name(s) (" + shown + ")" + tail, True, secrets)
+    if path == "/server-status":
+        return ("the Apache server status page was returned, which lists current requests, "
+                "client addresses and server load to anyone who asks", True, [])
+    if path == "/backup.zip":
+        size = len(body.encode("utf-8", "replace"))
+        return ("an archive was returned from the web root (" + str(size)
+                + " bytes in the recorded body), which is how a site's source or database ends "
+                "up downloadable", True, [])
+    return ("the response returned content at a path that is not meant to be served", True, [])
+
+
 def _paths_analyze(pairs) -> list:
     out = []
     for request, record in _pairs(pairs):
@@ -401,12 +543,15 @@ def _paths_analyze(pairs) -> list:
             continue
         if signature is None and "html" in content_type and path != "/backup.zip":
             continue
-        severity = "high" if path in ("/.git/config", "/.env") else "medium"
-        quote = body.strip()[:QUOTE_CAP]
-        if len(quote) < 12:
+        impact, exposed, secrets = _impact_for_path(path, body, record)
+        severity = "high" if path in ("/.git/config", "/.env") and exposed else "medium"
+        quote = _safe_quote(path, body)
+        # a bare "NAME=" is short but it is the proof for an environment file: it shows the
+        # file's shape without carrying the value
+        if len(quote) < 12 and not (path == "/.env" and "=" in quote):
             content_type_header = _header(record, "content-type")
             quote = f"Content-Type: {content_type_header}" if content_type_header else ""
-        if len(quote) < 12:
+        if len(quote) < 12 and not (path == "/.env" and "=" in quote):
             continue  # nothing literal to quote, so nothing to report
         out.append(_finding(
             "active-exposed-path",
@@ -418,7 +563,8 @@ def _paths_analyze(pairs) -> list:
             "database.",
             f"Remove {path} from the web root, block dotfiles at the web server, and rotate any "
             "secret the file contained.",
-            quote, record, "active:exposed-path",
+            quote, record, "active:exposed-path", impact=impact,
+            extra={"secrets_seen": secrets} if secrets else None,
         ))
     return out
 
@@ -515,7 +661,19 @@ def get(test_id: str) -> ActiveTest:
 
 
 def analyze(test_id: str, pairs: list) -> list:
-    return get(test_id).analyze(pairs)
+    test = get(test_id)
+    try:
+        return test.analyze(pairs)
+    except FindingRefused as exc:
+        REFUSALS.append({"test_id": test_id,
+                         "reason": str(exc),
+                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        return []
+
+
+def refusals() -> list:
+    """The refusals this process made, for a run summary to print rather than hide."""
+    return list(REFUSALS)
 
 
 def summarize(test_id: str, pairs: list) -> dict:

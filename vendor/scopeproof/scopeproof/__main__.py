@@ -323,7 +323,13 @@ def cmd_verify(args):
     if not findings:
         print("no findings in engagement " + engagement.id + " to verify")
         return 0
-    client = GatedClient(engagement, gate, store, audit) if args.live else None
+    # A read the approval already covered is re-sent by default. The exposed-path check is one
+    # plain GET of a well-known path: it changes no state, sends no payload, and the verifier's
+    # "not re-sent" refusal is otherwise an artefact of --live being off rather than anything
+    # about the check. Anything that writes, submits or carries a payload still needs --live.
+    replay_by_default = verify_mod.REPLAY_BY_DEFAULT
+    client = GatedClient(engagement, gate, store, audit) if (args.live or replay_by_default) \
+        else None
     replay_headers = []
     for name in args.repro_header_env or []:
         raw = os.environ.get(name) or ""
@@ -338,7 +344,11 @@ def cmd_verify(args):
         claim = verify_mod.claim_from_store(store, finding["id"])
         repro = None
         note = ""
-        if client is not None:
+        replay = args.live or claim.get("check_id") in verify_mod.REPLAY_BY_DEFAULT
+        if replay and client is not None and not args.live:
+            print("    re-running " + (claim.get("check_id") or "") +
+                  ": a read the approval already covered")
+        if replay and client is not None:
             try:
                 rec = client.fetch(claim["url"], "GET",
                                    extra_headers=replay_headers or None)
@@ -637,6 +647,78 @@ def cmd_program(args):
             for kind, asset in changes[key]:
                 print("  " + key.replace("_", " ") + ": " + kind + " " + asset)
         print("material: " + str(changes["material"]))
+        return 0
+
+    if args.action in ("coverage", "paths", "priority", "plan"):
+        from . import research
+
+        profile = load_profile()
+        if profile is None:
+            return 2
+        inventory = {}
+        if args.inventory:
+            try:
+                with open(args.inventory, encoding="utf-8") as fh:
+                    inventory = json.load(fh)
+            except (OSError, ValueError) as exc:
+                print("cannot read the inventory: " + str(exc), file=sys.stderr)
+                return 2
+        else:
+            print("no inventory given: every in-scope asset will read as uncovered",
+                  file=sys.stderr)
+        findings, plans = [], []
+        if args.engagement:
+            engagement = Engagement.load(args.engagement)
+            base = args.data_dir or os.path.join(os.path.dirname(os.path.abspath(args.engagement)),
+                                                 "data", engagement.id)
+            store = Store(os.path.join(base, "evidence.db"))
+            findings = store.findings(engagement.id)
+            plans = store.plans(engagement.id)
+        if args.action == "coverage":
+            report = research.coverage(profile, inventory, findings, plans)
+            print("in scope {in_scope}  covered {covered}  gaps {gaps}".format(
+                **report["counts"]))
+            for name, row in sorted(report["by_type"].items()):
+                print("  {name:<9} {covered}/{total} covered".format(name=name, **row))
+            for row in report["gaps"][:15]:
+                print("  gap  {type:<8} {asset}".format(type=row["type"], asset=row["asset"]))
+            if args.out:
+                program_write(report, args.out)
+        elif args.action == "paths":
+            rows = research.paths(inventory, profile)
+            print("research paths " + str(len(rows)))
+            for row in rows[:20]:
+                print("  {path:<24} {asset:<45} {why}".format(
+                    path=row["path"], asset=row["asset"][:45], why=row["why"][:70]))
+            if args.out:
+                program_write(rows, args.out)
+        elif args.action == "priority":
+            ranked = research.priority(profile, inventory)
+            print("priorities " + str(ranked["count"]) + "  uncovered assets "
+                  + str(len(ranked["uncovered_assets"])))
+            for row in ranked["rows"][:12]:
+                print("  {score:>3}  {path:<24} {assets}".format(
+                    score=row["score"], path=row["path"],
+                    assets=", ".join(row["assets"][:3])[:60]))
+                for reason in row["reasons"][:3]:
+                    print("        " + reason)
+            if args.out:
+                program_write(ranked, args.out)
+        else:
+            built = research.plan(profile, inventory, findings, plans)
+            print("plan for " + (built["program"] or "the program") + ": "
+                  + str(built["counts"]["tasks"]) + " tasks, "
+                  + str(built["counts"]["uncovered_assets"]) + " uncovered assets")
+            for line in built["constraints"]:
+                print("  constraint  " + line)
+            for task in built["tasks"]:
+                print("  {order:>2}. {task}".format(order=task["order"], task=task["task"]))
+                print("      why: " + task["why"][:110])
+                for reason in task["reasons"][:2]:
+                    print("      because " + reason)
+            if args.out:
+                program_write(built, args.out)
+                print("plan written to " + args.out)
         return 0
 
     if args.action == "engagement":
@@ -1256,7 +1338,8 @@ def main(argv=None):
     pt.set_defaults(func=cmd_ports)
 
     prg = sub.add_parser("program", help="read a bug bounty program's policy and hold to it")
-    prg.add_argument("action", choices=["import", "show", "validate", "diff", "engagement"])
+    prg.add_argument("action", choices=["import", "show", "validate", "diff", "engagement",
+                                        "coverage", "paths", "priority", "plan"])
     prg.add_argument("--policy", default="", help="the policy text file to import")
     prg.add_argument("--file", default="", help="a profile JSON file to read")
     prg.add_argument("--handle", default="", help="the program handle, e.g. hackerone")
@@ -1269,6 +1352,9 @@ def main(argv=None):
                      help="the task uses automated tools or high-volume traffic")
     prg.add_argument("--uses-accounts", dest="uses_accounts", action="store_true",
                      help="the task needs accounts on the target")
+    prg.add_argument("--inventory", default="", help="an inventory JSON file to plan against")
+    prg.add_argument("--engagement", default="",
+                     help="read findings and plans for this engagement as coverage")
     prg.add_argument("--old", default="", help="the older profile for diff")
     prg.add_argument("--new", default="", help="the newer profile for diff")
     prg.add_argument("--id", default="", help="the engagement id to write")

@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `d1c0f11` (the archive `scopeproof-d1c0f11.zip`),
-  324 tests from a fresh extract.
-- Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
+- Source: `msm-a2z-build/scopeproof`, tree at head `7b4416d` (the archive `scopeproof-7b4416d.zip`),
+  350 tests from a fresh extract. It supersedes `d1c0f11` (324 tests).
+- Supersedes the earlier vendored copies at `d1c0f11`, `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (324 tests).
+  `python3 -m unittest discover -s tests` (350 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -126,6 +126,16 @@ that breaks the security module fails the platform build. Two sample engagement 
 
 `PUSH_NOTES.md` inside this tree is the security agent's to maintain and has been stale before; this file
 is the record of what was vendored and when.
+
+At `7b4416d` the finding is what carries the evidence of impact. A finding at high or critical severity
+with no observed impact now raises where it is built, instead of being refused later by verification, so a
+check that cannot say what it saw cannot emit a severity it has not earned. All five active checks write
+the impact they read from the response: exposed paths reports the config sections and the remote urls with
+credentials redacted for `/.git/config`, the variable name count and which names look like credentials for
+`/.env`, and a 200 that does not show the file is no longer called an exposure. A secret is recorded as
+name, length and a short sha256, never its value, while the finding's quote stays a real line from the
+record so the literal-quote check still passes. The exposed-path check re-runs live by default, because it
+is one plain GET the approval already covered.
 
 The shipped `README.md` states the NVD pull as 30 days stopping at 4,000 rows, which is what
 `scopeproof/intel.py` asks for (`fetch_nvd(days=30)`, 10 pages of 2,000, stopping at the row cap).
