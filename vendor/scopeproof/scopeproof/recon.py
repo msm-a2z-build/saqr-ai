@@ -183,48 +183,125 @@ def is_js(url: str, content_type: str) -> bool:
 
 # ---------------------------------------------------------------- passive sources
 
-def passive_subdomains(domain: str, audit, allowed: list, timeout: float = 20.0) -> dict:
-    """Ask a certificate transparency log for names under a domain.
+def parse_crtsh(raw: str) -> list:
+    """Names out of a crt.sh json answer. Wildcards are stripped, not kept."""
+    names = []
+    try:
+        rows = json.loads(raw)
+    except ValueError:
+        return []
+    for row in rows if isinstance(rows, list) else []:
+        for name in str(row.get("name_value") or "").split("\n"):
+            name = name.strip().lower().lstrip("*.")
+            if name and name not in names:
+                names.append(name)
+    return names
 
-    Only runs when the engagement lists the source in ``passive_sources``. The
-    query goes to the source, not the target, and is audited as such.
-    """
-    if "crt.sh" not in [s.lower() for s in allowed or []]:
-        return {"source": "crt.sh", "skipped": "not listed in engagement.passive_sources",
-                "names": []}
+
+def parse_certspotter(raw: str) -> list:
+    """Names out of a certspotter issuances answer."""
+    names = []
+    try:
+        rows = json.loads(raw)
+    except ValueError:
+        return []
+    for row in rows if isinstance(rows, list) else []:
+        for name in row.get("dns_names") or []:
+            name = str(name).strip().lower().lstrip("*.")
+            if name and name not in names:
+                names.append(name)
+    return names
+
+
+def parse_otx(raw: str) -> list:
+    """Names out of an AlienVault OTX passive dns answer."""
+    names = []
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return []
+    for row in (payload.get("passive_dns") or []) if isinstance(payload, dict) else []:
+        name = str(row.get("hostname") or "").strip().lower().lstrip("*.")
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+#: source name -> (url template, parser). A source only runs when the engagement names it.
+SOURCES = {
+    "crt.sh": ("https://crt.sh/?q=%25.{domain}&output=json", parse_crtsh),
+    "certspotter": ("https://api.certspotter.com/v1/issuances?domain={domain}"
+                    "&include_subdomains=true&expand=dns_names", parse_certspotter),
+    "otx": ("https://otx.alienvault.com/api/v1/indicators/domain/{domain}/passive_dns",
+            parse_otx),
+}
+
+
+def _fetch(url: str, timeout: float) -> tuple:
     import ssl
     import http.client
 
-    query = f"/?q=%25.{urllib.parse.quote(domain)}&output=json"
-    names, note = [], ""
-    conn = http.client.HTTPSConnection("crt.sh", timeout=timeout,
+    parts = urllib.parse.urlsplit(url)
+    conn = http.client.HTTPSConnection(parts.netloc, timeout=timeout,
                                        context=ssl.create_default_context())
     try:
-        conn.request("GET", query, headers={"User-Agent": "ScopeProof/0.1 (recon)",
-                                            "Accept": "application/json"})
+        path = parts.path + ("?" + parts.query if parts.query else "")
+        conn.request("GET", path, headers={"User-Agent": "ScopeProof/0.1 (recon)",
+                                           "Accept": "application/json"})
         resp = conn.getresponse()
-        raw = resp.read(4_000_000).decode("utf-8", "replace")
-        if resp.status == 200:
-            try:
-                for row in json.loads(raw):
-                    for name in (row.get("name_value") or "").split("\n"):
-                        name = name.strip().lower().lstrip("*.")
-                        if name.endswith(domain) and name not in names:
-                            names.append(name)
-            except ValueError:
-                note = "crt.sh returned something that is not json"
-        else:
-            note = f"crt.sh status {resp.status}"
-    except OSError as exc:
-        note = f"crt.sh unreachable: {type(exc).__name__}"
+        return resp.status, resp.read(4_000_000).decode("utf-8", "replace")
     finally:
         try:
             conn.close()
         except Exception:  # noqa: BLE001
             pass
-    audit.append({"event": "passive_source", "source": "crt.sh", "query": domain,
-                  "names": len(names), "note": note})
-    return {"source": "crt.sh", "names": sorted(names), "note": note}
+
+
+def passive_subdomains(domain: str, audit, allowed: list, timeout: float = 20.0,
+                       source: str = "crt.sh") -> dict:
+    """Ask one passive source for names under a domain.
+
+    Only runs when the engagement lists the source in ``passive_sources``. The query goes to
+    the source, not the target, and is audited as such. A source that answers with something
+    the parser cannot read is recorded as that, never as "no names exist".
+    """
+    allowed_lower = [s.lower() for s in allowed or []]
+    if source.lower() not in allowed_lower:
+        return {"source": source, "skipped": "not listed in engagement.passive_sources",
+                "names": []}
+    template, parser = SOURCES.get(source.lower(), ("", None))
+    if not parser:
+        return {"source": source, "skipped": "no such passive source here", "names": []}
+    url = template.format(domain=urllib.parse.quote(domain))
+    names, note, status = [], "", None
+    try:
+        status, raw = _fetch(url, timeout)
+        if status == 200:
+            names = parser(raw)
+            if not names:
+                note = "the answer parsed to no names"
+        else:
+            note = f"{source} status {status}"
+    except OSError as exc:
+        note = f"{source} unreachable: {type(exc).__name__}"
+    audit.append({"event": "passive_source", "source": source, "query": domain,
+                  "status": status, "names": len(names), "note": note})
+    return {"source": source, "status": status, "names": sorted(names), "note": note}
+
+
+def passive_subdomains_all(domain: str, audit, allowed: list, timeout: float = 20.0) -> dict:
+    """Every source the engagement allows, with the names each one gave kept apart."""
+    wanted = [name for name in SOURCES if name in [s.lower() for s in allowed or []]]
+    per_source = [passive_subdomains(domain, audit, allowed, timeout=timeout, source=name)
+                  for name in wanted]
+    merged, seen = [], set()
+    for row in per_source:
+        for name in row.get("names", []):
+            if name not in seen:
+                seen.add(name)
+                merged.append(name)
+    return {"domain": domain, "sources": per_source, "names": sorted(merged),
+            "counts": {row["source"]: len(row.get("names", [])) for row in per_source}}
 
 
 # ---------------------------------------------------------------- the run

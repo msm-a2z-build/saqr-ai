@@ -7,7 +7,7 @@
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (251 tests).
+  `python3 -m unittest discover -s tests` (259 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -79,6 +79,13 @@ proof: `describe()` returning the extension's real serverInfo name and version, 
 exchange naming the tool and that version, and one refusal recorded with a scope reason and nothing sent.
 Wherever the product shows Burp, it reads `verified_against_real_burp` and shows unverified, never
 available.
+
+Subdomain discovery reads three passive sources (crt.sh certificate transparency, certspotter and
+AlienVault OTX passive DNS), each with its own parser. A source runs only when the engagement lists it,
+every query is audited with source, query, status and name count, names are deduped, and every name passes
+the scope gate before it counts as in scope; out-of-scope names are counted and not followed. A source
+that fails is recorded as failing, never as "no names exist", so a product that shows a passive-discovery
+result must show a failed source as failed and never as an empty, clean domain.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

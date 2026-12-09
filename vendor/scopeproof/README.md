@@ -64,6 +64,18 @@ Measured on the recorded engagement: 35 assets (25 endpoints, 1 host, 9 JavaScri
 second run compared at 0 added, 0 removed, 35 unchanged.
 Proof: `scopeproof/inventory.py`, `tests/test_inventory.py`. Commit 4afe657.
 
+### Subdomain discovery from three passive sources, only the ones the engagement names
+`scopeproof recon --subdomains` asks each passive source the engagement lists for names under
+the domain: crt.sh certificate transparency, certspotter issuances, and AlienVault OTX passive
+DNS. Each source has its own parser, each query is audited with its status and how many names it
+returned, the names are merged without duplicates, and every one is checked against the scope
+gate before it is called in-scope.
+A source that fails is recorded as failing, not as "no names exist": a live run today had crt.sh
+answer 502 and the surface said exactly that, with 0 names. The other two sources are proven by
+their parsers and not yet by a live query, because the recorded engagement names only crt.sh and
+extending that list is the engagement owner's decision, not mine.
+Proof: `scopeproof/recon.py`, `tests/test_subdomains.py`. Commit 50f2674.
+
 ### Two-session BOLA / IDOR detection
 Two isolated browser contexts, two logins, then every GET the first account made with a 200 is
 replayed from the second account's cookies. An anonymous baseline is fetched first: if an

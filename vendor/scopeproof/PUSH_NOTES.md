@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:35 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:36 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-f84b244 docs: cite the commit that wired the index into the planner
-a2f14f5 docs: regenerate push notes from this head
-7a0ff88 catalogue: load CWE and CAPEC into their own tables and label every finding with its weakness and the patterns that target it
 a08be4d readme: cite the commit that loaded the weakness catalogue
 3015455 docs: regenerate push notes from this head
 4afe657 assets: build the inventory from a recorded surface and the site's own files, with provenance, discovery date and a compare, and refuse to read a page as a file
@@ -22,12 +19,15 @@ aa4daf6 tools: print a capability manifest a control plane can register, and pin
 693720a docs: cite the commit behind the capability and worker rows
 4c4d12c docs: regenerate push notes from this head
 cc09e3c docs: write the Burp note plainly, with the install steps, the cost and the artifacts that would prove it
+8451bd8 docs: regenerate push notes from this head
+50f2674 recon: three passive subdomain sources, each parsed on its own and only when the engagement names it, with a failure recorded as a failure
+ddb62a2 docs: cite the commit behind the subdomain rows
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 251 tests
+python3 -m unittest discover -s tests      # 259 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

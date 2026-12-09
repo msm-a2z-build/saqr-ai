@@ -540,7 +540,7 @@ def cmd_recon(args):
             host = entry.host.lstrip("*.")
             parts = host.split(".")
             root = ".".join(parts[-2:]) if len(parts) >= 2 else host
-            found = recon.passive_subdomains(root, audit, engagement.passive_sources)
+            found = recon.passive_subdomains_all(root, audit, engagement.passive_sources)
             in_scope = [n for n in found.get("names", [])
                         if scanner.gate.check("https://" + n + "/", "GET").allowed]
             found["in_scope"] = in_scope
@@ -553,8 +553,12 @@ def cmd_recon(args):
           "parameters {parameters}  js {js_files}  secrets {secrets}  "
           "blocked {blocked}".format(**counts))
     for sub in surface.get("subdomains", []):
-        print("subdomains via " + sub["source"] + ": " + str(len(sub.get("names", [])))
+        print("subdomains under " + sub.get("domain", "?") + ": " + str(len(sub.get("names", [])))
               + " found, " + str(len(sub.get("in_scope", []))) + " inside the scope")
+        for row in sub.get("sources", []):
+            print("  " + row["source"] + ": " + str(len(row.get("names", []))) + " names"
+                  + ("  " + row["note"] if row.get("note") else "")
+                  + ("  " + row["skipped"] if row.get("skipped") else ""))
     return 0
 
 
