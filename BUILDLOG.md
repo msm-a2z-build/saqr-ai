@@ -469,3 +469,13 @@ Four defects surfaced by doing it, each of which made the product say something 
 The demonstration is repeatable: `python3 scripts/e2e_engine_queue.py` (starts its own Redis, worker and
 database under `/tmp/nawa-e2e-engine`). It is a demonstration, not a test: the suite makes no provider
 calls.
+
+## One product, one repository
+
+ScopeProof lived in its own repository. It is now `vendor/scopeproof` in this tree, copied at commit
+`580b887` with its history left in the original repository, and `vendor/scopeproof/VENDORED.md` records
+where it came from and how to update it. Its 82 tests run inside this repository's suite, so a platform
+change that breaks the security module fails the platform build.
+
+The vendored copy was run before it was trusted: 82 tests passed in its own tree, and they pass from
+this one.

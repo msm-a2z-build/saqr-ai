@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+out/
+data/
+*.db
+*.sqlite
+report.html
+report.json
+session-token.txt
+engagement.json
+.venv/
+agent-transcript.json

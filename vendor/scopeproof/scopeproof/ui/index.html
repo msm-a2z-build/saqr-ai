@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScopeProof console</title>
+<style>
+:root{--ink:#12161c;--muted:#5b6672;--line:#e2e6eb;--bg:#f6f7f9;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#101720;color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:19px;font-weight:650}
+header p{margin:4px 0 0;color:#9db0c4;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:24px 28px 60px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+h2{font-size:15px;margin:0 0 12px;font-weight:650;letter-spacing:.02em}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+font:14px/1.4 inherit;background:#fff}
+textarea{min-height:74px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+button{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:9px 16px;
+font:600 14px inherit;cursor:pointer;margin-top:12px}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.small{padding:5px 10px;font-size:12px;margin:0 6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;
+letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.high,.critical{background:#b3261e}.medium{background:#a8620a}.low{background:#4a5568}
+.muted{color:var(--muted)}code{font:12.5px ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1;min-width:190px}
+a{color:var(--accent)}
+#status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+</style></head><body>
+<header><h1>ScopeProof console</h1>
+<p>Authorized passive assessment. Every request is checked by the scope gate before it leaves this machine.</p></header>
+<main>
+<section>
+  <h2>Engagement</h2>
+  <div id="eng" class="muted">Loading...</div>
+  <div class="row">
+    <div><label>Client</label><input id="client" placeholder="Client name"></div>
+    <div><label>Engagement name</label><input id="name" placeholder="Q1 external review"></div>
+    <div><label>Authorized by</label><input id="authby" placeholder="Name and role"></div>
+    <div><label>Authorization reference</label><input id="authref" placeholder="PO / email / contract id"></div>
+  </div>
+  <label>Scope entries, one per line: host | schemes | ports | paths | allow_private_ip</label>
+  <textarea id="scope" placeholder="example.com | https | 443 | / | no"></textarea>
+  <button onclick="saveEngagement()">Save engagement</button>
+  <div id="status"></div>
+</section>
+<section>
+  <h2>Scan in-scope URLs</h2>
+  <label>One URL per line</label>
+  <textarea id="urls" placeholder="https://example.com/"></textarea>
+  <button onclick="runScan()">Run passive scan</button>
+  <span class="muted" id="scanstatus"></span>
+</section>
+<section>
+  <h2>Findings</h2>
+  <table><thead><tr><th>Severity</th><th>Finding</th><th>Where</th></tr></thead>
+  <tbody id="findings"><tr><td colspan="3" class="muted">Nothing recorded yet.</td></tr></tbody></table>
+  <button class="ghost" onclick="window.open('/api/report.html','_blank')">Open client report</button>
+</section>
+<section>
+  <h2>Test plan and approvals</h2>
+  <p class="muted" style="font-size:13px;margin:0 0 10px">The planner reads the recorded pages and
+  proposes tests with the exact requests each one sends. Nothing runs until a named person approves
+  that proposal against a written reference. The request list is frozen at approval.</p>
+  <div class="row">
+    <div><label>Approver</label><input id="approver" placeholder="Name of the person approving"></div>
+    <div><label>Reference</label><input id="approvalref" placeholder="Ticket, email or message id"></div>
+  </div>
+  <button onclick="buildPlan()">Propose tests for recorded pages</button>
+  <button class="ghost" onclick="runApproved()">Run approved tests</button>
+  <span class="muted" id="planstatus"></span>
+  <table><thead><tr><th>Test</th><th>Target</th><th>Requests</th><th>Status</th><th></th></tr></thead>
+  <tbody id="plans"><tr><td colspan="5" class="muted">No test plan yet.</td></tr></tbody></table>
+</section>
+<section>
+  <h2>Proposals for a human tester</h2>
+  <p class="muted" style="font-size:13px;margin:0 0 10px">Nothing here runs automatically. Approving a
+  proposal records the decision; the test itself is done by a person.</p>
+  <table><thead><tr><th>Target</th><th>Proposal</th><th>Status</th><th></th></tr></thead>
+  <tbody id="proposals"><tr><td colspan="4" class="muted">No proposals.</td></tr></tbody></table>
+</section>
+<section>
+  <h2>Audit</h2>
+  <div id="audit" class="muted">-</div>
+</section>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const H = {"Content-Type":"application/json","X-ScopeProof-Token":TOKEN};
+const api = (path, opts={}) => fetch(path, {...opts, headers:{...H, ...(opts.headers||{})}}).then(r=>r.json());
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function render(state){
+  if(!state.engagement){
+    document.getElementById("eng").textContent = "No engagement yet. Fill the form and save.";
+    return;
+  }
+  const e = state.engagement;
+  document.getElementById("eng").innerHTML =
+    `<b>${esc(e.client)}</b> &middot; ${esc(e.name||"")} &middot; authorization ${esc(e.authorization_ref)}<br>
+     <span class="muted">scope: ${e.scope.map(s=>esc(s.host)).join(", ")} &middot;
+     methods: ${e.allow_methods.join(", ")} &middot; budget ${e.max_requests}</span>`;
+  const rows = (state.findings||[]).map(f=>`<tr><td><span class="badge ${esc(f.severity)}">${esc(f.severity)}</span></td>
+    <td>${esc(f.title)}</td><td><code>${esc(f.url)}</code></td></tr>`).join("");
+  document.getElementById("findings").innerHTML = rows || '<tr><td colspan="3" class="muted">No findings yet.</td></tr>';
+  const props = (state.proposals||[]).map(p=>`<tr><td><code>${esc(p.url)}</code></td><td>${esc(p.title)}<br>
+    <span class="muted">${esc(p.rationale)}</span></td><td>${esc(p.status)}</td>
+    <td><button class="ghost small" onclick="decide('${esc(p.id)}','approved')">Approve</button>
+    <button class="ghost small" onclick="decide('${esc(p.id)}','rejected')">Reject</button></td></tr>`).join("");
+  document.getElementById("proposals").innerHTML = props || '<tr><td colspan="4" class="muted">No proposals.</td></tr>';
+  const plans = (state.plans||[]).map(p=>{
+    const decided = p.decided_by ? `<br><span class="muted">${esc(p.decided_by)} &middot; ${esc(p.decision_ref||"")}</span>` : "";
+    const buttons = p.status === "proposed"
+      ? `<button class="ghost small" onclick="decidePlan('${esc(p.id)}','approved')">Approve</button>
+         <button class="ghost small" onclick="decidePlan('${esc(p.id)}','rejected')">Decline</button>`
+      : "";
+    return `<tr><td><code>${esc(p.test_id)}</code><br><span class="muted">${esc(p.title||"")}</span></td>
+      <td><code>${esc(p.target)}</code><br><span class="muted">${esc(p.why||"")}</span></td>
+      <td>${esc(p.request_count)}<br><span class="muted">${p.changes_state ? "changes state" : "read only"}</span></td>
+      <td>${esc(p.status)}${decided}${p.run_summary ? `<br><span class="muted">${esc(p.run_summary)}</span>` : ""}</td>
+      <td>${buttons}</td></tr>`;
+  }).join("");
+  document.getElementById("plans").innerHTML = plans || '<tr><td colspan="5" class="muted">No test plan yet.</td></tr>';
+  document.getElementById("audit").innerHTML =
+    `chain head <code>${esc(state.audit_head)}</code> &middot; ${state.audit_ok ? "intact" : "BROKEN"}`;
+}
+
+async function refresh(){ render(await api("/api/state")); }
+
+async function saveEngagement(){
+  const scope = document.getElementById("scope").value.split("\n").filter(l=>l.trim()).map(line=>{
+    const [host, schemes, ports, paths, priv] = line.split("|").map(p=>(p||"").trim());
+    return {host, schemes:(schemes||"https").split(",").map(s=>s.trim()),
+      ports:(ports||"443").split(",").map(p=>parseInt(p,10)),
+      paths:(paths||"/").split(",").map(p=>p.trim()),
+      allow_private_ip: /^y/i.test(priv||"no")};
+  });
+  const body = {client:document.getElementById("client").value,
+    name:document.getElementById("name").value,
+    authorized_by:document.getElementById("authby").value,
+    authorization_ref:document.getElementById("authref").value, scope};
+  const res = await api("/api/engagement", {method:"POST", body:JSON.stringify(body)});
+  document.getElementById("status").textContent = (res.problems && res.problems.length)
+    ? "Refused: " + res.problems.join("; ") : "Saved.";
+  refresh();
+}
+
+async function runScan(){
+  const urls = document.getElementById("urls").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  document.getElementById("scanstatus").textContent = " scanning...";
+  const res = await api("/api/scan", {method:"POST", body:JSON.stringify({urls})});
+  document.getElementById("scanstatus").textContent = res.error ? " " + res.error
+    : ` ${res.requests_allowed} allowed, ${res.requests_blocked} blocked, ${(res.findings||[]).length} findings`;
+  refresh();
+}
+
+async function buildPlan(){
+  document.getElementById("planstatus").textContent = " reading recorded pages...";
+  const res = await api("/api/plan", {method:"POST", body:JSON.stringify({})});
+  document.getElementById("planstatus").textContent = res.error ? " " + res.error
+    : ` ${res.proposed} proposed, nothing sent`;
+  refresh();
+}
+
+async function decidePlan(id, decision){
+  const by = document.getElementById("approver").value.trim();
+  const ref = document.getElementById("approvalref").value.trim();
+  if(!by || !ref){
+    document.getElementById("planstatus").textContent =
+      " an approval needs the approver's name and a reference";
+    return;
+  }
+  const res = await api("/api/plan/decide", {method:"POST", body:JSON.stringify({id, decision, by, ref})});
+  document.getElementById("planstatus").textContent = res.error ? " " + res.error : ` ${decision}`;
+  refresh();
+}
+
+async function runApproved(){
+  document.getElementById("planstatus").textContent = " running approved tests...";
+  const res = await api("/api/plan/run", {method:"POST", body:JSON.stringify({})});
+  if(res.error){ document.getElementById("planstatus").textContent = " " + res.error; return; }
+  const findings = (res.run||[]).reduce((n,r)=>n+(r.findings||[]).length,0);
+  document.getElementById("planstatus").textContent =
+    ` ${res.requests_sent} requests sent, ${findings} findings, ${res.not_approved} still awaiting approval`;
+  refresh();
+}
+
+async function decide(id, status){
+  await api("/api/proposals", {method:"POST", body:JSON.stringify({id, status})});
+  refresh();
+}
+refresh();
+</script>
+</body></html>

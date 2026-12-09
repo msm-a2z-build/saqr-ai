@@ -1,0 +1,38 @@
+{
+  "scanner": "scopeproof-skillguard-v1",
+  "note": "Pins are written by a maintainer with 'python3 -m scopeproof skills catalog'. The runtime only reads this file.",
+  "skills": [
+    {
+      "name": "cookies",
+      "version": "1.0.0",
+      "tier": "core",
+      "license": "proprietary",
+      "sha256": "33f56f2fd7560401beec3594fb55dfb555b760934fa1ac5b028871a99d4bef46",
+      "path": "cookies/SKILL.md"
+    },
+    {
+      "name": "disclosure",
+      "version": "1.0.0",
+      "tier": "core",
+      "license": "proprietary",
+      "sha256": "1c63942618a3596ea1561753a90d1959060fceb38ac0af2a583af094e5e723c9",
+      "path": "disclosure/SKILL.md"
+    },
+    {
+      "name": "headers",
+      "version": "1.0.0",
+      "tier": "core",
+      "license": "proprietary",
+      "sha256": "2612fc5d14abfd48884df7a3e14a17be30a9cd22d770ddd03d7464ff3e84bdff",
+      "path": "headers/SKILL.md"
+    },
+    {
+      "name": "transport",
+      "version": "1.0.0",
+      "tier": "core",
+      "license": "proprietary",
+      "sha256": "828a5e50a69b75347800d1c8ac8891583fbdb1bf0f322d882680c0f971fe081d",
+      "path": "transport/SKILL.md"
+    }
+  ]
+}

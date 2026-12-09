@@ -1,0 +1,682 @@
+{
+  "task": "Assess demos.tolvix.xyz and its /contracting/ path",
+  "steps": [
+    {
+      "step": 1,
+      "thought": "read https://demos.tolvix.xyz/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/",
+        "final_url": "https://demos.tolvix.xyz/",
+        "evidence_id": 1,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:39 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=vVszL3cCCieH8R%2FIPJLg0QlIzbu4AxeSRXavZ6O33bZJSgDtdqMIF06q5i3M7NUAouxXTyu0MYUx9gmYCKv55hVhkE41OlIHqJdckjelbzNFzR2NuOOaE9CyWWGpKnYUbSfo\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a21fb67d106-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 99,
+        "body_bytes": 33710,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>نماذج مواقع جاهزة لأصحاب المحلات | M</title>\n<meta name=\"description\" content=\"نماذج مواقع عربية جاهزة لمحل أو مطعم أو عيادة أو صالون أو مكتب، مصممة للموبايل أولًا. نماذج تجريبية.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}\n... [28826 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 2,
+      "thought": "read https://demos.tolvix.xyz/contracting/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/contracting/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/contracting/",
+        "final_url": "https://demos.tolvix.xyz/contracting/",
+        "evidence_id": 2,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:39 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=aDZVtqQ0lKILa%2FJ7%2B3J4UccXdCwnSHsLF13xWi3p%2Bl2KO03RTlhMSABd6f6dDQF4fV1qeua6o21RFwazE0EgLXT8btSCzVaQTaplK3pN7CaaZQAk3DETufLkoIEZHpXheZLH\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a26686520eb-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 94,
+        "body_bytes": 19505,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>إعمار الديار — تشطيبات ومقاولات في الجيزة</title>\n<meta name=\"description\" content=\"إعمار الديار: تشطيب شقق ومحلات، دهانات، سيراميك، جبس بورد. معرض قبل وبعد وطلب عرض سعر. (نموذج تجريبي)\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>:root{--brand:#b45309;--brand-2:#7c2d12;--bg:#f8f7f4}</style>\n<link rel=\"canonical\" href=\"https://demos.tolvix.xyz/contracting/\">\n<link rel=\"alternate\" hreflang=\"ar\" href=\"https://demos.tolvix.xyz/contracting/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://demos.tolvix.xyz/contracting/en\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://demos.tolvix.xyz/contracting/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"نماذج M\">\n<meta property=\"og:locale\" content=\"ar_EG\">\n<meta property=\"og:title\" content=\"إعمار... [17715 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 3,
+      "thought": "read https://demos.tolvix.xyz/en/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/en/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/en/",
+        "final_url": "https://demos.tolvix.xyz/en/",
+        "evidence_id": 3,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:40 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=NVC43vo074ThGAnr7dATvqlgXM%2FSZyl6R%2FdxhomRdBZhHYtT5WIrRBHsa9fNoC%2BjldeZ2I%2FX%2F1QNUCSsPLK%2F49BlQuLwporuMLLYfc63Yol3e%2Fyu23C4Hdtk5C7rsFny2Qf1\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a2ab9d6fc1e-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 66,
+        "body_bytes": 28814,
+        "body": "<!DOCTYPE html>\n\n<html dir=\"ltr\" lang=\"en\">\n<head>\n<meta charset=\"utf-8\"/>\n<meta content=\"width=device-width, initial-scale=1\" name=\"viewport\"/>\n<title>Website demos for small businesses | M</title>\n<meta content=\"Ready Arabic-first website demos for shops, clinics, salons, pharmacies and offices, built mobile-first. Sample demos.\" name=\"description\"/>\n<link href=\"https://fonts.googleapis.com\" rel=\"preconnect\"/>\n<link crossorigin=\"\" href=\"https://fonts.gstatic.com\" rel=\"preconnect\"/>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;display=swap\" rel=\"stylesheet\"/>\n<link href=\"/assets/style.css?v=9\" rel=\"stylesheet\"/>\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{gri... [28763 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 4,
+      "thought": "read https://demos.tolvix.xyz/restaurant/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/restaurant/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/restaurant/",
+        "final_url": "https://demos.tolvix.xyz/restaurant/",
+        "evidence_id": 4,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:41 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=DXD6fdWnAy%2BwuKCFLYTD0y1sIg9sRGoNAWaX54YPNYBXz9z9GMDBkcaf3ZcjgSgyYJd70a1vxeltt6wm5xDeQEFm5vHAG76vKhdCWIj4a7u4Bi8ydbGjtdvbe7AgK3F%2FlSqo\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a2f1bd454db-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 81,
+        "body_bytes": 21190,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>مطعم بحر وملح — سيفود مصري في المعادي</title>\n<meta name=\"description\" content=\"مطعم بحر وملح: سمك طازة وسيفود مشوي على الفحم في المعادي. منيو بأسعاره، مواعيد العمل، وتوصيل للمنازل. (نموذج تجريبي)\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>:root{--brand:#0e7c66;--brand-2:#08483c;--bg:#f7f6f1}</style>\n<link rel=\"canonical\" href=\"https://demos.tolvix.xyz/restaurant/\">\n<link rel=\"alternate\" hreflang=\"ar\" href=\"https://demos.tolvix.xyz/restaurant/en/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://demos.tolvix.xyz/restaurant/en/\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://demos.tolvix.xyz/restaurant/en/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"نماذج M\">\n<meta property=\"og:locale\" content=\"ar_EG\">\n<meta property=\"og:title\" ... [19491 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 5,
+      "thought": "read https://demos.tolvix.xyz/cafe/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/cafe/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/cafe/",
+        "final_url": "https://demos.tolvix.xyz/cafe/",
+        "evidence_id": 5,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:42 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=48tGU0j5dg6TXd6rcRtXidkkppWVn5%2FhK1tQ3d9C84PhocDWYOjUB4fhRzDG8dl2e2jRjHvA74CF7%2Bcf%2BE6HB%2BF6juY09c7Gzd3TH6u5c7wmLf6fEX0GK6%2F%2BsW0Kl4kOYbut\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a337bda0ba9-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 109,
+        "body_bytes": 18039,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>قهوة وسكّر — كافيه في الزمالك</title>\n<meta name=\"description\" content=\"قهوة وسكّر: كافيه هادي في الزمالك، قهوة سبيشيالتي وحلويات بيتي. منيو، مواعيد، ولوكيشن. (نموذج تجريبي)\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>:root{--brand:#9a5b2b;--brand-2:#6b3b16;--bg:#faf6f0}.hero::after{background:linear-gradient(to top, rgba(10,8,6,.95) 8%, rgba(10,8,6,.78) 42%, rgba(10,8,6,.42) 72%, rgba(10,8,6,.16) 100%)}\n</style>\n<link rel=\"canonical\" href=\"https://demos.tolvix.xyz/cafe/\">\n<link rel=\"alternate\" hreflang=\"ar\" href=\"https://demos.tolvix.xyz/cafe/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://demos.tolvix.xyz/cafe/en\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://demos.tolvix.xyz/cafe/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" conten... [16369 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 6,
+      "thought": "read https://demos.tolvix.xyz/clinic/ and learn what it offers",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/clinic/"
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/clinic/",
+        "final_url": "https://demos.tolvix.xyz/clinic/",
+        "evidence_id": 6,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:42 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=zYF3uuaSiVDm7%2Bl7SBP6QBL43f%2BiVRoZ5NYLQnzp2nNdyC5Gj77doajXAxRLL5fsqdktzfdqlDUXYEuR7vCAHtOE6xH1QDajTX%2F2%2FdlPccK9c%2BLl4wcDU46bqTR6kvZttUs%2B\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a37ddf88b90-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 106,
+        "body_bytes": 19329,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>عيادة النيل لطب وتجميل الأسنان — مدينة نصر</title>\n<meta name=\"description\" content=\"عيادة النيل: كشف، حشو، تبييض، تقويم، وزرع أسنان في مدينة نصر. احجز موعد أونلاين. (نموذج تجريبي)\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>:root{--brand:#0f6ba8;--brand-2:#0b4a75;--bg:#f5f8fb}</style>\n<link rel=\"canonical\" href=\"https://demos.tolvix.xyz/clinic/\">\n<link rel=\"alternate\" hreflang=\"ar\" href=\"https://demos.tolvix.xyz/clinic/\">\n<link rel=\"alternate\" hreflang=\"en\" href=\"https://demos.tolvix.xyz/clinic/en\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"https://demos.tolvix.xyz/clinic/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"نماذج M\">\n<meta property=\"og:locale\" content=\"ar_EG\">\n<meta property=\"og:title\" content=\"عيادة النيل لطب وتجميل الأسنان... [17569 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 7,
+      "thought": "sensitive-paths on https://demos.tolvix.xyz/: look for the repository's git configuration",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/.git/config",
+        "headers": {}
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/.git/config",
+        "final_url": "https://demos.tolvix.xyz/.git/config",
+        "evidence_id": 7,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:43 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dfX6g89Twj%2BvoFGp8LCROV8qTIwO8yHQEES3i8bKsRjKsceOr6xFN1lX%2FkJo%2F7jyb9iZmQYuEfmT7FCt%2Fd5qSe4c8uLhwrUcJTq7AFkkz4l2qykfEML7uR%2BxwJWNf5fi0G2l\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a3c3a9fbd22-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 57,
+        "body_bytes": 33710,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>نماذج مواقع جاهزة لأصحاب المحلات | M</title>\n<meta name=\"description\" content=\"نماذج مواقع عربية جاهزة لمحل أو مطعم أو عيادة أو صالون أو مكتب، مصممة للموبايل أولًا. نماذج تجريبية.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}\n... [28826 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 8,
+      "thought": "sensitive-paths on https://demos.tolvix.xyz/: look for an environment file",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/.env",
+        "headers": {}
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/.env",
+        "final_url": "https://demos.tolvix.xyz/.env",
+        "evidence_id": 8,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:44 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=nYZUlKMGVbk%2B9hBGydVQxKuPyKZMXB4byjplR4ex%2BwHvbDkLSCmBz64YqgHEWO5dG0vWSJQXT6AbIoJJSEi06F%2Fz3XgDqnfbwSp8szoEm2M33wsUGdDZ9G8l5NX%2FO3vJT%2FuF\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a409a2d0ba9-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 86,
+        "body_bytes": 33710,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>نماذج مواقع جاهزة لأصحاب المحلات | M</title>\n<meta name=\"description\" content=\"نماذج مواقع عربية جاهزة لمحل أو مطعم أو عيادة أو صالون أو مكتب، مصممة للموبايل أولًا. نماذج تجريبية.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}\n... [28826 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 9,
+      "thought": "sensitive-paths on https://demos.tolvix.xyz/: look for the Apache server status page",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/server-status",
+        "headers": {}
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/server-status",
+        "final_url": "https://demos.tolvix.xyz/server-status",
+        "evidence_id": 9,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:44 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=9bo%2Biz2hB52HMdOnDjEO3U7qzeoK9gWfjOC1hVkJ0o6RbTx0dLWi97xccBH8DEuSFmL9yrKKZ%2F5Jgu9kY3DyE3ElZFjE3r1tA%2Bq1cOBAFO0yjArRX8XtSvNvVxDpxfvTjo3W\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=0, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a44fd7f0ccf-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 83,
+        "body_bytes": 33710,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>نماذج مواقع جاهزة لأصحاب المحلات | M</title>\n<meta name=\"description\" content=\"نماذج مواقع عربية جاهزة لمحل أو مطعم أو عيادة أو صالون أو مكتب، مصممة للموبايل أولًا. نماذج تجريبية.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}\n... [28826 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 10,
+      "thought": "sensitive-paths on https://demos.tolvix.xyz/: look for an archive of the site",
+      "tool": "http",
+      "args": {
+        "method": "GET",
+        "url": "https://demos.tolvix.xyz/backup.zip",
+        "headers": {}
+      },
+      "result": {
+        "status": 200,
+        "url": "https://demos.tolvix.xyz/backup.zip",
+        "final_url": "https://demos.tolvix.xyz/backup.zip",
+        "evidence_id": 10,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:45 GMT",
+          "Content-Type: text/html; charset=utf-8",
+          "Transfer-Encoding: chunked",
+          "Connection: close",
+          "x-content-type-options: nosniff",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dVfdoyVeX%2B2Ec9dXsiAA6bjSEvx2Mh1OzDRbrqF%2Be%2Bnts1OdcwIrFeoywTN49cGfrFui9ayK9pEPAMribTAR2YzrmYS4zWTH%2Fjj3bL070QNQCe%2FOomTo5DXXWVywluCD4IFN\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Cache-Control: public, max-age=14400, must-revalidate",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Link: <https://fonts.googleapis.com>; rel=\"preconnect\"",
+          "Server: cloudflare",
+          "last-modified: Wed, 09 Dec 2026 19:39:45 GMT",
+          "cf-cache-status: EXPIRED",
+          "CF-RAY: a6767a496edcb18c-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 61,
+        "body_bytes": 33710,
+        "body": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>نماذج مواقع جاهزة لأصحاب المحلات | M</title>\n<meta name=\"description\" content=\"نماذج مواقع عربية جاهزة لمحل أو مطعم أو عيادة أو صالون أو مكتب، مصممة للموبايل أولًا. نماذج تجريبية.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/assets/style.css?v=9\">\n<style>\n  :root{--brand:#1d4ed8; --brand-2:#1e3a8a; --bg:#f6f7fb}\n  .top{padding:34px 0 8px}\n  .top h1{font-size:clamp(1.8rem,7vw,2.9rem); font-weight:900; letter-spacing:-.03em}\n  .top p{margin-top:10px; color:var(--ink-2); max-width:52ch}\n  .demo-badge{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;\n    background:rgba(29,78,216,.09); color:#1d4ed8; font-size:.78rem; font-weight:800; margin-bottom:14px}\n  .cards{display:grid; gap:16px; padding:22px 0 10px}\n  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}\n... [28826 bytes]",
+        "passive_findings": [
+          "hsts-missing",
+          "csp-missing",
+          "frame-options-missing",
+          "cors-wildcard"
+        ],
+        "note": ""
+      }
+    },
+    {
+      "step": 11,
+      "thought": "see how the site answers the worker's own client, for comparison",
+      "tool": "shell",
+      "args": {
+        "command": "curl -sS -o /dev/null -D - -m 15 https://demos.tolvix.xyz/ | head -25"
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "HTTP/1.1 200 Connection Established\n\nHTTP/2 103 \nlink: <https://fonts.googleapis.com>; rel=preconnect\n\nHTTP/2 200 \ndate: Wed, 09 Dec 2026 19:39:45 GMT\ncontent-type: text/html; charset=utf-8\nx-content-type-options: nosniff\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2FGqFMq1XrFV7RQ%2BbUSAMCicxmXeOCWhkvPXYRl99iEiqkpjGEBB2cwrGNFNDDcwhZ9%2FKvydtHOHhp4yKV7BoXue2kS3wp4l7OZl75twrchbq%2Fv1XxWigATxugYewgAcifCOU\"}]}\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\naccess-control-allow-origin: *\ncache-control: public, max-age=0, must-revalidate\nreferrer-policy: strict-origin-when-cross-origin\nlink: <https://fonts.googleapis.com>; rel=\"preconnect\"\nserver: cloudflare\ncf-cache-status: DYNAMIC\ncf-ray: a6767a4a4b23cb5f-PDX\nalt-svc: h3=\":443\"; ma=86400\nserver-timing: earlyhints\n\n",
+        "stderr": "",
+        "proxy_port": 46045,
+        "elapsed_ms": 123,
+        "duration_ms": 159,
+        "command": "curl -sS -o /dev/null -D - -m 15 https://demos.tolvix.xyz/ | head -25"
+      }
+    },
+    {
+      "step": 12,
+      "thought": "ask what methods the host allows before trying any",
+      "tool": "http",
+      "args": {
+        "method": "OPTIONS",
+        "url": "https://demos.tolvix.xyz/"
+      },
+      "result": {
+        "status": 405,
+        "url": "https://demos.tolvix.xyz/",
+        "final_url": "https://demos.tolvix.xyz/",
+        "evidence_id": 11,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:46 GMT",
+          "Content-Length: 0",
+          "Connection: close",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=q%2B0pBXiMqyj5zYfe8Y13LGsK2IQRLPP4m1rARXrFOwXduW7HKpczwBjGz4HyyrvrUJxOgwlEmSzXg2ex%2B8fo9JMlYiBuh9BPxryGvA7Hn9ZNio5V9XgCAkhN6lkbPUWMjnKI\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a4dbf9e4b48-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 37,
+        "body_bytes": 0,
+        "body": "",
+        "passive_findings": [],
+        "note": ""
+      }
+    },
+    {
+      "step": 13,
+      "thought": "does a static page accept a POST body, or refuse it cleanly?",
+      "tool": "http",
+      "args": {
+        "method": "POST",
+        "url": "https://demos.tolvix.xyz/",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "spx_probe=1"
+      },
+      "result": {
+        "status": 405,
+        "url": "https://demos.tolvix.xyz/",
+        "final_url": "https://demos.tolvix.xyz/",
+        "evidence_id": 12,
+        "headers": [
+          "Date: Wed, 09 Dec 2026 19:39:46 GMT",
+          "Content-Length: 0",
+          "Connection: close",
+          "Report-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=M2vT2Xm%2BBDaPgYiR1MO%2FlFFb4yDosCf7dEHct2qoAyuS0NBAtSBa5MV2wmF6DfhNIXIZ2C8NuIv6H3wQrJTNJXp1YcCCL%2FXylLB7VM%2FG1QKdZUNvK0k4w%2FDSqPgYGe9oa8Cm\"}]}",
+          "Nel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+          "Access-Control-Allow-Origin: *",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "Server: cloudflare",
+          "cf-cache-status: DYNAMIC",
+          "CF-RAY: a6767a521f7f87cd-PDX",
+          "alt-svc: h3=\":443\"; ma=86400"
+        ],
+        "tls": {},
+        "elapsed_ms": 51,
+        "body_bytes": 0,
+        "body": "",
+        "passive_findings": [],
+        "note": ""
+      }
+    },
+    {
+      "step": 14,
+      "thought": "4 unknown paths returned the home page byte for byte; that is a soft 404 worth writing down",
+      "tool": "finding",
+      "args": {
+        "title": "Unknown paths answer 200 with the home page",
+        "severity": "low",
+        "fact": "4 paths that do not exist (https://demos.tolvix.xyz/.git/config, https://demos.tolvix.xyz/.env, https://demos.tolvix.xyz/server-status) returned the same body as the home page.",
+        "inference": "A missing page cannot be told from a real one by status code, so monitoring, caching and crawlers treat junk URLs as content, and a future file with the same name would be hard to spot.",
+        "remediation": "Return 404 for paths the application does not serve, and keep the single-page fallback to known routes only.",
+        "quote": "نماذج مواقع جاهزة لأصحاب المحلات | M",
+        "url": "https://demos.tolvix.xyz/.git/config",
+        "evidence_ids": [
+          1,
+          7,
+          8
+        ]
+      },
+      "result": {
+        "recorded": true,
+        "id": "fnd-7a6fd2ea10"
+      }
+    },
+    {
+      "step": 15,
+      "thought": "render the first page so JavaScript-rendered content is covered",
+      "tool": "browser",
+      "args": {
+        "url": "https://demos.tolvix.xyz/"
+      },
+      "result": {
+        "exit_code": 0,
+        "url": "https://demos.tolvix.xyz/",
+        "dom": "div><img src=\"/assets/img/mock/clinic-desk.webp\" alt=\"معاينة موقع عيادة النيل\" width=\"960\" height=\"600\" loading=\"lazy\" decoding=\"async\"></div><div class=\"pframe\"><img src=\"/assets/img/mock/clinic-phone.webp\" alt=\"\" width=\"300\" height=\"615\" loading=\"lazy\" decoding=\"async\"></div></div>\n      <div class=\"body\">\n        <h2>عيادة النيل للأسنان</h2>\n        <span class=\"ftag\">حجز بمواعيد</span><p>الخدمات، بروفايل الطبيب، اختيار الدكتور والخدمة والميعاد، وحجز على واتساب.</p>\n        <div class=\"inside\"><span>٧ أقسام</span><span>حجز بمواعيد</span><span>بروفايل الطبيب</span><span>خريطة</span></div>\n        <span class=\"go\">افتح النموذج ←</span>\n      </div>\n    </a>\n    <a class=\"demo\" data-sector=\"beauty\" data-sub=\"gym\" href=\"/gym/\">\n      <div class=\"thumb mockwrap\"><span class=\"tag\">جيم ولياقة</span><div class=\"bframe\"><div class=\"bbar\"><i></i><i></i><i></i></div><img src=\"/assets/img/mock/gym-desk.webp\" alt=\"معاينة موقع أكشن فيت\" width=\"960\" height=\"600\" loading=\"lazy\" decoding=\"async\"></div><div class=\"pframe\"><img src=\"/assets/img/mock/gym-phone.webp\" alt=\"\" width=\"300\" height=\"615\" loading=\"lazy\" decoding=\"async\"></div></div>\n      <div class=\"body\">\n        <h2>أكشن فيت</h2>\n        <span class=\"ftag\">جدول الحصص</span><p>الباقات والأسعار، جدول الحصص، بروفايل المدربين، ونموذج اشتراك على واتساب.</p>\n        <div class=\"inside\"><span>الباقات</span><span>جدول الحصص</span><span>المدربين</span><span>نموذج اشتراك</span></div>\n        <span class=\"go\">افتح النموذج ←</span>\n      </div>\n    </a>\n\n    <a class=\"demo\" data-sector=\"beauty\" data-sub=\"barber\" href=\"/barber/\">\n      <div class=\"thumb mockwrap\"><span class=\"tag\">حلاقة رجالي</span><div class=\"bframe\"><div class=\"bbar\"><i></i><i></i><i></i></div><img src=\"/assets/img/mock/barber-desk.webp\" alt=\"معاينة موقع ذا كابتن باربر\" width=\"960\" height=\"600\" loading=\"lazy\" decoding=\"async\"></div><div class=\"pframe\"><img src=\"/assets/img/mock/barber-phone.webp\" alt=\"\" width=\"300\" height=\"615\" loading=\"lazy\" decoding=\"async\"></div></div>\n      <div class=\"body\">\n        <h2>ذا كابتن باربر</h2>\n        <span class=\"ftag\">حجز كرسي</span><p>قائمة أسعار ثابتة، صور المكان، وحجز خدمة وكابتن وميعاد، والطلب بيتبعت على واتساب.</p>\n        <div class=\"inside\"><span>قائمة أسعار</span><span>حجز بمواعيد</span><span>معرض صور</span><span>واتساب</span></div>\n        <span class=\"go\">افتح النموذج ←</span>\n      </div>\n    </a>\n    <a class=\"demo\" data-sector=\"health\" data-sub=\"pharmacy\" href=\"/pharmacy/\">\n      <div class=\"thumb mockwrap\"><span class=\"tag\">صيدلية</span><div class=\"bframe\"><div class=\"bbar\"><i></i><i></i><i></i></div><img src=\"/assets/img/mock/pharmacy-desk.webp\" alt=\"معاينة موقع صيدلية النور\" width=\"960\" height=\"600\" loading=\"lazy\" decoding=\"async\"></div><div class=\"pframe\"><img src=\"/assets/img/mock/pharmacy-phone.webp\" alt=\"\" width=\"300\" height=\"615\" loading=\"lazy\" decoding=\"async\"></div></div>\n      <div class=\"body\">\n        <h2>صيدلية النور</h2>\n        <span class=\"ftag\">طلب دوا وتوصيل</span><p>طلب دوا أو روشتة، توصيل أو استلام، اختيار المنطقة، والطلب بيتبعت على واتساب.</p>\n        <div class=\"inside\"><span>طلب أدوية</span><span>توصيل ٤٥ دقيقة</span><span>فروع</span><span>دفع تجريبي</span></div>\n        <span class=\"go\">افتح النموذج ←</span>\n      </div>\n    </a>\n    <a class=\"demo\" data-sector=\"beauty\" data-sub=\"beauty\" href=\"/beauty/\">\n      <div class=\"thumb mockwrap\"><span class=\"tag\">مركز تجميل</span><div class=\"bframe\"><div class=\"bbar\"><i></i><i></i><i></i></div><img src=\"/assets/img/mock/beauty-desk.webp\" alt=\"معاينة موقع أتيليه روز\" width=\"960\" height=\"600\" loading=\"lazy\" decoding=\"async\"></div><div class=\"pframe\"><img src=\"/assets/img/mock/beauty-phone.webp\" alt=\"\" width=\"300\" height=\"615\" loading=\"lazy\" decoding=\"async\"></div></div>\n      <div class=\"body\">\n        <h2>أتيليه روز</h2>\n        <span class=\"ftag\">باقة تختاريها</span><p>قائمة خدمات بأسعار وأوقات، وبناء باقة بإجمالي فوري وحجز ميعاد على واتساب.</p>\n        <div class=\"inside\"><span>قائمة خدمات</span><span>باقة بم... [20000 bytes]",
+        "duration_ms": 1341,
+        "error": ""
+      }
+    },
+    {
+      "step": 16,
+      "thought": "report what was established",
+      "tool": "finish",
+      "args": {
+        "summary": "read 10 pages and ran 10 distinct URLs through the tools; probes: 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200"
+      },
+      "result": {
+        "summary": "read 10 pages and ran 10 distinct URLs through the tools; probes: 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "check_id": "hsts-missing",
+      "title": "HSTS is not enabled",
+      "severity": "medium",
+      "fact": "The response carried no Strict-Transport-Security header.",
+      "inference": "Without it a first request can be downgraded to plain HTTP, which exposes session cookies and credentials on hostile networks.",
+      "description": "Without it a first request can be downgraded to plain HTTP, which exposes session cookies and credentials on hostile networks.",
+      "remediation": "Send Strict-Transport-Security: max-age=31536000; includeSubDomains on all HTTPS responses.",
+      "quote": "Date: Wed, 09 Dec 2026 19:39:39 GMT\nContent-Type: text/html; charset=utf-8\nTransfer-Encoding: chunked\nConnection: close\nx-content-type-options: nosniff\nReport-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=vVszL3cCCieH8R%2FIPJLg0QlIzbu4AxeSRXavZ6O33bZJSgDtdqMIF06q5i",
+      "proof_level": "recorded_activity",
+      "source": "check:hsts-missing",
+      "url": "https://demos.tolvix.xyz/",
+      "evidence_ids": [
+        1
+      ],
+      "id": "fnd-bb32a221eb"
+    },
+    {
+      "check_id": "csp-missing",
+      "title": "No Content-Security-Policy",
+      "severity": "medium",
+      "fact": "The response carried no Content-Security-Policy header.",
+      "inference": "A page with no policy gives injected script full run of the origin, which is the difference between a reflected input and a working cross-site scripting attack.",
+      "description": "A page with no policy gives injected script full run of the origin, which is the difference between a reflected input and a working cross-site scripting attack.",
+      "remediation": "Start with a report-only policy, then enforce default-src 'self' and tighten script-src as the reports show what the site loads.",
+      "quote": "Date: Wed, 09 Dec 2026 19:39:39 GMT\nContent-Type: text/html; charset=utf-8\nTransfer-Encoding: chunked\nConnection: close\nx-content-type-options: nosniff\nReport-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=vVszL3cCCieH8R%2FIPJLg0QlIzbu4AxeSRXavZ6O33bZJSgDtdqMIF06q5i",
+      "proof_level": "recorded_activity",
+      "source": "check:csp-missing",
+      "url": "https://demos.tolvix.xyz/",
+      "evidence_ids": [
+        1
+      ],
+      "id": "fnd-f813d2fb75"
+    },
+    {
+      "check_id": "frame-options-missing",
+      "title": "Clickjacking protection is missing",
+      "severity": "low",
+      "fact": "The response carried neither X-Frame-Options nor a frame-ancestors directive.",
+      "inference": "Another site can frame this page and trick a signed-in user into clicking.",
+      "description": "Another site can frame this page and trick a signed-in user into clicking.",
+      "remediation": "Send X-Frame-Options: DENY, or a CSP frame-ancestors 'none' directive.",
+      "quote": "Date: Wed, 09 Dec 2026 19:39:39 GMT\nContent-Type: text/html; charset=utf-8\nTransfer-Encoding: chunked\nConnection: close\nx-content-type-options: nosniff\nReport-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=vVszL3cCCieH8R%2FIPJLg0QlIzbu4AxeSRXavZ6O33bZJSgDtdqMIF06q5i",
+      "proof_level": "recorded_activity",
+      "source": "check:frame-options-missing",
+      "url": "https://demos.tolvix.xyz/",
+      "evidence_ids": [
+        1
+      ],
+      "id": "fnd-593f7f54ae"
+    },
+    {
+      "check_id": "cors-wildcard",
+      "title": "CORS allows any origin",
+      "severity": "medium",
+      "fact": "The response allowed every origin without credentials.",
+      "inference": "Any website can read this response from a visitor's browser, which is only safe for data that is genuinely public.",
+      "description": "Any website can read this response from a visitor's browser, which is only safe for data that is genuinely public.",
+      "remediation": "Restrict Access-Control-Allow-Origin to the origins that need the data.",
+      "quote": "Access-Control-Allow-Origin: *",
+      "proof_level": "recorded_activity",
+      "source": "check:cors-wildcard",
+      "url": "https://demos.tolvix.xyz/",
+      "evidence_ids": [
+        1
+      ],
+      "id": "fnd-295cb2c039"
+    },
+    {
+      "check_id": "agent-finding",
+      "title": "Unknown paths answer 200 with the home page",
+      "severity": "low",
+      "fact": "4 paths that do not exist (https://demos.tolvix.xyz/.git/config, https://demos.tolvix.xyz/.env, https://demos.tolvix.xyz/server-status) returned the same body as the home page.",
+      "inference": "A missing page cannot be told from a real one by status code, so monitoring, caching and crawlers treat junk URLs as content, and a future file with the same name would be hard to spot.",
+      "description": "A missing page cannot be told from a real one by status code, so monitoring, caching and crawlers treat junk URLs as content, and a future file with the same name would be hard to spot.",
+      "remediation": "Return 404 for paths the application does not serve, and keep the single-page fallback to known routes only.",
+      "quote": "نماذج مواقع جاهزة لأصحاب المحلات | M",
+      "proof_level": "recorded_activity",
+      "source": "agent:finding",
+      "url": "https://demos.tolvix.xyz/.git/config",
+      "evidence_ids": [
+        1,
+        7,
+        8
+      ],
+      "id": "fnd-7a6fd2ea10"
+    }
+  ],
+  "stopped": "read 10 pages and ran 10 distinct URLs through the tools; probes: 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200; 1 well-known paths checked, 1 answered 200",
+  "brain": "policy (no local model configured)",
+  "egress": {
+    "requests": 15,
+    "refused": 19,
+    "cookies": {
+      "demos.tolvix.xyz": []
+    }
+  },
+  "worker": {
+    "workdir": "/downloads/scopeproof/worker",
+    "chrome": "/usr/bin/google-chrome",
+    "sock": "/tmp/spx-egress-ab814dd3.sock",
+    "runs": 2
+  }
+}

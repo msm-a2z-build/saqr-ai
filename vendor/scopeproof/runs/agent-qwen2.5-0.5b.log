@@ -1,0 +1,3 @@
+[01] shell    {"command": "shell command", "timeout": "seconds"}
+[02] shell    {"command": "shell command", "timeout": "seconds"}
+[03] shell    {"command": "shell command", "timeout": "seconds", "url": "demos.tolvix.xyz"}

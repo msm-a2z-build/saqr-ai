@@ -1,0 +1,11 @@
+{
+  "source": "trafficlab",
+  "exported_at": "2026-01-09T10:12:00Z",
+  "requests": [
+    {"method": "GET", "url": "https://example.com/", "notes": "home"},
+    {"method": "GET", "url": "https://example.com/login", "notes": "sign-in page"},
+    {"method": "POST", "url": "https://example.com/login", "notes": "login post, passive review only"},
+    {"method": "GET", "url": "https://example.com/api/orders?id=42", "notes": "object id in query"},
+    {"method": "GET", "url": "https://unrelated.example.net/account", "notes": "personal browsing, out of scope"}
+  ]
+}

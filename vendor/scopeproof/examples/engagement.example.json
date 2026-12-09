@@ -1,0 +1,28 @@
+{
+  "client": "Example Client Ltd",
+  "name": "External passive review, Q1",
+  "authorized_by": "Client CISO (name and role)",
+  "authorization_ref": "SOW-2026-014 signed 2026-01-08",
+  "allow_methods": ["GET", "HEAD", "OPTIONS"],
+  "max_requests": 300,
+  "min_interval_ms": 500,
+  "max_body_bytes": 200000,
+  "scope": [
+    {
+      "host": "example.com",
+      "schemes": ["https"],
+      "ports": [443],
+      "paths": ["/"],
+      "allow_private_ip": false,
+      "note": "public site"
+    },
+    {
+      "host": "*.example.com",
+      "schemes": ["https"],
+      "ports": [443],
+      "paths": ["/"],
+      "allow_private_ip": false,
+      "note": "subdomains, apex handled by the entry above"
+    }
+  ]
+}
