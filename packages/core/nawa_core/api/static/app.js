@@ -4,7 +4,7 @@ const PRODUCT = { en: "Saqr AI", ar: "صقر AI" };
 
 const STRINGS = {
   en: {
-    "app.name": PRODUCT.en, "nav.dashboard": "Dashboard", "nav.models": "Models",
+    "app.name": PRODUCT.en, "nav.dashboard": "Dashboard", "nav.models": "Models", "nav.approvals": "Approvals",
     "auth.title": "Sign in", "auth.email": "Email", "auth.password": "Password",
     "auth.submit": "Sign in", "auth.signout": "Sign out",
     "auth.hint": "Accounts are created on this machine with:",
@@ -35,10 +35,14 @@ const STRINGS = {
     "run.audit.lead": "Every state change of this run is appended to a hash chain.",
     "run.chain.ok": "chain verifies", "run.chain.bad": "chain broken",
     "run.items.empty": "this run has no items yet",
-    "run.kind.chat.question": "question", "run.kind.chat.answer": "answer"
+    "run.kind.chat.question": "question", "run.kind.chat.answer": "answer",
+    "approvals.title": "Approvals", "approvals.lead": "A run that needs permission stops here until a person answers.",
+    "approvals.pending": "Waiting for you", "approvals.recent": "Recent decisions",
+    "approvals.allow": "Allow", "approvals.deny": "Deny", "approvals.empty": "nothing here",
+    "approvals.note_ph": "why (optional), recorded with the decision"
   },
   ar: {
-    "app.name": PRODUCT.ar, "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات",
+    "app.name": PRODUCT.ar, "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات", "nav.approvals": "الموافقات",
     "auth.title": "تسجيل الدخول", "auth.email": "البريد", "auth.password": "كلمة السر",
     "auth.submit": "دخول", "auth.signout": "خروج",
     "auth.hint": "الحسابات بتتعمل على الجهاز بالأمر:",
@@ -69,7 +73,11 @@ const STRINGS = {
     "run.audit.lead": "كل تغيير في حالة المهمة بيتضاف لسلسلة هاش.",
     "run.chain.ok": "السلسلة سليمة", "run.chain.bad": "السلسلة مكسورة",
     "run.items.empty": "المهمة دي لسه مفيهاش بنود",
-    "run.kind.chat.question": "سؤال", "run.kind.chat.answer": "إجابة"
+    "run.kind.chat.question": "سؤال", "run.kind.chat.answer": "إجابة",
+    "approvals.title": "الموافقات", "approvals.lead": "المهمة اللي محتاجة إذن بتستنى هنا لحد ما حد يرد.",
+    "approvals.pending": "مستنية ردك", "approvals.recent": "آخر القرارات",
+    "approvals.allow": "اسمح", "approvals.deny": "ارفض", "approvals.empty": "مفيش حاجة هنا",
+    "approvals.note_ph": "السبب (اختياري)، بيتسجل مع القرار"
   }
 };
 

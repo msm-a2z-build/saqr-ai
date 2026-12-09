@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from ..db.accounts import Accounts, AuthError, User
+from ..db.approvals import ApprovalNotFound, ApprovalStore
 from ..db.runs import NotFound, RunStore
 from ..db.store import Database, open_database
 
@@ -28,6 +29,7 @@ class Api:
         self.db = db
         self.accounts = accounts or Accounts(db)
         self.runs = RunStore(db)
+        self.approvals = ApprovalStore(db)
         self.router = router
 
     def login(self, body: dict, user_agent: str = "") -> tuple[int, dict]:
@@ -60,6 +62,21 @@ class Api:
             return 200, {"run": self.runs.get(user, run_id), "items": self.runs.items(user, run_id)}
         except NotFound as exc:
             return 404, {"error": str(exc)}
+
+    def list_approvals(self, user: User) -> tuple[int, dict]:
+        return 200, {"pending": self.approvals.pending(user), "recent": self.approvals.recent(user)}
+
+    def decide_approval(self, user: User, approval_id: str, body: dict) -> tuple[int, dict]:
+        decision = str(body.get("decision", "")).strip().lower()
+        if decision not in ("allow", "deny"):
+            return 400, {"error": "decision must be allow or deny"}
+        try:
+            approval = self.approvals.decide(user, approval_id, decision == "allow", str(body.get("note", "")))
+        except ApprovalNotFound as exc:
+            return 404, {"error": str(exc)}
+        except ValueError as exc:
+            return 409, {"error": str(exc)}
+        return 200, {"approval": approval}
 
     def run_audit(self, user: User, run_id: str) -> tuple[int, dict]:
         try:
@@ -232,6 +249,8 @@ def make_handler(api: Api):
                     return self._json(*api.me(user)) if user else self._json(401, {"error": "sign in first"})
                 if path == "/api/runs":
                     return self._json(*api.list_runs(user)) if user else self._json(401, {"error": "sign in first"})
+                if path == "/api/approvals":
+                    return self._json(*api.list_approvals(user)) if user else self._json(401, {"error": "sign in first"})
                 if path == "/api/models":
                     return self._json(*api.models_state()) if user else self._json(401, {"error": "sign in first"})
                 if path.startswith("/api/runs/"):
@@ -273,6 +292,8 @@ def make_handler(api: Api):
                 return self._json(401, {"error": "sign in first"})
             if path == "/api/runs":
                 return self._json(*api.create_run(user, body))
+            if path.startswith("/api/approvals/"):
+                return self._json(*api.decide_approval(user, path.rstrip("/").rsplit("/", 1)[-1], body))
             if path == "/api/models/key":
                 return self._json(*api.save_key(user, body))
             if path == "/api/models/refresh":

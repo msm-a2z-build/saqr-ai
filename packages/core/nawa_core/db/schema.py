@@ -69,4 +69,22 @@ MIGRATIONS: list[tuple[int, str]] = [
     );
     CREATE INDEX api_tokens_user ON api_tokens(user_id);
     """),
+    (3, """
+    CREATE TABLE approvals (
+        id          TEXT PRIMARY KEY,
+        user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        run_id      TEXT,
+        tool        TEXT NOT NULL,
+        capability  TEXT NOT NULL,
+        target      TEXT,
+        reason      TEXT NOT NULL,
+        status      TEXT NOT NULL,
+        created_at  TEXT NOT NULL,
+        decided_at  TEXT,
+        decided_by  TEXT,
+        note        TEXT
+    );
+    CREATE INDEX approvals_user ON approvals(user_id, status);
+    CREATE INDEX approvals_run ON approvals(run_id);
+    """),
 ]

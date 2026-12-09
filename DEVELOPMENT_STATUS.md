@@ -3,7 +3,7 @@
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 9 December 2026, 22:47 EET. Test suite: **137 passed** (`python3 -m pytest`, 15.98 s).
+Last updated: 9 December 2026, 22:50 EET. Test suite: **140 passed** (`python3 -m pytest`, 17.93 s).
 
 Product defaults, decided by the owner: **English is the default language, Arabic is the option**
 (Arabic stays for client-facing reports), **dark is the default theme, light is the alternate**,
@@ -77,8 +77,21 @@ when the owner asks for it, because renaming the package touches every import.
 - A chat message is now a run: the endpoint creates the run, records `chat.question` and
   `chat.answer`, and sets the status when the stream ends. The dashboard lists it and links to it.
 
+### Approvals (workstream 4)
+- `db/approvals.py` + migration 3: a row per request (tool, capability, target, reason, status),
+  `pending`, `decide`, `wait` with a timeout, and `as_callback()` which is the callable the engine
+  asks. A "ask" capability rule therefore pauses a run instead of failing it, and an unanswered
+  request expires rather than hanging.
+- `/api/approvals` lists pending and recent; `/api/approvals/<id>` takes allow or deny with a note.
+  A second decision on the same approval returns 409. Every request and decision is audited.
+- `/approvals.html`: pending cards with Allow and Deny and an optional note, then recent decisions.
+  Linked from every screen.
+- Not wired into a live engine run yet: no endpoint starts a tool-using run, so the callback is
+  tested directly (a thread asks, the API answers, the thread gets True; a denial gives False; a
+  timeout expires). Wiring it to the engine is the next step with the run executor.
+
 ### Workstream 4, what is missing
-- Approvals UI, agent screens, run detail page, user administration screens.
+- Agent screens, user administration screens, a run executor that actually drives the engine over HTTP.
 - Streaming through a real provider key (see above).
 - Nothing is served over TLS; the server binds loopback only.
 

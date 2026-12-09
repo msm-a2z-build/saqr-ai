@@ -26,8 +26,8 @@ def accounts(db):
 
 
 def test_migrations_run_once_and_are_idempotent(db):
-    assert db.migrate() == [1, 2]
-    assert db.migrate() == [1, 2]
+    assert db.migrate() == [1, 2, 3]
+    assert db.migrate() == [1, 2, 3]
 
 
 def test_password_is_scrypt_with_a_salt_and_verifies(accounts):

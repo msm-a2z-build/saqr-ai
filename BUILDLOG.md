@@ -249,3 +249,15 @@ answered, and the audit entries with their hash prefixes and a live chain check.
 now a real run: the endpoint creates it, records `chat.question` and `chat.answer`, and sets the
 status when the stream ends, so the dashboard list links to something that exists.
 Test suite: 137 passed.
+
+## 22:50 EET - approvals
+
+Migration 3 adds an `approvals` table. `db/approvals.py` holds the store: request, pending, recent,
+decide, wait with a timeout, and `as_callback()` which is the exact callable the engine takes for a
+capability rule of "ask". A run therefore stops and waits instead of failing, and an approval nobody
+answers expires and is recorded as expired.
+API: `/api/approvals` (pending + recent), `/api/approvals/<id>` (allow or deny with a note; a second
+decision is 409). Screen: `/approvals.html`, linked from every page, with Allow, Deny and a note.
+Honest limit: no endpoint starts a tool-using run yet, so the callback is tested directly rather
+than through a live run. That wiring comes with the run executor.
+Test suite: 140 passed.

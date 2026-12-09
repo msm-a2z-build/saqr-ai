@@ -2,6 +2,8 @@
 import json
 import sys
 import threading
+import time
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -13,7 +15,8 @@ httpx = pytest.importorskip("httpx")
 
 from nawa_core.api.server import serve                      # noqa: E402
 from nawa_core.db.accounts import Accounts                   # noqa: E402
-from nawa_core.db.store import Database                      # noqa: E402
+from nawa_core.db.approvals import ApprovalStore             # noqa: E402
+from nawa_core.db.store import Database, open_database       # noqa: E402
 from nawa_core.gateway.failover import FailoverRouter        # noqa: E402
 from nawa_core.gateway.messages import Brain, Completion     # noqa: E402
 
@@ -136,6 +139,57 @@ def test_the_chat_stream_really_streams_events(server):
     assert detail["items"][1]["payload"]["text"] == "one two three"
 
 
+def test_an_approval_is_asked_for_decided_and_audited(server):
+    base, db = server
+    owner = login(base, "owner@example.com", "owner password 1")
+    # the engine asks through this callback; a person answers through the API
+    store = ApprovalStore(db)
+    user = Accounts(db).by_email("owner@example.com")
+    asked = {}
+
+    def ask():
+        asked["allowed"] = store.as_callback(user, timeout=10)(
+            SimpleNamespace(name="http.request"), "net:fetch", "outbound request")
+
+    worker = threading.Thread(target=ask, daemon=True)
+    worker.start()
+    pending = []
+    for _ in range(50):
+        pending = httpx.get(base + "/api/approvals", headers={"authorization": "Bearer " + owner}).json()["pending"]
+        if pending:
+            break
+        time.sleep(0.1)
+    assert pending and pending[0]["tool"] == "http.request"
+    approval_id = pending[0]["id"]
+    decided = httpx.post(base + "/api/approvals/" + approval_id, json={"decision": "allow", "note": "fine"},
+                         headers={"authorization": "Bearer " + owner})
+    assert decided.status_code == 200 and decided.json()["approval"]["status"] == "allowed"
+    worker.join(timeout=5)
+    assert asked["allowed"] is True
+    # a second decision on the same approval is refused, not silently repeated
+    again = httpx.post(base + "/api/approvals/" + approval_id, json={"decision": "deny"},
+                       headers={"authorization": "Bearer " + owner})
+    assert again.status_code == 409
+
+
+def test_an_approval_nobody_answers_expires_instead_of_hanging(server):
+    base, db = server
+    store = ApprovalStore(db)
+    user = Accounts(db).by_email("owner@example.com")
+    approval = store.request(user, "shell.run", "exec", "run a command")
+    assert store.wait(approval["id"], timeout=0.3, poll=0.05) == "expired"
+    assert store.get(user, approval["id"])["status"] == "expired"
+
+
+def test_the_approvals_screen_is_served_and_linked_from_every_page(server):
+    base, _ = server
+    page = httpx.get(base + "/approvals.html")
+    assert page.status_code == 200
+    assert 'data-i18n="approvals.pending"' in page.text and "/api/approvals" in page.text
+    for path in ("/", "/models.html", "/run.html"):
+        assert 'href="/approvals.html"' in httpx.get(base + path).text
+
+
 def test_the_run_page_is_served(server):
     base, _ = server
     page = httpx.get(base + "/run.html")
@@ -180,7 +234,13 @@ def test_a_static_path_cannot_escape_the_static_folder(server):
 
 # ---- models page: real key storage, live listing, editable chain -------------------
 
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
+
+from nawa_core.db.accounts import Accounts
+from nawa_core.db.approvals import ApprovalStore
+from nawa_core.db.store import open_database
 
 
 class FakeProvider(BaseHTTPRequestHandler):
