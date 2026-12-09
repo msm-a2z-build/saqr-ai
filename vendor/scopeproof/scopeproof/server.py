@@ -44,6 +44,12 @@ class Session:
 
     def _wire(self) -> None:
         data_dir = os.path.join(self.base_dir, "data", self.engagement.id)
+        # A directory the CLI already used holds evidence.db at its root; a
+        # directory the console created holds it under data/<engagement>. Accept
+        # both, so `serve --data-dir` cannot open an empty store by surprise.
+        if not os.path.exists(os.path.join(data_dir, "evidence.db")) and \
+                os.path.exists(os.path.join(self.base_dir, "evidence.db")):
+            data_dir = self.base_dir
         self.store = Store(os.path.join(data_dir, "evidence.db"))
         self.audit = AuditLog(os.path.join(data_dir, "audit.log"))
         self.scanner = Scanner(self.engagement, self.store, self.audit, self.model)
@@ -86,9 +92,11 @@ class Session:
             raise RuntimeError("no engagement loaded")
         return plans_mod.build(self.engagement, self.store, self.audit, self.scanner.client, urls)
 
-    def decide_plan(self, plan_id: str, decision: str, by: str, ref: str) -> dict:
-        self.store.decide_plan(plan_id, decision, by, ref)
-        self.audit.append({"event": f"plan_{decision}", "plan": plan_id, "by": by, "ref": ref})
+    def decide_plan(self, plan_id: str, decision: str, by: str, ref: str,
+                    reason: str = "") -> dict:
+        self.store.decide_plan(plan_id, decision, by, ref, reason)
+        self.audit.append({"event": f"plan_{decision}", "plan": plan_id, "by": by, "ref": ref,
+                           "reason": reason})
         return {"ok": True, "plan": self.store.plan(plan_id)}
 
     def run_plans(self, ids=None) -> dict:
@@ -243,7 +251,8 @@ def make_handler(session: Session):
                     return
                 try:
                     result = session.decide_plan(body.get("id", ""), body.get("decision", ""),
-                                                 body.get("by", ""), body.get("ref", ""))
+                                                 body.get("by", ""), body.get("ref", ""),
+                                                 body.get("reason", ""))
                 except Exception as exc:  # noqa: BLE001 - the refusal is the answer
                     self._json({"error": str(exc)}, 400)
                     return

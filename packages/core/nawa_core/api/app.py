@@ -260,6 +260,11 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    # ---- the security module (ScopeProof, vendored)
+    @app.get("/api/security")
+    def security_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        return api.security_state()[1]
+
     # ---- models
     @app.get("/api/models")
     def models_state(user: User = Depends(session)) -> dict:  # noqa: ARG001

@@ -57,6 +57,7 @@ class Engagement:
     max_requests: int = 500
     min_interval_ms: int = 400
     max_body_bytes: int = 200_000
+    passive_sources: list = field(default_factory=list)
 
     # ---- validation -------------------------------------------------
     def validate(self) -> list:
@@ -101,6 +102,7 @@ class Engagement:
             "max_requests": self.max_requests,
             "min_interval_ms": self.min_interval_ms,
             "max_body_bytes": self.max_body_bytes,
+            "passive_sources": list(self.passive_sources),
             "scope": [
                 {
                     "host": e.host,
@@ -129,6 +131,7 @@ class Engagement:
             max_requests=int(d.get("max_requests", 500)),
             min_interval_ms=int(d.get("min_interval_ms", 400)),
             max_body_bytes=int(d.get("max_body_bytes", 200_000)),
+            passive_sources=[str(s).lower() for s in d.get("passive_sources", [])],
         )
 
     @staticmethod

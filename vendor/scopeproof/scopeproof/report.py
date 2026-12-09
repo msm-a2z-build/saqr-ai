@@ -133,6 +133,11 @@ def _digest(engagement, findings, exchanges, audit_head, plans=None) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
+def _bidi_segments(line: str, lang: str) -> str:
+    """Deprecated: the counts lines are now one item per line, which cannot reorder."""
+    return line
+
+
 def _plan_result(lang: str, plan: dict, L) -> str:
     from . import active
 
@@ -157,7 +162,7 @@ def _evidence_block(exchange: dict, lang: str) -> str:
     request_line = esc(exchange.get("method")) + " " + esc(exchange.get("url")) + " HTTP/1.1"
     return (
         '<div class="label">' + i18n.label(lang, "evidence") + " #" + esc(exchange["id"])
-        + " &middot; " + i18n.label(lang, "captured") + " " + esc(exchange.get("ts")) + "</div>\n<pre>"
+        + " &middot; " + i18n.label(lang, "captured") + " " + esc(exchange.get("ts")) + '</div>\n<pre dir="ltr">'
         + request_line + "\n"
         + esc(_headers_pre(json.loads(exchange.get("req_headers") or "[]")))
         + "\n\n--- response ---\nHTTP " + esc(exchange.get("status")) + "\n"
@@ -241,7 +246,7 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
             _evidence_block(by_id[i], lang) for i in f.get("evidence_ids", []) if i in by_id
         )
         quote = f.get("quote") or ""
-        quote_html = (f'<div class="label">{L("quote")}</div><pre>{esc(quote)}</pre>'
+        quote_html = (f'<div class="label">{L("quote")}</div><pre dir="ltr">{esc(quote)}</pre>'
                       if quote else "")
         tag_list = [
             f'{L("proof_level")}: {i18n.proof(lang, f.get("proof_level", ""))}',
@@ -304,12 +309,12 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
         + "</td><td>" + esc(_plan_result(lang, p, L)) + "</td></tr>"
         for p in plans
     ) or ('<tr><td colspan="7" class="muted">' + L("plan_not_run") + "</td></tr>")
-    plan_counts = L("plan_counts").format(
+    plan_counts = _bidi_segments(L("plan_counts").format(
         proposed=len(plans),
         approved=sum(1 for p in plans if p["status"] == "run"),
         pending=sum(1 for p in plans if p["status"] in ("proposed", "approved")),
         rejected=sum(1 for p in plans if p["status"] == "rejected"),
-    )
+    ), lang)
 
     step_rows = "".join(
         "<tr><td>" + esc(step.get("step")) + "</td><td><code>" + esc(step.get("tool"))
@@ -317,8 +322,8 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
         + '</td><td class="small">' + esc(step.get("thought") or "-") + "</td></tr>"
         for step in (transcript or [])
     )
-    counts_line = L("counts").format(exchanges=len(exchanges), findings=len(findings),
-                                     blocked=len(blocked), model=esc(model_note))
+    counts_line = _bidi_segments(L("counts").format(exchanges=len(exchanges), findings=len(findings),
+                                     blocked=len(blocked), model=esc(model_note)), lang)
 
     parts = [
         '<!doctype html>\n<html lang="' + lang + '" dir="' + L("dir") + '"><head><meta charset="utf-8">',
@@ -330,11 +335,11 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
         "<h1>" + esc(engagement.name or L("report_title")) + "</h1>",
         '<div class="sub">' + L("prepared_for") + " " + esc(engagement.client) + "</div>",
         '<div class="meta">',
-        "<div><b>" + L("engagement") + "</b>" + esc(engagement.id) + "</div>",
-        "<div><b>" + L("authorization") + "</b>" + esc(engagement.authorization_ref) + "</div>",
-        "<div><b>" + L("authorized_by") + "</b>" + esc(engagement.authorized_by or "-") + "</div>",
-        "<div><b>" + L("generated") + "</b>" + esc(generated) + "</div>",
-        "<div><b>" + L("digest") + "</b><code>" + esc(digest[:16]) + "&hellip;</code></div>",
+        "<div><b>" + L("engagement") + '</b><span dir="ltr">' + esc(engagement.id) + "</span></div>",
+        "<div><b>" + L("authorization") + '</b><span dir="ltr">' + esc(engagement.authorization_ref) + "</span></div>",
+        "<div><b>" + L("authorized_by") + '</b><span dir="ltr">' + esc(engagement.authorized_by or "-") + "</span></div>",
+        "<div><b>" + L("generated") + '</b><span dir="ltr">' + esc(generated) + "</span></div>",
+        "<div><b>" + L("digest") + '</b><code dir="ltr">' + esc(digest[:16]) + "&hellip;</code></div>",
         "</div></div></header>\n<div class=\"wrap\">",
         "<section><h2>" + L("executive_summary") + "</h2>",
         '<p class="lede">' + esc(summary_text) + "</p>",
@@ -346,10 +351,10 @@ def build(engagement, findings, exchanges, audit_rows, summary_text: str,
         "<table><thead><tr><th>" + L("host") + "</th><th>" + L("schemes") + "</th><th>"
         + L("ports") + "</th><th>" + L("paths") + "</th><th>" + L("private_ip")
         + "</th></tr></thead><tbody>" + scope_rows + "</tbody></table>",
-        '<p class="small muted" style="margin-top:12px">' + L("permitted_methods") + ": "
-        + esc(", ".join(engagement.allow_methods)) + " &middot; " + L("budget") + " "
-        + esc(engagement.max_requests) + " &middot; " + esc(engagement.min_interval_ms) + " "
-        + L("pacing") + "</p></section>",
+        '<p class="small muted" style="margin-top:12px">' + L("permitted_methods") + ': <span dir="ltr">'
+        + esc(", ".join(engagement.allow_methods)) + "</span> &middot; " + L("budget") + ' <span dir="ltr">'
+        + esc(engagement.max_requests) + "</span> &middot; " + L("pacing") + ' <span dir="ltr">'
+        + esc(engagement.min_interval_ms) + " ms</span></p></section>",
         "<section><h2>" + L("appendix_blocked") + "</h2>",
         "<table><thead><tr><th>" + L("target") + "</th><th>" + L("reason")
         + "</th></tr></thead><tbody>" + blocked_rows + "</tbody></table></section>",

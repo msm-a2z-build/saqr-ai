@@ -70,6 +70,7 @@ a{color:var(--accent)}
   <div class="row">
     <div><label>Approver</label><input id="approver" placeholder="Name of the person approving"></div>
     <div><label>Reference</label><input id="approvalref" placeholder="Ticket, email or message id"></div>
+    <div><label>Reason when declining</label><input id="decisionreason" placeholder="Why this test is not approved"></div>
   </div>
   <button onclick="buildPlan()">Propose tests for recorded pages</button>
   <button class="ghost" onclick="runApproved()">Run approved tests</button>
@@ -116,6 +117,8 @@ function render(state){
   document.getElementById("proposals").innerHTML = props || '<tr><td colspan="4" class="muted">No proposals.</td></tr>';
   const plans = (state.plans||[]).map(p=>{
     const decided = p.decided_by ? `<br><span class="muted">${esc(p.decided_by)} &middot; ${esc(p.decision_ref||"")}</span>` : "";
+    const declineReason = (p.status === "rejected" && p.decision_reason)
+      ? `<br><span class="muted">reason: ${esc(p.decision_reason)}</span>` : "";
     const buttons = p.status === "proposed"
       ? `<button class="ghost small" onclick="decidePlan('${esc(p.id)}','approved')">Approve</button>
          <button class="ghost small" onclick="decidePlan('${esc(p.id)}','rejected')">Decline</button>`
@@ -123,7 +126,7 @@ function render(state){
     return `<tr><td><code>${esc(p.test_id)}</code><br><span class="muted">${esc(p.title||"")}</span></td>
       <td><code>${esc(p.target)}</code><br><span class="muted">${esc(p.why||"")}</span></td>
       <td>${esc(p.request_count)}<br><span class="muted">${p.changes_state ? "changes state" : "read only"}</span></td>
-      <td>${esc(p.status)}${decided}${p.run_summary ? `<br><span class="muted">${esc(p.run_summary)}</span>` : ""}</td>
+      <td>${esc(p.status)}${decided}${declineReason}${p.run_summary ? `<br><span class="muted">${esc(p.run_summary)}</span>` : ""}</td>
       <td>${buttons}</td></tr>`;
   }).join("");
   document.getElementById("plans").innerHTML = plans || '<tr><td colspan="5" class="muted">No test plan yet.</td></tr>';
@@ -171,12 +174,22 @@ async function buildPlan(){
 async function decidePlan(id, decision){
   const by = document.getElementById("approver").value.trim();
   const ref = document.getElementById("approvalref").value.trim();
-  if(!by || !ref){
-    document.getElementById("planstatus").textContent =
-      " an approval needs the approver's name and a reference";
+  const reason = document.getElementById("decisionreason").value.trim();
+  if(!by){
+    document.getElementById("planstatus").textContent = " a decision needs the approver's name";
     return;
   }
-  const res = await api("/api/plan/decide", {method:"POST", body:JSON.stringify({id, decision, by, ref})});
+  if(decision === "approved" && !ref){
+    document.getElementById("planstatus").textContent =
+      " an approval needs a reference: a ticket, an email or a message id";
+    return;
+  }
+  if(decision === "rejected" && !ref && !reason){
+    document.getElementById("planstatus").textContent =
+      " a decline needs a reason, because the report shows it to the client";
+    return;
+  }
+  const res = await api("/api/plan/decide", {method:"POST", body:JSON.stringify({id, decision, by, ref, reason})});
   document.getElementById("planstatus").textContent = res.error ? " " + res.error : ` ${decision}`;
   refresh();
 }

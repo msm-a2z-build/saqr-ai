@@ -1,0 +1,336 @@
+"""Recon and surface discovery.
+
+The hunter's first loop, as engineering: what hosts exist, what answers, what
+technology is behind them, what endpoints and parameters the site offers, which
+JavaScript files it loads, and whether any of those files carry a credential.
+
+Rules that do not bend:
+  * every request to the target goes through the scope gate and is recorded as
+    an exchange, so each discovered asset can be traced back to the response
+    that revealed it;
+  * passive sources (crt.sh and the like) are only queried when the engagement
+    names them in ``passive_sources``, and each query is written to the audit
+    log even though it never touches the target;
+  * a secret found in JavaScript is reported redacted. The point is to prove the
+    leak exists, not to copy the credential into a report.
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.parse
+
+from .httpclient import Blocked
+
+HTML_TYPES = ("text/html", "application/xhtml")
+JS_TYPES = ("javascript", "ecmascript")
+ASSET_SKIP = (".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp", ".woff",
+              ".woff2", ".ttf", ".map", ".mp4", ".pdf", ".zip")
+
+# kind, pattern, severity. Deliberately short: a noisy secret scanner trains the
+# hunter to ignore it, which is worse than missing one class of key.
+SECRET_PATTERNS = [
+    ("aws_access_key", re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), "critical"),
+    ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b"), "high"),
+    ("stripe_secret", re.compile(r"\bsk_live_[0-9a-zA-Z]{24,}\b"), "critical"),
+    ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36}\b"), "critical"),
+    ("slack_token", re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{10,}\b"), "high"),
+    ("private_key", re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical"),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\b"), "medium"),
+    ("firebase_url", re.compile(r"\bhttps://[a-z0-9\-]+\.firebaseio\.com\b"), "low"),
+    ("mapbox_token", re.compile(r"\bpk\.[A-Za-z0-9_\-]{60,}\b"), "low"),
+]
+
+TECH_RULES = [
+    # needle, where it is looked for, label
+    ("x-powered-by", "header", None),
+    ("server", "header", None),
+    ("x-aspnet-version", "header", "ASP.NET"),
+    ("x-drupal-cache", "header", "Drupal"),
+    ("x-generator", "header", None),
+    ("cf-ray", "header", "Cloudflare"),
+    ("x-vercel-id", "header", "Vercel"),
+    ("x-amz-cf-id", "header", "CloudFront"),
+    ("x-github-request-id", "header", "GitHub Pages"),
+]
+
+COOKIE_TECH = {
+    "phpsessid": "PHP",
+    "jsessionid": "Java",
+    "asp.net_sessionid": "ASP.NET",
+    "laravel_session": "Laravel",
+    "csrftoken": "Django",
+    "wordpress_": "WordPress",
+    "wp-settings": "WordPress",
+    "_shopify": "Shopify",
+    "__cf_bm": "Cloudflare",
+    "connect.sid": "Express",
+}
+
+META_TECH = [
+    (re.compile(r'name=["\']generator["\'][^>]*content=["\']([^"\']+)', re.I), None),
+    (re.compile(r'__NEXT_DATA__'), "Next.js"),
+    (re.compile(r'window\.__NUXT__'), "Nuxt"),
+    (re.compile(r'ng-version=["\']([0-9.]+)'), "Angular"),
+    (re.compile(r'react(?:-dom)?[.\-][0-9]'), "React"),
+    (re.compile(r'jquery[.\-]([0-9.]+)(?:\.min)?\.js', re.I), "jQuery"),
+    (re.compile(r'wp-content/'), "WordPress"),
+]
+
+
+# ---------------------------------------------------------------- parsing
+
+def links(html: str, base: str) -> list:
+    """Every href/src/action on the page, made absolute, same host only."""
+    found = []
+    for match in re.finditer(r'(?:href|src|action)\s*=\s*["\']([^"\'#]+)', html, re.I):
+        raw = match.group(1).strip()
+        if raw.lower().startswith(("javascript:", "mailto:", "tel:", "data:")):
+            continue
+        absolute = urllib.parse.urljoin(base, raw)
+        parts = urllib.parse.urlsplit(absolute)
+        if parts.scheme not in ("http", "https"):
+            continue
+        found.append(urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                              parts.query, "")))
+    seen, out = set(), []
+    for url in found:
+        if url not in seen:
+            seen.add(url)
+            out.append(url)
+    return out
+
+
+def forms(html: str, base: str) -> list:
+    out = []
+    for block in re.finditer(r"<form\b[^>]*>(.*?)</form>", html, re.I | re.S):
+        head = re.search(r"<form\b[^>]*>", block.group(0), re.I).group(0)
+        action = re.search(r'action\s*=\s*["\']([^"\']*)', head, re.I)
+        method = re.search(r'method\s*=\s*["\']([^"\']*)', head, re.I)
+        names = re.findall(r'name\s*=\s*["\']([^"\']+)', block.group(1), re.I)
+        out.append({
+            "action": urllib.parse.urljoin(base, action.group(1)) if action else base,
+            "method": (method.group(1).upper() if method else "GET"),
+            "inputs": sorted(set(names)),
+        })
+    return out
+
+
+def params(url: str) -> list:
+    query = urllib.parse.urlsplit(url).query
+    if not query:
+        return []
+    return sorted({part.split("=")[0] for part in query.split("&") if part})
+
+
+def inline_scripts(html: str) -> str:
+    return "\n".join(m.group(1) for m in re.finditer(r"<script\b[^>]*>(.*?)</script>", html,
+                                                     re.I | re.S))
+
+
+def fingerprint(headers, html: str) -> list:
+    """Technology names, from what the response says about itself."""
+    lower = {}
+    for name, value in headers or []:
+        lower.setdefault(name.lower(), []).append(value)
+    tech = []
+    for needle, where, label in TECH_RULES:
+        if needle in lower:
+            if label:
+                tech.append(label)
+            else:
+                tech.append(f"{needle}: {lower[needle][0][:60]}")
+    for cookie in lower.get("set-cookie", []):
+        name = cookie.split("=")[0].strip().lower()
+        for needle, label in COOKIE_TECH.items():
+            if name.startswith(needle):
+                tech.append(label)
+    for pattern, label in META_TECH:
+        match = pattern.search(html or "")
+        if match:
+            tech.append(label or (match.group(1)[:40] if match.groups() else label))
+    return sorted(set(t for t in tech if t))
+
+
+def redact(secret: str) -> str:
+    if len(secret) <= 12:
+        return secret[:2] + "…" + secret[-2:]
+    return secret[:4] + "…" + secret[-4:]
+
+
+def secrets_in(text: str, url: str) -> list:
+    found = []
+    for kind, pattern, severity in SECRET_PATTERNS:
+        for match in pattern.finditer(text or ""):
+            value = match.group(0)
+            found.append({
+                "kind": kind,
+                "severity": severity,
+                "url": url,
+                "redacted": redact(value),
+                "length": len(value),
+            })
+            break  # one hit per kind per file is enough to prove the leak
+    return found
+
+
+def is_js(url: str, content_type: str) -> bool:
+    if url.split("?")[0].lower().endswith(".js"):
+        return True
+    return any(t in (content_type or "").lower() for t in JS_TYPES)
+
+
+# ---------------------------------------------------------------- passive sources
+
+def passive_subdomains(domain: str, audit, allowed: list, timeout: float = 20.0) -> dict:
+    """Ask a certificate transparency log for names under a domain.
+
+    Only runs when the engagement lists the source in ``passive_sources``. The
+    query goes to the source, not the target, and is audited as such.
+    """
+    if "crt.sh" not in [s.lower() for s in allowed or []]:
+        return {"source": "crt.sh", "skipped": "not listed in engagement.passive_sources",
+                "names": []}
+    import ssl
+    import http.client
+
+    query = f"/?q=%25.{urllib.parse.quote(domain)}&output=json"
+    names, note = [], ""
+    conn = http.client.HTTPSConnection("crt.sh", timeout=timeout,
+                                       context=ssl.create_default_context())
+    try:
+        conn.request("GET", query, headers={"User-Agent": "ScopeProof/0.1 (recon)",
+                                            "Accept": "application/json"})
+        resp = conn.getresponse()
+        raw = resp.read(4_000_000).decode("utf-8", "replace")
+        if resp.status == 200:
+            try:
+                for row in json.loads(raw):
+                    for name in (row.get("name_value") or "").split("\n"):
+                        name = name.strip().lower().lstrip("*.")
+                        if name.endswith(domain) and name not in names:
+                            names.append(name)
+            except ValueError:
+                note = "crt.sh returned something that is not json"
+        else:
+            note = f"crt.sh status {resp.status}"
+    except OSError as exc:
+        note = f"crt.sh unreachable: {type(exc).__name__}"
+    finally:
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001
+            pass
+    audit.append({"event": "passive_source", "source": "crt.sh", "query": domain,
+                  "names": len(names), "note": note})
+    return {"source": "crt.sh", "names": sorted(names), "note": note}
+
+
+# ---------------------------------------------------------------- the run
+
+def run(engagement, client, audit, seeds, max_pages: int = 25, max_js: int = 25) -> dict:
+    surface = {
+        "engagement": engagement.id,
+        "seeds": list(seeds),
+        "hosts": [],
+        "endpoints": [],
+        "forms": [],
+        "js": [],
+        "secrets": [],
+        "blocked": [],
+        "skipped": [],
+    }
+    queue, seen, js_seen = [], set(), set()
+    for seed in seeds:
+        if seed not in seen:
+            seen.add(seed)
+            queue.append(seed)
+
+    pages = 0
+    while queue and pages < max_pages:
+        url = queue.pop(0)
+        try:
+            record = client.fetch(url, "GET")
+        except Blocked as exc:
+            surface["blocked"].append({"url": url, "reason": str(exc)})
+            continue
+        pages += 1
+        headers = record.get("resp_headers") or []
+        ctype = ""
+        for name, value in headers:
+            if name.lower() == "content-type":
+                ctype = value
+        body = record.get("resp_body") or ""
+        host = urllib.parse.urlsplit(url).hostname or url
+        tech = fingerprint(headers, body)
+        title = ""
+        match = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+        if match:
+            title = re.sub(r"\s+", " ", match.group(1)).strip()[:120]
+        surface["hosts"].append({
+            "host": host,
+            "url": url,
+            "status": record.get("status"),
+            "title": title,
+            "tech": tech,
+            "evidence_id": record.get("evidence_id"),
+        })
+        surface["endpoints"].append({
+            "url": url,
+            "method": "GET",
+            "status": record.get("status"),
+            "params": params(url),
+            "evidence_id": record.get("evidence_id"),
+        })
+        if not any(t in (ctype or "").lower() for t in HTML_TYPES) and "<html" not in body[:400].lower():
+            continue
+        for form in forms(body, url):
+            form["evidence_id"] = record.get("evidence_id")
+            surface["forms"].append(form)
+        scripts = inline_scripts(body)
+        if scripts:
+            surface["secrets"] += secrets_in(scripts, url)
+        for link in links(body, url):
+            path = link.split("?")[0].lower()
+            if path.endswith(ASSET_SKIP):
+                continue
+            if is_js(link, ""):
+                if link in js_seen or len(js_seen) >= max_js:
+                    continue
+                js_seen.add(link)
+                surface["js"].append({"url": link})
+                continue
+            if link in seen:
+                continue
+            seen.add(link)
+            queue.append(link)
+
+    for item in surface["js"]:
+        try:
+            record = client.fetch(item["url"], "GET")
+        except Blocked as exc:
+            surface["blocked"].append({"url": item["url"], "reason": str(exc)})
+            continue
+        body = record.get("resp_body") or ""
+        item["status"] = record.get("status")
+        item["bytes"] = len(body.encode("utf-8", "replace"))
+        item["evidence_id"] = record.get("evidence_id")
+        surface["secrets"] += secrets_in(body, item["url"])
+
+    surface["counts"] = {
+        "pages": pages,
+        "hosts": len({h["host"] for h in surface["hosts"]}),
+        "endpoints": len(surface["endpoints"]),
+        "forms": len(surface["forms"]),
+        "parameters": len({p for e in surface["endpoints"] for p in e["params"]}),
+        "js_files": len(surface["js"]),
+        "secrets": len(surface["secrets"]),
+        "blocked": len(surface["blocked"]),
+    }
+    return surface
+
+
+def write(surface: dict, path: str) -> str:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(surface, fh, indent=2, ensure_ascii=False)
+    return path

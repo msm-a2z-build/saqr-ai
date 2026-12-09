@@ -4,6 +4,7 @@ Playwright drives the built Next.js app served by the FastAPI app, over HTTP, wi
 real rows in the database. It uses the Chrome already on the machine, so no browser download is
 needed. If Playwright or Chrome is missing the module skips rather than pretending.
 """
+import os
 import socket
 import sys
 import threading
@@ -46,6 +47,24 @@ def live(tmp_path):
     runs.set_status(owner, run["id"], "done")
     ApprovalStore(db).request(owner, "http.request", "net:fetch", "fetch the bank statement page",
                               target="https://bank.example.com/statements")
+
+    # a real ScopeProof evidence database, written by the vendored module, read by the console
+    sys.path.insert(0, str(ROOT / "vendor" / "scopeproof"))
+    from scopeproof.evidence import Store
+
+    evidence = Store(str(tmp_path / "evidence.sqlite"))
+    exchange = evidence.add_exchange("eng-ui", {
+        "method": "GET", "url": "https://staging.example.com/.git/config", "status": 200,
+        "resp_headers": [["Server", "nginx/1.24.0"]],
+        "resp_body": "[core]\n\trepositoryformatversion = 0\n",
+    })
+    evidence.add_finding("eng-ui", {
+        "id": "fnd-ui", "title": "/.git/config is publicly readable", "severity": "high",
+        "url": "https://staging.example.com/.git/config", "evidence_ids": [exchange],
+        "quote": "Server: nginx/1.24.0", "fact": "the file is served",
+        "inference": "source code is exposed",
+    })
+    os.environ["NAWA_SECURITY_DB"] = str(tmp_path / "evidence.sqlite")
 
     import uvicorn
 
@@ -100,6 +119,12 @@ def test_the_console_works_in_a_browser(live):
             page.wait_for_selector("text=fetch the bank statement page", timeout=15000)
             page.click("button:has-text('Allow')")
             page.wait_for_selector("text=nothing here", timeout=15000)
+
+            # the security area: real rows from the security module's own database
+            page.click("nav >> text=Security")
+            page.wait_for_selector("text=config is publicly readable", timeout=15000)
+            assert "Every finding cites an exchange that exists." in page.content()
+            assert "Server: nginx/1.24.0" in page.content()
 
             # Arabic is one click, and it flips the document direction
             page.click("button:has-text('العربية')")

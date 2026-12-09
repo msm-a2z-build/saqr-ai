@@ -15,6 +15,8 @@ import time
 import urllib.parse
 from datetime import datetime, timezone
 
+from . import killswitch, scope
+
 SENSITIVE_HEADERS = {
     "authorization", "cookie", "set-cookie", "proxy-authorization",
     "x-api-key", "api-key", "x-auth-token", "x-csrf-token", "x-xsrf-token",
@@ -46,6 +48,14 @@ def redact_headers(pairs) -> list:
         else:
             out.append([name, value])
     return out
+
+
+class _Stop:
+    """A decision-shaped object for the kill switch, so the message reads the same."""
+
+    def __init__(self, note: str):
+        self.allowed = False
+        self.reason = "kill switch engaged: " + note
 
 
 class Blocked(Exception):
@@ -123,6 +133,11 @@ class GatedClient:
     # ---- public ------------------------------------------------------
     def fetch(self, url: str, method: str = "GET", extra_headers=None) -> dict:
         method = method.upper()
+        run_dir = killswitch.data_dir_for_store(self.store)
+        if killswitch.engaged(run_dir):
+            self.audit.append({"event": "kill_switch", "url": url, "method": method,
+                               "reason": killswitch.reason(run_dir)})
+            raise Blocked(_Stop(killswitch.reason(run_dir)), url)
         chain = []
         current = url
         redirects = 0

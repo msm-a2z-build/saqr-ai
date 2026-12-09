@@ -1,0 +1,733 @@
+# SAQR AI offensive specification: requirement status
+
+Generated from `docs/SPEC_OFFENSIVE.md`. One row per numbered requirement inside each of the 29 sections. A row may only be marked done when a test or a recorded live run proves it; the proof column names the commit. Everything not proven is `not started`, including requirements that are half built.
+
+## This machine, measured
+
+| Fact | Value |
+| --- | --- |
+| CPU | 1 vCPU |
+| RAM | 1,993 MB total, 1,739 MB available |
+| Disk | 504 GB, 493 GB free |
+| Toolchains present | gcc, make, go, python3, node 22, java 11 (no clang, no maven, no gradle, no docker) |
+| Browser | Chrome present, driven by Playwright |
+
+## Which tools actually run here
+
+| Tool | State on this machine | Honest note |
+| --- | --- | --- |
+| Playwright 1.65.3 + system Chrome | installed and run here | yes, no root needed |
+| tree-sitter (pip) | installed | yes |
+| semgrep | not installed | yes via pip, but rule packs are large; not yet integrated |
+| ZAP | not installed | Java 11 is here but ZAP 2.15 wants 17+; ~1 GB heap will not fit next to Chrome in 2 GB |
+| Burp Suite | not installed | commercial, GUI, needs a licence; never claimed |
+| CodeQL | not installed | needs 4 GB+ and a licence for private repos; will not fit in 2 GB / 1 CPU |
+| Ghidra | not installed | needs JDK 17+ and 2 GB+ heap; will not fit on this machine |
+| MobSF | not installed | Python + Android SDK, several GB; will not fit |
+| AFL++ | not installed | gcc and make are here, so it can be built, but a real fuzzing campaign needs cores this box does not have |
+| nmap | not installed | needs root for SYN scans; connect scans possible with the Python socket path instead |
+| nuclei | not installed | single Go binary, would install without root; not yet integrated |
+| sqlmap | not installed | pip install works; active by nature, so it needs the signed scope and approval |
+
+No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or AFL++ is integrated: none of them is installed, none has been run, and none appears in the product.
+
+## Wave 1, the six items asked for first
+
+| Item | State | Proof | What is missing |
+| --- | --- | --- | --- |
+| Scope registry with kill switch and passive-by-default | partial | scope gate denies by default and every request passes it, browser included (1acad4b, 54c987c); stop switch read on every request and proven to refuse before egress (tests/test_killswitch.py) | no registry UI, no signed scope expiry enforced inside the browser path |
+| Recon engine with a real tool registry | partial | recon runs live: 25 pages, 25 endpoints, 9 JS, 4 refused by scope (1acad4b) | no tool registry, no per-tool permissions, no normalized tool output schema |
+| Evidence database with provenance and tamper-evident audit | partial | exchanges, findings and a hash-chained audit log; quotes verified against stored bytes (b321fdd) | no independent tamper check beyond the chain head, no knowledge graph |
+| Independent verification engine with five verdict classes | not started |  | nothing built; the current check only proves a quote exists |
+| Bug bounty report writer with dedup and a quality gate | partial | en/ar report with dedup, quotes and PDF (b321fdd) | no HackerOne/Bugcrowd field shape, no severity/impact quality gate |
+| Dashboard whose numbers come from the database | partial | `scopeproof stats` reads exchanges, findings by severity, plans by status and the audit head straight from the evidence database (live: 6 exchanges, 4 findings, 1 plan, audit head 124e0358…) | numbers are on the command line, not yet in the console UI |
+
+## Status by section
+
+### 1. Intelligent Reconnaissance Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | اكتشاف النطاقات والنطاقات الفرعية المرتبطة بالأصول المصرح بها. | not started |  |  |
+| 2 | اكتشاف عناوين IP والخدمات والمنافذ ضمن حدود النطاق. | not started |  |  |
+| 3 | اكتشاف التقنيات المستخدمة في التطبيقات. | not started |  |  |
+| 4 | تحديد Web Servers وFrameworks وCMS وCDN وAPI Gateways. | not started |  |  |
+| 5 | اكتشاف صفحات تسجيل الدخول ولوحات الإدارة والواجهات العامة. | not started |  |  |
+| 6 | اكتشاف ملفات JavaScript والـ API endpoints الموثقة أو المكشوفة. | partial | 1acad4b | links, forms and XHR from rendered pages only |
+| 7 | تحليل ملفات robots.txt وsitemap.xml وsecurity.txt. | not started |  |  |
+| 8 | اكتشاف الأصول القديمة أو المنسية التي لا تزال ضمن النطاق. | not started |  |  |
+| 9 | ربط الأصول ببعضها وإنشاء Asset Relationship Graph. | not started |  |  |
+| 10 | اكتشاف التغيرات الجديدة في سطح الهجوم ومقارنتها بالنتائج السابقة. | not started |  |  |
+| 11 | إعطاء كل أصل درجة أولوية بحث بناءً على أهميته والمخاطر المحتملة. | not started |  |  |
+| 12 | Asset Inventory. | not started |  |  |
+| 13 | Subdomain Inventory. | partial | 1acad4b | crt.sh only; no amass/subfinder style sources or wordlist discovery |
+| 14 | Technology Fingerprint. | partial | 1acad4b | fingerprint from headers, cookies and meta only; no version-to-CVE binding yet |
+| 15 | Endpoint Inventory. | partial | 1acad4b | links, forms and XHR from rendered pages only |
+| 16 | Attack Surface Graph. | not started |  |  |
+| 17 | Newly Discovered Assets. | not started |  |  |
+| 18 | Recon Evidence. | not started |  |  |
+| 19 | دعم تكامل أدوات مثل Amass وSubfinder وhttpx وNmap. | not started |  |  |
+| 20 | توحيد نتائج الأدوات داخل Schema موحد. | not started |  |  |
+| 21 | إزالة النتائج المكررة. | not started |  |  |
+| 22 | تسجيل مصدر كل نتيجة وتاريخ اكتشافها. | not started |  |  |
+| 23 | دعم إعادة الفحص ومقارنة النتائج تاريخيًا. | not started |  |  |
+
+### 2. Bug Bounty Intelligence Center
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | استيراد تفاصيل البرامج من مصادرها المصرح بها. | not started |  |  |
+| 2 | تحليل Program Policy بالكامل. | not started |  |  |
+| 3 | استخراج In-Scope Assets وOut-of-Scope Assets. | not started |  |  |
+| 4 | فهم أنواع الاختبارات المسموحة والممنوعة. | not started |  |  |
+| 5 | استخراج القيود المتعلقة بمعدل الطلبات والحسابات والبيانات. | not started |  |  |
+| 6 | تحليل أنواع الثغرات المقبولة والمستبعدة. | not started |  |  |
+| 7 | تحديد الأصول الأعلى قيمة للبحث. | not started |  |  |
+| 8 | ربط كل مهمة بحث بشروط البرنامج. | not started |  |  |
+| 9 | منع تنفيذ أي اختبار خارج النطاق. | not started |  |  |
+| 10 | تنبيه المستخدم عند وجود تعارض بين المهمة وسياسة البرنامج. | not started |  |  |
+| 11 | حفظ سجل تاريخي لتغييرات السياسات والنطاقات. | not started |  |  |
+| 12 | تحليل طبيعة البرنامج وتحديد المجالات التي لم تحصل على تغطية بحثية كافية. | not started |  |  |
+| 13 | اقتراح مسارات بحث مبنية على التقنيات والوظائف المكتشفة. | not started |  |  |
+| 14 | تحليل التقارير المنشورة والمعلومات المتاحة قانونيًا لتحديد الأنماط العامة. | not started |  |  |
+| 15 | إنشاء Research Plan خاص بكل برنامج. | not started |  |  |
+| 16 | Program Intelligence Profile. | not started |  |  |
+| 17 | Scope Validation Report. | not started |  |  |
+| 18 | Policy Constraints. | not started |  |  |
+| 19 | Research Priority List. | not started |  |  |
+| 20 | Suggested Research Plan. | not started |  |  |
+
+### 3. Advanced Web Application Security Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Cross-Site Scripting (XSS). | not started |  |  |
+| 2 | SQL Injection. | not started |  |  |
+| 3 | NoSQL Injection. | not started |  |  |
+| 4 | Server-Side Request Forgery (SSRF). | not started |  |  |
+| 5 | Server-Side Template Injection (SSTI). | not started |  |  |
+| 6 | XML External Entity (XXE). | not started |  |  |
+| 7 | Local File Inclusion (LFI). | not started |  |  |
+| 8 | Remote File Inclusion (RFI). | not started |  |  |
+| 9 | Path Traversal. | not started |  |  |
+| 10 | Insecure Deserialization. | not started |  |  |
+| 11 | Open Redirect. | not started |  |  |
+| 12 | HTTP Request Smuggling. | not started |  |  |
+| 13 | Cache Poisoning. | not started |  |  |
+| 14 | Cache Deception. | not started |  |  |
+| 15 | CORS Misconfiguration. | not started |  |  |
+| 16 | Security Misconfiguration. | not started |  |  |
+| 17 | File Upload Vulnerabilities. | not started |  |  |
+| 18 | Server-Side Information Disclosure. | not started |  |  |
+| 19 | Race Conditions. | not started |  |  |
+| 20 | Client-Side Security Vulnerabilities. | not started |  |  |
+| 21 | تحليل الطلبات والاستجابات HTTP. | not started |  |  |
+| 22 | فهم العلاقة بين المدخلات والمخرجات. | not started |  |  |
+| 23 | تحديد نقاط الإدخال Input Sources. | not started |  |  |
+| 24 | تتبع تدفق البيانات Data Flow. | not started |  |  |
+| 25 | تحديد نقاط المعالجة الحساسة. | not started |  |  |
+| 26 | تحليل سلوك التطبيق عند اختلاف المدخلات. | not started |  |  |
+| 27 | مقارنة الاستجابات الطبيعية والاستجابات غير المتوقعة. | not started |  |  |
+| 28 | ربط السلوك المكتشف بفئة ثغرة محتملة. | not started |  |  |
+| 29 | التمييز بين المؤشرات الأولية والثغرات المؤكدة. | not started |  |  |
+| 30 | إنشاء Evidence لكل نتيجة. | not started |  |  |
+| 31 | Context-Aware Vulnerability Analysis. | not started |  |  |
+| 32 | Request/Response Differential Analysis. | not started |  |  |
+| 33 | Input-to-Sink Tracking. | not started |  |  |
+| 34 | Framework-Aware Security Analysis. | not started |  |  |
+| 35 | Vulnerability Pattern Recognition. | not started |  |  |
+| 36 | Root Cause Analysis. | not started |  |  |
+
+### 4. API Security Research Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | اكتشاف API Endpoints ضمن النطاق. | not started |  |  |
+| 2 | تحليل OpenAPI وSwagger Specifications. | not started |  |  |
+| 3 | تحليل GraphQL Schemas المسموح بالوصول إليها. | not started |  |  |
+| 4 | تحديد HTTP Methods لكل Endpoint. | not started |  |  |
+| 5 | اكتشاف آليات Authentication وAuthorization. | not started |  |  |
+| 6 | تحليل API Parameters وHeaders وRequest Bodies. | not started |  |  |
+| 7 | اكتشاف الاختلافات بين صلاحيات المستخدمين. | not started |  |  |
+| 8 | تحليل عمليات إنشاء وتعديل وحذف البيانات. | not started |  |  |
+| 9 | فحص الاتساق بين صلاحيات الواجهة وصلاحيات الخادم. | not started |  |  |
+| 10 | تحليل Rate Limiting وInput Validation. | not started |  |  |
+| 11 | اكتشاف أخطاء التعامل مع البيانات الحساسة. | not started |  |  |
+| 12 | تحليل Versioning وDeprecated Endpoints. | not started |  |  |
+| 13 | BOLA / IDOR. | not started |  |  |
+| 14 | BFLA. | not started |  |  |
+| 15 | Broken Authentication. | not started |  |  |
+| 16 | Broken Function Level Authorization. | not started |  |  |
+| 17 | Excessive Data Exposure. | not started |  |  |
+| 18 | Mass Assignment. | not started |  |  |
+| 19 | Improper Input Validation. | not started |  |  |
+| 20 | API Misconfiguration. | not started |  |  |
+| 21 | Business Logic Flaws. | not started |  |  |
+| 22 | GraphQL Authorization Weaknesses. | not started |  |  |
+
+### 5. Authentication & Session Research Agent
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل Login وLogout Workflows. | not started |  |  |
+| 2 | تحليل Password Reset. | not started |  |  |
+| 3 | تحليل Email Verification. | not started |  |  |
+| 4 | تحليل Multi-Factor Authentication. | not started |  |  |
+| 5 | تحليل Session Management. | not started |  |  |
+| 6 | تحليل Token Lifecycle. | not started |  |  |
+| 7 | تحليل JWT Configuration. | not started |  |  |
+| 8 | تحليل OAuth 2.0 وOpenID Connect. | not started |  |  |
+| 9 | تحليل Account Recovery. | not started |  |  |
+| 10 | تحليل Remember Me. | not started |  |  |
+| 11 | تحليل Session Invalidation. | not started |  |  |
+| 12 | تحليل اختلاف سلوك المصادقة بين المستخدمين والأدوار. | not started |  |  |
+| 13 | Authentication Logic Flaws. | not started |  |  |
+| 14 | Session Fixation. | not started |  |  |
+| 15 | Improper Session Invalidation. | not started |  |  |
+| 16 | Token Validation Weaknesses. | not started |  |  |
+| 17 | Account Recovery Weaknesses. | not started |  |  |
+| 18 | Authorization Confusion. | not started |  |  |
+| 19 | Insecure Authentication State Transitions. | not started |  |  |
+| 20 | Authentication Flow Diagram. | not started |  |  |
+| 21 | Session Lifecycle Diagram. | not started |  |  |
+| 22 | Identified Weaknesses. | not started |  |  |
+| 23 | Supporting Evidence. | not started |  |  |
+| 24 | Risk Assessment. | not started |  |  |
+
+### 6. Business Logic Vulnerability Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل User Journeys. | not started |  |  |
+| 2 | تحليل Business Workflows. | not started |  |  |
+| 3 | تحديد العمليات الحساسة. | not started |  |  |
+| 4 | فهم الحالات المختلفة للعمليات. | not started |  |  |
+| 5 | تحليل انتقال البيانات بين مراحل العملية. | not started |  |  |
+| 6 | اكتشاف التناقض بين سلوك الواجهة وسلوك الخادم. | not started |  |  |
+| 7 | تحليل القيود المفروضة على العمليات. | not started |  |  |
+| 8 | اكتشاف غياب التحقق من شروط الأعمال. | not started |  |  |
+| 9 | مقارنة سلوك الأدوار المختلفة. | not started |  |  |
+| 10 | تحليل العمليات المتزامنة باستخدام سيناريوهات اختبار آمنة. | not started |  |  |
+| 11 | اكتشاف إمكانية تكرار العمليات أو تنفيذها بترتيب غير متوقع. | not started |  |  |
+| 12 | Payment Logic. | not started |  |  |
+| 13 | Coupon and Discount Logic. | not started |  |  |
+| 14 | Subscription Management. | not started |  |  |
+| 15 | Order Processing. | not started |  |  |
+| 16 | Refund Workflows. | not started |  |  |
+| 17 | Account Ownership. | not started |  |  |
+| 18 | Invitation Systems. | not started |  |  |
+| 19 | Referral Systems. | not started |  |  |
+| 20 | Booking Systems. | not started |  |  |
+| 21 | Approval Workflows. | not started |  |  |
+| 22 | Multi-Step Transactions. | not started |  |  |
+
+### 7. Access Control & IDOR Research Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل المستخدمين والأدوار والصلاحيات. | not started |  |  |
+| 2 | بناء Permission Matrix. | not started |  |  |
+| 3 | تحليل الوصول إلى الموارد. | not started |  |  |
+| 4 | مقارنة الصلاحيات بين الحسابات التجريبية المصرح بها. | not started |  |  |
+| 5 | اكتشاف التناقض بين صلاحيات الواجهة والخادم. | not started |  |  |
+| 6 | تحديد الموارد التي تحتاج إلى ملكية أو صلاحية خاصة. | not started |  |  |
+| 7 | تحليل عمليات القراءة والتعديل والحذف. | not started |  |  |
+| 8 | اكتشاف أخطاء Tenant Isolation في بيئات الاختبار المصرح بها. | not started |  |  |
+| 9 | اكتشاف احتمالات IDOR وBOLA وBFLA. | partial | 54c987c | two-session replay with anonymous baseline; no BFLA or access-control graph |
+| 10 | إنشاء Access Control Graph. | not started |  |  |
+
+### 8. Source Code Security Research Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل مستودعات Git المصرح بمراجعتها. | not started |  |  |
+| 2 | دعم لغات برمجة متعددة. | not started |  |  |
+| 3 | تحليل Dependencies. | not started |  |  |
+| 4 | اكتشاف الأنماط البرمجية غير الآمنة. | not started |  |  |
+| 5 | تحليل Input Validation. | not started |  |  |
+| 6 | تحليل Authentication وAuthorization Logic. | not started |  |  |
+| 7 | تحليل عمليات التعامل مع الملفات. | not started |  |  |
+| 8 | تحليل Database Queries. | not started |  |  |
+| 9 | تحليل Secrets Exposure. | not started |  |  |
+| 10 | تحليل Security Configurations. | not started |  |  |
+| 11 | تحليل Data Flow. | not started |  |  |
+| 12 | اكتشاف مصادر البيانات غير الموثوقة. | not started |  |  |
+| 13 | تتبع انتقال البيانات إلى الوظائف الحساسة. | not started |  |  |
+| 14 | ربط نتائج الكود بالوظائف الفعلية في التطبيق. | not started |  |  |
+| 15 | Static Application Security Testing. | not started |  |  |
+| 16 | Semantic Code Analysis. | not started |  |  |
+| 17 | Taint Analysis. | not started |  |  |
+| 18 | Interprocedural Data Flow. | not started |  |  |
+| 19 | Dependency Vulnerability Analysis. | not started |  |  |
+| 20 | Reachability Analysis. | not started |  |  |
+| 21 | Root Cause Analysis. | not started |  |  |
+| 22 | Code-Level Evidence. | not started |  |  |
+| 23 | Semgrep. | not started |  |  |
+| 24 | CodeQL. | not started |  |  |
+| 25 | Git. | not started |  |  |
+| 26 | Dependency-Check. | not started |  |  |
+| 27 | OSV. | not started |  |  |
+
+### 9. Vulnerability Research & Discovery Lab
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل CVEs. | not started |  |  |
+| 2 | تحليل Advisories. | not started |  |  |
+| 3 | تحليل Security Patches. | not started |  |  |
+| 4 | مقارنة الإصدارات قبل وبعد الإصلاح. | not started |  |  |
+| 5 | تحليل Root Cause. | not started |  |  |
+| 6 | اكتشاف Vulnerability Patterns. | not started |  |  |
+| 7 | البحث عن أنماط مشابهة في مشاريع أخرى مصرح بمراجعتها. | not started |  |  |
+| 8 | إنشاء Vulnerability Knowledge Base. | not started |  |  |
+| 9 | تصنيف الثغرات حسب السبب الجذري. | not started |  |  |
+| 10 | ربط الثغرات بالتقنيات والإصدارات المتأثرة. | not started |  |  |
+| 11 | تحليل مدى قابلية الوصول إلى الكود المتأثر. | not started |  |  |
+| 12 | تحديد شروط التأثر وإمكانية إعادة الإنتاج في المختبر. | not started |  |  |
+
+### 10. Fuzzing & Automated Testing Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | دعم Coverage-Guided Fuzzing. | not started |  |  |
+| 2 | دعم Structure-Aware Fuzzing. | not started |  |  |
+| 3 | دعم Protocol Fuzzing. | not started |  |  |
+| 4 | دعم API Fuzzing. | not started |  |  |
+| 5 | دعم File Format Fuzzing. | not started |  |  |
+| 6 | توليد Test Cases. | not started |  |  |
+| 7 | اكتشاف Crashes. | not started |  |  |
+| 8 | اكتشاف Unexpected Behavior. | not started |  |  |
+| 9 | تقليل Test Cases باستخدام Test Case Minimization. | not started |  |  |
+| 10 | إعادة إنتاج النتائج داخل Sandbox. | not started |  |  |
+| 11 | حفظ Seeds والنتائج. | not started |  |  |
+| 12 | تحليل أسباب الفشل. | not started |  |  |
+| 13 | ربط النتائج بمصدر الكود عند توفره. | not started |  |  |
+| 14 | AFL++. | not started |  |  |
+| 15 | libFuzzer. | not started |  |  |
+| 16 | Atheris. | not started |  |  |
+| 17 | Hypothesis. | not started |  |  |
+| 18 | أدوات Fuzzing متخصصة حسب اللغة والبروتوكول. | not started |  |  |
+| 19 | Fuzzing Campaign Report. | not started |  |  |
+| 20 | Crash Reproduction. | not started |  |  |
+| 21 | Minimized Test Case. | not started |  |  |
+| 22 | Coverage Metrics. | not started |  |  |
+| 23 | Root Cause Candidates. | not started |  |  |
+
+### 11. Mobile Application Security Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Android. | not started |  |  |
+| 2 | iOS عند توفر بيئة وأدوات مناسبة. | not started |  |  |
+| 3 | تحليل APK وIPA المصرح بمراجعتهما. | not started |  |  |
+| 4 | تحليل التطبيق والـ Manifest. | not started |  |  |
+| 5 | تحليل Permissions. | not started |  |  |
+| 6 | تحليل Deep Links. | not started |  |  |
+| 7 | تحليل Network Communication. | not started |  |  |
+| 8 | تحليل Local Storage. | not started |  |  |
+| 9 | تحليل Authentication. | not started |  |  |
+| 10 | تحليل Certificate Validation. | not started |  |  |
+| 11 | تحليل Secrets Exposure. | not started |  |  |
+| 12 | تحليل WebView. | not started |  |  |
+| 13 | تحليل Exported Components. | not started |  |  |
+| 14 | تحليل IPC. | not started |  |  |
+| 15 | تحليل تطبيقات Flutter وReact Native. | not started |  |  |
+| 16 | تحليل مكتبات الطرف الثالث. | not started |  |  |
+| 17 | MobSF. | not started |  |  |
+| 18 | JADX. | not started |  |  |
+| 19 | APKTool. | not started |  |  |
+| 20 | Frida في مختبرات الاختبار المصرح بها. | not started |  |  |
+| 21 | أدوات تحليل iOS المناسبة. | not started |  |  |
+| 22 | Mobile Security Assessment. | not started |  |  |
+| 23 | Findings with Evidence. | not started |  |  |
+| 24 | Component Analysis. | not started |  |  |
+| 25 | Configuration Issues. | not started |  |  |
+| 26 | Risk Prioritization. | not started |  |  |
+
+### 12. Cloud & Infrastructure Offensive Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل Cloud Configurations. | not started |  |  |
+| 2 | تحليل IAM Permissions. | not started |  |  |
+| 3 | تحليل Public Exposure. | not started |  |  |
+| 4 | تحليل Storage Permissions. | not started |  |  |
+| 5 | تحليل Network Security Rules. | not started |  |  |
+| 6 | تحليل Service Accounts. | not started |  |  |
+| 7 | تحليل Secrets Management. | not started |  |  |
+| 8 | تحليل Container Configurations. | not started |  |  |
+| 9 | تحليل Kubernetes Configurations. | not started |  |  |
+| 10 | اكتشاف أخطاء العزل والصلاحيات. | not started |  |  |
+| 11 | تحليل Infrastructure as Code. | not started |  |  |
+| 12 | تحليل صور Containers والاعتماديات. | not started |  |  |
+| 13 | ربط الخدمات السحابية بالأصول والتطبيقات. | not started |  |  |
+| 14 | Prowler. | not started |  |  |
+| 15 | ScoutSuite. | not started |  |  |
+| 16 | Trivy. | not started |  |  |
+| 17 | Checkov. | not started |  |  |
+| 18 | أدوات تحليل Kubernetes وIaC. | not started |  |  |
+
+### 13. Network & Protocol Security Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل الخدمات والبروتوكولات ضمن النطاق. | not started |  |  |
+| 2 | تحليل Network Exposure. | not started |  |  |
+| 3 | تحليل TLS Configuration. | not started |  |  |
+| 4 | تحليل DNS Configuration. | not started |  |  |
+| 5 | تحليل HTTP Protocol Behavior. | not started |  |  |
+| 6 | تحليل WebSocket. | not started |  |  |
+| 7 | تحليل البروتوكولات المخصصة داخل المختبر. | not started |  |  |
+| 8 | اكتشاف Misconfigurations. | not started |  |  |
+| 9 | تحليل Network Traffic المصرح بجمعه. | not started |  |  |
+| 10 | ربط الخدمات بالأصول والتقنيات. | not started |  |  |
+| 11 | دعم PCAP Analysis. | not started |  |  |
+| 12 | Nmap. | not started |  |  |
+| 13 | Wireshark. | not started |  |  |
+| 14 | Tshark. | not started |  |  |
+| 15 | أدوات تحليل البروتوكولات المناسبة. | not started |  |  |
+
+### 14. Binary & Reverse Engineering Research
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل الملفات التنفيذية المصرح بها. | not started |  |  |
+| 2 | استخراج Metadata. | not started |  |  |
+| 3 | تحليل المكتبات والاعتماديات. | not started |  |  |
+| 4 | تحليل Strings وSymbols. | not started |  |  |
+| 5 | تحليل Functions وControl Flow. | not started |  |  |
+| 6 | اكتشاف أنماط برمجية غير آمنة. | not started |  |  |
+| 7 | تحليل Memory Safety Issues. | not started |  |  |
+| 8 | تحليل Input Parsing. | not started |  |  |
+| 9 | ربط نتائج التحليل بمصادر الكود عند توفرها. | not started |  |  |
+| 10 | دعم مقارنة نسخ الملفات. | not started |  |  |
+| 11 | حفظ الملاحظات والنتائج البحثية. | not started |  |  |
+| 12 | Ghidra. | not started |  |  |
+| 13 | IDA Pro عند توفر ترخيص. | not started |  |  |
+| 14 | Radare2. | not started |  |  |
+| 15 | Binary Ninja عند توفر ترخيص. | not started |  |  |
+
+### 15. Advanced Exploitability Assessment
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | تحليل Preconditions. | not started |  |  |
+| 2 | تحليل Attack Preconditions. | not started |  |  |
+| 3 | تحديد متطلبات المصادقة. | not started |  |  |
+| 4 | تحديد مستوى الصلاحيات المطلوبة. | not started |  |  |
+| 5 | تحليل تأثير الثغرة. | not started |  |  |
+| 6 | تحديد مدى وصول المهاجم إلى نقطة الضعف. | not started |  |  |
+| 7 | تحليل القيود البيئية. | not started |  |  |
+| 8 | التمييز بين Theoretical Vulnerability وDemonstrated Impact. | not started |  |  |
+| 9 | إنشاء Proof of Concept محدود وآمن داخل المختبر عند الحاجة. | not started |  |  |
+| 10 | منع الانتقال من التحقق إلى إحداث ضرر فعلي. | not started |  |  |
+| 11 | Exploitability Assessment. | not started |  |  |
+| 12 | Preconditions. | not started |  |  |
+| 13 | Impact Analysis. | not started |  |  |
+| 14 | Reproduction Evidence. | not started |  |  |
+| 15 | Confidence Level. | not started |  |  |
+
+### 16. Autonomous Security Research Planner
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | فهم الهدف ونطاق الاختبار. | not started |  |  |
+| 2 | تحليل المعلومات المتاحة. | not started |  |  |
+| 3 | تحديد الأصول والوظائف المهمة. | not started |  |  |
+| 4 | اختيار الوكيل المناسب. | not started |  |  |
+| 5 | اختيار الأدوات المناسبة. | not started |  |  |
+| 6 | تقسيم البحث إلى مهام صغيرة. | not started |  |  |
+| 7 | ترتيب المهام حسب الأولوية. | not started |  |  |
+| 8 | متابعة حالة كل مهمة. | not started |  |  |
+| 9 | اكتشاف المهام المتوقفة. | not started |  |  |
+| 10 | إعادة التخطيط عند ظهور معلومات جديدة. | not started |  |  |
+| 11 | إيقاف المسارات غير المجدية. | not started |  |  |
+| 12 | حفظ النتائج الجزئية. | not started |  |  |
+| 13 | منع تكرار العمل دون داعٍ. | not started |  |  |
+
+### 17. Multi-Agent Offensive Research Team
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | توزيع المهام تلقائيًا. | not started |  |  |
+| 2 | إمكانية تشغيل مهام متوازية عند السماح بذلك. | not started |  |  |
+| 3 | مشاركة المعرفة من خلال ذاكرة مشتركة مضبوطة. | not started |  |  |
+| 4 | صلاحيات منفصلة لكل وكيل. | not started |  |  |
+| 5 | منع تضارب المهام. | not started |  |  |
+| 6 | توثيق جميع الإجراءات. | not started |  |  |
+| 7 | السماح للوكيل بإرجاع المهمة إلى التخطيط عند نقص الأدلة. | not started |  |  |
+| 8 | عدم السماح لوكيل واحد باعتماد اكتشافه بنفسه باعتباره نتيجة مؤكدة. | not started |  |  |
+
+### 18. Attack Path & Relationship Intelligence
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | ربط الأصول والخدمات والتطبيقات والمستخدمين. | not started |  |  |
+| 2 | تحليل العلاقات بين الثغرات المحتملة. | not started |  |  |
+| 3 | اكتشاف سلاسل مخاطر مترابطة. | not started |  |  |
+| 4 | بناء Attack Path Graph. | not started |  |  |
+| 5 | تحديد نقاط الاعتماد المشتركة. | not started |  |  |
+| 6 | تحليل أثر اختراق مكوّن على بقية النظام. | not started |  |  |
+| 7 | ترتيب مسارات البحث حسب التأثير والاحتمالية. | not started |  |  |
+| 8 | إظهار العلاقات المؤكدة منفصلة عن الفرضيات. | not started |  |  |
+
+### 19. Evidence & Vulnerability Intelligence Database
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Assets. | not started |  |  |
+| 2 | Endpoints. | not started |  |  |
+| 3 | Technologies. | not started |  |  |
+| 4 | Requests. | not started |  |  |
+| 5 | Responses. | not started |  |  |
+| 6 | Findings. | not started |  |  |
+| 7 | Vulnerability Hypotheses. | not started |  |  |
+| 8 | Evidence. | partial | b321fdd | exchanges, findings and a hash-chained audit log; no knowledge graph |
+| 9 | Screenshots. | not started |  |  |
+| 10 | Logs. | not started |  |  |
+| 11 | Test Cases. | not started |  |  |
+| 12 | Reproduction Steps. | not started |  |  |
+| 13 | Root Causes. | not started |  |  |
+| 14 | Reports. | not started |  |  |
+| 15 | Research Sessions. | not started |  |  |
+| 16 | ربط كل نتيجة بدليلها. | not started |  |  |
+| 17 | حفظ وقت ومصدر الاكتشاف. | not started |  |  |
+| 18 | حفظ هوية الوكيل والأداة التي أنتجت النتيجة. | not started |  |  |
+| 19 | تسجيل إصدار الأداة وإعداداتها. | not started |  |  |
+| 20 | منع تكرار النتائج. | not started |  |  |
+| 21 | Versioning للأدلة. | not started |  |  |
+| 22 | دعم البحث الدلالي. | not started |  |  |
+| 23 | دعم الربط بين النتائج القديمة والجديدة. | not started |  |  |
+| 24 | سجل تدقيق غير قابل للتعديل من خلال واجهة المستخدم العادية. | not started |  |  |
+| 25 | تصدير الأدلة والتقارير. | not started |  |  |
+
+### 20. Independent Vulnerability Verification Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | إعادة تقييم كل نتيجة بواسطة وكيل مستقل. | not started |  |  |
+| 2 | التحقق من صحة النطاق. | not started |  |  |
+| 3 | التحقق من قابلية إعادة الإنتاج. | not started |  |  |
+| 4 | مراجعة الأدلة. | not started |  |  |
+| 5 | مراجعة شروط الاستغلال. | not started |  |  |
+| 6 | التمييز بين False Positive وTrue Positive. | not started |  |  |
+| 7 | تحديد النتائج غير المؤكدة. | not started |  |  |
+| 8 | التحقق من عدم وجود تفسير بديل للسلوك. | not started |  |  |
+| 9 | تقييم التأثير الفعلي. | not started |  |  |
+| 10 | منع إصدار تقرير نهائي عند نقص الأدلة الأساسية. | not started |  |  |
+| 11 | Confirmed. | not started |  |  |
+| 12 | Strong Evidence. | not started |  |  |
+| 13 | Needs Manual Verification. | not started |  |  |
+| 14 | Informational. | not started |  |  |
+| 15 | False Positive. | not started |  |  |
+
+### 21. Professional Bug Bounty Reporting Engine
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | كتابة تقارير متوافقة مع متطلبات برامج Bug Bounty. | not started |  |  |
+| 2 | توليد Title واضح. | not started |  |  |
+| 3 | كتابة Summary. | not started |  |  |
+| 4 | كتابة Vulnerability Description. | not started |  |  |
+| 5 | تحديد Affected Asset. | not started |  |  |
+| 6 | توضيح Preconditions. | not started |  |  |
+| 7 | كتابة Reproduction Steps. | not started |  |  |
+| 8 | إرفاق Evidence. | not started |  |  |
+| 9 | شرح Security Impact. | not started |  |  |
+| 10 | تحديد Severity مع تبريرها. | not started |  |  |
+| 11 | إضافة Remediation Recommendations. | not started |  |  |
+| 12 | إزالة المعلومات الحساسة غير الضرورية. | not started |  |  |
+| 13 | اكتشاف التقارير المكررة. | not started |  |  |
+| 14 | مراجعة جودة التقرير قبل التصدير. | not started |  |  |
+| 15 | لا توجد ادعاءات غير مثبتة. | not started |  |  |
+| 16 | خطوات إعادة الإنتاج واضحة. | not started |  |  |
+| 17 | التأثير الأمني محدد. | not started |  |  |
+| 18 | الأدلة مرتبطة بكل ادعاء. | not started |  |  |
+| 19 | لا توجد بيانات شخصية أو أسرار غير ضرورية. | not started |  |  |
+| 20 | لا توجد مبالغة في الخطورة. | not started |  |  |
+| 21 | Markdown. | not started |  |  |
+| 22 | HTML. | not started |  |  |
+| 23 | PDF. | not started |  |  |
+| 24 | JSON. | not started |  |  |
+
+### 22. Research Memory & Knowledge Graph
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | حفظ نتائج كل جلسة بحث. | not started |  |  |
+| 2 | حفظ الأصول التي تمت دراستها. | not started |  |  |
+| 3 | حفظ التقنيات المكتشفة. | not started |  |  |
+| 4 | حفظ الثغرات والأنماط السابقة. | not started |  |  |
+| 5 | حفظ محاولات التحقق ونتائجها. | not started |  |  |
+| 6 | تذكر المسارات التي لم تؤدِ إلى نتائج. | not started |  |  |
+| 7 | ربط الثغرات المتشابهة. | not started |  |  |
+| 8 | استرجاع المعرفة ذات الصلة بالمهمة الحالية. | not started |  |  |
+| 9 | منع إعادة تنفيذ الاختبارات السابقة دون سبب. | not started |  |  |
+| 10 | إنشاء Knowledge Graph للأصول والثغرات والأسباب الجذرية. | not started |  |  |
+
+### 23. Security Tool Integration Hub
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Amass. | not started |  |  |
+| 2 | Subfinder. | not started |  |  |
+| 3 | httpx. | not started |  |  |
+| 4 | Burp Suite. | not started |  |  |
+| 5 | OWASP ZAP. | not started |  |  |
+| 6 | Nmap. | not started |  |  |
+| 7 | Wireshark. | not started |  |  |
+| 8 | Semgrep. | not started |  |  |
+| 9 | CodeQL. | not started |  |  |
+| 10 | AFL++. | not started |  |  |
+| 11 | libFuzzer. | not started |  |  |
+| 12 | Atheris. | not started |  |  |
+| 13 | MobSF. | not started |  |  |
+| 14 | JADX. | not started |  |  |
+| 15 | APKTool. | not started |  |  |
+| 16 | Ghidra. | not started |  |  |
+| 17 | Radare2. | not started |  |  |
+| 18 | Prowler. | not started |  |  |
+| 19 | ScoutSuite. | not started |  |  |
+| 20 | Trivy. | not started |  |  |
+| 21 | Tool Registry. | not started |  |  |
+| 22 | Tool Discovery. | not started |  |  |
+| 23 | Version Detection. | not started |  |  |
+| 24 | Health Checks. | not started |  |  |
+| 25 | Input Validation. | not started |  |  |
+| 26 | Output Parsing. | not started |  |  |
+| 27 | Normalized Results. | not started |  |  |
+| 28 | Execution Logs. | not started |  |  |
+| 29 | Timeout Management. | not started |  |  |
+| 30 | Error Handling. | not started |  |  |
+| 31 | Resource Limits. | not started |  |  |
+| 32 | Tool Permissions. | not started |  |  |
+| 33 | Tool Execution History. | not started |  |  |
+
+### 24. Research Workspace & Advanced Dashboard
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Active Research Sessions. | not started |  |  |
+| 2 | Discovered Assets. | not started |  |  |
+| 3 | Analyzed Endpoints. | not started |  |  |
+| 4 | Potential Findings. | not started |  |  |
+| 5 | Confirmed Findings. | not started |  |  |
+| 6 | False Positives. | not started |  |  |
+| 7 | Pending Verification. | not started |  |  |
+| 8 | Agent Activity. | not started |  |  |
+| 9 | Tool Execution Status. | not started |  |  |
+| 10 | Research Progress. | not started |  |  |
+| 11 | Resource Consumption. | not started |  |  |
+
+### 25. Safe Autonomous Execution & Scope Enforcement
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | Scope Registry لكل مشروع. | partial | 1acad4b | deny-by-default gate on every request, browser included; no kill switch |
+| 2 | Allowlist للأصول المصرح بها. | not started |  |  |
+| 3 | منع الوصول إلى الأصول غير المصرح بها. | not started |  |  |
+| 4 | التحقق من النطاق قبل كل عملية تنفيذ. | not started |  |  |
+| 5 | التحكم في معدل الطلبات. | not started |  |  |
+| 6 | حدود للوقت والموارد. | not started |  |  |
+| 7 | إيقاف العمليات عند تجاوز الحدود. | not started |  |  |
+| 8 | Sandbox معزول للملفات والبرامج. | not started |  |  |
+| 9 | فصل بيانات المشاريع والعملاء. | not started |  |  |
+| 10 | تسجيل كل العمليات. | not started |  |  |
+| 11 | منع تسريب الأسرار والبيانات الحساسة. | not started |  |  |
+| 12 | موافقة بشرية قبل الاختبارات عالية التأثير. | not started |  |  |
+| 13 | Kill Switch لإيقاف جميع المهام فورًا. | not started |  |  |
+| 14 | وضع Passive Research افتراضيًا. | partial | 1acad4b | passive by default; active methods only in agent mode |
+| 15 | وضع Active Testing لا يعمل إلا بعد تحديد التفويض والنطاق والقيود. | not started |  |  |
+
+### 26. Research Evaluation & Performance Intelligence
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | قياس دقة اكتشاف الثغرات. | not started |  |  |
+| 2 | قياس False Positive Rate. | not started |  |  |
+| 3 | قياس نسبة النتائج القابلة لإعادة الإنتاج. | not started |  |  |
+| 4 | قياس وقت اكتشاف النتائج. | not started |  |  |
+| 5 | قياس جودة الأدلة. | not started |  |  |
+| 6 | قياس جودة التقارير. | not started |  |  |
+| 7 | قياس استهلاك Tokens وتكلفة الأدوات. | not started |  |  |
+| 8 | مقارنة أداء الوكلاء. | not started |  |  |
+| 9 | مقارنة استراتيجيات البحث. | not started |  |  |
+| 10 | بناء Benchmark داخلي. | not started |  |  |
+| 11 | اختبار النظام على تطبيقات ومختبرات ضعيفة عمدًا. | not started |  |  |
+| 12 | حفظ نتائج الاختبارات عبر الإصدارات. | not started |  |  |
+| 13 | Precision. | not started |  |  |
+| 14 | Recall على مجموعات الاختبار المعروفة. | not started |  |  |
+| 15 | Reproducibility Rate. | not started |  |  |
+| 16 | Evidence Completeness. | not started |  |  |
+| 17 | Report Quality. | not started |  |  |
+| 18 | Average Research Time. | not started |  |  |
+| 19 | Cost per Verified Finding. | not started |  |  |
+
+### 27. Research Collaboration & Project Management
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | إنشاء مشاريع بحثية متعددة. | not started |  |  |
+| 2 | إضافة أعضاء للفريق. | not started |  |  |
+| 3 | تحديد صلاحيات كل عضو. | not started |  |  |
+| 4 | توزيع المهام. | not started |  |  |
+| 5 | تعيين المهام للوكلاء. | not started |  |  |
+| 6 | متابعة التقدم. | not started |  |  |
+| 7 | إضافة ملاحظات ومرفقات. | not started |  |  |
+| 8 | مراجعة النتائج واعتمادها. | not started |  |  |
+| 9 | إدارة حالات النتائج. | not started |  |  |
+| 10 | تصدير تقارير المشروع. | not started |  |  |
+| 11 | سجل كامل للتغييرات والإجراءات. | not started |  |  |
+
+### 28. Advanced Model Intelligence & Routing
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | دعم أكثر من مزود ونموذج. | not started |  |  |
+| 2 | اختيار النموذج وفق طبيعة المهمة. | not started |  |  |
+| 3 | استخدام نماذج قوية للتحليل المعقد. | not started |  |  |
+| 4 | استخدام نماذج أسرع للمهام البسيطة. | not started |  |  |
+| 5 | دعم Local Models. | not started |  |  |
+| 6 | Fallback عند فشل مزود. | not started |  |  |
+| 7 | Retry Policies. | not started |  |  |
+| 8 | Token Budget Management. | not started |  |  |
+| 9 | Cost-Aware Routing. | not started |  |  |
+| 10 | Context Management. | not started |  |  |
+| 11 | Model Performance Tracking. | not started |  |  |
+
+### 29. Final Product Requirement
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| 1 | افحص البنية الحالية للمشروع قبل إضافة أي ميزة. | not started |  |  |
+| 2 | أعد استخدام المكونات الموجودة بدلًا من تكرارها أو هدمها. | not started |  |  |
+| 3 | لا تنشئ واجهة شكلية لميزة غير موجودة فعليًا. | not started |  |  |
+| 4 | كل ميزة يجب أن تتضمن Backend وDatabase وExecution Logic وUI عند الحاجة. | not started |  |  |
+| 5 | كل تكامل يجب اختباره فعليًا. | not started |  |  |
+| 6 | كل وكيل يجب أن يمتلك تعريفًا واضحًا ومهامًا وأدوات وصلاحيات. | not started |  |  |
+| 7 | كل نتيجة يجب أن ترتبط بأدلة قابلة للفحص. | not started |  |  |
+| 8 | كل عملية تنفيذ يجب أن تكون خاضعة للتحقق من النطاق. | not started |  |  |
+| 9 | لا تعتبر أي ميزة مكتملة دون اختبارات ونتائج موثقة. | not started |  |  |
+| 10 | نفّذ المميزات تدريجيًا مع الحفاظ على استقرار النظام. | not started |  |  |
+| 11 | لا تدّعِ أن أدوات مثل Burp أو Ghidra أو CodeQL تعمل ما لم يتم التحقق من التكامل الفعلي معها. | not started |  |  |
+| 12 | استخدم مختبرات محلية وبيئات اختبار مصرح بها للتحقق من قدرات الاكتشاف والتنفيذ. | not started |  |  |
+
+## Totals
+
+| Status | Rows |
+| --- | --- |
+| done | 0 |
+| partial | 8 |
+| not started | 515 |
+| total | 523 |
+
+Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.
+
+## Added after that first count
+
+| Item | State | Proof | What is missing |
+| --- | --- | --- | --- |
+| MCP client (Streamable HTTP, legacy SSE, stdio) with tool discovery, schema validation and per-tool permissions | partial | driven against the reference MCP server v1.0.0: 13 tools discovered, `echo` round trip over stdio and Streamable HTTP, protocol 2025-06-18 (tests/test_mcp.py) | no MCP server beyond the reference one has been driven |
+| Burp provider over MCP, with every send gated by scope and stop switch and recorded with tool and server version | partial | gating proven with a fake transport (tests/test_mcp.py) | **never driven against the real Burp extension**: no Burp on this machine, needs a GUI, a JRE this box does not ship, and a licence for the Pro-only tools |
+
+The totals above do not include these two rows.

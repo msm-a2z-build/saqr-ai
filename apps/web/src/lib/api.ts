@@ -66,6 +66,37 @@ export class ApiError extends Error {
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 
+export type SecurityFinding = {
+  id: string;
+  engagement: string;
+  title: string;
+  severity: string;
+  url: string | null;
+  version: number;
+  quote: string | null;
+  no_traffic_reason: string | null;
+};
+
+export type SecurityState = {
+  available: boolean;
+  path: string;
+  reason?: string;
+  engagements: { id: string; exchanges: number; findings: number; plans_pending: number }[];
+  findings: SecurityFinding[];
+  counts: {
+    engagements: number;
+    findings: number;
+    exchanges: number;
+    plans_pending: number;
+    by_severity: Record<string, number>;
+  };
+  integrity: { ok: boolean; broken: { finding: string; version: number; evidence_id: number }[] };
+};
+
+export async function securityState(): Promise<SecurityState> {
+  return api<SecurityState>("/api/security");
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(BASE + path, {
     ...init,

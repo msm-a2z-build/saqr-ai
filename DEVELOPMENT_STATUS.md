@@ -213,3 +213,16 @@ run behind it.
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
 | 12. Testing, optimization, deployment | partial | ff857c1 | 177 tests pass; Docker is written but untested; no monitoring. |
+
+### One product, one repository
+
+ScopeProof was a separate repository (`msm-a2z-build/scopeproof`). It is now `vendor/scopeproof` in this
+tree, copied at source commit `580b887` with its history left where it was and the source recorded in
+`vendor/scopeproof/VENDORED.md`. Its 82 tests run inside this repository's suite.
+
+| Item | Status | Proved by | What is missing |
+|------|--------|-----------|-----------------|
+| The security module is in this repository and its tests run here | done | a945835 | - |
+| The console reads the security evidence database | done | the commit after a945835 | - |
+| A security run started from the console through the queue and approvals | not started | - | The mode, the engagement bridge and the approval gate. |
+| The repository is renamed to `saqr-ai` | done | - | Old URLs redirect (GitHub keeps the redirect). |

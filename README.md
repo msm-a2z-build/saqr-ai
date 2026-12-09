@@ -37,8 +37,12 @@ worker and database.
   machine.
 - **Docker**: `Dockerfile` and `docker-compose.yml` are written and have never been run. There is no
   Docker daemon on the machine they were written on.
+- **Security module**: ScopeProof is vendored at `vendor/scopeproof` (source commit `580b887`, recorded
+  in `vendor/scopeproof/VENDORED.md`) and its 82 tests run inside this repository's suite. The console's
+  Security area reads its evidence database read-only through `packages/core/nawa_core/security/bridge.py`
+  and shows the findings, the quotes they cite, and whether every evidence link still resolves.
 
-## The five screens
+## The six screens
 
 | Path | What it shows |
 |------|---------------|
@@ -47,6 +51,7 @@ worker and database.
 | `/run` | Run detail: items in order, each tool call with its policy rule, the engine summary, the audit entries. |
 | `/models` | Providers, keys and chains. The third-party relay is labelled as one. |
 | `/approvals` | Pending and decided approvals. |
+| `/security` | The security module's engagements and findings, read from its own evidence database: severity, the quote each finding cites, and whether every evidence link still resolves. |
 
 Dark theme by default with a light option. English by default, Arabic one click away. The product name
 lives in one constant (`apps/web/src/lib/i18n.ts`).
@@ -110,8 +115,10 @@ packages/core/nawa_core/
   tools/              registry (the funnel), http, fs, shell, evidence, memory
   evidence/           exchanges, facts, bindings, findings, report renderer
   memory/             four memory kinds, dedupe, conflicts
+  security/           read-only bridge to the vendored security module's evidence database
   db/                 schema, SQLite and PostgreSQL, accounts, runs, approvals
 apps/web/             the Next.js console and its committed static export
+vendor/scopeproof/    the security module, vendored at 580b887 with its own tests
 config/models.json    roles, chains, provider overrides
 scripts/              hunt.py (no key needed), demo_run.py, e2e_engine_queue.py, local_model.py
 tests/                177 tests
@@ -136,6 +143,9 @@ recon against a local lab server and writes submission reports in three formats.
 
 The same list, as a table with commits, is in DEVELOPMENT_STATUS.md.
 
+- **Starting a security run from the console.** The Security area reads real evidence, and the queue
+  runs answer and engine runs. A run started in security mode, driving the vendored module's planner and
+  scanner behind the same approvals, is not wired yet.
 - **The eight-agent orchestration.** One engine runs a plan of tasks. The eight agents in section 4 of
   the master prompt are not separate agents, and the QA agent is a verifier inside the engine rather
   than an agent that reviews another agent's work.

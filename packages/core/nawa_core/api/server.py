@@ -128,6 +128,16 @@ class Api:
             return 404, {"error": str(exc)}
 
     # ---- models ------------------------------------------------------
+    def security_state(self) -> tuple[int, dict]:
+        """The security module's evidence, read from its own database, read-only.
+
+        No rows here are invented: if the database does not exist the answer says so and the console
+        shows that instead of an empty table that looks like a clean engagement.
+        """
+        from ..security.bridge import summary
+
+        return 200, summary()
+
     def models_state(self) -> tuple[int, dict]:
         from ..gateway import catalog, keystore
 

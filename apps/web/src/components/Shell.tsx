@@ -146,6 +146,7 @@ function Header() {
         {link("/", "nav.dashboard")}
         {link("/models", "nav.models")}
         {link("/approvals", "nav.approvals")}
+        {link("/security", "nav.security")}
       </nav>
       <span className="flex-1" />
       <div className="flex items-center gap-1.5">

@@ -1,199 +1,182 @@
-# ScopeProof
+# SAQR AI
 
-Authorized, passive security assessment with evidence a client can check.
+An offensive security research platform for bug bounty hunters and red teams. It takes an
+authorized target, maps the surface, drives a real browser, hunts for the vulnerability
+classes hunters get paid for, and keeps every finding bound to the request and response that
+proved it.
 
-ScopeProof is built for the work a company pays for: a defined set of targets,
-a record of exactly what was sent and received, findings tied to that record,
-and a report the client can file. It does not exploit anything, and it has no
-autonomous attack mode by design.
+ScopeProof is the engine inside SAQR AI. The product is SAQR AI; ScopeProof is the part that
+does the work.
 
-## What it does
+Nothing here is a demo. Every capability line below names the commit that proves it, and the
+ones that are not built say so.
 
-1. **Scope gate, deny by default.** An engagement cannot be created without a
-   written authorization reference. Every outbound request is checked against
-   the scope entries (host, scheme, port, path prefix), against the permitted
-   method list (GET/HEAD/OPTIONS only), and against the resolved address. A
-   host that resolves to a private or metadata address is refused unless that
-   scope entry opts in. The client connects to the IP the gate validated, so a
-   DNS change between check and connect cannot move the request somewhere else.
-   Redirects are followed one hop at a time, and a hop that leaves scope is
-   refused instead of chased.
-2. **Evidence-bound findings.** Each finding cites the exchange that produced
-   it: request line, request headers, response status, response headers, body
-   excerpt and body SHA-256. Auth headers and cookie values are redacted before
-   anything is stored, while cookie attributes are kept so the cookie checks
-   still work. The store refuses a finding with no evidence.
-3. **Client-ready report.** One self-contained HTML file (no external assets,
-   prints cleanly) plus the same data as JSON. It states the authorized scope,
-   lists findings with their evidence, lists the requests the gate refused, and
-   carries a digest over scope + findings + exchange hashes + audit head.
-4. **Local model only.** The assistant that writes the summary and proposes
-   manual follow-ups talks to Ollama or an OpenAI-compatible server on loopback.
-   A remote model endpoint is refused in code unless it is explicitly allowed,
-   because the promise is that target data stays on the machine. With no model
-   configured it falls back to templates and still works.
-5. **Hash-chained audit log.** Every gate decision and every request is
-   appended with the hash of the entry before it. `audit` verifies the chain.
-6. **Governed skill catalog.** Methodology notes with mandatory front matter,
-   SHA-256 pins, trust tiers and a static review. A skill that changed after
-   review, asks for shell access, or carries a non-commercial licence is
-   quarantined; skills written by an agent never load at all. See
-   `docs/SKILLS.md`.
-7. **Evidence that holds up.** Fact is separated from inference, every finding
-   carries a literal quote that is checked against the recorded response, every
-   fact names its source and proof level, evidence has roles, and finding
-   history is append-only with stale writes refused. The report refuses to
-   render a finding it cannot defend. See `docs/EVIDENCE.md`.
-8. **Planning layer.** For every recorded page the planner builds a model of
-   its inputs (query parameters, forms and their fields, links, cookies,
-   technology hints) and decides which tests that page justifies, with a written
-   reason, the exact requests each one would send, the request count and the
-   risk. It sends nothing. Work the gate will not carry (a POST form, an object
-   id that needs two accounts) is handed to a person with the reason stated.
-   See `docs/PLANNING.md`.
-9. **Approved active tests.** Five fixed, read-only probes (reflected input,
-   database error text, redirect destination, CORS origin, well-known paths) run
-   only after a named person approves that specific proposal against a written
-   reference. The request list is frozen at approval and re-checked before it
-   runs; a test with no approval never leaves the machine, and an approved test
-   still has to pass the same scope gate. Findings from an active test carry the
-   approval that authorised them into the report.
-10. **Arabic and English reports.** Both are first-class: `--lang ar` produces an
-   RTL report with every check's fact, meaning and recommendation written in
-   Arabic. Evidence quotes stay in the language the server answered in.
+## What works today
 
-## Agent mode
+### Scope gate, stop switch, passive default
+Every outbound request, including every request a browser page makes, is checked against the
+signed scope before it leaves the machine. A request outside the scope is refused and
+recorded as refused. The default method set is passive; an engagement has to be created in
+agent mode to allow anything else. `scopeproof stop` writes a `STOP` file next to the evidence
+database, and every request path reads it first: no scope entry, approval or agent decision
+can override it.
+Proof: `scopeproof/scope.py`, `scopeproof/killswitch.py`, `tests/test_killswitch.py`,
+`tests/test_scope.py`. Commit `1acad4b` (gate on the browser path), `3c9ffa1` (stop switch).
 
-An engagement can run in `agent` mode: one authorization for the engagement, then
-the agent works inside it without asking again for each step.
+### Recon and surface mapping through a real browser
+`scopeproof recon` walks a site inside the scope and writes a surface map: hosts, status,
+title, technology fingerprint (server, framework, CDN, cookies, generator meta), endpoints,
+form actions with field names, query parameters, JavaScript files, and secrets in JavaScript
+(AWS, Google, Stripe, GitHub, Slack, JWT, private keys, Firebase, Mapbox), each hit redacted
+and tied to the exchange that revealed it. Passive sources such as crt.sh run only when the
+engagement lists them, and the query is audited.
+Recorded live run against the owner's own host, demos.tolvix.xyz: 25 pages, 25 endpoints,
+9 JavaScript files, 0 secrets, 4 requests refused by the gate (external font hosts).
+Proof: `scopeproof/recon.py`, `scopeproof/browser.py`, `tests/test_recon.py`, `tests/test_browser.py`.
+Commit `1acad4b`.
 
-- **Loop.** A brain picks one tool call, the tool runs, the result returns, the
-  brain picks the next, until it finishes or the step budget ends. Every step is
-  in the transcript, the evidence store and the audit chain.
-- **Tools.** A full HTTP client (any method, headers, request body, cookie jar,
-  TLS verification, redirect chain), a shell inside an isolated worker, and
-  headless Chrome for pages that need JavaScript.
-- **Boundary in the network path.** The worker runs in its own network namespace
-  with loopback only: no route, no resolver. Its only exit is a socket to the
-  egress proxy, which authorizes every connection by host, port, method and the
-  address it resolved itself, and refuses anything outside the engagement with a
-  403 and an audit entry. Chrome goes through the same proxy.
-- **Brains.** `--brain model` drives the loop with a local model (Ollama or any
-  OpenAI-compatible server on loopback). `--brain policy` is a result-driven
-  policy for a machine with no model installed. Same tools, same boundary, same
-  evidence.
+### Two-session BOLA / IDOR detection
+Two isolated browser contexts, two logins, then every GET the first account made with a 200 is
+replayed from the second account's cookies. An anonymous baseline is fetched first: if an
+unauthenticated caller gets the same body, the page is public and is dropped instead of being
+reported. A replay that returns 200 with the first account's marker becomes a stored finding
+with a literal quote and both exchanges cited.
+Recorded run against a two-user fixture app: 3 requests checked, 1 finding (a real IDOR),
+2 public pages dropped, finding stored as `fnd-ffb541cab1` on evidence `[4, 10]`; the same
+app's ownership-checked route was not flagged.
+Proof: `scopeproof/browser.py`, `tests/fixture_app.py`, `tests/test_browser.py`. Commit `54c987c`.
+
+### Evidence store with a tamper-evident audit chain
+Every request and response is stored with its bytes, and a finding cannot be saved without a
+literal quote that appears verbatim in a cited exchange. The audit log is an append-only hash
+chain with a verifiable head.
+Proof: `scopeproof/evidence.py`, `scopeproof/audit.py`, `tests/test_evidence.py`
+(the audit chain is exercised there), `scopeproof/__main__.py` (`cmd_audit`). Live head on the Tolvix run: `124e03589a7a8da76fe3450fa2685285`.
+Commit `b321fdd`.
+
+### CVE index with live feeds and stack matching
+`scopeproof intel` pulls CISA KEV, NVD API 2.0 and GitHub Advisories into one SQLite database
+with full-text search, records the fetch time, and matches a detected stack to the advisories
+that mention it, exploited-in-the-wild entries first.
+Measured on this machine: 5,921 entries, 8.87 MB, last update 2026-12-09T21:53:03Z, of which
+1,821 are KEV. Known limits, stated: the NVD pull is a 7-day window rather than the whole
+corpus, and GitHub's paging returned 100 distinct advisories for 5 pages requested.
+Proof: `scopeproof/intel.py`, `tests/test_intel.py`. Commit `1acad4b`.
+
+### Report writer with Arabic and English PDF export
+`scopeproof export` writes HTML, JSON and PDF per language plus a manifest with the SHA-256 of
+every file and the audit head. Findings are deduplicated, quotes are checked against the
+record, and the Arabic report is Arabic in the body with evidence quotes left untranslated.
+Recorded export: 10 pages per language, audit head `124e03589a7a8da7`.
+Proof: `scopeproof/report.py`, `scopeproof/i18n.py`, `tests/test_report.py`. Commit `b321fdd`.
+
+### Numbers read from the database
+`scopeproof stats` prints exchanges, findings by severity, plans by status, audit row count and
+audit head straight from the evidence database, so a dashboard cannot drift from the record.
+Live on the Tolvix run: 6 exchanges, 4 findings (3 medium, 1 low), 1 plan rejected, 26 audit
+rows, head `124e0358…`.
+Proof: `scopeproof/__main__.py` (`cmd_stats`). Commit `3c9ffa1`.
+
+### MCP client, and a Burp provider that is not yet proven
+`scopeproof/mcp.py` is a Model Context Protocol client speaking JSON-RPC 2.0 over Streamable
+HTTP (`/mcp`), legacy SSE, and stdio, with tool discovery, argument validation against each
+tool's schema, timeouts, and per-tool permissions (`allow`, `ask`, `deny`) where an unlisted
+tool is denied.
+Driven against the official reference server `@modelcontextprotocol/server-everything`
+v1.0.0: 13 tools discovered, `echo` round trip over stdio and over Streamable HTTP, protocol
+2025-06-18.
+`scopeproof/burp.py` maps the Burp MCP Server extension's own tool names onto that registry
+and routes every request Burp would send through the scope gate and the stop switch first,
+recording it as an exchange with the tool name and the server version.
+**Not verified: this machine has no Burp installation, so the Burp provider has never been
+driven against the real extension.** Its gating is tested with a fake transport
+(`tests/test_mcp.py`), nothing more.
+Proof: `scopeproof/mcp.py`, `scopeproof/burp.py`, `tests/test_mcp.py`. Commit `0c01699`.
+
+## What is specified but not built
+
+`docs/SPEC_OFFENSIVE.md` holds the 29-section capability specification verbatim.
+`docs/SPEC_STATUS.md` holds one row per numbered requirement, with the commit that proves a
+done row.
+
+At the time of writing: **0 done end to end, 8 partial, 515 not started**, out of 523 rows.
+Those numbers are the honest state, not a projection. The largest gaps are the independent
+verification engine with five verdict classes, the tool registry with per-tool permissions and
+normalized output, the bug bounty report quality gate, the multi-agent research team, and the
+dashboard UI.
+
+## Tool integration, stated plainly
+
+Integrated and run here: Playwright with the system Chrome, tree-sitter, Python's own HTTP
+client behind the scope gate, and an MCP client proven against the reference MCP server.
+
+Not integrated, and never run here: **Burp Suite, Ghidra, CodeQL, MobSF, ZAP and AFL++**.
+No feature in this repository calls them, and nothing in the product claims they work.
+
+About Burp specifically: PortSwigger ships an official MCP Server extension
+(`github.com/PortSwigger/mcp-server`, GPL-3.0, version 1.4.0). It listens on
+`http://127.0.0.1:9876`, serves Streamable HTTP at `/mcp` and legacy SSE at `/`, and ships a
+stdio proxy jar for stdio-only clients. Its tools cover sending HTTP/1.1 and HTTP/2 requests,
+reading and filtering proxy history (HTTP and WebSocket) with a regex, creating Repeater tabs,
+sending to Intruder, controlling proxy intercept, exporting and modifying project and user
+options, encoding utilities, and Organizer entries. **Collaborator payloads and scanner issues
+require Burp Professional**; Burp Community is free but does not serve those tools. The
+extension asks for approval in Burp before sending requests or reading history, by default.
+That approval is a second gate, never a replacement for our scope gate.
+
+## How to run it
+
+Python 3.10+ and, for browser work, a Chrome binary.
 
 ```bash
-python3 -m scopeproof agent --engagement engagement.json \
-  --task "Assess the site for exposed files, unencoded input and missing headers" \
-  --seed https://example.com/ --brain policy --max-steps 30
-python3 -m scopeproof report --engagement engagement.json --lang ar --out report-ar.html
+git clone https://github.com/msm-a2z-build/scopeproof.git
+cd scopeproof
+python3 -m unittest discover -s tests     # 114 tests
 ```
 
-## Quickstart
-
-Requires Python 3.9+. No third-party packages.
+The commands:
 
 ```bash
-# full offline demo: starts a local fixture site, scans it, writes a report
-python3 -m scopeproof demo --out out
-open out/report.html
-
-# tests
-python3 -m unittest discover -s tests
-
-# local console (loopback only)
-python3 -m scopeproof serve --port 8787
+python3 -m scopeproof recon   --engagement engagement.json --seed https://target/ --out recon.json --subdomains
+python3 -m scopeproof hunt    --engagement engagement.json --seed https://target/ --cross-session \
+                              --object-url https://target/account/1 --marker owner@example.test --out hunt.json
+python3 -m scopeproof scan    --engagement engagement.json --url https://target/
+python3 -m scopeproof intel   update --db intel/cve.db --source kev --source nvd --source ghsa
+python3 -m scopeproof intel   match  --db intel/cve.db --tech wordpress
+python3 -m scopeproof export  --engagement engagement.json --out export --lang both
+python3 -m scopeproof stats   --engagement engagement.json
+python3 -m scopeproof serve   --port 8787
+python3 -m scopeproof stop    --data-dir data/eng-… --reason "operator stop"
+python3 -m scopeproof resume  --data-dir data/eng-…
 ```
 
-Against a real engagement:
+Two-session accounts come from the environment, never from a file or a message:
 
 ```bash
-cp examples/engagement.example.json engagement.json
-# edit client, authorization reference and scope
-python3 -m scopeproof scan --engagement engagement.json --urls-file urls.txt
-python3 -m scopeproof plan --engagement engagement.json        # proposes, sends nothing
-python3 -m scopeproof approve --engagement engagement.json \
-  --plan pln-1a2b3c4d5e --by "Dana Reyes (senior tester)" --ref "TICKET-4471"
-python3 -m scopeproof run-plan --engagement engagement.json    # only what was approved
-python3 -m scopeproof report --engagement engagement.json --out report.html
-python3 -m scopeproof audit --engagement engagement.json
-
-# the client deliverable: html, json and pdf in both languages, plus a manifest
-python3 -m scopeproof export --engagement engagement.json --out delivery --lang both
+export SP_ACCOUNT_A_USER='alice@example.test'   # the vault fills these at run time
+export SP_ACCOUNT_A_PASS='…'
+export SP_ACCOUNT_B_USER='bob@example.test'
+export SP_ACCOUNT_B_PASS='…'
 ```
 
-A declined test carries the reason it was declined, in the language of the
-report, so the client reads why something was not run rather than an empty
-result: `--reason "لا تختبروا مسارات النسخ الاحتياطي الآن"`.
+The evidence database lives at `data/<engagement-id>/evidence.db` next to
+`data/<engagement-id>/audit.log`, or wherever `--data-dir` points. The stop switch is the file
+`STOP` in that same directory.
 
-With a local model for the narrative:
+An engagement cannot be created without a written authorization reference, and the scope gate
+denies by default, so a real run needs an `engagement.json` describing the authorized hosts,
+schemes, ports, paths and methods.
 
-```bash
-python3 -m scopeproof report --engagement engagement.json \
-  --model-backend ollama --model llama3.1
-```
+## Hardware reality
 
-## What runs today
+Measured on the box this was developed on: 1 vCPU, 1,993 MB RAM, 493 GB disk, gcc, make, go,
+python3, node 22, Java 11, no docker.
 
-- `demo` end to end, offline, in about three seconds: fixture site, engagement,
-  skill catalog load with pins verified, inventory import, scan, gate probes
-  (out-of-scope host, cloud metadata address, path traversal, wrong port,
-  embedded credentials), findings, proposals, English and Arabic HTML reports,
-  JSON export, audit verification, evidence-link integrity.
-- `plan` (propose tests for recorded pages, send nothing), `plans` (list them),
-  `approve` / `reject` (one named person, one reference, one decision),
-  `run-plan` (only the approved ones), plus `scan`, `report` (English or
-  Arabic), `audit`, `serve`, `skills` against any engagement file.
-- The demo runs a full cycle: 9 pages scanned, 8 tests proposed, 5 approved by a
-  named reviewer, 1 declined, 2 left waiting, 8 requests sent, 5 findings from
-  active tests including an environment file served to anyone and a reflected
-  input, and the open-redirect probe's off-site hop refused by the gate.
-- 78 unit tests covering the gate, the audit chain, the checks, the evidence
-  rules, the skill catalog and governance, the planner, the active tests, the
-  approval rules and both report languages.
+Fits and runs: the scope gate, the evidence store, the CVE index, recon, the Playwright
+browser loop with the system Chrome, the report export, and the MCP client.
 
-## What it does not do
-
-- No exploitation, fuzzing, brute force, authentication attack or rate-limit
-  testing. Those need a human and a separate approval, and this product has no
-  code path for them.
-- No POST testing: the engagement permits GET, HEAD and OPTIONS, and an approved
-  test is subject to the same rule. POST forms are proposed for a person.
-- No autonomous mode. Nothing in the tool can approve its own proposal; an
-  approval needs a person's name and a reference, and the plan cannot be edited
-  after it.
-- No multi-tenant server, SSO, or database other than local SQLite.
-- Not a replacement for a manual penetration test. It covers what can be
-  observed passively and records it properly.
-
-## Layout
-
-```
-scopeproof/
-  scope.py       the gate: host/scheme/port/path/method/address rules
-  httpclient.py  the only way out: pinned connect, redirect re-check, redaction
-  checks.py      passive checks over one recorded exchange
-  egress.py      the only way out: scope-checked HTTP client and forward proxy
-  worker.py      the isolated worker: namespace, shim, shell, headless browser
-  agentloop.py   the loop, the tools, and the two brains that drive them
-  planner.py     reads a recorded page, decides what is worth testing
-  active.py      the five approved-test definitions: build, analyze, summarize
-  plans.py       proposals, approval enforcement, execution of approved tests
-  evidence.py    SQLite store: exchanges, findings, plans, proposals, inventory
-  audit.py       append-only hash-chained log
-  agent.py       local model adapter, narrative, manual-test proposals
-  report.py      self-contained client report, English and Arabic
-  i18n.py        report labels and Arabic text for every check
-  skills.py      catalog loader: pins, tiers, quarantine
-  skilllint.py   static review for skill files
-  server.py      loopback console API + UI
-  demo.py        offline fixture and end-to-end run
-skills/          the governed catalog: four skills plus manifest.json
-docs/            architecture, evidence model, planning, skill governance, roadmap
-tests/           unit tests, no network
-```
-
-## License
-
-Proprietary. All rights reserved. See LICENSE.
+Does not fit, and is therefore not integrated: Ghidra (needs JDK 17+ and a 2 GB+ heap), CodeQL
+(4 GB+ plus a licence), MobSF (Android SDK, several GB), ZAP 2.15 (wants Java 17+, and its heap
+will not sit next to Chrome in 2 GB), AFL++ (it builds with the gcc and make that are here, but
+a real campaign needs cores this box does not have), nmap SYN scans (root), Burp Suite
+(commercial GUI, a licence for the useful half, and a JRE this box does not ship).

@@ -1,0 +1,39 @@
+{
+  "id": "eng-5da008cdf766",
+  "client": "Tolvix (owner: al)",
+  "name": "Recon run, demos.tolvix.xyz",
+  "authorized_by": "al, site owner (verified phone +201104852628)",
+  "authorization_ref": "Owner authorization via Telegram message 86643991, 2026-12-09: his own site, safe to point at",
+  "allow_methods": [
+    "GET",
+    "HEAD",
+    "OPTIONS",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE"
+  ],
+  "max_requests": 120,
+  "min_interval_ms": 700,
+  "max_body_bytes": 200000,
+  "scope": [
+    {
+      "host": "demos.tolvix.xyz",
+      "schemes": [
+        "https"
+      ],
+      "ports": [
+        443
+      ],
+      "paths": [
+        "/"
+      ],
+      "allow_private_ip": false,
+      "note": "demo host owned by the client"
+    }
+  ],
+  "mode": "agent",
+  "passive_sources": [
+    "crt.sh"
+  ]
+}

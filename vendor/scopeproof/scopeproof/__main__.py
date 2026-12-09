@@ -34,6 +34,197 @@ def cmd_demo(args):
     return run_demo(args.out)
 
 
+def cmd_intel(args):
+    """Build, inspect and query the local vulnerability index."""
+    from . import intel
+
+    if args.action == "update":
+        report = intel.update(args.db, sources=tuple(args.source), nvd_days=args.nvd_days,
+                              ghsa_pages=args.ghsa_pages, packages=args.package,
+                              nvd_pages=args.nvd_pages)
+        for name, row in report["sources"].items():
+            print(name + ": " + str(row["rows"]) + " rows")
+        stats = report["stats"]
+        print("entries {entries}  {mb} MB  last update {last_update}  "
+              "exploited {exploited}".format(**stats))
+        return 0
+    index = intel.Index(args.db)
+    if args.action == "stats":
+        stats = index.stats()
+        print("path {path}\nentries {entries}\nmb {mb}\nlast_update {last_update}\n"
+              "exploited {exploited}\nby_source {by_source}".format(**stats))
+        return 0
+    hits = index.match(tech=args.tech, packages=args.package, limit=args.limit)
+    for hit in hits:
+        print("{adv_id}  {severity:<9} {source:<5} exploited={exploited}  {title}".format(**hit))
+    print(str(len(hits)) + " matches")
+    return 0
+
+
+def cmd_stop(args):
+    """Engage the stop switch for a run directory."""
+    from . import killswitch
+
+    run_dir = args.data_dir or "data"
+    path = killswitch.engage(run_dir, args.reason or "")
+    print("stop switch engaged: " + path)
+    print("every outbound request from this run directory is now refused, before it leaves")
+    return 0
+
+
+def cmd_resume(args):
+    """Release the stop switch."""
+    from . import killswitch
+
+    run_dir = args.data_dir or "data"
+    if killswitch.release(run_dir):
+        print("stop switch released for " + run_dir)
+        return 0
+    print("no stop switch was engaged for " + run_dir)
+    return 1
+
+
+def cmd_stats(args):
+    """Numbers read from the database, not from memory."""
+    engagement, store, audit, _scanner, _model = _session(args)
+    exchanges = store.exchanges(engagement.id, limit=100000)
+    findings = store.findings(engagement.id)
+    plans = store.plans(engagement.id)
+    rows = audit.read()
+    by_sev = {}
+    for f in findings:
+        by_sev[f["severity"]] = by_sev.get(f["severity"], 0) + 1
+    by_plan = {}
+    for p in plans:
+        by_plan[p["status"]] = by_plan.get(p["status"], 0) + 1
+    print("engagement " + engagement.id)
+    print("exchanges " + str(len(exchanges)))
+    print("findings " + str(len(findings)) + " " + str(by_sev))
+    print("plans " + str(len(plans)) + " " + str(by_plan))
+    print("audit rows " + str(len(rows)))
+    print("audit head " + (rows[-1]["hash"][:32] if rows else "none"))
+    from . import killswitch as ks
+    print("stop switch " + ("ENGAGED: " + ks.reason(ks.data_dir_for_store(store))
+                            if ks.engaged(ks.data_dir_for_store(store)) else "clear"))
+    return 0
+
+
+def cmd_hunt(args):
+    """Drive a real browser, map the app, and run the two-session check."""
+    from . import browser as browser_mod
+    from .scope import ScopeGate
+
+    engagement, store, audit, scanner, _model = _session(args)
+    gate = ScopeGate(engagement)
+    account_a = browser_mod.credentials(args.account_a_env)
+    account_b = browser_mod.credentials(args.account_b_env)
+    if args.cross_session and not (account_a["present"] and account_b["present"]):
+        print("two sessions need credentials for both accounts: set "
+              + args.account_a_env + "_USER/" + args.account_a_env + "_PASS and "
+              + args.account_b_env + "_USER/" + args.account_b_env + "_PASS "
+              "in the environment (the vault fills them; they are never read from a file)")
+        return 2
+    seeds = list(args.seed or [])
+    report = {"engagement": engagement.id, "seeds": seeds}
+    loop = browser_mod.BrowserLoop(engagement, gate, store, audit, headless=not args.headed).start()
+    try:
+        session = loop.new_session("A")
+        report["flows"] = loop.map_flows(session, seeds, max_pages=args.max_pages)
+        if args.cross_session:
+            a = session
+            if account_a["present"]:
+                report["login_a"] = a.login(seeds[0], account_a["user"], account_a["password"],
+                                            args.user_selector, args.pass_selector,
+                                            args.submit_selector)
+                a.visit(args.object_url or seeds[0])
+            anon = loop.new_session("anon")
+            b = loop.new_session("B")
+            report["login_b"] = b.login(seeds[0], account_b["user"], account_b["password"],
+                                        args.user_selector, args.pass_selector,
+                                        args.submit_selector)
+            report["cross_session"] = browser_mod.cross_session(
+                loop, a, b, marker=args.marker or account_a["user"], baseline=anon)
+            for hit in report["cross_session"]["findings"]:
+                quote = (hit.get("quote") or "")
+                body = store.exchange(hit["evidence_id"]) or {}
+                text = body.get("resp_body") or ""
+                if not quote:
+                    candidate = (args.marker or account_a["user"])
+                    if candidate and candidate in text:
+                        quote = text[text.index(candidate):][:60]
+                    else:
+                        quote = text[:60]
+                try:
+                    finding_id = store.add_finding(engagement.id, {
+                        "check_id": "bola-cross-session",
+                        "title": "Object read across accounts (IDOR/BOLA)",
+                        "severity": "high",
+                        "fact": ("Replaying " + hit["url"] + " from the second account returned "
+                                 "200 with the first account's data."),
+                        "inference": ("The endpoint does not check that the object belongs to the "
+                                      "caller, so any signed-in user can read another user's data "
+                                      "by changing the object id."),
+                        "remediation": ("Authorize the object against the caller's identity on "
+                                        "the server, and return 403 rather than the object when "
+                                        "it is not theirs."),
+                        "url": hit["url"],
+                        "evidence": [{"id": hit["evidence_id"], "role": "proof"},
+                                     {"id": hit["a_evidence_id"], "role": "supporting"}],
+                        "quote": quote,
+                        "source": "browser two-session check",
+                        "skill": "WSTG-ATHZ-01 / API1 BOLA",
+                        "proof_level": "recorded_activity",
+                    })
+                    hit["finding_id"] = finding_id
+                except Exception as exc:  # noqa: BLE001
+                    hit["store_error"] = type(exc).__name__ + ": " + str(exc)[:120]
+    finally:
+        loop.stop()
+    out = browser_mod.write_json(report, args.out)
+    counts = report["flows"]["counts"]
+    print("hunt report written to " + out)
+    print("pages {pages}  forms {forms}  endpoints {endpoints}  refused {refused}".format(**counts))
+    if "cross_session" in report:
+        summary = report["cross_session"]["summary"]
+        print("cross-session checked {checked}  findings {findings}  clean {clean}  "
+              "public {public}  refused {refused}".format(**summary))
+        for hit in report["cross_session"]["findings"]:
+            print("  BOLA " + hit["url"] + "  evidence " + str(hit["evidence_id"])
+                  + ("  finding " + hit["finding_id"] if hit.get("finding_id") else ""))
+    return 0
+
+
+def cmd_recon(args):
+    """Map the surface inside the authorized scope: hosts, tech, endpoints, js, secrets."""
+    from . import recon
+
+    engagement, store, audit, scanner, _model = _session(args)
+    seeds = list(args.seed or [])
+    surface = recon.run(engagement, scanner.client, audit, seeds,
+                        max_pages=args.max_pages, max_js=args.max_js)
+    if args.subdomains:
+        for entry in engagement.scope:
+            host = entry.host.lstrip("*.")
+            parts = host.split(".")
+            root = ".".join(parts[-2:]) if len(parts) >= 2 else host
+            found = recon.passive_subdomains(root, audit, engagement.passive_sources)
+            in_scope = [n for n in found.get("names", [])
+                        if scanner.gate.check("https://" + n + "/", "GET").allowed]
+            found["in_scope"] = in_scope
+            found["outside_scope"] = len(found.get("names", [])) - len(in_scope)
+            surface.setdefault("subdomains", []).append(found)
+    out = recon.write(surface, args.out)
+    counts = surface["counts"]
+    print("surface written to " + out)
+    print("pages {pages}  hosts {hosts}  endpoints {endpoints}  forms {forms}  "
+          "parameters {parameters}  js {js_files}  secrets {secrets}  "
+          "blocked {blocked}".format(**counts))
+    for sub in surface.get("subdomains", []):
+        print("subdomains via " + sub["source"] + ": " + str(len(sub.get("names", [])))
+              + " found, " + str(len(sub.get("in_scope", []))) + " inside the scope")
+    return 0
+
+
 def cmd_scan(args):
     engagement, store, audit, scanner, _model = _session(args)
     urls = list(args.url or [])
@@ -406,6 +597,21 @@ def main(argv=None):
     demo.add_argument("--out", default="out")
     demo.set_defaults(func=cmd_demo)
 
+    it = sub.add_parser("intel", help="build and query the local CVE index")
+    it.add_argument("action", choices=["update", "stats", "match"])
+    it.add_argument("--db", default="intel/cve.db")
+    it.add_argument("--source", action="append",
+                    choices=["kev", "nvd", "ghsa", "osv"],
+                    default=["kev", "nvd", "ghsa"])
+    it.add_argument("--nvd-days", type=int, default=30)
+    it.add_argument("--nvd-pages", type=int, default=10)
+    it.add_argument("--ghsa-pages", type=int, default=5)
+    it.add_argument("--package", action="append", default=[],
+                    help="name:ecosystem, for osv lookups and matching")
+    it.add_argument("--tech", action="append", default=[])
+    it.add_argument("--limit", type=int, default=20)
+    it.set_defaults(func=cmd_intel)
+
     sk = sub.add_parser("skills", help="inspect or verify the skill catalog")
     sk.add_argument("action", choices=["list", "verify", "catalog", "show"])
     sk.add_argument("name", nargs="?", default="")
@@ -417,6 +623,11 @@ def main(argv=None):
 
     for name, func, helptext in (
         ("scan", cmd_scan, "fetch and check pages inside the authorized scope"),
+        ("recon", cmd_recon, "map the surface inside the scope: hosts, tech, endpoints, js, secrets"),
+        ("hunt", cmd_hunt, "drive a real browser: map flows and run the two-session check"),
+        ("stop", cmd_stop, "engage the stop switch for a run directory"),
+        ("resume", cmd_resume, "release the stop switch"),
+        ("stats", cmd_stats, "numbers read from the evidence database"),
         ("report", cmd_report, "write the client report for an engagement"),
         ("audit", cmd_audit, "verify the audit chain of an engagement"),
         ("agent", cmd_agent, "run the agent loop against the authorized scope"),
@@ -430,7 +641,9 @@ def main(argv=None):
     ):
         p = sub.add_parser(name, help=helptext)
         p.set_defaults(func=func)
-        if name != "serve":
+        if name in ("stop", "resume"):
+            p.add_argument("--reason", default="")
+        elif name != "serve":
             p.add_argument("--engagement", required=True)
         else:
             p.add_argument("--engagement", default="")
@@ -439,6 +652,26 @@ def main(argv=None):
         p.add_argument("--model", default="")
         p.add_argument("--model-url", default="")
         p.add_argument("--allow-remote-model", action="store_true")
+        if name == "hunt":
+            p.add_argument("--seed", action="append", default=[])
+            p.add_argument("--out", default="hunt.json")
+            p.add_argument("--max-pages", type=int, default=10)
+            p.add_argument("--headed", action="store_true")
+            p.add_argument("--cross-session", action="store_true")
+            p.add_argument("--object-url", default="")
+            p.add_argument("--marker", default="")
+            p.add_argument("--account-a-env", default="SP_ACCOUNT_A")
+            p.add_argument("--account-b-env", default="SP_ACCOUNT_B")
+            p.add_argument("--user-selector", default="")
+            p.add_argument("--pass-selector", default="")
+            p.add_argument("--submit-selector", default="")
+        if name == "recon":
+            p.add_argument("--seed", action="append", default=[])
+            p.add_argument("--out", default="recon.json")
+            p.add_argument("--max-pages", type=int, default=25)
+            p.add_argument("--max-js", type=int, default=25)
+            p.add_argument("--subdomains", action="store_true",
+                           help="also ask the engagement's listed passive sources for names")
         if name == "scan":
             p.add_argument("--url", action="append", default=[])
             p.add_argument("--urls-file", default="")

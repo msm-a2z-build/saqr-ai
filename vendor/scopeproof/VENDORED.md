@@ -1,16 +1,21 @@
 # Vendored: ScopeProof
 
-- Source repository: https://github.com/msm-a2z-build/scopeproof (private)
-- Source commit: `580b88719ae5fc2162c748cf8683686a6cd48625`
-- Source commit subject: README: export command and decline reasons
-- Copied: 10 December 2026, from a fresh clone of that commit
-- Method: `cp -a` of the tree at that commit, with `.git` removed. No history was rewritten and no
-  file was dropped. The two repositories are now one product in one repository; ScopeProof's history
-  stays in its original repository, and this directory is the current tree.
+- Source: `msm-a2z-build/scopeproof`, tree at commit `52fe9dd` (the commit named "docs: push notes for
+  whoever vendors this tree"; the commits it contains are listed in `PUSH_NOTES.md`).
+- Delivered as `scopeproof-52fe9dd.zip`, 200 KB, 82 entries, unzipped into this directory.
+- Vendored: 10 December 2026.
+- Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
+  keeps the name `scopeproof` so its imports and tests work unchanged.
 
-ScopeProof is the security module of Saqr AI. Its tests run inside this repository's suite
-(`tests/test_vendored_scopeproof.py` runs `vendor/scopeproof/tests`), so a change that breaks them
-fails the platform build.
+ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the
+old `scopeproof` repository is not pushed to and is not a second product.
 
-To update it: copy the newer tree over this directory, update the commit sha and date above, and run
-the suite.
+Its tests run inside this repository's suite (`tests/test_vendored_scopeproof.py`), so a platform
+change that breaks the security module fails the platform build.
+
+Two sample engagement files in this tree (`engagement.json`, `engagement-recon.json`) are demo data for
+the owner's own host, not credentials. The stop switch is the file `STOP` in the run directory, and
+anything that sends traffic consults `scopeproof.killswitch` first. The Burp provider has never been
+driven against a real Burp installation and reports `verified_against_real_burp: false` about itself.
+
+To update: unzip a newer tree over this directory, update the commit and date above, run the suite.
