@@ -1,17 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:37 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:41 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-eb91c7d docs: cite the commit behind the asset inventory rows
-b8a6756 docs: regenerate push notes from this head
-9eea61d recon: record products and versions and where the ways in are, and bind each product to the advisories that mention it as a lead
-f1ed419 docs: cite the commit behind the fingerprint rows
-3a16a04 docs: regenerate push notes from this head
 aa4daf6 tools: print a capability manifest a control plane can register, and pin a call to a declared worker with the refusal recorded
 693720a docs: cite the commit behind the capability and worker rows
 4c4d12c docs: regenerate push notes from this head
@@ -22,12 +17,17 @@ ddb62a2 docs: cite the commit behind the subdomain rows
 f08f896 docs: regenerate push notes from this head
 0d9c4dd assets: write the asset graph with named relations and a priority per asset, with the reasons kept
 12959ad docs: cite the commit behind the graph and priority rows
+c67bd18 docs: regenerate push notes from this head
+d8287c4 ports: connect-scan only the ports the engagement named, gated per host and port, capped by its own attempt budget, with a recorded refusal instead of a silent stop
+fa51a44 docs: cite the commit behind the ports row
+7b9a53f docs: regenerate push notes from this head
+a69db56 ports: cross-check scan_ports against the scope entry and take the narrower list, refusing the rest with its reason
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 262 tests
+python3 -m unittest discover -s tests      # 278 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

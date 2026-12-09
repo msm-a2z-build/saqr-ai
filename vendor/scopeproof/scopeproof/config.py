@@ -16,6 +16,31 @@ PASSIVE_METHODS = ("GET", "HEAD", "OPTIONS")
 AGENT_METHODS = ("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE")
 
 
+def parse_ports(spec) -> list:
+    """Ports from an engagement field: [80, 443, "8000-8100"], in order, no duplicates."""
+    out = []
+    for item in spec or []:
+        if isinstance(item, int):
+            if 0 < item < 65536 and item not in out:
+                out.append(item)
+            continue
+        text = str(item).strip()
+        if "-" in text:
+            low, _, high = text.partition("-")
+            try:
+                start, end = int(low), int(high)
+            except ValueError:
+                continue
+            for port in range(max(start, 1), min(end, 65535) + 1):
+                if port not in out:
+                    out.append(port)
+        elif text.isdigit():
+            port = int(text)
+            if 0 < port < 65536 and port not in out:
+                out.append(port)
+    return out
+
+
 def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -58,6 +83,11 @@ class Engagement:
     min_interval_ms: int = 400
     max_body_bytes: int = 200_000
     passive_sources: list = field(default_factory=list)
+    #: the ports this engagement authorizes a connect scan on. Empty means no scan at all:
+    #: a default range nobody chose is how an authorized test becomes an incident.
+    scan_ports: list = field(default_factory=list)
+    #: the hard ceiling on connection attempts for a whole scan run, declared by the engagement
+    max_port_attempts: int = 0
 
     # ---- validation -------------------------------------------------
     def validate(self) -> list:
@@ -103,6 +133,8 @@ class Engagement:
             "min_interval_ms": self.min_interval_ms,
             "max_body_bytes": self.max_body_bytes,
             "passive_sources": list(self.passive_sources),
+            "scan_ports": list(self.scan_ports),
+            "max_port_attempts": self.max_port_attempts,
             "scope": [
                 {
                     "host": e.host,
@@ -132,6 +164,8 @@ class Engagement:
             min_interval_ms=int(d.get("min_interval_ms", 400)),
             max_body_bytes=int(d.get("max_body_bytes", 200_000)),
             passive_sources=[str(s).lower() for s in d.get("passive_sources", [])],
+            scan_ports=parse_ports(d.get("scan_ports") or []),
+            max_port_attempts=int(d.get("max_port_attempts") or 0),
         )
 
     @staticmethod

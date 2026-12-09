@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `c67bd18` (the archive `scopeproof-c67bd18.zip`),
-  262 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `53d8ffc` (the archive `scopeproof-53d8ffc.zip`),
+  278 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (262 tests).
+  `python3 -m unittest discover -s tests` (278 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -93,6 +93,17 @@ from 0 to 100 with the reasons kept beside the number so the number can be argue
 score is not a severity: where the product shows it, the reasons sit next to it and it must not look like a
 CVSS number. Change detection (`--previous`) compares asset rows only, so a page whose technology changed
 is not reported as a change; it must not be labelled full change detection.
+
+Port scanning is TCP connect only, and it scans only the ports the engagement explicitly lists: there is no
+default port list in the module, an engagement that names no ports or no attempt budget is refused with a
+reason rather than treated as permission, every host and port passes the scope gate before a socket opens,
+and a hard ceiling on total attempts records the remainder as "not scanned, budget spent" instead of
+stopping silently. The rule for what gets scanned is the tighter of the scope entry's ports and
+`scan_ports`, never their union: a port in `scan_ports` that the scope does not name is refused with its
+reason and carried in `refused_ports`, a scope that names ports with no `scan_ports` scans nothing, and a
+test proves an out-of-scope port never opens a socket. Each connection is its own audit event, not an HTTP
+exchange. No UDP, no SYN scan, nothing ever written to an open port. A port number alone names no service;
+only a real banner does.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

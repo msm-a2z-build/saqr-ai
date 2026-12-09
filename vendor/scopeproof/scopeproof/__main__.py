@@ -467,6 +467,48 @@ def cmd_hunt(args):
     return 0
 
 
+def cmd_ports(args):
+    """Connect-scan the ports the engagement named, on the hosts the gate allows."""
+    from . import ports as ports_mod
+
+    engagement, store, audit, scanner, _model = _session(args)
+    hosts = list(args.host or []) or [entry.host for entry in engagement.scope]
+    if not engagement.scan_ports:
+        print("refused: this engagement names no scan_ports, so no scan is attempted. "
+              "Add the ports the client authorized to the engagement.", file=sys.stderr)
+        return 2
+    by_host = {entry.host: entry for entry in engagement.scope}
+    per_host, refused_ports = {}, []
+    for host in hosts:
+        entry = by_host.get(host)
+        allowed, refused = ports_mod.allowed_ports(getattr(entry, "ports", []) if entry else [],
+                                                   engagement.scan_ports)
+        per_host[host] = allowed
+        for row in refused:
+            refused_ports.append(dict(row, host=host))
+            audit.append({"event": "port_scan_refused", "host": host, "port": row["port"],
+                          "reason": row["reason"]})
+    for row in refused_ports:
+        print("{host}:{port}  refused  {reason}".format(**row))
+    result = ports_mod.scan(hosts, sorted({p for ports_ in per_host.values() for p in ports_}),
+                            gate=scanner.gate, audit=audit,
+                            timeout=args.timeout, min_interval_ms=engagement.min_interval_ms,
+                            banner=not args.no_banner, budget=engagement.max_port_attempts)
+    result["refused_ports"] = refused_ports
+    for row in result["open"]:
+        print("{host}:{port}  open  {service}  {banner}".format(**row))
+    for row in result["refused"]:
+        print("{host}:{port}  refused  {reason}".format(**row))
+    if result.get("refused_reason"):
+        print("refused: " + result["refused_reason"])
+    counts = result["counts"]
+    print("attempted {attempted}  open {open}  closed {closed}  filtered {filtered}  "
+          "refused {refused}  not scanned {skipped}".format(**counts))
+    out = ports_mod.write(result, args.out)
+    print("written to " + out)
+    return 0
+
+
 def cmd_assets(args):
     """Build the asset inventory: one row per asset, with its source and discovery date."""
     from . import inventory
@@ -984,6 +1026,20 @@ def main(argv=None):
     it.add_argument("--capec", help="path to the MITRE CAPEC catalogue xml")
     it.add_argument("--cwe-id", type=int, help="weakness to look up")
     it.set_defaults(func=cmd_intel)
+
+    pt = sub.add_parser("ports", help="connect-scan the ports the engagement named")
+    pt.add_argument("--engagement", required=True)
+    pt.add_argument("--host", action="append", default=[],
+                    help="host to scan; defaults to every host in the scope")
+    pt.add_argument("--out", default="ports.json")
+    pt.add_argument("--timeout", type=float, default=2.0)
+    pt.add_argument("--no-banner", action="store_true")
+    pt.add_argument("--data-dir", default="")
+    pt.add_argument("--model-backend", default="none", choices=["none", "ollama", "openai"])
+    pt.add_argument("--model", default="")
+    pt.add_argument("--model-url", default="")
+    pt.add_argument("--allow-remote-model", action="store_true")
+    pt.set_defaults(func=cmd_ports)
 
     asr = sub.add_parser("assets", help="build the asset inventory with provenance")
     asr.add_argument("--engagement", required=True)

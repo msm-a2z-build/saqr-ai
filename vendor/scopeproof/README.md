@@ -49,6 +49,25 @@ title, with the reasons kept and the panel recorded as an asset. The same run re
 which is the right answer for a site with no form on it.
 Proof: `scopeproof/fingerprint.py`, `tests/test_fingerprint.py`. Commit 9eea61d.
 
+### Ports, only the ones the engagement named, inside its budget
+`scopeproof ports` is a TCP connect scan and nothing more. It exists because the engagement says
+which ports: there is no default range in the code, and an engagement with an empty `scan_ports`
+gets the refusal "this engagement names no scan_ports, so no scan is attempted". Every host and
+port is checked against the scope gate before a socket opens, a refusal is recorded instead of a
+connection, the engagement's own `min_interval_ms` is waited between connections, and the whole
+run stops at `max_port_attempts` with the remainder recorded as "not scanned, budget spent" so a
+truncated scan never reads like a clean one.
+The two port lists are cross-checked and the narrower one wins, never the union: a port in
+`scan_ports` that the scope entry does not name is refused with its reason and recorded in the
+coverage record, a scope entry that names ports with an empty `scan_ports` scans nothing, and a
+scope entry that names no ports refuses everything rather than reading silence as permission. A
+refused port never opens a socket, which is proven by a test that counts connections reaching a
+real listener.
+Each connection is its own audit event, not an HTTP exchange. A service is named only from the
+bytes the service sent: the port number is never used to guess what is listening, and nothing is
+sent to an open port. No UDP, and no SYN scan, which needs root this box does not have.
+Proof: `scopeproof/ports.py`, `tests/test_ports.py`. Commit d8287c4.
+
 ### Asset inventory, with the source and the date behind every row
 `scopeproof assets` turns a recorded surface into one row per asset: hosts, endpoints, JavaScript
 files, forms, disallowed paths and sitemap pages. Each row carries the source that revealed it, the
