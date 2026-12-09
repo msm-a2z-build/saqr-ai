@@ -591,6 +591,13 @@ PASSTHROUGH = {
 }
 
 
+def cmd_chat(args) -> int:
+    from nawa_core.cli.chat import cmd_chat as run_chat
+
+    _module_path()
+    return run_chat(args)
+
+
 def cmd_passthrough(args) -> int:
     command = [sys.executable, "-m", "scopeproof", args.command] + list(args.rest)
     print("running: " + " ".join(command))
@@ -633,6 +640,16 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
     run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
+
+    chat = sub.add_parser("chat", help="talk to the model in the terminal; a sentence cannot run a tool")
+    chat.add_argument("--model", default="gpt-4o-mini", help="the model this session starts with")
+    chat.add_argument("--provider", default="openai", help="which configured provider to use")
+    chat.add_argument("--base-url", default="",
+                      help="an OpenAI-compatible endpoint to use directly, for a local model")
+    chat.add_argument("--config", default="", help="the gateway configuration file")
+    chat.add_argument("--record", default="", help="where the session record is written")
+    chat.add_argument("--workdir", default="", help="the directory a tool call the model proposes may use")
+    chat.set_defaults(func=cmd_chat)
 
     for name, help_text in PASSTHROUGH.items():
         child = sub.add_parser(name, help=f"the module's own `{help_text}` command, passed through")
