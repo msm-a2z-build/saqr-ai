@@ -95,3 +95,19 @@ entries:
     steps:
       - tool: subfinder
         args: {}
+
+  - id: net-cve-001
+    domain: network
+    title: Look the service up in the CVE index and attach what names it
+    technique: >
+      Take the product and version nmap identified on each open port and look that pair up in the
+      local CVE index by CPE, recording every advisory whose version or version range covers it,
+      with how it was matched and when that index row was fetched. A lead, never a finding.
+    looks_for: advisories that name the exact product and version this host runs
+    proof: {kind: records, record_kind: lead, min: 1}
+    severity_hint: info
+    selector: {target_kind: [url]}
+    inputs_from: [net-ports-001]
+    steps:
+      - tool: intel_cpe
+        args: {}

@@ -48,13 +48,17 @@ class Entry:
     severity_hint: str = "info"
     source: str = ""
     notes: str = ""
+    #: entries whose records this entry reads. A chain is only a chain if a later entry can use
+    #: what an earlier one found; an entry that names a producer which never ran is recorded as not
+    #: run rather than run against nothing.
+    inputs_from: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {"id": self.id, "domain": self.domain, "title": self.title,
                 "technique": self.technique, "looks_for": self.looks_for,
                 "proof": self.proof, "steps": self.steps, "selector": self.selector,
                 "severity_hint": self.severity_hint, "source": self.source,
-                "notes": self.notes}
+                "notes": self.notes, "inputs_from": list(self.inputs_from)}
 
 
 def load(path) -> list:
@@ -74,7 +78,8 @@ def load(path) -> list:
             looks_for=str(raw.get("looks_for") or ""), proof=raw.get("proof") or {},
             steps=list(raw.get("steps") or []), selector=raw.get("selector") or {},
             severity_hint=str(raw.get("severity_hint") or "info"),
-            source=str(raw.get("source") or ""), notes=str(raw.get("notes") or "")))
+            source=str(raw.get("source") or ""), notes=str(raw.get("notes") or ""),
+            inputs_from=list(raw.get("inputs_from") or [])))
     problems = lint(entries)
     if problems:
         raise PlaybookError(str(path) + " has " + str(len(problems)) + " problem(s): " +
@@ -168,6 +173,7 @@ def run(entries, facts: dict, dispatch, emit=print, stop_on_failure: bool = Fals
     reason and the next entry still runs, unless stop_on_failure is set.
     """
     rows, ran, not_run, not_applicable = [], 0, 0, 0
+    produced = {}
     for row in select(entries, facts):
         entry = row["entry"]
         if not row["applicable"]:
@@ -176,9 +182,22 @@ def run(entries, facts: dict, dispatch, emit=print, stop_on_failure: bool = Fals
                          "why": row["why"], "proof_met": None, "records": 0, "findings": [],
                          "elapsed_ms": 0})
             continue
+        missing = [name for name in entry.inputs_from if name not in produced]
+        if missing:
+            not_run += 1
+            rows.append({"id": entry.id, "title": entry.title, "status": "not_run",
+                         "why": "needs records from " + ", ".join(missing) +
+                                ", which did not run",
+                         "proof_met": None, "records": 0, "findings": [], "elapsed_ms": 0})
+            if emit:
+                emit("  " + entry.id + "  not run: needs " + ", ".join(missing))
+            if stop_on_failure:
+                break
+            continue
+        context = {"produced": produced, "rows": rows}
         records, findings, why, ok, exit_code, elapsed = [], [], "", True, None, 0
         for step in entry.steps:
-            outcome = dispatch(entry, step) or {}
+            outcome = dispatch(entry, step, context) or {}
             elapsed += int(outcome.get("elapsed_ms") or 0)
             exit_code = outcome.get("exit_code", exit_code)
             records.extend(outcome.get("records") or [])
@@ -199,6 +218,7 @@ def run(entries, facts: dict, dispatch, emit=print, stop_on_failure: bool = Fals
             continue
         met, proof_why = proof_met(entry, {"records": records, "findings": findings,
                                            "ok": ok, "exit_code": exit_code})
+        produced[entry.id] = records
         ran += 1
         rows.append({"id": entry.id, "title": entry.title, "status": "ran", "why": "",
                      "proof_met": met, "proof_why": proof_why, "records": len(records),

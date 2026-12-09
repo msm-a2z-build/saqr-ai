@@ -22,7 +22,7 @@ PLAYBOOKS = ROOT / "playbooks"
 def test_both_playbooks_load_and_every_entry_is_a_technique():
     network = playbook.load(PLAYBOOKS / "network.yaml")
     mobile = playbook.load(PLAYBOOKS / "mobile.yaml")
-    assert len(network) == 6 and len(mobile) == 6
+    assert len(network) == 7 and len(mobile) == 6
     assert playbook.lint(network + mobile) == []
     for entry in network + mobile:
         assert entry.technique.strip() and entry.looks_for.strip()
@@ -91,7 +91,7 @@ def test_a_run_keeps_three_separate_results_apart():
                        steps=[{"tool": "four"}]),
     ]
 
-    def dispatch(entry, step):
+    def dispatch(entry, step, context=None):
         if step["tool"] == "one":
             return {"ok": True, "records": [{"kind": "endpoint", "data": {}}], "exit_code": 0}
         if step["tool"] == "two":
@@ -116,7 +116,7 @@ def test_the_mobile_playbook_proves_itself_on_the_committed_package():
     entries = playbook.load(PLAYBOOKS / "mobile.yaml")
     cache = {}
 
-    def dispatch(entry, step):
+    def dispatch(entry, step, context=None):
         if step["tool"] != "mobile_audit":
             return {"ok": False, "why": "this dispatch only knows mobile_audit"}
         if "report" not in cache:

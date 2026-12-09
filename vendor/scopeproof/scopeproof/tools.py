@@ -31,6 +31,9 @@ DECISIONS = (ALLOW, ASK, DENY)
 RECORD_KINDS = (
     "host", "port", "endpoint", "parameter", "technology", "secret",
     "vulnerability", "finding", "file", "text",
+    #: a lead is something retrieved and worth testing, not something observed on the target. It has
+    #: its own kind so a lead can never be counted, quoted or reported as a finding.
+    "lead",
 )
 
 MAX_RECORDS = 5000

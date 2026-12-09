@@ -51,6 +51,72 @@ def _findings_from(records) -> list:
     return out
 
 
+
+def _index_path(data_dir: str) -> Path:
+    """Where the local CVE index lives: the run's data directory first, then the user's default."""
+    candidates = [Path(data_dir or ".").expanduser() / "intel.db",
+                  Path.home() / ".nawa" / "intel" / "nvd.db"]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
+
+
+def _cpe_step(entry, context, data_dir: str) -> dict:
+    """Look up the product and version an earlier entry saw, in the local index.
+
+    A lead is not a finding: it is recorded with the lead kind so nothing downstream can report it as
+    something observed on the target, and the row says how it was matched and when the index row was
+    fetched. A product the index has no CPE mapping for is recorded as unmapped.
+    """
+    import sys
+
+    root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof import intel
+
+    produced = (context or {}).get("produced") or {}
+    ports = []
+    for name in entry.inputs_from:
+        for record in produced.get(name) or []:
+            if (record or {}).get("kind") == "port":
+                ports.append(record.get("data") or {})
+    pairs, seen = [], set()
+    for port in ports:
+        product, version = port.get("product") or "", port.get("version") or ""
+        if not product or not version:
+            continue
+        if (product, version) in seen:
+            continue
+        seen.add((product, version))
+        pairs.append((product, version))
+    if not pairs:
+        return {"ok": False,
+                "why": ("no port record carried a product and a version, so there is nothing to look "
+                        "up; nmap reports them when it can identify the service")}
+    index = _index_path(data_dir)
+    records = []
+    for product, version in pairs:
+        answer = intel.cpe_leads(str(index), product, version)
+        for row in answer["rows"]:
+            records.append({"kind": "lead", "data": {
+                "product": product, "version": version, "adv_id": row["adv_id"],
+                "severity": row["severity"], "cvss": row["cvss"], "matched_by": row["matched_by"],
+                "url": row["url"], "exploited": row["exploited"],
+                "index_row_fetched_at": row["fetched_at"], "index": str(index),
+                "note": "retrieved lead: a CVE that names this product and version, not a finding "
+                        "on this host",
+            }})
+        if not answer["matched"]:
+            records.append({"kind": "lead", "data": {
+                "product": product, "version": version, "adv_id": "",
+                "matched": False, "why": answer["why"], "index": str(index),
+                "note": "the lookup answered and found nothing to attach",
+            }})
+    return {"ok": True, "records": records, "exit_code": 0}
+
+
 def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=print,
                  gate=None, store=None, audit=None) -> dict:
     """Load one playbook file and run it against one target."""
@@ -73,7 +139,7 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
     runner = module_tools.Runner(registry, gate=gate, audit=audit, store=store, approver=approver,
                                  timeout=180)
 
-    def dispatch(entry, step):
+    def dispatch(entry, step, context=None):
         name = str(step.get("tool") or "")
         if name == "mobile_audit":
             # a package audit is a file read, so it needs no scope gate, but it does go through the
@@ -99,6 +165,8 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
                                                           "sha256": report.get("sha256"),
                                                           "bytes": report.get("bytes")}}],
                     "findings": report.get("findings") or []}
+        if name == "intel_cpe":
+            return _cpe_step(entry, context, data_dir)
         if name not in ("nmap", "httpx", "nuclei", "subfinder"):
             return {"ok": False, "why": "this dispatcher cannot run " + (name or "an unnamed tool")}
         found = installer.probe(name)
