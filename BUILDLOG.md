@@ -434,3 +434,38 @@ selected provider by default.
 Known and shown honestly: the Gemini model-list refresh returns `403 PERMISSION_DENIED` for this key,
 so the console falls back to the bundled list and says so on the page. Generation works; listing does
 not, and the page does not pretend otherwise.
+
+## The queue runs the engine, and the relay can call tools
+
+`POST /api/runs/<id>/execute` now takes `{"mode": "answer" | "engine", "scope": {...}}`. Answer mode is
+what it was. Engine mode drives `engine/executor.py`: plan, tools, scope, policy, approvals, evidence,
+audit chain. It is refused with a 400 unless the request carries a scope that is already signed and
+unexpired, and the worker checks the scope again rather than trusting the caller.
+
+The first live run through the whole path: real Redis, a real Celery worker subprocess, the real relay
+model, the API's own hand-off. Queued at 0s, running at 2s, done at 18s. The run's items are an
+`http_get` (allowed, `R-CAPABILITY-ALLOW`), a `record_fact` (ok, citing exchange `ex-0001`), and an
+`engine.summary` with `ok: true`, one fact, and chain head `sha256:5abfc35b...`. The model's own
+closing text named the fact and the exchange it cited.
+
+Four defects surfaced by doing it, each of which made the product say something untrue:
+
+1. The executor read `summary["ok"]`, a key the summary never had, so a run whose task failed was
+   written to the database as `done`. The summary now carries `ok` (the run finished and every task
+   passed), and a failed task produces a failed run row. There is a test for the failed case.
+2. The Responses adapter read only the text deltas of the stream. A model that asked for a tool was
+   therefore recorded as a model that said it would use one, and no tool ever ran on the relay. It now
+   reads `response.output_item.added` (`function_call`) and the argument deltas and the `.done` event,
+   and it sends the second turn as `function_call` / `function_call_output` input items, because the
+   relay rejects chat-shaped messages. Verified live: turn one parsed a real tool call, turn two was
+   answered 200.
+3. `http_get` records the exchange id in the tool result's meta and the engine showed the model only
+   the tool's output. A run could fetch a page and still be unable to cite it: the live run recorded an
+   inference and said the exchange id was missing. The id is now the first field of what the model
+   sees, ahead of the 4000-character cut.
+4. `record_fact` refused a fact with `unknown exchange: ` and nothing else. It now says what a fact
+   needs and lists the exchange ids that exist.
+
+The demonstration is repeatable: `python3 scripts/e2e_engine_queue.py` (starts its own Redis, worker and
+database under `/tmp/nawa-e2e-engine`). It is a demonstration, not a test: the suite makes no provider
+calls.

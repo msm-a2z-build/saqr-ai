@@ -32,7 +32,21 @@ class RecordFactTool:
         if ctx.evidence is None:
             return ToolResult(ok=False, error="no evidence store in context")
         kind = call.args.get("kind", "fact")
-        exchange_id = call.args.get("exchange_id")
+        exchange_id = call.args.get("exchange_id") or None
+        if kind == "fact":
+            # Say what is missing and what would fix it. "unknown exchange: " told a model nothing,
+            # and a run that needed a fact ended with no fact.
+            available = list(getattr(ctx.evidence, "exchanges", {}) or {})
+            if not exchange_id:
+                return ToolResult(ok=False, error=(
+                    "kind=fact needs exchange_id from a previous http_get/http_send result. "
+                    + ("available: " + ", ".join(available[:5]) if available
+                       else "no exchange exists yet: call http_get first, or use kind=inference")
+                    + ". A judgement you did not observe is kind=inference."))
+            if exchange_id not in available:
+                return ToolResult(ok=False, error=(
+                    "no such exchange: " + exchange_id + ". available: "
+                    + (", ".join(available[:5]) if available else "none yet")))
         try:
             fact_id = ctx.evidence.add_fact(
                 run_id=ctx.run_id,

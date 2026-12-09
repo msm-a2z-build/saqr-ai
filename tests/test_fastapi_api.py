@@ -159,7 +159,8 @@ def test_executing_a_run_queues_it_and_reports_a_dead_broker(client, monkeypatch
     monkeypatch.setattr(jobs_tasks.answer_run, "delay", lambda *args: Queued())
     accepted = client.post(f"/api/runs/{run_id}/execute", headers=headers)
     assert accepted.status_code == 202
-    assert accepted.json() == {"run_id": run_id, "task_id": "task-1234", "status": "queued"}
+    assert accepted.json() == {"run_id": run_id, "task_id": "task-1234", "status": "queued",
+                                  "mode": "answer"}
     actions = [row["action"] for row in client.db.conn.execute("SELECT action FROM audit_log")]
     assert "run.enqueue" in actions
 

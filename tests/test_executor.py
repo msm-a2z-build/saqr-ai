@@ -104,3 +104,25 @@ def test_an_unanswered_approval_stops_the_tool_instead_of_hanging(seeded):
     asked = [item for item in items if item["kind"] == "engine.summary"]
     assert asked, items
     assert runs.get(owner, run_id)["status"] in ("done", "failed")
+
+
+def test_a_failed_task_is_a_failed_run_not_a_done_one(seeded):
+    """The verifier fails an empty answer, and the run row has to say failed.
+
+    This caught a real bug: the executor read `summary["ok"]`, a key the summary did not have, so
+    every run came out `done` even when its task failed.
+    """
+    db, owner, run_id, tmp_path = seeded
+
+    class Silent(ScriptedBrain):
+        def complete(self, messages, tools, role="work"):
+            self.step += 1
+            return Completion(text="", model=self.name, provider="scripted", cost_cents=0.0)
+
+    router = ModelRouter({"default": Silent()}, budget_cents=10.0)
+    result = run_engine(db, owner, run_id, router, signed_scope("three"),
+                        workdir=tmp_path / "run3", approval_timeout=5.0)
+
+    assert result["status"] == "failed", result
+    assert result["summary"]["ok"] is False
+    assert RunStore(db).get(owner, run_id)["status"] == "failed"

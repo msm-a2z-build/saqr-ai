@@ -137,3 +137,15 @@ no admin, no evaluation engine, no observability, no deployment.
    automation the engine drives.
 3. pgvector when embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.
+
+### Queue and engine
+
+- `POST /api/runs/<id>/execute` runs a queued run in one of two modes. `engine` needs a signed,
+  unexpired scope in the request; the API refuses it otherwise and the worker re-checks.
+- Verified live: a queued engine run with a real Redis broker, a real Celery worker and the relay
+  model fetched a page, recorded a verified fact citing the exchange, and finished `done` in 18
+  seconds with the audit chain head recorded.
+- Not yet exercised: a person answering an approval inside a worker run. The refusal path (nobody
+  answers, the tool does not run) is tested; the allowed path is tested in process, not through a
+  worker.
+- Still untested: Docker packaging (no Docker on this machine), pgvector (no embeddings yet).

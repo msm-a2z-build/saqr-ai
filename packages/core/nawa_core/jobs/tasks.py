@@ -1,12 +1,18 @@
 """The work a worker does.
 
-One task today: answer a run's goal with the configured model chain and record the result. The task
-carries the database DSN, the run id and the user id, so the worker needs no shared memory with the
-API: it opens the same database, writes the items, moves the status, and appends to the same audit
-chain. A worker that dies mid-run leaves the run in `running`, and the status is honest about that.
+One task, two modes, and the mode is chosen by the caller of `POST /api/runs/<id>/execute`:
 
-What is not here yet, and is not pretended: the task does not drive the tool-using engine with an
-approval callback, and it does not go over HTTP to a separate engine service. Both are the next step.
+- `answer` (the default) asks the configured model chain for a reply and records it. No tools, no
+  network beyond the provider call.
+- `engine` drives the real engine through `engine/executor.py`: plan, tools, scope, policy,
+  approvals, evidence and the audit chain. It runs only when the request carried a signed, unexpired
+  scope; the API refuses it otherwise, and the task checks again rather than trusting the caller.
+
+The task carries the database DSN, the run id and the user id, so the worker needs no shared memory
+with the API: it opens the same database, writes the items, moves the status, and appends to the same
+audit chain. A worker that dies mid-run leaves the run in `running`, and the status is honest about
+that. An approval nobody answers inside `NAWA_APPROVAL_TIMEOUT` seconds (default 300) does not run:
+the tool is refused and the run records that, which is the honest outcome.
 """
 from __future__ import annotations
 
@@ -14,8 +20,9 @@ from .app import celery_app
 
 
 @celery_app.task(name="saqr.answer_run", bind=True, max_retries=0)
-def answer_run(self, db_dsn: str, run_id: str, user_id: str) -> dict:
-    """Answer the run's goal with the model chain, and record question, answer and status."""
+def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer",
+               scope: dict | None = None) -> dict:
+    """Run the goal: a plain model answer, or the tool-using engine inside a signed scope."""
     from ..db.accounts import Accounts
     from ..db.runs import NotFound, RunStore
     from ..db.store import open_database
@@ -39,6 +46,9 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str) -> dict:
             runs.add_item(user, run_id, "chat.error", {"error": "no model router configured"})
             runs.set_status(user, run_id, "failed")
             return {"run_id": run_id, "status": "failed", "error": "no model router configured"}
+
+        if mode == "engine":
+            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id)
 
         label = _label(router)
         runs.add_item(user, run_id, "chat.question", {"text": run["goal"], "model": label})
@@ -88,3 +98,37 @@ def _label(router) -> str:
             name, brain = entries[0]
             return getattr(brain, "name", None) or name
     return "default"
+
+
+def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str | None = None) -> dict:
+    """The run as a real engine execution. The scope is checked here too, not only at the API."""
+    import os
+
+    from ..db.runs import RunStore
+    from ..engine.executor import run_engine
+    from ..scope import Scope
+
+    runs = RunStore(db)
+    if not isinstance(scope, dict):
+        runs.add_item(user, run_id, "engine.error", {"error": "engine mode needs a signed scope"})
+        runs.set_status(user, run_id, "failed")
+        return {"run_id": run_id, "status": "failed", "error": "engine mode needs a signed scope"}
+    try:
+        live_scope = Scope.from_dict(scope)
+        live_scope.require_active()
+    except Exception as exc:  # noqa: BLE001 - a refused scope is a failed run with the reason
+        error = "scope rejected: " + str(exc)[:200]
+        runs.add_item(user, run_id, "engine.error", {"error": error})
+        runs.set_status(user, run_id, "failed")
+        db.audit("run.worker", run_id, {"task_id": task_id, "state": "failed", "error": error},
+                 user_id=user.id)
+        return {"run_id": run_id, "status": "failed", "error": error}
+
+    timeout = float(os.environ.get("NAWA_APPROVAL_TIMEOUT", "300"))
+    db.audit("run.worker", run_id,
+             {"task_id": task_id, "state": "engine", "scope": live_scope.id}, user_id=user.id)
+    result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout)
+    db.audit("run.worker", run_id,
+             {"task_id": task_id, "state": result.get("status"), "mode": "engine",
+              "scope": live_scope.id}, user_id=user.id)
+    return result

@@ -67,6 +67,9 @@ class RunResult:
             "run_id": self.run_id,
             "goal": self.goal,
             "status": self.status,
+            # one field a caller can branch on. It is false when any task failed, which is what the
+            # run row must record: a run whose task failed is not a finished run.
+            "ok": self.status == "done" and all(t.status == "passed" for t in self.tasks),
             "tasks": [{"id": t.task_id, "status": t.status, "steps": t.steps,
                        "refusals": t.refusal_count, "output": t.output[:400],
                        "models": t.models} for t in self.tasks],
@@ -77,6 +80,28 @@ class RunResult:
             "chain_head": self.evidence.to_dict()["chain_head"],
             "egress_refusals": len([row for row in self.egress_log if row["decision"] == "refuse"]),
         }
+
+
+def tool_payload(result) -> str:
+    """What the model is shown after a tool call.
+
+    The tool's own output goes first, but a tool that recorded evidence also carries an
+    `exchange_id` in its meta, and `record_fact` refuses a verified fact without one. That id was
+    never shown to the model, so a run could fetch a page and still be unable to cite it. It is
+    written first here, so a 4000-character cut can never take it away.
+    """
+    if not result.ok:
+        return "ERROR: " + str(result.error)
+    exchange = (getattr(result, "meta", None) or {}).get("exchange_id")
+    if not exchange:
+        body = result.output
+    elif isinstance(result.output, dict):
+        # added beside the output's own keys, not around them: a reader that expects `body` or
+        # `status` at the top level still finds them
+        body = {"exchange_id": exchange, **result.output}
+    else:
+        body = {"exchange_id": exchange, "output": result.output}
+    return json.dumps(body, ensure_ascii=False, default=str)[:4000]
 
 
 class DefaultVerifier:
@@ -223,8 +248,7 @@ class RunEngine:
                     call = ToolCall(tool=raw.get("tool", ""), args=raw.get("args") or {}, id=raw.get("id", ""))
                     try:
                         tool_result = self.registry.dispatch(call, ctx, self.policy)
-                        payload = json.dumps(tool_result.output, ensure_ascii=False, default=str)[:4000] \
-                            if tool_result.ok else "ERROR: " + str(tool_result.error)
+                        payload = tool_payload(tool_result)
                         messages.append(Message(role="tool", content=payload, name=call.tool,
                                                 tool_call_id=call.id or call.tool))
                         self._emit("tool.ok" if tool_result.ok else "tool.error", task=task.id,

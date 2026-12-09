@@ -105,7 +105,9 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     summary = result.summary()
     runs.add_item(user, run_id, "engine.summary", summary)
     runs.add_item(user, run_id, "engine.audit", {"entries": audit.dump()})
-    status = "done" if summary.get("ok", True) else "failed"
+    # a run whose task failed is a failed run. This used to default to success on a key the
+    # summary never had, so a failed task was recorded as done.
+    status = "done" if summary.get("ok") else "failed"
     runs.set_status(user, run_id, status)
     db.audit("run.engine", run_id, {"state": status, "spend_cents": summary.get("spend_cents")},
              user_id=user.id)

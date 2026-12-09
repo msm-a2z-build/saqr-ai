@@ -56,6 +56,16 @@ class RunBody(BaseModel):
     goal: str = Field(min_length=1, max_length=4000)
 
 
+class ExecuteBody(BaseModel):
+    """How a queued run should run.
+
+    `answer` is the plain model reply. `engine` runs the real engine and therefore needs a signed,
+    unexpired scope in the same request; the API refuses engine mode without one.
+    """
+    mode: Literal["answer", "engine"] = "answer"
+    scope: dict | None = None
+
+
 class RunOut(BaseModel):
     id: str
     user_id: str
@@ -230,19 +240,13 @@ def create_app(db: Database, router=None) -> FastAPI:
         return payload
 
     @app.post("/api/runs/{run_id}/execute", status_code=202)
-    def execute_run(run_id: str, user: User = Depends(session)) -> dict:
-        """Queue the run on a worker. The answer lands in the database, not in this request."""
-        status, payload = api.run_detail(user, run_id)
+    def execute_run(run_id: str, body: ExecuteBody | None = None,
+                    user: User = Depends(session)) -> dict:
+        """Queue the run on a worker. The outcome lands in the database, not in this request."""
+        status, payload = api.execute_run(user, run_id, body.model_dump() if body else {})
         if status >= 400:
             fail(status, payload)
-        try:
-            from ..jobs.tasks import answer_run
-
-            task = answer_run.delay(api.db.dsn, run_id, user.id)
-        except Exception as exc:  # noqa: BLE001 - a broker that is down is a 503, not a 500
-            raise HTTPException(status_code=503, detail="the job queue is not reachable: " + str(exc)[:160])
-        api.db.audit("run.enqueue", run_id, {"task_id": task.id}, user_id=user.id)
-        return {"run_id": run_id, "task_id": task.id, "status": "queued"}
+        return payload
 
     # ---- approvals
     @app.get("/api/approvals", response_model=ApprovalsOut)

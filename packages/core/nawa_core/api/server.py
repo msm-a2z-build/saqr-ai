@@ -63,6 +63,49 @@ class Api:
         except NotFound as exc:
             return 404, {"error": str(exc)}
 
+    def execute_run(self, user: User, run_id: str, body: dict | None = None) -> tuple[int, dict]:
+        """Queue a run on a worker.
+
+        Two modes, and the difference is not cosmetic. `answer` asks the model chain for a reply and
+        records it. `engine` drives the real engine: plan, tools, scope, policy, approvals, evidence,
+        audit. Engine mode is refused unless the caller brings a scope that is already signed and
+        unexpired, because the engine will act on the network inside that scope and nothing else.
+        """
+        status, payload = self.run_detail(user, run_id)
+        if status >= 400:
+            return status, payload
+        body = body or {}
+        mode = str(body.get("mode") or "answer")
+        if mode not in ("answer", "engine"):
+            return 400, {"error": f"unknown mode: {mode}", "modes": ["answer", "engine"]}
+
+        scope_payload = None
+        scope_id = None
+        if mode == "engine":
+            raw = body.get("scope")
+            if not isinstance(raw, dict):
+                return 400, {"error": "engine mode needs a signed scope",
+                             "hint": "POST {mode: 'engine', scope: {...signed scope json...}}"}
+            from ..scope import Scope
+
+            try:
+                scope = Scope.from_dict(raw)
+                scope.require_active()
+            except Exception as exc:  # noqa: BLE001 - a bad scope is a 400 with the reason
+                return 400, {"error": "scope rejected: " + str(exc)[:200]}
+            scope_payload = raw
+            scope_id = scope.id
+
+        try:
+            from ..jobs.tasks import answer_run
+
+            task = answer_run.delay(self.db.dsn, run_id, user.id, mode, scope_payload)
+        except Exception as exc:  # noqa: BLE001 - a broker that is down is a 503, not a 500
+            return 503, {"error": "the job queue is not reachable: " + str(exc)[:160]}
+        self.db.audit("run.enqueue", run_id,
+                      {"task_id": task.id, "mode": mode, "scope": scope_id}, user_id=user.id)
+        return 202, {"run_id": run_id, "task_id": task.id, "status": "queued", "mode": mode}
+
     def list_approvals(self, user: User) -> tuple[int, dict]:
         return 200, {"pending": self.approvals.pending(user), "recent": self.approvals.recent(user)}
 

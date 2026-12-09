@@ -65,3 +65,29 @@ def test_chain_detects_a_broken_link(store):
     store._chain[0]["payload"]["id"] = "ex-tampered"
     ok, index = store.verify_chain()
     assert not ok and index == 0
+
+
+def test_record_fact_says_what_a_fact_needs(store, tmp_path):
+    """A model that asked for a fact without a source got 'unknown exchange: ' and no guidance."""
+    from nawa_core.tools.base import CallContext, ToolCall
+    from nawa_core.tools.evidence_tool import RecordFactTool
+
+    ex = store.record_exchange("r1", "GET", "https://x.test/", 200, {}, "the body text")
+    ctx = CallContext(run_id="r1", scope=None, workdir=tmp_path, evidence=store)
+
+    missing = RecordFactTool().run(ToolCall(tool="record_fact",
+                                            args={"statement": "a claim", "kind": "fact"}), ctx)
+    assert missing.ok is False
+    assert "needs exchange_id" in missing.error and ex in missing.error
+
+    wrong = RecordFactTool().run(ToolCall(tool="record_fact",
+                                          args={"statement": "a claim", "kind": "fact",
+                                                "exchange_id": "ex-nope"}), ctx)
+    assert wrong.ok is False and "no such exchange" in wrong.error
+
+    good = RecordFactTool().run(ToolCall(tool="record_fact",
+                                         args={"statement": "a claim", "kind": "fact",
+                                               "exchange_id": ex, "quote": "the body text"}),
+                                ctx)
+    assert good.ok is True, good.error
+    assert store.facts[good.output["fact_id"]].source_exchange_id == ex

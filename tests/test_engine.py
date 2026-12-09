@@ -100,3 +100,34 @@ def test_audit_chain_records_every_call(tmp_path):
     actions = [e.action for e in audit.events]
     assert actions.count("tool.call") == 2
     assert actions[0] == "run.start" and actions[-1] == "run.end"
+
+
+class _ExchangeEcho:
+    """A tool that records evidence: its output is big, its exchange id is in the meta."""
+    spec = ToolSpec("echo", "echo", frozenset({"fs.read"}), {})
+
+    def run(self, call, ctx):
+        return ToolResult(ok=True, output={"body": "x" * 9000}, meta={"exchange_id": "ex-7"})
+
+
+def test_the_model_is_shown_the_exchange_id_it_must_cite(tmp_path):
+    """record_fact refuses a verified fact without an exchange id; the id was never shown.
+
+    A live run fetched a page, could not cite it, and recorded an inference instead. The tool's meta
+    carries the id and the model only ever saw the tool's output, so the id is now written first in
+    what the model sees, ahead of any truncation.
+    """
+    evidence = EvidenceStore(tmp_path / "ev")
+    registry = ToolRegistry([_ExchangeEcho()])
+    brain = ScriptedBrain([{"tool": "echo", "args": {}}, {"final": "done"}])
+    engine = RunEngine(router=ModelRouter({"default": brain}), registry=registry, policy=Policy(),
+                       evidence=evidence, audit=AuditChain(), workdir=tmp_path / "work")
+    plan = Plan(goal="g", tasks=[Task("t1", "t", "an answer exists", max_steps=4)])
+
+    result = engine.execute("r1", "g", plan, make_scope())
+
+    assert result.status == "done"
+    tool_message = brain.transcript[1]["messages"][-1]
+    assert tool_message["role"] == "tool"
+    assert tool_message["content"].startswith('{"exchange_id": "ex-7"')
+    assert len(tool_message["content"]) <= 4000
