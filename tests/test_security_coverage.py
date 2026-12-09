@@ -99,3 +99,21 @@ def test_without_a_tool_pass_the_record_says_so_instead_of_claiming_coverage():
     assert record["tools"] == []
     entry = [row for row in record["skipped"] if row["what"].startswith("tool-based checks")][0]
     assert "not wired into the platform run" in entry["why"]
+
+
+def test_the_modules_own_result_key_is_read_not_silently_missed():
+    """`plans.run_approved` returns its per-plan rows under "run". Reading "results" gave an empty
+    coverage record that claimed nothing had been tested while a test had in fact run."""
+    ran = {"plan_id": "plan-1", "test_id": "sensitive-paths", "target": "staging.example.com",
+           "status": "run", "requests_sent": 4,
+           "refused": [{"url": "https://staging.example.com/server-status",
+                        "reason": "not in scope"}],
+           "findings": [{"id": "fnd-1", "severity": "high", "title": "t", "url": "u"}]}
+    record = coverage_record(ENGAGEMENT, None, {"blocked": []}, [plan()], ["plan-1"], [],
+                             {"run": [ran], "requests_sent": 4}, verification())
+
+    assert record["tested"] == [{"plan": "plan-1", "test": "sensitive-paths",
+                                 "target": "staging.example.com", "requests_sent": 4}]
+    assert record["budget"]["requests_sent"] == 4
+    assert any(row["what"].endswith("/server-status") and row["why"] == "not in scope"
+               for row in record["skipped"])

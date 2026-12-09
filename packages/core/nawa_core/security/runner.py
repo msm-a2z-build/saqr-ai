@@ -39,7 +39,7 @@ def _module():
     return scopeproof
 
 
-def engagement_from_scope(scope, run_id: str):
+def engagement_from_scope(scope, run_id: str, allow_private: bool = False):
     """A ScopeProof engagement that can never be wider than the signed scope.
 
     Only `host` targets become scope entries, and their ports and schemes come from the target, so a
@@ -54,7 +54,8 @@ def engagement_from_scope(scope, run_id: str):
             continue
         ports = tuple(target.ports or (443, 80))
         schemes = tuple(sorted({"https" if port == 443 else "http" for port in ports} | {"https"}))
-        entries.append(ScopeEntry(host=target.pattern, schemes=schemes, ports=ports))
+        entries.append(ScopeEntry(host=target.pattern, schemes=schemes, ports=ports,
+                                  allow_private_ip=bool(allow_private)))
     if not entries:
         raise ValueError("the scope names no host, so there is no engagement to build")
 
@@ -171,7 +172,8 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
     """
     tested, skipped = [], []
     requests_sent = 0
-    for result in outcome.get("results", []):
+    # the module returns its per-plan rows under "run"; "results" is accepted for older callers
+    for result in (outcome.get("run") or outcome.get("results") or []):
         sent = int(result.get("requests_sent") or 0)
         requests_sent += sent
         if result.get("status") == "refused":
@@ -181,7 +183,7 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
             continue
         tested.append({"plan": result.get("plan_id"), "test": result.get("test_id"),
                        "target": result.get("target"), "requests_sent": sent})
-        for refused in result.get("requests_refused") or []:
+        for refused in (result.get("refused") or result.get("requests_refused") or []):
             skipped.append({"what": "request to " + str(refused.get("url")),
                             "why": refused.get("reason") or "refused by the scope gate"})
 
@@ -320,14 +322,16 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
         outcome = plans.run_approved(engagement, store, audit, client, plan_ids=approved)
         outcome["declined"] = declined
 
-    findings = [row for result in outcome.get("results", []) for row in result.get("findings", [])]
+    result_rows = outcome.get("run") or outcome.get("results") or []
+    findings = [row for result in result_rows for row in result.get("findings", [])]
     runs.add_item(user, run_id, "security.outcome", {
         "engagement": engagement.id,
         "approved": len(approved),
         "declined": len(declined),
-        "results": [{key: result.get(key) for key in
-                     ("plan_id", "test_id", "target", "status", "requests_sent", "requests_refused")}
-                    for result in outcome.get("results", [])],
+        "results": [{**{key: result.get(key) for key in
+                        ("plan_id", "test_id", "target", "status", "requests_sent")},
+                     "requests_refused": result.get("refused") or result.get("requests_refused") or []}
+                    for result in result_rows],
         "findings": len(findings),
     })
     verification = verify_engagement(engagement, store, audit, ScopeGate(engagement), client, run_id)
