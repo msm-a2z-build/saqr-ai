@@ -98,7 +98,7 @@ def test_without_a_tool_pass_the_record_says_so_instead_of_claiming_coverage():
 
     assert record["tools"] == []
     entry = [row for row in record["skipped"] if row["what"].startswith("tool-based checks")][0]
-    assert "not wired into the platform run" in entry["why"]
+    assert "no tool pass was requested" in entry["why"]
 
 
 def test_the_modules_own_result_key_is_read_not_silently_missed():

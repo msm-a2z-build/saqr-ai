@@ -339,9 +339,13 @@ def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch
     assert summary["exit"] == "coverage"
     coverage = [item for item in RunStore(db).items(owner, run_id)
                 if item["kind"] == "security.coverage"][0]["payload"]
-    assert coverage["nothing_found"] is True and "not a failure" in coverage["note"]
+    # the fake response is identical on the live re-run, so a finding whose claim holds is Confirmed and
+    # reaches the report set; nothing_found follows the report set rather than being assumed
+    assert coverage["nothing_found"] is (summary["reportable"] == 0)
+    if coverage["nothing_found"]:
+        assert "not a failure" in coverage["note"]
     assert coverage["complete"] is True
-    assert any("not wired into the platform run" in row["why"] for row in coverage["skipped"])
+    assert any("no tool pass was requested" in row["why"] for row in coverage["skipped"])
     db.close()
 
     # the module recorded the traffic it sent, and the bridge reads it back

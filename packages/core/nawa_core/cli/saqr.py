@@ -182,6 +182,19 @@ def _ask_account(role: str, header: str, target: str, request_id: str) -> bool:
     return True
 
 
+def _ask_tool(tool: str, args: dict) -> bool:
+    """One approval per external tool the worker registry would dispatch, in the terminal."""
+    print("    tool pass: " + str(tool) + " would run against " + str(args.get("target") or "") +
+          " on a worker that declared it")
+    try:
+        answer = input("    approve this tool? [y/N] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        # nothing typed means no: an unanswered tool prompt is a refusal, not a yes
+        print("    no answer, so " + str(tool) + " does not run")
+        return False
+    return answer in ("y", "yes")
+
+
 def _drop_sessions(opened) -> None:
     """Forget every session this process opened. Safe to call twice, and safe when none were opened."""
     _module_path()
@@ -277,7 +290,8 @@ def _check_program(profile: dict, target: str, emit=print) -> bool:
 
 
 def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
-                    emit=print, session_headers: dict | None = None, accounts: list | None = None) -> dict:
+                    emit=print, session_headers: dict | None = None, accounts: list | None = None,
+                    tool_pass_enabled: bool = False) -> dict:
     """Plan, approve, run, verify and record coverage for one signed scope."""
     _module_path()
     from scopeproof import plans
@@ -287,8 +301,8 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     from scopeproof.scope import ScopeGate
 
     from nawa_core.security.bridge import evidence_path
-    from nawa_core.security.runner import (coverage_record, engagement_from_scope,
-                                           verify_engagement)
+    from nawa_core.security.runner import (coverage_record, engagement_from_scope, engine_tool_pass,
+                                           recon_pass, verify_engagement)
 
     run_id = "cli-" + uuid.uuid4().hex[:10]
     engagement = engagement_from_scope(scope, run_id)
@@ -350,6 +364,18 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     else:
         emit("\nnothing approved, so nothing ran")
 
+    tool_rows = None
+    if tool_pass_enabled:
+        emit("\ntool pass: the platform's recon tools through the funnel, then the engine's external "
+             "tools through the worker registry")
+        tool_rows = recon_pass(scope, [url], run_id, workdir=path.parent, emit=emit)
+        tool_rows += engine_tool_pass(engagement, url, data_dir=data_dir or str(path.parent),
+                                      emit=emit, approver=_ask_tool, gate=gate, store=store,
+                                      audit=audit)
+    else:
+        emit("\ntool pass: not run. The recon tools and the engine's external tools send requests the "
+             "proposals did not show, so they run only when --tool-pass is given.")
+
     # A live re-run is traffic, so it is on only when every approved request is a read the approval
     # already covered. That is what turns a finding whose claim holds into Confirmed instead of
     # "the request was not re-sent", and it is stated in the terminal either way.
@@ -363,7 +389,7 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
                                 "saw"))
     verification = verify_engagement(engagement, store, audit, gate, client, run_id, live=reads_only)
     coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
-                              verification, scope=scope, accounts=accounts)
+                              verification, scope=scope, accounts=accounts, tool_pass=tool_rows)
 
     emit("\nfindings")
     if not verification["verdicts"]:
@@ -458,7 +484,8 @@ def cmd_run(args) -> int:
                                   "signed-in view of that account")})
     try:
         result = _execute_target(scope, host, target, approver, data_dir=args.data_dir,
-                                 session_headers=session_headers, accounts=accounts)
+                                 session_headers=session_headers, accounts=accounts,
+                                 tool_pass_enabled=args.tool_pass)
     finally:
         for request_id in opened:
             sessions.drop(request_id)
@@ -557,6 +584,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--program", default="",
                      help="a bug bounty program's published policy, a file or a URL, checked before "
                           "any traffic")
+    run.add_argument("--tool-pass", action="store_true",
+                     help="also run the platform's recon tools and dispatch the engine's external tools "
+                          "through the worker registry; they send requests the proposals did not show")
     run.add_argument("--account", action="append", default=[], metavar="ROLE[:HEADER]",
                      help="ask in the terminal for a session credential for this role, used for this run "
                           "only (repeat once per account); HEADER defaults to Cookie and must be one the "

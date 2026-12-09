@@ -204,15 +204,17 @@ def coverage_record(engagement, store, built, proposed, approved, declined, outc
         for row in tool_pass:
             tools.append({"tool": row.get("tool"), "ran": bool(row.get("ran")),
                           "records": row.get("records"),
-                          "why": None if row.get("ran") else (row.get("reason") or "not run")})
+                          "why": None if row.get("ran") else
+                                 (row.get("why") or row.get("reason") or "not run, and no reason was given")})
         for row in tools:
             if not row["ran"]:
                 skipped.append({"what": "tool " + str(row["tool"]), "why": row["why"]})
     else:
         skipped.append({
-            "what": "tool-based checks (nmap, nuclei, httpx, subfinder)",
-            "why": "this run does not dispatch to external tools yet: the module's recon tool pass is not "
-                   "wired into the platform run, so no tool-based coverage is claimed"})
+            "what": "tool-based checks (header_audit, exposure_probe, nmap, httpx, subfinder, nuclei)",
+            "why": "no tool pass was requested for this run: --tool-pass runs the platform's recon tools "
+                   "and dispatches the engine's external tools through the worker registry, so no "
+                   "tool-based coverage is claimed"})
 
     # An account the run asked for and did not get is a coverage fact: the tests still ran, and they ran
     # against the signed-out view. Saying so here is what stops the record from reading as covered.
@@ -382,3 +384,110 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
               "refused": len(verification["refused"])},
              user_id=user.id)
     return {"run_id": run_id, "status": "done", "summary": summary}
+
+
+#: The engine's external binaries. Each one is dispatched through the worker registry, never run here
+#: on the assumption that it exists.
+ENGINE_TOOLS = ("nmap", "httpx", "subfinder", "nuclei")
+#: The platform's own read-only recon tools, run through the same funnel as every other tool.
+PLATFORM_RECON = ("header_audit", "exposure_probe")
+
+
+def recon_pass(scope, urls, run_id: str, workdir=None, emit=print) -> list:
+    """Run the platform's read-only recon tools through the policy funnel against the run's URLs.
+
+    Rows for coverage_record(tool_pass=...): what ran, how many records came back, and for anything that
+    did not run, the reason the funnel gave. Nothing here decides a finding; it is coverage.
+    """
+    from pathlib import Path
+
+    from ..egress import EgressGuard
+    from ..policy import Policy
+    from ..tools.base import CallContext, ToolCall
+    from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool
+    from ..tools.registry import ToolRegistry
+
+    from ..errors import ApprovalRequired, PolicyDenied
+
+    registry = ToolRegistry([HeaderAuditTool(), ExposureProbeTool()])
+    # the same policy the rest of the platform uses: a private address is denied unless the scope says
+    # this run was signed with --allow-private
+    policy = Policy(allow_private=bool(getattr(scope, "allow_private", False)))
+    ctx = CallContext(run_id=run_id, scope=scope, workdir=Path(workdir or "."),
+                      egress=EgressGuard(scope, allow_private=bool(getattr(scope, "allow_private", False))))
+    rows = []
+    for tool_name, arg in ((name, {"url": url}) for name in PLATFORM_RECON for url in urls):
+        tool = registry.get(tool_name)
+        try:
+            result = registry.dispatch(ToolCall(tool=tool_name, args=arg), ctx, policy)
+        except (PolicyDenied, ApprovalRequired) as exc:
+            rows.append({"tool": tool_name, "ran": False, "records": 0,
+                         "why": type(exc).__name__ + ": " + str(exc)[:200]})
+            continue
+        if not result.ok:
+            rows.append({"tool": tool_name, "ran": False, "records": 0,
+                         "why": (result.error or "the tool returned no result")[:200]})
+            continue
+        output = result.output or {}
+        # each tool names its own records: the headers that are missing, the paths that answered
+        records = (output.get("missing_security_headers") or output.get("exposed")
+                   or output.get("checked") or [])
+        rows.append({"tool": tool_name, "ran": True,
+                     "records": len(records) if isinstance(records, list) else 0, "why": None})
+        emit("  " + tool_name + " on " + arg["url"] + ": " + str(records)[:300])
+    return rows
+
+
+def engine_tool_pass(engagement, target: str, data_dir: str = "", emit=print,
+                     approver=None, gate=None, store=None, audit=None) -> list:
+    """Dispatch the engine's external tools through the worker registry.
+
+    A tool no registered worker declares is recorded as not run with that reason, and a tool a worker
+    declared but this machine does not have says it is not installed. Both are coverage rows, not gaps.
+    """
+    from ..security import workers
+
+    from scopeproof import tools as module_tools
+
+    registry = module_tools.Registry()
+    # the module's runner pins a call to a worker that declared the tool, so it is given the same map
+    # this platform registry holds rather than a second, divergent one
+    registry.workers = workers.declared(data_dir)
+    # a tool whose registry permission is ask is dispatched only when a person approves that call
+    runner = module_tools.Runner(registry, gate=gate, audit=audit, store=store, approver=approver)
+    from ..security import installer
+
+    rows = []
+    for name in ENGINE_TOOLS:
+        # the binary has to be the tool it claims to be: /usr/local/bin/httpx is the python client and
+        # would answer nothing, which would look like a clean scan instead of a wrong one
+        found = installer.probe(name)
+        identified, why_not = installer.identity_ok(name, found)
+        if found["present"] and not identified:
+            workers.record(name, "", data_dir, ran=False, reason=why_not)
+            rows.append({"tool": name, "ran": False, "records": 0, "why": why_not})
+            continue
+        try:
+            picked = workers.pick(name, data_dir)
+        except workers.NoWorker as exc:
+            workers.record(name, "", data_dir, ran=False, reason=str(exc))
+            rows.append({"tool": name, "ran": False, "records": 0, "why": str(exc)})
+            continue
+        try:
+            result = runner.run(name, {"target": target}, target=target,
+                                engagement_id=engagement.id, worker_id=picked["worker"])
+        except module_tools.ToolUnavailable as exc:
+            workers.record(name, picked["worker"], data_dir, ran=False, reason=str(exc))
+            rows.append({"tool": name, "ran": False, "records": 0,
+                         "why": "not installed on " + picked["worker"] + ": " + str(exc)[:200]})
+            continue
+        except module_tools.ToolError as exc:
+            workers.record(name, picked["worker"], data_dir, ran=False, reason=str(exc))
+            rows.append({"tool": name, "ran": False, "records": 0,
+                         "why": type(exc).__name__ + ": " + str(exc)[:200]})
+            continue
+        records = result.get("records") or []
+        workers.record(name, picked["worker"], data_dir, ran=True, reason=picked["reason"])
+        rows.append({"tool": name, "ran": True, "records": len(records), "why": None})
+        emit("  " + name + " on " + picked["worker"] + ": " + str(len(records)) + " record(s)")
+    return rows
