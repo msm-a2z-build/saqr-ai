@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
-import { ApiError, securityState, type SecurityFinding, type SecurityState } from "@/lib/api";
+import { ApiError, createRun, executeSecurityRun, securityState, signSecurityScope,
+  type SecurityFinding, type SecurityState } from "@/lib/api";
 
 const VERDICT_ORDER = [
   "Confirmed",
@@ -24,6 +25,11 @@ export default function SecurityPage() {
   const [state, setState] = useState<SecurityState | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [host, setHost] = useState("");
+  const [ports, setPorts] = useState("443");
+  const [minutes, setMinutes] = useState("120");
+  const [starting, setStarting] = useState(false);
+  const [queued, setQueued] = useState("");
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -40,6 +46,36 @@ export default function SecurityPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const start = async () => {
+    setError("");
+    setQueued("");
+    const wanted = ports
+      .split(/[,\s]+/)
+      .map((item) => Number(item.trim()))
+      .filter((item) => Number.isFinite(item) && item > 0);
+    if (!host.trim() || wanted.length === 0) {
+      setError("a host and at least one port are needed before a run can be signed");
+      return;
+    }
+    setStarting(true);
+    try {
+      // the scope is signed on the server as this user; the browser only names the host and ports
+      const signed = await signSecurityScope(host.trim(), wanted, Number(minutes));
+      const created = await createRun(`security run for ${signed.host}`);
+      const scheme = wanted.includes(443) ? "https" : "http";
+      const root =
+        wanted.includes(443) || wanted.includes(80)
+          ? `${scheme}://${signed.host}/`
+          : `${scheme}://${signed.host}:${wanted[0]}/`;
+      const run = await executeSecurityRun(created.run.id, signed.scope, [root]);
+      setQueued(`${run.run_id} · ${run.status} · scope ${signed.scope.id} · ${root}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "the run could not be queued");
+    } finally {
+      setStarting(false);
+    }
+  };
 
   const counters = state
     ? [
@@ -63,6 +99,44 @@ export default function SecurityPage() {
       <p className="lead">{state?.path ?? ""}</p>
 
       {error ? <p className="err">{error}</p> : null}
+
+      <div className="card">
+        <div className="text-[13px] text-dim mb-2">{t("security.run.title")}</div>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="text-[12.5px] text-dim">
+            {t("security.run.host")}
+            <input
+              className="ltr mt-1 w-[260px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
+              value={host}
+              onChange={(event) => setHost(event.target.value)}
+              placeholder="staging.example.com"
+            />
+          </label>
+          <label className="text-[12.5px] text-dim">
+            {t("security.run.ports")}
+            <input
+              className="ltr mt-1 w-[110px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
+              value={ports}
+              onChange={(event) => setPorts(event.target.value)}
+              placeholder="443, 8443"
+            />
+          </label>
+          <label className="text-[12.5px] text-dim">
+            {t("security.run.minutes")}
+            <input
+              className="ltr mt-1 w-[90px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
+              value={minutes}
+              onChange={(event) => setMinutes(event.target.value)}
+              placeholder="120"
+            />
+          </label>
+          <button className="btn" onClick={() => void start()} disabled={starting}>
+            {t("security.run.start")}
+          </button>
+        </div>
+        <p className="hint mb-0 mt-2">{t("security.run.hint")}</p>
+        {queued ? <p className="ok mb-0 mt-2 ltr text-[12.5px]">{queued}</p> : null}
+      </div>
 
       {state && !state.available ? (
         <div className="card">

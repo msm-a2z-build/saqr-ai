@@ -165,6 +165,32 @@ export const executeRun = (id: string) =>
     {},
   );
 
+export type SignedScope = {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  signed_by: string | null;
+  expires_at: string;
+  targets: { kind: string; pattern: string; ports: number[]; methods: string[] }[];
+};
+
+export const signSecurityScope = (host: string, ports: number[], minutes: number) =>
+  post<{ scope: SignedScope; host: string; ports: number[]; expires_at: string }>(
+    "/api/security/scope",
+    { host, ports, minutes },
+  );
+
+export const executeSecurityRun = (
+  id: string,
+  scope: SignedScope,
+  urls: string[],
+) =>
+  post<{ run_id: string; task_id: string; status: string; mode: string }>(
+    `/api/runs/${encodeURIComponent(id)}/execute`,
+    { mode: "security", scope, urls },
+  );
+
 export const listApprovals = () =>
   get<{ pending: Approval[]; recent: Approval[] }>("/api/approvals");
 

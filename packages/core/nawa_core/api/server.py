@@ -144,6 +144,80 @@ class Api:
 
         return 200, summary()
 
+    def sign_security_scope(self, user: User, body: dict) -> tuple[int, dict]:
+        """Sign a security scope for one host, on the server, as the signed-in user.
+
+        The console cannot sign its own authorisation: it names a host and the ports that host is signed
+        for, and this builds the scope, signs it with the user's own identity and an expiry. The scope is
+        what a security run may reach, so nothing wider than the host and ports named here can be tested.
+        """
+        import re
+        import uuid
+        from datetime import datetime, timedelta, timezone
+
+        from ..scope import Scope, ScopeError, ScopeTarget, validate_scope_targets
+
+        host = str(body.get("host") or "").strip().lower()
+        if host.startswith(("http://", "https://")):
+            return 400, {"error": "give the host, not a URL: for example staging.example.com"}
+        host = host.split("/", 1)[0].split(":", 1)[0]
+        if not re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?", host or ""):
+            return 400, {"error": "that is not a hostname: use letters, digits, dots and hyphens"}
+
+        raw_ports = body.get("ports")
+        if raw_ports is None:
+            raw_ports = [443]
+        if not isinstance(raw_ports, list):
+            return 400, {"error": "ports must be a list of numbers"}
+        ports = []
+        for value in raw_ports:
+            try:
+                port = int(value)
+            except (TypeError, ValueError):
+                return 400, {"error": "ports must be numbers between 1 and 65535"}
+            if not 1 <= port <= 65535:
+                return 400, {"error": "ports must be between 1 and 65535"}
+            if port not in ports:
+                ports.append(port)
+        if not ports:
+            return 400, {"error": "name at least one port to sign for"}
+        if len(ports) > 32:
+            return 400, {"error": "sign for 32 ports or fewer"}
+
+        minutes = int(body.get("minutes") or 120)
+        if not 5 <= minutes <= 1440:
+            return 400, {"error": "the authorisation lasts between 5 minutes and 24 hours"}
+
+        target = ScopeTarget(kind="host", pattern=host, ports=tuple(sorted(ports)),
+                             methods=("GET", "HEAD"))
+        try:
+            validate_scope_targets([target])
+        except ScopeError as exc:
+            return 400, {"error": str(exc)}
+
+        scope = Scope(id="scope-" + uuid.uuid4().hex[:12],
+                      name=str(body.get("name") or ("security run for " + host))[:200],
+                      kind="security_engagement", targets=[target])
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+        try:
+            scope.sign(user.email, expires_at)
+        except ScopeError as exc:
+            return 400, {"error": str(exc)}
+
+        payload = {
+            "id": scope.id, "name": scope.name, "kind": scope.kind,
+            "targets": [{"kind": target.kind, "pattern": target.pattern,
+                         "ports": list(target.ports), "methods": list(target.methods)}],
+            "status": scope.status, "signed_by": scope.signed_by,
+            "signed_at": scope.signed_at.isoformat() if scope.signed_at else None,
+            "expires_at": expires_at.isoformat(),
+        }
+        self.db.audit("security.scope", scope.id,
+                      {"host": host, "ports": sorted(ports), "minutes": minutes},
+                      user_id=user.id)
+        return 201, {"scope": payload, "host": host, "ports": sorted(ports),
+                     "expires_at": expires_at.isoformat()}
+
     def models_state(self) -> tuple[int, dict]:
         from ..gateway import catalog, keystore
 

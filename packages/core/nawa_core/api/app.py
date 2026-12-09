@@ -67,6 +67,18 @@ class ExecuteBody(BaseModel):
     urls: list[str] | None = None
 
 
+class SecurityScopeBody(BaseModel):
+    """What the console asks for when someone starts a security run.
+
+    A host, the ports that host is signed for, and how long the authorisation lasts. No credential
+    belongs in this body: a run that needs a session pauses and asks for one through the vault.
+    """
+    host: str = Field(min_length=1, max_length=253)
+    ports: list[int] = Field(default_factory=lambda: [443], max_length=32)
+    minutes: int = Field(default=120, ge=5, le=1440)
+    name: str = Field(default="", max_length=200)
+
+
 class RunOut(BaseModel):
     id: str
     user_id: str
@@ -265,6 +277,14 @@ def create_app(db: Database, router=None) -> FastAPI:
     @app.get("/api/security")
     def security_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
         return api.security_state()[1]
+
+    @app.post("/api/security/scope", status_code=201)
+    def security_scope(body: SecurityScopeBody, user: User = Depends(session)) -> dict:
+        """Sign a scope for one host, on the server, as the signed-in user."""
+        status, payload = api.sign_security_scope(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
 
     # ---- models
     @app.get("/api/models")
