@@ -60,14 +60,14 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 6 | اكتشاف ملفات JavaScript والـ API endpoints الموثقة أو المكشوفة. | partial | 1acad4b | links, forms and XHR from rendered pages only |
 | 7 | تحليل ملفات robots.txt وsitemap.xml وsecurity.txt. | partial | `scopeproof assets --fetch` asks each host for robots.txt, sitemap.xml and both security.txt locations through the scope gate, parses disallowed paths, sitemap locations (index files followed one level) and the contact, policy and expiry fields, and refuses to read a path that answered 200 with the site's own page; live on the recorded engagement all four paths answered with the same 29,193-byte page and every one was marked as that rather than parsed (tests/test_inventory.py, 4afe657) | no wayback or archive source, the security.txt expiry is recorded but not raised anywhere |
 | 8 | اكتشاف الأصول القديمة أو المنسية التي لا تزال ضمن النطاق. | not started |  |  |
-| 9 | ربط الأصول ببعضها وإنشاء Asset Relationship Graph. | not started |  |  |
-| 10 | اكتشاف التغيرات الجديدة في سطح الهجوم ومقارنتها بالنتائج السابقة. | not started |  |  |
-| 11 | إعطاء كل أصل درجة أولوية بحث بناءً على أهميته والمخاطر المحتملة. | not started |  |  |
+| 9 | ربط الأصول ببعضها وإنشاء Asset Relationship Graph. | partial | `scopeproof assets --graph` writes nodes and edges with a named relation per edge (serves, loads, carries, runs, exposes, disallows, leaks, publishes, lists); live on the recorded engagement: 14 nodes, 13 edges (tests/test_inventory.py, 0d9c4dd) | the graph is host-centred: it does not yet link an endpoint to the JavaScript that calls it, or a product to the endpoints it serves |
+| 10 | اكتشاف التغيرات الجديدة في سطح الهجوم ومقارنتها بالنتائج السابقة. | partial | `scopeproof assets --previous old.json` names what appeared and what went away between two inventories; two live runs compared at 0 added, 0 removed, 35 unchanged (tests/test_inventory.py, 0d9c4dd) | it compares asset rows only: a page whose technology or status changed is not reported as a change |
+| 11 | إعطاء كل أصل درجة أولوية بحث بناءً على أهميته والمخاطر المحتملة. | partial | `scopeproof assets --score` scores every asset 0-100 with the reasons kept (a leaked secret 40, a way in 30, a robots-disallowed path 25, a product with advisory leads 10-20, parameters 15, a privileged-looking path 20, client code 5); live on the recorded engagement 7 of 14 assets scored above zero, top being Cloudflare at 10 for two advisory leads (tests/test_inventory.py, 0d9c4dd) | the weights are hand-picked and not calibrated against anything; it ranks what to look at, it is not a severity |
 | 12 | Asset Inventory. | partial | `scopeproof assets` turns a recorded surface into one row per host, endpoint, JavaScript file, form, disallowed path and sitemap page, each with the source that revealed it, the evidence id of the response and the date it was seen; live on the recorded engagement: 35 assets, 25 endpoints, 1 host, 9 JavaScript files, written to inventory.json (tests/test_inventory.py, 4afe657) | no ownership, technology or port data per asset, and no per-asset history beyond first and last seen |
 | 13 | Subdomain Inventory. | partial | passive discovery from crt.sh, certspotter and OTX with per-source counts kept in the surface, merged without duplicates, and every name checked against the scope gate before it is called in-scope (tests/test_subdomains.py, 50f2674) | no amass or subfinder binary here, and no wordlist or permutation discovery; nothing stores the subdomain inventory across runs yet |
 | 14 | Technology Fingerprint. | partial | headers, cookies, generator meta, page markers and JavaScript library versions, with the source kept for each product, and a binding to the index that lists what mentions the product as a lead (tests/test_fingerprint.py, 9eea61d) | no version-range check: the index says which advisories mention nginx, not whether 1.18.0 is affected |
 | 15 | Endpoint Inventory. | partial | 1acad4b | links, forms and XHR from rendered pages only |
-| 16 | Attack Surface Graph. | not started |  |  |
+| 16 | Attack Surface Graph. | partial | the graph above is the attack surface graph in its first form: every recorded asset as a node with its relation to the host that serves it (tests/test_inventory.py, 0d9c4dd) | no cross-host edges, no flow from a page to the parameters it accepts, and nothing rendered as a picture |
 | 17 | Newly Discovered Assets. | not started |  |  |
 | 18 | Recon Evidence. | not started |  |  |
 | 19 | دعم تكامل أدوات مثل Amass وSubfinder وhttpx وNmap. | not started |  |  |
@@ -721,8 +721,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 81 |
-| not started | 442 |
+| partial | 85 |
+| not started | 438 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `f08f896` (the archive `scopeproof-f08f896.zip`),
-  259 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `c67bd18` (the archive `scopeproof-c67bd18.zip`),
+  262 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (259 tests).
+  `python3 -m unittest discover -s tests` (262 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -86,6 +86,13 @@ every query is audited with source, query, status and name count, names are dedu
 the scope gate before it counts as in scope; out-of-scope names are counted and not followed. A source
 that fails is recorded as failing, never as "no names exist", so a product that shows a passive-discovery
 result must show a failed source as failed and never as an empty, clean domain.
+
+The asset graph (`assets --graph`) writes nodes and edges with a named relation on each edge (serves,
+loads, carries, runs, exposes, disallows, leaks, publishes, lists). `--score` gives every asset a priority
+from 0 to 100 with the reasons kept beside the number so the number can be argued with, and a priority
+score is not a severity: where the product shows it, the reasons sit next to it and it must not look like a
+CVSS number. Change detection (`--previous`) compares asset rows only, so a page whose technology changed
+is not reported as a change; it must not be labelled full change detection.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

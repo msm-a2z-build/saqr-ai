@@ -139,6 +139,34 @@ class InventoryTests(unittest.TestCase):
         self.assertFalse(inventory._looks_like_page("<urlset><url><loc>/a</loc></url></set>",
                                                     "application/xml"))
 
+    def test_the_graph_joins_each_asset_to_its_host_with_a_relation(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        found = inventory.graph(built)
+        self.assertEqual(found["counts"]["nodes"], built["total"])
+        self.assertEqual(found["counts"]["edges"], built["total"] - 1)  # one host
+        self.assertEqual({edge["kind"] for edge in found["edges"]},
+                         {"serves", "loads", "carries", "leaks"})
+
+    def test_priority_keeps_its_reasons_and_is_not_a_severity(self):
+        twice = surface()
+        twice["panels"] = [{"kind": "login", "url": "https://example.com/login"}]
+        built = inventory.build(twice, now="2026-12-10T00:00:00+00:00")
+        scored = inventory.score(built, {"nginx": [{"adv_id": "CVE-1", "exploited": False}]})
+        # a leaked secret outranks a login page, and both keep the reasons for their number
+        self.assertEqual(scored["top"][0]["kind"], "secret")
+        panel = [row for row in scored["scored"] if row["kind"] == "panel"][0]
+        self.assertGreaterEqual(panel["priority"], 30)
+        self.assertIn("a way in", panel["reasons"])
+        for row in scored["scored"]:
+            self.assertNotIn("severity", row)
+
+    def test_an_asset_nothing_scores_for_says_so_with_no_reasons(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        scored = inventory.score(built)
+        hosts = [row for row in scored["scored"] if row["kind"] == "host"]
+        self.assertEqual(hosts[0]["priority"], 0)
+        self.assertEqual(hosts[0]["reasons"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

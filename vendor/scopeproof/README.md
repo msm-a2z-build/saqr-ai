@@ -59,7 +59,11 @@ later run is the same row again.
 A path that answers 200 with the site's own page is marked as that and not parsed: on the recorded
 engagement all four paths answered with the same 29,193-byte page, and reading them as files would
 have invented three files and a set of disallowed paths that do not exist.
-`--previous old.json` reports what appeared, what went away and what is unchanged.
+`--previous old.json` reports what appeared, what went away and what is unchanged. `--graph`
+writes the same rows as nodes and edges with a named relation on each edge, and `--score` gives
+every asset a hunting priority from 0 to 100 with the reasons kept beside it, so the number can be
+argued with: a leaked secret scores 40, a way in 30, a robots-disallowed path 25, a product with
+advisory leads 10 to 20. It ranks what to look at first and is not a severity.
 Measured on the recorded engagement: 35 assets (25 endpoints, 1 host, 9 JavaScript files), and a
 second run compared at 0 added, 0 removed, 35 unchanged.
 Proof: `scopeproof/inventory.py`, `tests/test_inventory.py`. Commit 4afe657.

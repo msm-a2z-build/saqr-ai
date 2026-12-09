@@ -512,6 +512,22 @@ def cmd_assets(args):
             print("gone     " + row["kind"] + "  " + row["value"])
         print("added " + str(len(diff["added"])) + "  removed " + str(len(diff["removed"]))
               + "  unchanged " + str(diff["unchanged"]))
+    if getattr(args, "graph", False):
+        built["graph"] = inventory.graph(built)
+        print("graph " + str(built["graph"]["counts"]))
+    if getattr(args, "score", False):
+        from . import fingerprint
+        leads = {}
+        intel_db = _catalogue_db(args.engagement)
+        if intel_db:
+            for row in fingerprint.bind_versions(surface.get("products", []), intel_db):
+                leads[row["product"].lower()] = row["leads"]
+        built["priority"] = inventory.score(built, leads)
+        print("scored " + str(built["priority"]["counts"]))
+        for row in built["priority"]["top"][:8]:
+            print("  {priority:>3}  {kind:<10} {value:<50} {why}".format(
+                priority=row["priority"], kind=row["kind"], value=row["value"][:50],
+                why="; ".join(row["reasons"])))
     out = inventory.write(built, args.out)
     print("inventory written to " + out)
     print("assets " + str(built["total"]) + "  " + str(built["counts"]))
@@ -976,6 +992,10 @@ def main(argv=None):
     asr.add_argument("--previous", default="")
     asr.add_argument("--fetch", action="store_true",
                      help="also fetch robots.txt, sitemap.xml and security.txt through the gate")
+    asr.add_argument("--graph", action="store_true",
+                     help="also write the asset relationship graph")
+    asr.add_argument("--score", action="store_true",
+                     help="also score each asset for hunting priority, with the reasons")
     asr.add_argument("--data-dir", default="")
     asr.add_argument("--model-backend", default="none", choices=["none", "ollama", "openai"])
     asr.add_argument("--model", default="")

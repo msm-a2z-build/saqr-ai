@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:36 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:37 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-a08be4d readme: cite the commit that loaded the weakness catalogue
-3015455 docs: regenerate push notes from this head
-4afe657 assets: build the inventory from a recorded surface and the site's own files, with provenance, discovery date and a compare, and refuse to read a page as a file
 eb91c7d docs: cite the commit behind the asset inventory rows
 b8a6756 docs: regenerate push notes from this head
 9eea61d recon: record products and versions and where the ways in are, and bind each product to the advisories that mention it as a lead
@@ -22,12 +19,15 @@ cc09e3c docs: write the Burp note plainly, with the install steps, the cost and 
 8451bd8 docs: regenerate push notes from this head
 50f2674 recon: three passive subdomain sources, each parsed on its own and only when the engagement names it, with a failure recorded as a failure
 ddb62a2 docs: cite the commit behind the subdomain rows
+f08f896 docs: regenerate push notes from this head
+0d9c4dd assets: write the asset graph with named relations and a priority per asset, with the reasons kept
+12959ad docs: cite the commit behind the graph and priority rows
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 259 tests
+python3 -m unittest discover -s tests      # 262 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

@@ -259,6 +259,99 @@ def build(surface: dict, files=None, now: str = "") -> dict:
     }
 
 
+
+# ---------------------------------------------------------------- the graph
+
+#: which edge joins which two kinds of asset
+EDGE_KINDS = {
+    ("host", "endpoint"): "serves",
+    ("host", "javascript"): "loads",
+    ("host", "product"): "runs",
+    ("host", "panel"): "exposes",
+    ("host", "path"): "disallows",
+    ("endpoint", "form"): "carries",
+    ("host", "secret"): "leaks",
+    ("host", "security-txt"): "publishes",
+    ("host", "sitemap"): "lists",
+    ("host", "form"): "carries",
+}
+
+
+def graph(built: dict) -> dict:
+    """The same rows as a graph: what belongs to what, and by which relation."""
+    by_host = {}
+    for row in built.get("assets", []):
+        by_host.setdefault(row.get("host", ""), []).append(row)
+    nodes = [{"id": row["id"], "kind": row["kind"], "value": row["value"]}
+             for row in built.get("assets", [])]
+    edges = []
+    for row in built.get("assets", []):
+        if row["kind"] == "host":
+            continue
+        parent = next((h for h in by_host.get(row.get("host", ""), [])
+                       if h["kind"] == "host"), None)
+        if not parent:
+            continue
+        kind = EDGE_KINDS.get(("host", row["kind"]), "belongs to")
+        edges.append({"from": parent["id"], "to": row["id"], "kind": kind})
+    return {"nodes": nodes, "edges": edges,
+            "counts": {"nodes": len(nodes), "edges": len(edges)}}
+
+
+# ---------------------------------------------------------------- priority
+
+def score(built: dict, leads_by_product=None) -> dict:
+    """A hunting priority per asset, with the reasons kept so the number can be argued with.
+
+    This ranks what to look at first. It is not a severity and it is not a finding: a login
+    page scoring high means a login page is worth a look, nothing more.
+    """
+    leads_by_product = leads_by_product or {}
+    scored = []
+    for row in built.get("assets", []):
+        points, reasons = 0, []
+        kind = row["kind"]
+        value = row.get("value", "")
+        if kind == "panel":
+            points += 30
+            reasons.append("a way in")
+        if kind == "path":
+            points += 25
+            reasons.append("the site's own robots.txt disallows it")
+        if kind == "secret":
+            points += 40
+            reasons.append("a secret was found in a file the site serves")
+        if kind == "product":
+            product = value.split(" ")[0]
+            leads = leads_by_product.get(product.lower()) or []
+            exploited = [lead for lead in leads if lead.get("exploited")]
+            if leads:
+                points += 20 if exploited else 10
+                reasons.append(str(len(leads)) + " advisory lead(s) mention it"
+                               + (", one exploited in the wild" if exploited else ""))
+            if len(value.split(" ")) > 1:
+                points += 5
+                reasons.append("the version is advertised")
+        if kind == "endpoint":
+            if "?" in value:
+                points += 15
+                reasons.append("it takes parameters")
+            if any(word in value.lower() for word in ("/admin", "/api", "/internal",
+                                                      "/upload", "/debug")):
+                points += 20
+                reasons.append("the path reads like a privileged or api surface")
+        if kind == "javascript":
+            points += 5
+            reasons.append("client code, worth reading")
+        scored.append({"id": row["id"], "kind": kind, "value": value,
+                       "priority": min(points, 100), "reasons": reasons})
+    scored.sort(key=lambda row: (-row["priority"], row["kind"], row["value"]))
+    return {"scored": scored,
+            "top": [row for row in scored if row["priority"] > 0][:20],
+            "counts": {"scored": len(scored),
+                       "above_zero": sum(1 for row in scored if row["priority"] > 0)}}
+
+
 def compare(previous: dict, current: dict) -> dict:
     """What appeared and what went away since the last inventory."""
     before = {row["id"]: row for row in (previous or {}).get("assets", [])}
