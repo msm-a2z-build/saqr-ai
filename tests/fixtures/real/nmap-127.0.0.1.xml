@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.95 scan initiated Thu Dec 10 01:49:30 2026 as: nmap -sT -Pn -oX - -p 80,443,8080,8443,22,8946 127.0.0.1 -->
+<nmaprun scanner="nmap" args="nmap -sT -Pn -oX - -p 80,443,8080,8443,22,8946 127.0.0.1" start="1796860170" startstr="Thu Dec 10 01:49:30 2026" version="7.95" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="6" services="22,80,443,8080,8443,8946"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1796860170" endtime="1796860170"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="22"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="ssh" method="table" conf="3"/></port>
+<port protocol="tcp" portid="80"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="http" method="table" conf="3"/></port>
+<port protocol="tcp" portid="443"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="https" method="table" conf="3"/></port>
+<port protocol="tcp" portid="8080"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http-alt" method="table" conf="3"/></port>
+<port protocol="tcp" portid="8443"><state state="closed" reason="conn-refused" reason_ttl="0"/></port>
+<port protocol="tcp" portid="8946"><state state="open" reason="syn-ack" reason_ttl="0"/></port>
+</ports>
+<times srtt="146" rttvar="1225" to="100000"/>
+</host>
+<runstats><finished time="1796860170" timestr="Thu Dec 10 01:49:30 2026" summary="Nmap done at Thu Dec 10 01:49:30 2026; 1 IP address (1 host up) scanned in 0.00 seconds" elapsed="0.00" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

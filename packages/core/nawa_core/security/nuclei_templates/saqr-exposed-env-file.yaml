@@ -1,0 +1,30 @@
+id: saqr-exposed-env-file
+
+info:
+  name: Environment file served as text
+  author: saqr-ai
+  severity: high
+  description: |
+    A request for /.env came back 200 with lines shaped like KEY=value. A served environment file
+    usually carries credentials and application keys. The template matches the shape of the body,
+    so a 200 that returns an HTML error page does not count.
+  tags: saqr,exposure,config
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        part: body
+        regex:
+          - "(?m)^[A-Z][A-Z0-9_]{2,}=.+$"
+      - type: word
+        part: header
+        words:
+          - "text/html"
+        negative: true

@@ -402,6 +402,10 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
 #: The engine's external binaries. Each one is dispatched through the worker registry, never run here
 #: on the assumption that it exists.
 ENGINE_TOOLS = ("nmap", "httpx", "subfinder", "nuclei")
+#: Templates the engine's scanner is given, so it runs against the checks this product ships
+#: rather than against a template set it would have to download on first use. The directory is
+#: part of the package; a run with no template directory records nuclei as not run and says so.
+NUCLEI_TEMPLATES = Path(__file__).resolve().parent / "nuclei_templates"
 #: The platform's own read-only recon tools, run through the same funnel as every other tool.
 PLATFORM_RECON = ("header_audit", "exposure_probe")
 
@@ -451,6 +455,53 @@ def recon_pass(scope, urls, run_id: str, workdir=None, emit=print) -> list:
     return rows
 
 
+def _skip_reason(name: str, target: str) -> str:
+    """Why a tool has nothing to do against this target, in the tool's own terms.
+
+    Passive subdomain enumeration answers with names under a domain. Against a bare address it
+    has nothing to enumerate, so the row says that instead of running it and reporting the
+    tool's own complaint as a coverage gap.
+    """
+    import ipaddress
+    import urllib.parse
+
+    if name != "subfinder":
+        return ""
+    parts = urllib.parse.urlsplit(target if "//" in target else "//" + target)
+    host = parts.hostname or target
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return ""
+    return ("target " + host + " is an address, not a domain name: passive subdomain enumeration "
+            "has nothing to enumerate under it")
+
+
+def _tool_args(name: str, target: str) -> dict:
+    """What each engine tool is given, in the shape that tool reads.
+
+    A URL is not a host: nmap refuses to resolve one and subfinder has nothing to enumerate from
+    one, so the host is taken out of the URL for those two and the URL itself goes to the two that
+    speak HTTP. The port in the URL is added to nmap's port list, so a fixture on an odd port is
+    looked at instead of being missed by a default top-1000 sweep.
+    """
+    import urllib.parse
+
+    parts = urllib.parse.urlsplit(target if "//" in target else "//" + target)
+    host = parts.hostname or target
+    args = {"target": target}
+    if name == "nmap":
+        args["target"] = host
+        ports = ["80", "443", "8080", "8443", "22"]
+        if parts.port and str(parts.port) not in ports:
+            ports.append(str(parts.port))
+        args["ports"] = ["-p", ",".join(ports)]
+    elif name == "subfinder":
+        args["target"] = host
+    elif name == "nuclei" and NUCLEI_TEMPLATES.is_dir():
+        args["templates"] = ["-t", str(NUCLEI_TEMPLATES)]
+    return args
+
 def engine_tool_pass(engagement, target: str, data_dir: str = "", emit=print,
                      approver=None, gate=None, store=None, audit=None) -> list:
     """Dispatch the engine's external tools through the worker registry.
@@ -486,8 +537,16 @@ def engine_tool_pass(engagement, target: str, data_dir: str = "", emit=print,
             workers.record(name, "", data_dir, ran=False, reason=str(exc))
             rows.append({"tool": name, "ran": False, "records": 0, "why": str(exc)})
             continue
+        skipped = _skip_reason(name, target)
+        if skipped:
+            workers.record(name, "", data_dir, ran=False, reason=skipped)
+            rows.append({"tool": name, "ran": False, "records": 0, "why": skipped})
+            continue
+        args = _tool_args(name, target)
         try:
-            result = runner.run(name, {"target": target}, target=target,
+            # the tool gets the argument it understands, the scope is asked about the URL this
+            # run was signed for
+            result = runner.run(name, args, target=args["target"], gate_target=target,
                                 engagement_id=engagement.id, worker_id=picked["worker"])
         except module_tools.ToolUnavailable as exc:
             workers.record(name, picked["worker"], data_dir, ran=False, reason=str(exc))

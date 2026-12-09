@@ -151,3 +151,18 @@ is one plain GET the approval already covered.
 
 The shipped `README.md` states the NVD pull as 30 days stopping at 4,000 rows, which is what
 `scopeproof/intel.py` asks for (`fetch_nvd(days=30)`, 10 pages of 2,000, stopping at the row cap).
+
+## Local changes carried in this tree (not upstream)
+
+This is the only repository for ScopeProof now, so the following are changes made here and
+must not be lost if this directory is ever refreshed from an archive:
+
+- `tools.py`: `Tool.machine_args` and `Tool.target_flag`. A tool that prints for a person cannot
+  be parsed, and a tool given a bare URL as a bare argument (httpx, nuclei) reads it as an input
+  list, scans nothing and exits 0, which looks like a clean scan. nmap is given `-sT -Pn -oX -`,
+  httpx and nuclei `-u <url>`, subfinder `-d <domain>`.
+- `tools.py`: a list-valued argument becomes several argv entries (`-p`, `80,443`), and the child
+  process gets `/dev/null` as stdin so a tool that reads a target list from stdin cannot consume
+  the run's own input or hang on a prompt.
+- `tools.py`: `Runner.run(..., gate_target=)`, because the scope is asked about the URL the run
+  was signed for while nmap is handed only the host.

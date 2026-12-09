@@ -71,6 +71,14 @@ class Tool:
     version_args: tuple = ("--version",)
     timeout: float = 120.0
     max_output_bytes: int = MAX_OUTPUT_BYTES
+    #: arguments the runner always puts on the command line before the target, so the tool's
+    #: output is the shape its parser reads. A tool whose output is meant for a person cannot be
+    #: parsed, and a parser given prose reports nothing rather than reporting a clean scan.
+    machine_args: tuple = ()
+    #: the flag that introduces the target, when the tool does not take it as a bare argument.
+    #: httpx and nuclei read a bare argument as an input *list*, and with an empty stdin they
+    #: scan nothing and exit 0, which reads as a clean scan. -u makes the target explicit.
+    target_flag: str = ""
     note: str = ""
     builtin: bool = False
     #: text the version output must contain, so a different program with the same name
@@ -85,6 +93,7 @@ class Tool:
             "parser": self.parser, "required_args": list(self.required_args),
             "optional_args": list(self.optional_args), "install_hint": self.install_hint,
             "timeout": self.timeout, "note": self.note,
+            "machine_args": list(self.machine_args), "target_flag": self.target_flag,
         }
 
 
@@ -110,17 +119,23 @@ CATALOG = {
     "nmap": Tool("nmap", "network", "nmap", sends_traffic=True, permission=ASK,
                  parser="nmap_xml", required_args=("target",),
                  optional_args=("ports", "flags"),
+                 machine_args=("-sT", "-Pn", "-oX", "-"), target_flag="",
+                 # -sT is a connect scan: it needs no raw socket, so it runs as an ordinary
+                 # user. -Pn skips host discovery, which a container or a firewall otherwise
+                 # answers with "host seems down" for a host that is up.
                  install_hint="apt-get install nmap (needs root for -sS; -sT works without)",
                  note="service and port discovery"),
     "httpx": Tool("httpx", "recon", "httpx", sends_traffic=True, permission=ASK,
                   parser="httpx_jsonl", required_args=("target",),
                   optional_args=("flags",), version_marker="projectdiscovery",
+                  machine_args=("-json", "-silent", "-no-color"), target_flag="-u",
                   install_hint="go install github.com/projectdiscovery/httpx/cmd/httpx@latest",
                   note="http probing and tech detection; projectdiscovery httpx, not the "
                        "python httpx package"),
     "subfinder": Tool("subfinder", "recon", "subfinder", sends_traffic=False, permission=ASK,
                       parser="lines_hosts", required_args=("domain",),
                       optional_args=("flags",),
+                      machine_args=("-silent",), target_flag="-d",
                       install_hint="go install github.com/projectdiscovery/subfinder/v2/cmd/"
                                    "subfinder@latest",
                       note="passive subdomain enumeration; it queries third-party sources, "
@@ -128,6 +143,8 @@ CATALOG = {
     "nuclei": Tool("nuclei", "scan", "nuclei", sends_traffic=True, permission=ASK,
                    parser="nuclei_jsonl", required_args=("target",),
                    optional_args=("templates", "severity", "flags"),
+                   machine_args=("-jsonl", "-silent", "-no-color", "-disable-update-check"),
+                   target_flag="-u",
                    install_hint="go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest",
                    note="template scanning; templates are downloaded from the internet the "
                         "first time"),
@@ -622,7 +639,7 @@ class Runner:
             self.store.add_tool_run(row.get("engagement_id") or "", row)
 
     def run(self, name: str, args: dict | None = None, target: str = "",
-            engagement_id: str = "", worker_id: str = "") -> dict:
+            engagement_id: str = "", worker_id: str = "", gate_target: str = "") -> dict:
         args = dict(args or {})
 
         def refuse(exc, reason):
@@ -663,10 +680,13 @@ class Runner:
             if self.gate is None:
                 refuse(ToolRefused(f"{name} sends traffic and there is no scope gate"),
                        "no scope gate")
-            verdict = self.gate.check(target)
+            # the scope is asked about the URL the engagement covers, which is not always the
+            # argument the binary is given: nmap is handed a host and the scope names a URL
+            asked = gate_target or target
+            verdict = self.gate.check(asked)
             if not getattr(verdict, "allowed", False):
                 reason = getattr(verdict, "reason", "") or "outside the scope"
-                refuse(ToolRefused(f"{name} refused for {target}: " + reason),
+                refuse(ToolRefused(f"{name} refused for {asked}: " + reason),
                        "scope refused: " + reason)
 
         started = time.time()
@@ -683,22 +703,33 @@ class Runner:
             self._record(row)
             raise ToolUnavailable(f"{name} is not installed: " + tool.install_hint)
 
-        command = [path]
+        command = [path, *tool.machine_args]
         for key in tool.required_args + tool.optional_args:
             value = args.get(key)
             if value is None or value == "":
                 continue
             if key == "target":
                 continue
-            command.append(str(value))
-        command.append(target or str(args.get("target") or ""))
+            # a flag that takes a separate value ("-p", "80,443") is two argv entries, not one
+            # string with a space in it, which the tool would read as a single bad argument
+            if isinstance(value, (list, tuple)):
+                command.extend(str(part) for part in value)
+            else:
+                command.append(str(value))
+        final = target or str(args.get("target") or "")
+        if tool.target_flag:
+            command.extend([tool.target_flag, final])
+        else:
+            command.append(final)
         command = [part for part in command if part]
 
         try:
             # its own session, so a timeout can take the whole process tree with it and
             # leave no orphan behind
+            # stdin is /dev/null, not the caller's: a tool that reads its target list from stdin
+            # would otherwise take the run's own input, and one that prompts would hang the run
             proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                    text=True, start_new_session=True)
+                                    stdin=subprocess.DEVNULL, text=True, start_new_session=True)
         except OSError as exc:
             raise ToolFailed(f"{name} could not start: {exc}") from exc
         try:

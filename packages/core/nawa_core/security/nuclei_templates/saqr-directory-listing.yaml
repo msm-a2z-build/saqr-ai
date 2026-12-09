@@ -1,0 +1,25 @@
+id: saqr-directory-listing
+
+info:
+  name: Directory listing is switched on
+  author: saqr-ai
+  severity: medium
+  description: |
+    The server answered with a generated index of a directory instead of a page. The body title
+    is what an Apache or nginx autoindex sends; a page that merely contains the words does not
+    match, because the match is on the title element.
+  tags: saqr,misconfig
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        part: body
+        regex:
+          - "<title>Index of /"

@@ -60,7 +60,7 @@ def probe(name: str, binary: str = "") -> dict:
     """What this machine actually has: path, and a version only when the version command succeeded."""
     exe = binary or name
     row = {"tool": name, "binary": exe, "path": "", "present": False, "version": "",
-           "version_output": "", "reason": ""}
+           "version_output": "", "full_output": "", "reason": ""}
     found = shutil.which(exe)
     if not found:
         row["reason"] = "not on PATH"
@@ -75,6 +75,10 @@ def probe(name: str, binary: str = "") -> dict:
         return row
     output = ((done.stdout or "") + (done.stderr or "")).strip()
     row["version_output"] = output.splitlines()[0][:200] if output else ""
+    # the whole banner, because the line that names the project is not the first line: the
+    # projectdiscovery tools print their name several lines into the banner, and identity is
+    # decided on what the binary printed, not on its first line
+    row["full_output"] = output[:4000]
     if done.returncode != 0:
         row["reason"] = ("the version command exited " + str(done.returncode) +
                          ", so no version is claimed")
@@ -179,7 +183,8 @@ def identity_ok(name: str, row: dict) -> tuple[bool, str]:
     marker = IDENTITY_MARKERS.get(name)
     if marker is None:
         return True, ""
-    seen = ((row.get("version_output") or "") + " " + (row.get("path") or "")).lower()
+    seen = ((row.get("full_output") or row.get("version_output") or "") + " " +
+            (row.get("path") or "")).lower()
     if marker in seen:
         return True, ""
     return False, ("the " + name + " on PATH does not identify itself as " + marker + ": " +

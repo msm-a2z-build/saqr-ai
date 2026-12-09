@@ -1,0 +1,26 @@
+id: saqr-missing-security-header
+
+info:
+  name: Response is missing a security header
+  author: saqr-ai
+  severity: info
+  description: |
+    The page answered 200 and did not send one of the headers that stops a browser doing
+    something the site did not intend. This is a report about what the response carried, not
+    an exploit; the platform's own header audit names each missing header separately.
+  tags: saqr,headers
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "x-frame-options"
+        negative: true
