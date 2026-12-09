@@ -153,7 +153,7 @@ body { margin:0; font-family:'DejaVu Sans','Noto Sans',sans-serif; background:#0
 def dashboard_html(lang: str) -> str:
     ar = lang == "ar"
     t = dict(
-        brand="نوا" if ar else "Nawa",
+        brand="فهد AI" if ar else "Fahd AI",
         tagline="منصة عمل مستقلة" if ar else "autonomous work platform",
         nav=["نظرة عامة" if ar else "Overview", "التشغيلات" if ar else "Runs",
              "الأدلة" if ar else "Evidence", "الموافقات" if ar else "Approvals",
@@ -260,7 +260,7 @@ def models_html(lang: str) -> str:
     return f"""<!doctype html><html {dir_attr}><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
     <div class="ribbon"><span>{label}</span></div>
     <div class="shell">
-      <div class="side"><div class="brand">{("نوا" if ar else "Nawa")}<small>{"منصة عمل مستقلة" if ar else "autonomous work platform"}</small></div>
+      <div class="side"><div class="brand">{("فهد AI" if ar else "Fahd AI")}<small>{"منصة عمل مستقلة" if ar else "autonomous work platform"}</small></div>
         <div class="nav">{"نظرة عامة" if ar else "Overview"}</div>
         <div class="nav">{"التشغيلات" if ar else "Runs"}</div>
         <div class="nav">{"الأدلة" if ar else "Evidence"}</div>

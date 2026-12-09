@@ -211,6 +211,16 @@ def test_the_shared_design_system_is_served(server):
     assert '"en"' in js.text and '"ar"' in js.text and ".ltr{" in css.text
     assert 'localStorage.getItem("nawa.lang") || "en"' in js.text
     assert 'localStorage.getItem("nawa.theme") || "dark"' in js.text
+    # the product name, in both languages
+    assert '"app.name": "Fahd AI"' in js.text and '"app.name": "فهد AI"' in js.text
+
+
+def test_every_screen_carries_the_product_name(server):
+    base, _ = server
+    for path in ("/", "/models.html"):
+        page = httpx.get(base + path).text
+        assert "<title>Fahd AI" in page
+        assert 'data-i18n="app.name">Fahd AI<' in page
 
 
 def test_the_models_page_is_served(models_server):

@@ -1,7 +1,7 @@
 /* Language and theme for every page. English is the default; Arabic is the option. */
 const STRINGS = {
   en: {
-    "app.name": "Nawa", "nav.dashboard": "Dashboard", "nav.models": "Models",
+    "app.name": "Fahd AI", "nav.dashboard": "Dashboard", "nav.models": "Models",
     "auth.title": "Sign in", "auth.email": "Email", "auth.password": "Password",
     "auth.submit": "Sign in", "auth.signout": "Sign out",
     "auth.hint": "Accounts are created on this machine with:",
@@ -30,7 +30,7 @@ const STRINGS = {
     "theme.to": "Dark", "theme.to.light": "Light", "lang.to": "العربية"
   },
   ar: {
-    "app.name": "نوا", "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات",
+    "app.name": "فهد AI", "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات",
     "auth.title": "تسجيل الدخول", "auth.email": "البريد", "auth.password": "كلمة السر",
     "auth.submit": "دخول", "auth.signout": "خروج",
     "auth.hint": "الحسابات بتتعمل على الجهاز بالأمر:",

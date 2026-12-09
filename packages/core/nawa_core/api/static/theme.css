@@ -1,4 +1,4 @@
-/* Nawa design system: one design, two themes. Logical properties so RTL works unchanged. */
+/* Fahd AI design system: one design, two themes. Logical properties so RTL works unchanged. */
 :root{
   --bg:#f6f7f9; --card:#ffffff; --ink:#14161a; --dim:#6b7280; --line:#e6e8ec;
   --acc:#0b6bff; --accink:#ffffff; --accsoft:#eaf1ff; --chip:#fbfbfc; --ok:#12805c; --err:#b42318;

@@ -3,11 +3,18 @@
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 9 December 2026, 22:35 EET. Test suite: **134 passed** (`python3 -m pytest`, 14.24 s).
+Last updated: 9 December 2026, 22:45 EET. Test suite: **135 passed** (`python3 -m pytest`, 14.81 s).
 
 Product defaults, decided by the owner: **English is the default language, Arabic is the option**
 (Arabic stays for client-facing reports), **dark is the default theme, light is the alternate**,
 and technical values (provider names, model ids, paths, hashes) stay left to right in both.
+
+## Name
+
+The product is **Fahd AI** (Arabic: فهد AI). ScopeProof stays the name of the security agent
+module inside it, not the platform name. The GitHub repository (`msm-a2z-build/nawa`), the folder
+`~/nawa` and the Python package `nawa_core` still carry the old working name; they get renamed
+when the owner asks for it, because renaming the package touches every import.
 
 ## Phase 1 - System foundation
 

@@ -287,7 +287,7 @@ def serve(db: Database, router=None, host: str = "127.0.0.1", port: int = 8000) 
 def main() -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Run the Nawa API and dashboard.")
+    parser = argparse.ArgumentParser(description="Run the Fahd AI API and dashboard.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--db", default=None)

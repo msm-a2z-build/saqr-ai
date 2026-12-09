@@ -26,7 +26,7 @@ from .plan import Plan, Task
 RunStatus = Literal["queued", "planning", "running", "verifying", "done", "failed", "canceled"]
 TaskStatus = Literal["pending", "running", "passed", "failed", "blocked"]
 
-SYSTEM_PROMPT = """You are Nawa, an autonomous work agent.
+SYSTEM_PROMPT = """You are Fahd AI, an autonomous work agent.
 
 Rules you cannot change:
 - Only hosts inside the signed scope are reachable. The network refuses everything else, whatever you ask for.

@@ -80,7 +80,7 @@ class EgressGuard:
         allow_private: bool = False,
         timeout: float = 10.0,
         max_hops: int = 3,
-        user_agent: str = "Nawa/0.1 (+policy-enforced)",
+        user_agent: str = "FahdAI/0.1 (+policy-enforced)",
     ) -> None:
         self.scope = scope
         self.resolver = resolver or default_resolver

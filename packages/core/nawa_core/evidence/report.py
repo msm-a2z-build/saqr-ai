@@ -95,7 +95,7 @@ def _render_en(store: EvidenceStore, meta: ReportMeta) -> str:
     lines += ["## Verification", "",
               "Every fact above points at a captured exchange stored with a SHA-256 body hash.",
               "The evidence chain head is " + store.to_dict()["chain_head"] + ".",
-              "Re-check it with `nawa verify --store <path>`; the first broken link is reported with its index.", ""]
+              "Re-check it with `fahd verify --store <path>`; the first broken link is reported with its index.", ""]
     return "\n".join(lines)
 
 
@@ -156,5 +156,5 @@ def _render_ar(store: EvidenceStore, meta: ReportMeta) -> str:
     lines += ["## التحقق", "",
               "كل حقيقة فوق مربوطة بطلب محفوظ وله بصمة SHA-256 للجسم.",
               "بصمة سلسلة الأدلة: " + store.to_dict()["chain_head"] + ".",
-              "تقدر تراجعها بـ nawa verify --store <path> وهيقولك أول حلقة مكسورة ورقمها.", ""]
+              "تقدر تراجعها بـ fahd verify --store <path> وهيقولك أول حلقة مكسورة ورقمها.", ""]
     return "\n".join(lines)
