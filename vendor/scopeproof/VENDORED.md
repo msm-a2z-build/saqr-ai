@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `3015455` (the archive `scopeproof-3015455.zip`),
-  217 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `b8a6756` (the archive `scopeproof-b8a6756.zip`),
+  228 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (217 tests).
+  `python3 -m unittest discover -s tests` (228 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -42,6 +42,15 @@ never merged.
 CWE and CAPEC are in the local index and wired into findings: a finding carries its weakness id and the
 attack patterns worth trying against it, and a finding that cannot be labelled stays unlabelled rather
 than being guessed at.
+
+The asset inventory (`scopeproof assets`) turns a recorded surface into one row per asset, keeping the
+source that revealed it, the evidence id of the response, and first and last seen; a row id is a hash of
+kind and value, so one asset seen twice is one row with two sources. `--fetch` asks each host for
+robots.txt, sitemap.xml and both security.txt locations through the scope gate, and `--previous` reports
+what appeared, what went away and what is unchanged. One behaviour the product must carry through if it
+ever shows discovered files: when a request for one of those files is answered 200 with the site's own
+single-page app, the module marks it "answered 200 with the site's own page, not with this file" instead
+of parsing it, because parsing it would invent a robots.txt that does not exist.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

@@ -1,56 +1,270 @@
-"""Import what another tool already saw.
+"""Asset inventory: one row per thing that exists, with where it came from and when.
 
-TrafficLab (the capture app) exports the requests it recorded; ScopeProof turns
-them into an inventory of endpoints to review. Imported URLs are filtered
-through the same scope gate, so a capture from a personal browsing session can
-never drag an out-of-scope host into the engagement.
+A surface file is a transcript of a crawl. An inventory is a table you can compare against
+the next crawl, so this module turns the surface into stable rows:
+
+  * one row per host, endpoint, JavaScript file, form and discovered path;
+  * each row carries the source that revealed it, the evidence id of the response that
+    showed it, and the date it was first and last seen;
+  * the row id is a hash of kind and value, so the same asset found twice is one row and
+    the same asset found on a later run is the same row again.
+
+It also reads the three files a site is supposed to publish about itself: robots.txt,
+sitemap.xml and security.txt. Those are fetched through the scope gate like everything else,
+and a path a site disallows is recorded as a candidate, never as an exposure: a Disallow
+line says the site would rather you did not look, which is a reason to read it carefully,
+not a finding.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import urllib.parse
+from datetime import datetime, timezone
+
+FILES_OF_RECORD = ("/robots.txt", "/sitemap.xml", "/.well-known/security.txt", "/security.txt")
 
 
-def _iter_items(payload):
-    if isinstance(payload, list):
-        return payload
-    if isinstance(payload, dict):
-        for key in ("requests", "items", "entries", "data"):
-            if isinstance(payload.get(key), list):
-                return payload[key]
-    raise ValueError("unrecognised export shape: expected a list or {'requests': [...]}")
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def load(path: str) -> list:
-    with open(path, encoding="utf-8") as fh:
-        return _iter_items(json.load(fh))
+def _id(kind: str, value: str) -> str:
+    return hashlib.sha256((kind + "\x00" + value).encode("utf-8", "replace")).hexdigest()[:12]
 
 
-def normalize(items, gate) -> tuple:
-    kept, dropped, duplicates = [], [], []
-    seen = set()
-    for item in items:
-        if not isinstance(item, dict):
+# ---------------------------------------------------------------- parsers
+
+def parse_robots(text: str) -> dict:
+    """Disallowed and allowed paths, and any sitemap the file points at."""
+    out = {"disallow": [], "allow": [], "sitemaps": [], "agents": []}
+    for line in (text or "").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
             continue
-        url = item.get("url") or item.get("request_url") or ""
-        if not url:
+        field, value = line.split(":", 1)
+        field = field.strip().lower()
+        value = value.strip()
+        if not value:
             continue
-        recorded = (item.get("method") or "GET").upper()
-        method = recorded if recorded in ("GET", "HEAD", "OPTIONS") else "GET"
-        decision = gate.check(url, method)
-        if not decision.allowed:
-            dropped.append({"url": url, "reason": decision.reason})
+        if field == "disallow" and value not in out["disallow"]:
+            out["disallow"].append(value)
+        elif field == "allow" and value not in out["allow"]:
+            out["allow"].append(value)
+        elif field == "sitemap" and value not in out["sitemaps"]:
+            out["sitemaps"].append(value)
+        elif field == "user-agent" and value not in out["agents"]:
+            out["agents"].append(value)
+    return out
+
+
+def parse_sitemap(text: str) -> dict:
+    """Locations in a sitemap, and the child sitemaps when it is an index."""
+    locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", text or "", re.I)
+    nested = []
+    if re.search(r"<sitemapindex", text or "", re.I):
+        nested, locs = list(locs), []
+    return {"locs": locs, "nested": nested}
+
+
+def parse_security_txt(text: str) -> dict:
+    """The contact and policy fields a site publishes, and whether it has expired."""
+    fields = {}
+    for line in (text or "").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
             continue
-        if url in seen:
-            duplicates.append(url)
-            continue
-        seen.add(url)
-        notes = item.get("notes") or item.get("label") or ""
-        if recorded != method:
-            notes = (notes + " ").strip() + f"[captured as {recorded}; passive review only]"
-        kept.append({
-            "method": method,
-            "url": url,
-            "source": item.get("source", "trafficlab"),
-            "notes": notes.strip(),
-        })
-    return kept, dropped, duplicates
+        key, value = line.split(":", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        if key and value:
+            fields.setdefault(key, []).append(value)
+    expires = (fields.get("expires") or [""])[0]
+    expired = None
+    if expires:
+        try:
+            moment = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+            expired = moment < datetime.now(timezone.utc)
+        except ValueError:
+            expired = None
+    return {"fields": fields, "expires": expires, "expired": expired,
+            "contact": fields.get("contact") or [], "policy": fields.get("policy") or []}
+
+
+# ---------------------------------------------------------------- fetching
+
+def _looks_like_page(body: str, content_type: str) -> bool:
+    """True when a path that must be plain text or xml answered with the site's own page.
+
+    A single-page site answers every unknown path with 200 and its home page. Reading that
+    as robots.txt or as a sitemap invents files that are not there, so the body is checked
+    before anything is parsed out of it.
+    """
+    head = (body or "")[:400].lower()
+    if "html" in (content_type or "").lower():
+        return True
+    return head.startswith("<!doctype html") or "<html" in head
+
+
+def files_of_record(hosts, client, audit, max_sitemaps: int = 3) -> list:
+    """Fetch robots.txt, sitemap.xml and security.txt for each host, through the gate."""
+    from .httpclient import Blocked
+
+    found = []
+    for host in hosts:
+        base = host if "://" in host else "https://" + host
+        for path in FILES_OF_RECORD:
+            url = urllib.parse.urljoin(base, path)
+            try:
+                record = client.fetch(url, "GET")
+            except Blocked as exc:
+                found.append({"url": url, "status": None, "blocked": str(exc)})
+                continue
+            body = record.get("resp_body") or ""
+            ctype = ""
+            for name, value in (record.get("resp_headers") or []):
+                if name.lower() == "content-type":
+                    ctype = value
+            entry = {"url": url, "status": record.get("status"),
+                     "evidence_id": record.get("evidence_id"), "bytes": len(body)}
+            if record.get("status") == 200 and _looks_like_page(body, ctype):
+                entry["soft_200"] = True
+                entry["note"] = "answered 200 with the site's own page, not with this file"
+                found.append(entry)
+                continue
+            if path == "/robots.txt" and record.get("status") == 200:
+                entry["parsed"] = parse_robots(body)
+            elif path == "/sitemap.xml" and record.get("status") == 200:
+                parsed = parse_sitemap(body)
+                entry["parsed"] = parsed
+                for child in parsed["nested"][:max_sitemaps]:
+                    if not child.startswith("http"):
+                        child = urllib.parse.urljoin(base, child)
+                    try:
+                        more = client.fetch(child, "GET")
+                    except Blocked as exc:
+                        found.append({"url": child, "status": None, "blocked": str(exc)})
+                        continue
+                    entry.setdefault("children", []).append({
+                        "url": child, "status": more.get("status"),
+                        "evidence_id": more.get("evidence_id"),
+                        "parsed": parse_sitemap(more.get("resp_body") or "")})
+            elif "security.txt" in path and record.get("status") == 200:
+                entry["parsed"] = parse_security_txt(body)
+            found.append(entry)
+        audit.append({"event": "files_of_record", "host": host,
+                      "found": sum(1 for f in found if f.get("status") == 200)})
+    return found
+
+
+# ---------------------------------------------------------------- the inventory
+
+def _asset(kind: str, value: str, host: str, source: str, seen: str,
+           evidence_id=None) -> dict:
+    return {
+        "id": _id(kind, value),
+        "kind": kind,
+        "value": value,
+        "host": host,
+        "sources": [{"source": source, "evidence_id": evidence_id, "seen": seen}],
+        "first_seen": seen,
+        "last_seen": seen,
+    }
+
+
+def build(surface: dict, files=None, now: str = "") -> dict:
+    """One deduplicated row per asset, with the source and date behind each one."""
+    seen = now or _now()
+    assets = {}
+
+    def add(asset):
+        existing = assets.get(asset["id"])
+        if not existing:
+            assets[asset["id"]] = asset
+            return
+        for source in asset["sources"]:
+            if source not in existing["sources"]:
+                existing["sources"].append(source)
+        existing["first_seen"] = min(existing["first_seen"], asset["first_seen"])
+        existing["last_seen"] = max(existing["last_seen"], asset["last_seen"])
+
+    for row in surface.get("hosts", []):
+        host = row.get("host") or ""
+        if host:
+            add(_asset("host", host, host, "crawl", seen, row.get("evidence_id")))
+    for row in surface.get("endpoints", []):
+        url = row.get("url") or ""
+        host = urllib.parse.urlsplit(url).hostname or ""
+        add(_asset("endpoint", row.get("method", "GET") + " " + url, host, "crawl", seen,
+                   row.get("evidence_id")))
+    for row in surface.get("js", []):
+        url = row.get("url") or ""
+        add(_asset("javascript", url, urllib.parse.urlsplit(url).hostname or "", "crawl",
+                   seen, row.get("evidence_id")))
+    for row in surface.get("forms", []):
+        value = row.get("method", "GET") + " " + (row.get("action") or "")
+        add(_asset("form", value, urllib.parse.urlsplit(row.get("action") or "").hostname or "",
+                   "crawl", seen, row.get("evidence_id")))
+    for row in surface.get("secrets", []):
+        add(_asset("secret", row.get("kind", "") + " " + row.get("url", ""),
+                   urllib.parse.urlsplit(row.get("url") or "").hostname or "", "javascript",
+                   seen))
+
+    for entry in files or []:
+        parsed = entry.get("parsed") or {}
+        host = urllib.parse.urlsplit(entry.get("url") or "").hostname or ""
+        if parsed.get("disallow") or parsed.get("allow"):
+            add(_asset("file", entry["url"], host, "robots.txt", seen, entry.get("evidence_id")))
+            for path in parsed.get("disallow", []):
+                if path in ("/", "/*"):
+                    continue
+                add(_asset("path", path, host, "robots.txt", seen, entry.get("evidence_id")))
+            for sitemap in parsed.get("sitemaps", []):
+                add(_asset("sitemap", sitemap, host, "robots.txt", seen, entry.get("evidence_id")))
+        for loc in parsed.get("locs", []):
+            add(_asset("endpoint", "GET " + loc, urllib.parse.urlsplit(loc).hostname or host,
+                       "sitemap.xml", seen, entry.get("evidence_id")))
+        for child in entry.get("children", []):
+            for loc in (child.get("parsed") or {}).get("locs", []):
+                add(_asset("endpoint", "GET " + loc,
+                           urllib.parse.urlsplit(loc).hostname or host, "sitemap.xml", seen,
+                           child.get("evidence_id")))
+        if parsed.get("contact") or parsed.get("policy"):
+            add(_asset("security-txt", entry["url"], host, "security.txt", seen,
+                       entry.get("evidence_id")))
+
+    rows = sorted(assets.values(), key=lambda a: (a["kind"], a["value"]))
+    counts = {}
+    for row in rows:
+        counts[row["kind"]] = counts.get(row["kind"], 0) + 1
+    return {
+        "generated_at": seen,
+        "engagement": surface.get("engagement", ""),
+        "assets": rows,
+        "counts": counts,
+        "total": len(rows),
+        "files": [{k: v for k, v in (entry or {}).items() if k != "parsed"}
+                  | {"parsed": bool(entry.get("parsed"))} for entry in (files or [])],
+    }
+
+
+def compare(previous: dict, current: dict) -> dict:
+    """What appeared and what went away since the last inventory."""
+    before = {row["id"]: row for row in (previous or {}).get("assets", [])}
+    after = {row["id"]: row for row in (current or {}).get("assets", [])}
+    added = [after[i] for i in after if i not in before]
+    removed = [before[i] for i in before if i not in after]
+    return {
+        "added": sorted(added, key=lambda a: (a["kind"], a["value"])),
+        "removed": sorted(removed, key=lambda a: (a["kind"], a["value"])),
+        "unchanged": len(set(before) & set(after)),
+        "previous_generated_at": (previous or {}).get("generated_at", ""),
+        "generated_at": (current or {}).get("generated_at", ""),
+    }
+
+
+def write(inventory: dict, path: str) -> str:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(inventory, fh, indent=2, ensure_ascii=False)
+    return path

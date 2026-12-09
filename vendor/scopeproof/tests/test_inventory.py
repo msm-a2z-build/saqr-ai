@@ -1,0 +1,144 @@
+"""The asset inventory: one row per asset, with its source and the date it was seen."""
+import json
+import os
+import tempfile
+import unittest
+
+from scopeproof import inventory
+
+ROBOTS = """# a comment
+User-agent: *
+Disallow: /admin
+Disallow: /backup
+Allow: /admin/public
+Sitemap: https://example.com/sitemap.xml
+"""
+
+SITEMAP = """<?xml version="1.0"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/pricing</loc></url>
+  <url><loc>https://example.com/docs</loc></url>
+</urlset>"""
+
+SITEMAP_INDEX = """<?xml version="1.0"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://example.com/a.xml</loc></sitemap>
+  <sitemap><loc>https://example.com/b.xml</loc></sitemap>
+</sitemapindex>"""
+
+SECURITY = """Contact: mailto:security@example.com
+Expires: 2020-01-01T00:00:00Z
+Policy: https://example.com/policy
+"""
+
+
+def surface():
+    return {
+        "engagement": "eng-1",
+        "hosts": [{"host": "example.com", "url": "https://example.com/", "status": 200,
+                   "tech": ["nginx"], "evidence_id": 1}],
+        "endpoints": [
+            {"url": "https://example.com/", "method": "GET", "status": 200, "params": [],
+             "evidence_id": 1},
+            {"url": "https://example.com/login", "method": "GET", "status": 200, "params": [],
+             "evidence_id": 2},
+        ],
+        "js": [{"url": "https://example.com/app.js", "status": 200, "evidence_id": 3}],
+        "forms": [{"action": "https://example.com/login", "method": "POST", "inputs": ["user"],
+                   "evidence_id": 2}],
+        "secrets": [{"kind": "aws_access_key", "severity": "critical",
+                     "url": "https://example.com/app.js", "redacted": "AKIA…WXYZ",
+                     "length": 20}],
+    }
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def test_robots_is_parsed_for_paths_and_sitemaps(self):
+        parsed = inventory.parse_robots(ROBOTS)
+        self.assertEqual(parsed["disallow"], ["/admin", "/backup"])
+        self.assertEqual(parsed["allow"], ["/admin/public"])
+        self.assertEqual(parsed["sitemaps"], ["https://example.com/sitemap.xml"])
+        self.assertEqual(parsed["agents"], ["*"])
+
+    def test_a_sitemap_index_is_not_read_as_a_list_of_pages(self):
+        index = inventory.parse_sitemap(SITEMAP_INDEX)
+        self.assertEqual(index["locs"], [])
+        self.assertEqual(len(index["nested"]), 2)
+        self.assertEqual(len(inventory.parse_sitemap(SITEMAP)["locs"]), 2)
+
+    def test_security_txt_reports_an_expired_file(self):
+        parsed = inventory.parse_security_txt(SECURITY)
+        self.assertEqual(parsed["contact"], ["mailto:security@example.com"])
+        self.assertTrue(parsed["expired"])
+
+    def test_every_asset_carries_a_source_and_a_date(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        self.assertEqual(built["total"], len(built["assets"]))
+        for row in built["assets"]:
+            self.assertTrue(row["sources"])
+            self.assertTrue(row["first_seen"])
+            self.assertEqual(row["sources"][0]["seen"], row["first_seen"])
+
+    def test_the_same_asset_found_twice_is_one_row(self):
+        twice = surface()
+        twice["endpoints"].append(dict(twice["endpoints"][0], evidence_id=9))
+        built = inventory.build(twice, now="2026-12-10T00:00:00+00:00")
+        rows = [r for r in built["assets"] if r["value"] == "GET https://example.com/"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows[0]["sources"]), 2)
+
+    def test_a_disallowed_path_is_a_candidate_with_its_source(self):
+        files = [{"url": "https://example.com/robots.txt", "status": 200, "evidence_id": 4,
+                  "parsed": inventory.parse_robots(ROBOTS)}]
+        built = inventory.build(surface(), files, now="2026-12-10T00:00:00+00:00")
+        paths = [r for r in built["assets"] if r["kind"] == "path"]
+        self.assertEqual([r["value"] for r in paths], ["/admin", "/backup"])
+        self.assertEqual({r["sources"][0]["source"] for r in paths}, {"robots.txt"})
+
+    def test_sitemap_pages_enter_the_inventory_as_endpoints(self):
+        files = [{"url": "https://example.com/sitemap.xml", "status": 200, "evidence_id": 5,
+                  "parsed": inventory.parse_sitemap(SITEMAP)}]
+        built = inventory.build(surface(), files, now="2026-12-10T00:00:00+00:00")
+        values = {r["value"] for r in built["assets"] if r["kind"] == "endpoint"}
+        self.assertIn("GET https://example.com/pricing", values)
+        self.assertIn("GET https://example.com/docs", values)
+
+    def test_no_secret_value_reaches_the_inventory(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        text = json.dumps(built)
+        self.assertIn("aws_access_key", text)
+        self.assertNotIn("AKIA", text)
+
+    def test_compare_names_what_appeared_and_what_went_away(self):
+        first = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        later_surface = surface()
+        later_surface["endpoints"] = later_surface["endpoints"][:1]
+        later_surface["js"] = []
+        second = inventory.build(later_surface, now="2026-12-11T00:00:00+00:00")
+        diff = inventory.compare(first, second)
+        self.assertTrue(diff["removed"])
+        self.assertEqual(diff["added"], [])
+        self.assertTrue(diff["unchanged"])
+        self.assertEqual(diff["previous_generated_at"], "2026-12-10T00:00:00+00:00")
+
+    def test_the_inventory_is_written_as_json(self):
+        built = inventory.build(surface(), now="2026-12-10T00:00:00+00:00")
+        path = inventory.write(built, os.path.join(self.dir, "inventory.json"))
+        with open(path, encoding="utf-8") as fh:
+            back = json.load(fh)
+        self.assertEqual(back["total"], built["total"])
+
+    def test_a_page_answering_for_a_text_file_is_not_read_as_that_file(self):
+        # a single-page site answers 200 with its own page for every unknown path
+        self.assertTrue(inventory._looks_like_page("<!doctype html><html>hi</html>", ""))
+        self.assertTrue(inventory._looks_like_page("hi", "text/html; charset=utf-8"))
+        self.assertFalse(inventory._looks_like_page("User-agent: *\nDisallow: /admin", "text/plain"))
+        self.assertFalse(inventory._looks_like_page("<urlset><url><loc>/a</loc></url></set>",
+                                                    "application/xml"))
+
+
+if __name__ == "__main__":
+    unittest.main()

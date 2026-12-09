@@ -58,12 +58,12 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 4 | تحديد Web Servers وFrameworks وCMS وCDN وAPI Gateways. | not started |  |  |
 | 5 | اكتشاف صفحات تسجيل الدخول ولوحات الإدارة والواجهات العامة. | not started |  |  |
 | 6 | اكتشاف ملفات JavaScript والـ API endpoints الموثقة أو المكشوفة. | partial | 1acad4b | links, forms and XHR from rendered pages only |
-| 7 | تحليل ملفات robots.txt وsitemap.xml وsecurity.txt. | not started |  |  |
+| 7 | تحليل ملفات robots.txt وsitemap.xml وsecurity.txt. | partial | `scopeproof assets --fetch` asks each host for robots.txt, sitemap.xml and both security.txt locations through the scope gate, parses disallowed paths, sitemap locations (index files followed one level) and the contact, policy and expiry fields, and refuses to read a path that answered 200 with the site's own page; live on the recorded engagement all four paths answered with the same 29,193-byte page and every one was marked as that rather than parsed (tests/test_inventory.py, 4afe657) | no wayback or archive source, the security.txt expiry is recorded but not raised anywhere |
 | 8 | اكتشاف الأصول القديمة أو المنسية التي لا تزال ضمن النطاق. | not started |  |  |
 | 9 | ربط الأصول ببعضها وإنشاء Asset Relationship Graph. | not started |  |  |
 | 10 | اكتشاف التغيرات الجديدة في سطح الهجوم ومقارنتها بالنتائج السابقة. | not started |  |  |
 | 11 | إعطاء كل أصل درجة أولوية بحث بناءً على أهميته والمخاطر المحتملة. | not started |  |  |
-| 12 | Asset Inventory. | not started |  |  |
+| 12 | Asset Inventory. | partial | `scopeproof assets` turns a recorded surface into one row per host, endpoint, JavaScript file, form, disallowed path and sitemap page, each with the source that revealed it, the evidence id of the response and the date it was seen; live on the recorded engagement: 35 assets, 25 endpoints, 1 host, 9 JavaScript files, written to inventory.json (tests/test_inventory.py, 4afe657) | no ownership, technology or port data per asset, and no per-asset history beyond first and last seen |
 | 13 | Subdomain Inventory. | partial | 1acad4b | crt.sh only; no amass/subfinder style sources or wordlist discovery |
 | 14 | Technology Fingerprint. | partial | 1acad4b | fingerprint from headers, cookies and meta only; no version-to-CVE binding yet |
 | 15 | Endpoint Inventory. | partial | 1acad4b | links, forms and XHR from rendered pages only |
@@ -72,9 +72,9 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 18 | Recon Evidence. | not started |  |  |
 | 19 | دعم تكامل أدوات مثل Amass وSubfinder وhttpx وNmap. | not started |  |  |
 | 20 | توحيد نتائج الأدوات داخل Schema موحد. | not started |  |  |
-| 21 | إزالة النتائج المكررة. | not started |  |  |
-| 22 | تسجيل مصدر كل نتيجة وتاريخ اكتشافها. | not started |  |  |
-| 23 | دعم إعادة الفحص ومقارنة النتائج تاريخيًا. | not started |  |  |
+| 21 | إزالة النتائج المكررة. | partial | the row id is a hash of kind and value, so the same endpoint found twice is one row that lists both sources instead of two rows; proven by test (tests/test_inventory.py, 4afe657) | dedupe is exact-match only: the same page reached as /a and /a?x=1 is still two rows |
+| 22 | تسجيل مصدر كل نتيجة وتاريخ اكتشافها. | partial | every inventory row carries its source (crawl, robots.txt, sitemap.xml, javascript), the evidence id behind it and first_seen and last_seen timestamps; proven by test (tests/test_inventory.py, 4afe657) | the timestamp is when the inventory ran, not the exchange time of the response that revealed the asset |
+| 23 | دعم إعادة الفحص ومقارنة النتائج تاريخيًا. | partial | `scopeproof assets --previous old.json` reports what appeared, what went away and how many rows are unchanged; two live runs on the recorded engagement compared cleanly at 0 added, 0 removed, 35 unchanged (tests/test_inventory.py, 4afe657) | the inventory is not stored per engagement by the tool itself, so a history has to be kept by hand |
 
 ### 2. Bug Bounty Intelligence Center
 
@@ -721,8 +721,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 71 |
-| not started | 452 |
+| partial | 76 |
+| not started | 447 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.
@@ -735,3 +735,17 @@ Nothing in the 29 sections is done end to end. The partial rows are the pieces t
 | Burp provider over MCP, with every send gated by scope and stop switch and recorded with tool and server version | partial | gating proven with a fake transport (tests/test_mcp.py) | **never driven against the real Burp extension**: no Burp on this machine, needs a GUI, a JRE this box does not ship, and a licence for the Pro-only tools |
 
 The totals above do not include these two rows.
+
+## Appendix: the weakness catalogue (CWE and CAPEC)
+
+The specification itself has no row for this work. It was asked for directly, so it is tracked
+here rather than left untracked, and this line is the note that no section of the spec went
+missing. These rows are not counted in the totals above, the same way the two rows before them
+are not.
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| A1 | Load MITRE CWE with the hierarchy kept, not flattened | done | `scopeproof intel catalogue --cwe <file>` loads 984 weaknesses with description, consequences, mitigations and 1,474 parent and child relationships into their own table with a `cwe` source key and fetch date; `scopeproof intel weakness --cwe-id 89` prints CWE-89, parent CWE-74, child CWE-564, consequence, mitigations and its patterns (tests/test_catalogue.py, 7a0ff88) | MITRE's file is loaded as shipped; there is no drift check against a later release |
+| A2 | Load MITRE CAPEC with the weaknesses it targets and the techniques it belongs to | done | 615 patterns, 1,212 links to weaknesses, 308 links to ATT&CK techniques, own source key and fetch date; the reverse lookup answers which weaknesses a pattern goes at (tests/test_catalogue.py, 7a0ff88) | no execution-flow or prerequisite fields from CAPEC are stored |
+| A3 | A finding carries its weakness and the patterns worth trying against it | done | the HTML and JSON reports label each finding with CWE and CAPEC; live on the recorded engagement four of five findings were labelled, clickjacking as CWE-1021 with CAPEC 103, 181, 222, missing HSTS as CWE-319, missing CSP as CWE-693, permissive CORS as CWE-942, and a finding the catalogue cannot place gets no label (tests/test_catalogue.py, 7a0ff88) | the wording-based mapping covers the checks that exist today; a check added later needs its own hint |
+| A4 | The planner picks the next test from the weakness's patterns | not started |  | the report side is wired; the planner does not yet turn a weakness into a proposed test |

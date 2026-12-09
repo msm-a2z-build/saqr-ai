@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:29 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:31 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-3eb34fd tools: tool registry with per-tool permissions, discovery, real version probes, scope gate, parsers for six output formats, limits and a run history
-d224ccd readme: cite the commit that added the tool registry
-29bf107 bounty: HackerOne and Bugcrowd report shape with a computed CVSS score, duplicate detection, a sensitive-data gate and redaction
 9648533 readme: cite the commit that added the bounty report gate
 906eafe docs: regenerate push notes from this head
 6e01eac docs: regenerate push notes from this head
@@ -22,12 +19,15 @@ f84b244 docs: cite the commit that wired the index into the planner
 a2f14f5 docs: regenerate push notes from this head
 7a0ff88 catalogue: load CWE and CAPEC into their own tables and label every finding with its weakness and the patterns that target it
 a08be4d readme: cite the commit that loaded the weakness catalogue
+3015455 docs: regenerate push notes from this head
+4afe657 assets: build the inventory from a recorded surface and the site's own files, with provenance, discovery date and a compare, and refuse to read a page as a file
+eb91c7d docs: cite the commit behind the asset inventory rows
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 217 tests
+python3 -m unittest discover -s tests      # 228 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

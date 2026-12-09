@@ -457,6 +457,57 @@ def cmd_hunt(args):
     return 0
 
 
+def cmd_assets(args):
+    """Build the asset inventory: one row per asset, with its source and discovery date."""
+    from . import inventory
+
+    engagement, store, audit, scanner, _model = _session(args)
+    try:
+        with open(args.surface, encoding="utf-8") as fh:
+            surface = json.load(fh)
+    except (OSError, ValueError) as exc:
+        print("cannot read the surface file: " + str(exc), file=sys.stderr)
+        return 2
+    files = []
+    if args.fetch:
+        hosts = sorted({row.get("host") for row in surface.get("hosts", []) if row.get("host")})
+        if not hosts:
+            print("the surface names no host to fetch from", file=sys.stderr)
+            return 2
+        files = inventory.files_of_record(hosts, scanner.client, audit)
+        for entry in files:
+            verdict = "ok   "
+            if entry.get("soft_200"):
+                verdict = "soft "
+            elif entry.get("status") != 200:
+                verdict = "skip "
+            print(verdict + entry.get("url", "") + "  status " + str(entry.get("status"))
+                  + ("  " + entry["blocked"] if entry.get("blocked") else "")
+                  + ("  " + entry["note"] if entry.get("note") else ""))
+    built = inventory.build(surface, files)
+    if args.previous:
+        try:
+            with open(args.previous, encoding="utf-8") as fh:
+                previous = json.load(fh)
+        except (OSError, ValueError) as exc:
+            print("cannot read the previous inventory: " + str(exc), file=sys.stderr)
+            return 2
+        diff = inventory.compare(previous, built)
+        built["diff"] = {k: v for k, v in diff.items() if k != "added" and k != "removed"}
+        built["diff"]["added_count"] = len(diff["added"])
+        built["diff"]["removed_count"] = len(diff["removed"])
+        for row in diff["added"]:
+            print("new      " + row["kind"] + "  " + row["value"])
+        for row in diff["removed"]:
+            print("gone     " + row["kind"] + "  " + row["value"])
+        print("added " + str(len(diff["added"])) + "  removed " + str(len(diff["removed"]))
+              + "  unchanged " + str(diff["unchanged"]))
+    out = inventory.write(built, args.out)
+    print("inventory written to " + out)
+    print("assets " + str(built["total"]) + "  " + str(built["counts"]))
+    return 0
+
+
 def _catalogue_db(engagement_path: str) -> str:
     """The local index that carries the weakness catalogue, or "" when there is none."""
     for candidate in ("intel/cve.db", os.path.join(os.path.dirname(os.path.abspath(
@@ -903,6 +954,20 @@ def main(argv=None):
     it.add_argument("--capec", help="path to the MITRE CAPEC catalogue xml")
     it.add_argument("--cwe-id", type=int, help="weakness to look up")
     it.set_defaults(func=cmd_intel)
+
+    asr = sub.add_parser("assets", help="build the asset inventory with provenance")
+    asr.add_argument("--engagement", required=True)
+    asr.add_argument("--surface", default="recon.json")
+    asr.add_argument("--out", default="inventory.json")
+    asr.add_argument("--previous", default="")
+    asr.add_argument("--fetch", action="store_true",
+                     help="also fetch robots.txt, sitemap.xml and security.txt through the gate")
+    asr.add_argument("--data-dir", default="")
+    asr.add_argument("--model-backend", default="none", choices=["none", "ollama", "openai"])
+    asr.add_argument("--model", default="")
+    asr.add_argument("--model-url", default="")
+    asr.add_argument("--allow-remote-model", action="store_true")
+    asr.set_defaults(func=cmd_assets)
 
     sk = sub.add_parser("skills", help="inspect or verify the skill catalog")
     sk.add_argument("action", choices=["list", "verify", "catalog", "show"])

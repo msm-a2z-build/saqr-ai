@@ -35,6 +35,21 @@ Recorded live run against the owner's own host, demos.tolvix.xyz: 25 pages, 25 e
 Proof: `scopeproof/recon.py`, `scopeproof/browser.py`, `tests/test_recon.py`, `tests/test_browser.py`.
 Commit `1acad4b`.
 
+### Asset inventory, with the source and the date behind every row
+`scopeproof assets` turns a recorded surface into one row per asset: hosts, endpoints, JavaScript
+files, forms, disallowed paths and sitemap pages. Each row carries the source that revealed it, the
+evidence id of the response, and when it was first and last seen. The row id is a hash of kind and
+value, so the same asset found twice is one row with two sources, and the same asset found on a
+later run is the same row again.
+`--fetch` also asks each host for robots.txt, sitemap.xml and security.txt through the scope gate.
+A path that answers 200 with the site's own page is marked as that and not parsed: on the recorded
+engagement all four paths answered with the same 29,193-byte page, and reading them as files would
+have invented three files and a set of disallowed paths that do not exist.
+`--previous old.json` reports what appeared, what went away and what is unchanged.
+Measured on the recorded engagement: 35 assets (25 endpoints, 1 host, 9 JavaScript files), and a
+second run compared at 0 added, 0 removed, 35 unchanged.
+Proof: `scopeproof/inventory.py`, `tests/test_inventory.py`. Commit 4afe657.
+
 ### Two-session BOLA / IDOR detection
 Two isolated browser contexts, two logins, then every GET the first account made with a 200 is
 replayed from the second account's cookies. An anonymous baseline is fetched first: if an
