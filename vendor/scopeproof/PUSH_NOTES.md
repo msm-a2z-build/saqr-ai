@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:31 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:32 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-9648533 readme: cite the commit that added the bounty report gate
-906eafe docs: regenerate push notes from this head
-6e01eac docs: regenerate push notes from this head
 e435302 docs: regenerate push notes from this head
 a65cc0e console: numbers, verification verdicts and tool runs read from the evidence database; stats reports verdicts, tool runs and the intel index
 59f0299 readme: cite the commit that added the console panels
@@ -22,12 +19,15 @@ a08be4d readme: cite the commit that loaded the weakness catalogue
 3015455 docs: regenerate push notes from this head
 4afe657 assets: build the inventory from a recorded surface and the site's own files, with provenance, discovery date and a compare, and refuse to read a page as a file
 eb91c7d docs: cite the commit behind the asset inventory rows
+b8a6756 docs: regenerate push notes from this head
+9eea61d recon: record products and versions and where the ways in are, and bind each product to the advisories that mention it as a lead
+f1ed419 docs: cite the commit behind the fingerprint rows
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 228 tests
+python3 -m unittest discover -s tests      # 240 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

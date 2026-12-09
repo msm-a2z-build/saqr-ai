@@ -54,9 +54,9 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | --- | --- | --- | --- | --- |
 | 1 | اكتشاف النطاقات والنطاقات الفرعية المرتبطة بالأصول المصرح بها. | not started |  |  |
 | 2 | اكتشاف عناوين IP والخدمات والمنافذ ضمن حدود النطاق. | not started |  |  |
-| 3 | اكتشاف التقنيات المستخدمة في التطبيقات. | not started |  |  |
-| 4 | تحديد Web Servers وFrameworks وCMS وCDN وAPI Gateways. | not started |  |  |
-| 5 | اكتشاف صفحات تسجيل الدخول ولوحات الإدارة والواجهات العامة. | not started |  |  |
+| 3 | اكتشاف التقنيات المستخدمة في التطبيقات. | partial | recon now records a product list per surface: server header, x-powered-by, generator meta, cookie names, jQuery/Angular/React versions, and CMS and framework markers in the page; live on the recorded engagement it named Cloudflare from two independent sources (tests/test_fingerprint.py, 9eea61d) | no JavaScript-framework detection from bundle content, and no version from a header the server omits |
+| 4 | تحديد Web Servers وFrameworks وCMS وCDN وAPI Gateways. | partial | every product is placed on a shelf (web server, framework, cms, cdn, api gateway) and the inventory records it as an asset; each product is then bound to the advisories that mention it as a lead, with the version it saw and a note that the version was not checked against affected ranges; live: Cloudflare as cdn, leads CVE-2026-142200 and CVE-2026-129468 (tests/test_fingerprint.py, 9eea61d) | no WAF detection beyond known edge headers, and no version-range check against the advisories |
+| 5 | اكتشاف صفحات تسجيل الدخول ولوحات الإدارة والواجهات العامة. | partial | a page is reported as a way in when it has a password field, a login or admin path, or an admin title, with the reasons kept; the panel enters the inventory as an asset; on the recorded engagement it reported none, which is the honest answer for a site with no form (tests/test_fingerprint.py, 9eea61d) | no brute-force or credential check, by design, and no admin panel enumeration beyond the paths the crawl reaches |
 | 6 | اكتشاف ملفات JavaScript والـ API endpoints الموثقة أو المكشوفة. | partial | 1acad4b | links, forms and XHR from rendered pages only |
 | 7 | تحليل ملفات robots.txt وsitemap.xml وsecurity.txt. | partial | `scopeproof assets --fetch` asks each host for robots.txt, sitemap.xml and both security.txt locations through the scope gate, parses disallowed paths, sitemap locations (index files followed one level) and the contact, policy and expiry fields, and refuses to read a path that answered 200 with the site's own page; live on the recorded engagement all four paths answered with the same 29,193-byte page and every one was marked as that rather than parsed (tests/test_inventory.py, 4afe657) | no wayback or archive source, the security.txt expiry is recorded but not raised anywhere |
 | 8 | اكتشاف الأصول القديمة أو المنسية التي لا تزال ضمن النطاق. | not started |  |  |
@@ -65,7 +65,7 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 11 | إعطاء كل أصل درجة أولوية بحث بناءً على أهميته والمخاطر المحتملة. | not started |  |  |
 | 12 | Asset Inventory. | partial | `scopeproof assets` turns a recorded surface into one row per host, endpoint, JavaScript file, form, disallowed path and sitemap page, each with the source that revealed it, the evidence id of the response and the date it was seen; live on the recorded engagement: 35 assets, 25 endpoints, 1 host, 9 JavaScript files, written to inventory.json (tests/test_inventory.py, 4afe657) | no ownership, technology or port data per asset, and no per-asset history beyond first and last seen |
 | 13 | Subdomain Inventory. | partial | 1acad4b | crt.sh only; no amass/subfinder style sources or wordlist discovery |
-| 14 | Technology Fingerprint. | partial | 1acad4b | fingerprint from headers, cookies and meta only; no version-to-CVE binding yet |
+| 14 | Technology Fingerprint. | partial | headers, cookies, generator meta, page markers and JavaScript library versions, with the source kept for each product, and a binding to the index that lists what mentions the product as a lead (tests/test_fingerprint.py, 9eea61d) | no version-range check: the index says which advisories mention nginx, not whether 1.18.0 is affected |
 | 15 | Endpoint Inventory. | partial | 1acad4b | links, forms and XHR from rendered pages only |
 | 16 | Attack Surface Graph. | not started |  |  |
 | 17 | Newly Discovered Assets. | not started |  |  |
@@ -721,8 +721,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 76 |
-| not started | 447 |
+| partial | 79 |
+| not started | 444 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

@@ -35,6 +35,20 @@ Recorded live run against the owner's own host, demos.tolvix.xyz: 25 pages, 25 e
 Proof: `scopeproof/recon.py`, `scopeproof/browser.py`, `tests/test_recon.py`, `tests/test_browser.py`.
 Commit `1acad4b`.
 
+### What the site says it runs, and where its front doors are
+Recon now records products and versions, not just a technology word: the server header, the
+x-powered-by header, the generator meta tag, cookie names, JavaScript library versions, and CMS
+and framework markers in the page. Each product is placed on a shelf (web server, framework, cms,
+cdn, api gateway) and kept with the source that named it.
+Each product is then bound to the advisories that mention it, with the version the target gave and
+a plain note that the version was not checked against the affected ranges. On the recorded
+engagement that produced Cloudflare as a cdn from two independent headers, with CVE-2026-142200 and
+CVE-2026-129468 attached as leads.
+A page is reported as a way in when it has a password field, a login or admin path, or an admin
+title, with the reasons kept and the panel recorded as an asset. The same run reported no panels,
+which is the right answer for a site with no form on it.
+Proof: `scopeproof/fingerprint.py`, `tests/test_fingerprint.py`. Commit 9eea61d.
+
 ### Asset inventory, with the source and the date behind every row
 `scopeproof assets` turns a recorded surface into one row per asset: hosts, endpoints, JavaScript
 files, forms, disallowed paths and sitemap pages. Each row carries the source that revealed it, the

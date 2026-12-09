@@ -211,6 +211,16 @@ def build(surface: dict, files=None, now: str = "") -> dict:
                    urllib.parse.urlsplit(row.get("url") or "").hostname or "", "javascript",
                    seen))
 
+    for row in surface.get("products", []):
+        value = row.get("product", "") + (" " + row["version"] if row.get("version") else "")
+        add(_asset("product", value.strip(),
+                   urllib.parse.urlsplit((surface.get("seeds") or [""])[0]).hostname or "",
+                   "fingerprint", seen))
+    for row in surface.get("panels", []):
+        add(_asset("panel", row.get("kind", "") + " " + row.get("url", ""),
+                   urllib.parse.urlsplit(row.get("url") or "").hostname or "", "crawl", seen,
+                   row.get("evidence_id")))
+
     for entry in files or []:
         parsed = entry.get("parsed") or {}
         host = urllib.parse.urlsplit(entry.get("url") or "").hostname or ""

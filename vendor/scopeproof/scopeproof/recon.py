@@ -20,6 +20,7 @@ import json
 import re
 import urllib.parse
 
+from . import fingerprint as fp
 from .httpclient import Blocked
 
 HTML_TYPES = ("text/html", "application/xhtml")
@@ -237,6 +238,8 @@ def run(engagement, client, audit, seeds, max_pages: int = 25, max_js: int = 25)
         "forms": [],
         "js": [],
         "secrets": [],
+        "products": [],
+        "panels": [],
         "blocked": [],
         "skipped": [],
     }
@@ -282,6 +285,20 @@ def run(engagement, client, audit, seeds, max_pages: int = 25, max_js: int = 25)
             "params": params(url),
             "evidence_id": record.get("evidence_id"),
         })
+        for product in fp.products(headers, body, url):
+            same = [p for p in surface["products"]
+                    if p["product"].lower() == product["product"].lower()
+                    and p["version"] == product["version"]]
+            if same:
+                for source in product["sources"]:
+                    if source not in same[0]["sources"]:
+                        same[0]["sources"].append(source)
+            else:
+                surface["products"].append(product)
+        for panel in fp.panels(url, body, headers):
+            if panel["url"] not in [p["url"] for p in surface["panels"]]:
+                panel["evidence_id"] = record.get("evidence_id")
+                surface["panels"].append(panel)
         if not any(t in (ctype or "").lower() for t in HTML_TYPES) and "<html" not in body[:400].lower():
             continue
         for form in forms(body, url):
@@ -324,6 +341,8 @@ def run(engagement, client, audit, seeds, max_pages: int = 25, max_js: int = 25)
         "forms": len(surface["forms"]),
         "parameters": len({p for e in surface["endpoints"] for p in e["params"]}),
         "js_files": len(surface["js"]),
+        "products": len(surface["products"]),
+        "panels": len(surface["panels"]),
         "secrets": len(surface["secrets"]),
         "blocked": len(surface["blocked"]),
     }

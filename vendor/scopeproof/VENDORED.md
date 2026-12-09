@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `b8a6756` (the archive `scopeproof-b8a6756.zip`),
-  228 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `3a16a04` (the archive `scopeproof-3a16a04.zip`),
+  240 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (228 tests).
+  `python3 -m unittest discover -s tests` (240 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -51,6 +51,15 @@ what appeared, what went away and what is unchanged. One behaviour the product m
 ever shows discovered files: when a request for one of those files is answered 200 with the site's own
 single-page app, the module marks it "answered 200 with the site's own page, not with this file" instead
 of parsing it, because parsing it would invent a robots.txt that does not exist.
+
+Recon records products with the versions the target itself gave (server header, x-powered-by, generator
+meta, cookie names, jQuery, Angular and React versions, CMS and framework markers), each with the source
+that named it. A product is placed on a shelf (web server, framework, cms, cdn, api gateway) and bound to
+the advisories that mention it as a lead, and that lead carries the version the target gave plus the
+plain note that the version was never checked against the affected ranges. A product row is not a
+finding, and a lead is not a vulnerability; both keep that note wherever they are shown. Recon also flags
+ways in (a page with a password field, a login or admin path, or an admin title, with the reasons kept)
+and tries no credentials.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH
