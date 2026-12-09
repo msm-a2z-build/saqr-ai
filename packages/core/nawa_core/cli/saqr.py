@@ -106,6 +106,63 @@ def read_only_approver(plan: dict) -> tuple[bool, str]:
                   ", ".join(sorted(methods)) + ")")
 
 
+def _load_program(spec: str) -> dict:
+    """A program's published policy, from a file or a URL, parsed into a profile."""
+    _module_path()
+    from scopeproof import program as program_mod
+
+    if "://" in spec:
+        import urllib.request
+
+        with urllib.request.urlopen(spec, timeout=30) as response:  # noqa: S310 - the user gave the URL
+            text = response.read().decode("utf-8", "replace")
+        return program_mod.parse_policy(text, source=spec, platform=urlsplit(spec).hostname or "")
+    path = Path(spec)
+    if not path.is_file():
+        raise SystemExit("no program policy at " + spec)
+    return program_mod.parse_policy(path.read_text(encoding="utf-8"), source=str(path))
+
+
+def _check_program(profile: dict, target: str, emit=print) -> bool:
+    """Validate the target against the published policy before any traffic. False means stop."""
+    _module_path()
+    from scopeproof import program as program_mod
+
+    rate = profile.get("rate_limit_per_minute")
+    emit("program: " + str(profile.get("handle") or profile.get("source") or "unnamed policy"))
+    emit(f"  in-scope assets: {len(profile.get('in_scope') or [])}, "
+         f"excluded classes: {len(profile.get('excluded_classes') or [])}, "
+         f"automation prohibited: {bool(profile.get('automation_prohibited'))}, "
+         f"rate limit: {str(rate) + ' per minute' if rate else 'not stated'}")
+    not_stated = profile.get("not_stated") or []
+    if not_stated:
+        emit("  the policy never states: " + ", ".join(str(item) for item in not_stated))
+    report = program_mod.validate_task(profile, [target], methods=("GET", "HEAD"), automation=True)
+    row = (report.get("targets") or [{}])[0]
+    if not report.get("ok"):
+        if row.get("in_scope"):
+            emit("  scope validation: the target is in scope"
+                 + (" (matched " + str(row.get("matched")) + ")" if row.get("matched") else "")
+                 + ", but the policy refuses this kind of task:")
+        else:
+            detail = row.get("refused_by") or row.get("reason") or "refused"
+            emit("  scope validation: REFUSED - " + str(detail))
+        for hit in report.get("constraint_hits") or []:
+            emit("  constraint: " + str(hit.get("reason")) +
+                 (" (" + str(hit.get("line")) + ")" if hit.get("line") else ""))
+        emit("  nothing was sent: the policy check runs before any traffic")
+        return False
+    emit("  scope validation: inside the program's terms"
+         + (" - matched " + str(row.get("matched")) if row.get("matched") else "")
+         + (" (" + str(row.get("line")) + ")" if row.get("line") else ""))
+    for found in program_mod.conflicts(profile, {"targets": [target],
+                                                 "methods": ("GET", "HEAD"),
+                                                 "automation": True}):
+        emit("  conflict: " + str(found.get("kind")) + " - " + str(found.get("detail")) +
+             " (" + str(found.get("resolution")) + ")")
+    return True
+
+
 def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
                     emit=print) -> dict:
     """Plan, approve, run, verify and record coverage for one signed scope."""
@@ -228,9 +285,12 @@ def cmd_run(args) -> int:
     if args.allow_private:
         print("allow-private: the module's public-address rule is relaxed for this scope entry "
               "because --allow-private was given")
-    scope_private = args.allow_private
-    if scope_private:
+    if args.allow_private:
         _relax_private(scope)
+    if args.program:
+        profile = _load_program(args.program)
+        if not _check_program(profile, args.url if "://" in args.url else "https://" + args.url):
+            return 3
     approver = (lambda plan: (True, "approved by --yes, which approves every proposal"))
     if not args.yes:
         approver = _ask_terminal
@@ -326,6 +386,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="allow a loopback or private address, which the module refuses by default")
     run.add_argument("--json", action="store_true",
                      help="also print the coverage record and verdicts as JSON")
+    run.add_argument("--program", default="",
+                     help="a bug bounty program's published policy, a file or a URL, checked before "
+                          "any traffic")
     run.add_argument("--benchmark", action="store_true",
                      help="benchmark mode: run a list of targets with the read-only approval policy")
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")

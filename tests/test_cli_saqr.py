@@ -91,3 +91,43 @@ def test_benchmark_mode_never_approves_more_than_it_prints():
     assert "read_only_approver" in source
     assert "quiet=True" in source
     assert "auto-approved" in source
+
+
+def _policy(tmp_path, text):
+    path = tmp_path / "policy.md"
+    path.write_text(text, encoding="utf-8")
+    return saqr._load_program(str(path))
+
+
+def test_a_published_policy_is_checked_before_any_traffic_and_an_out_of_scope_target_stops(
+        tmp_path, capsys):
+    profile = _policy(tmp_path, "# Acme\n## In scope\n- *.example.com\n## Out of scope\n- 127.0.0.1\n")
+
+    assert saqr._check_program(profile, "http://127.0.0.1:8931/") is False
+    out = capsys.readouterr().out
+    assert "REFUSED" in out and "127.0.0.1" in out
+    assert "nothing was sent" in out
+
+
+def test_an_in_scope_target_inside_the_terms_goes_ahead(tmp_path, capsys):
+    profile = _policy(tmp_path, "# Acme\n## In scope\n- 127.0.0.1\n")
+
+    assert saqr._check_program(profile, "http://127.0.0.1:8931/") is True
+    assert "inside the program's terms" in capsys.readouterr().out
+
+
+def test_a_policy_that_prohibits_automation_refuses_an_automated_run(tmp_path, capsys):
+    profile = _policy(tmp_path, "# Acme\n## In scope\n- 127.0.0.1\nAutomated scanning is prohibited.\n")
+
+    assert saqr._check_program(profile, "http://127.0.0.1:8931/") is False
+    out = capsys.readouterr().out
+    assert "prohibits automated tools" in out
+    assert "Automated scanning is prohibited." in out
+
+
+def test_a_fact_the_policy_never_states_is_printed_as_not_stated(tmp_path, capsys):
+    profile = _policy(tmp_path, "# Acme\n## In scope\n- 127.0.0.1\n")
+
+    saqr._check_program(profile, "http://127.0.0.1:8931/")
+
+    assert "rate limit: not stated" in capsys.readouterr().out
