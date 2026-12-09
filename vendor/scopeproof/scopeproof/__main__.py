@@ -110,6 +110,60 @@ def cmd_stats(args):
     return 0
 
 
+def cmd_bounty(args):
+    """Shape a finding for HackerOne or Bugcrowd and hold it to the quality gate."""
+    from . import bounty as bounty_mod
+    from . import verify as verify_mod
+    from .scope import ScopeGate
+
+    engagement, store, audit, _scanner, _model = _session(args)
+    findings = store.findings(engagement.id)
+    if args.finding:
+        wanted = set(args.finding)
+        findings = [f for f in findings if f["id"] in wanted]
+    if not findings:
+        print("no findings in engagement " + engagement.id)
+        return 0
+    gate = ScopeGate(engagement)
+    all_findings = store.findings(engagement.id)
+    reviews = []
+    for finding in findings:
+        claim = verify_mod.claim_from_store(store, finding["id"])
+        claim["severity"] = finding.get("severity") or claim.get("severity") or "info"
+        if args.cvss:
+            claim["cvss"] = args.cvss
+        if args.redact:
+            claim = bounty_mod.redact_finding(claim)
+        result = bounty_mod.review(claim, platform=args.platform, others=all_findings,
+                                   in_scope=gate)
+        result["markdown"] = bounty_mod.to_markdown(claim, args.platform)
+        reviews.append(result)
+        print(finding["id"] + "  " + result["verdict"] + "  " + args.platform + "  "
+              + (claim.get("title") or ""))
+        for blocker in result["blockers"]:
+            print("    blocked: " + blocker)
+        for warning in result["warnings"]:
+            print("    warning: " + warning)
+    ready = sum(1 for r in reviews if r["verdict"] == "ready")
+    print("reports ready " + str(ready) + " of " + str(len(reviews)))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump({"engagement": engagement.id, "platform": args.platform,
+                       "reviews": reviews}, fh, indent=2, ensure_ascii=False)
+        print("written to " + args.out)
+    if args.markdown:
+        chosen = [r for r in reviews if r["verdict"] == "ready"]
+        if not chosen:
+            print("nothing is ready to paste: fix the blockers above", file=sys.stderr)
+            return 2
+        text = "\n\n---\n\n".join(r["markdown"] for r in chosen)
+        with open(args.markdown, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        print("markdown for " + str(len(chosen)) + " ready report(s) written to "
+              + args.markdown)
+    return 0 if ready == len(reviews) else 1
+
+
 def cmd_tools(args):
     """The tool registry: what exists here, what it may do, and the history of runs."""
     from . import tools as tools_mod
@@ -485,6 +539,18 @@ def cmd_export(args):
     rows = audit.read()
     plans = store.plans(engagement.id)
     transcript = _transcript_for(args.engagement)
+    verdicts = store.latest_verdicts(engagement.id)
+    blocked = [(fid, row) for fid, row in verdicts.items() if not row.get("reportable")]
+    if blocked:
+        for finding_id, row in blocked:
+            print("export refused: " + finding_id + " is " + str(row.get("verdict")) +
+                  ", which is not a reportable class; run scopeproof verify --live or fix "
+                  "the finding", file=sys.stderr)
+        return 2
+    unchecked = [f["id"] for f in findings if f["id"] not in verdicts]
+    if unchecked:
+        print("note: " + str(len(unchecked)) + " finding(s) carry no verification verdict yet",
+              file=sys.stderr)
     out_dir = os.path.abspath(args.out or "export")
     os.makedirs(out_dir, exist_ok=True)
     langs = ["en", "ar"] if args.lang == "both" else [args.lang]
@@ -788,6 +854,7 @@ def main(argv=None):
         ("stats", cmd_stats, "numbers read from the evidence database"),
         ("verify", cmd_verify, "re-check each finding independently and record a verdict"),
         ("tools", cmd_tools, "tool registry: what exists here, its permissions, its history"),
+        ("bounty", cmd_bounty, "shape a finding for HackerOne or Bugcrowd and gate it"),
         ("report", cmd_report, "write the client report for an engagement"),
         ("audit", cmd_audit, "verify the audit chain of an engagement"),
         ("agent", cmd_agent, "run the agent loop against the authorized scope"),
@@ -855,6 +922,16 @@ def main(argv=None):
         if name == "plan":
             p.add_argument("--url", action="append", default=[],
                            help="also fetch and plan these urls (still inside the scope gate)")
+        if name == "bounty":
+            p.add_argument("--finding", action="append", default=[])
+            p.add_argument("--platform", default="hackerone", choices=["hackerone", "bugcrowd"])
+            p.add_argument("--cvss", default="",
+                           help="CVSS v3.1 vector to score this report with")
+            p.add_argument("--markdown", default="",
+                           help="write the ready reports as markdown here, ready to paste")
+            p.add_argument("--redact", action="store_true",
+                           help="mask personal data and credentials before the gate sees them")
+            p.add_argument("--out", default="")
         if name == "tools":
             p.add_argument("--action", default="list",
                            choices=["list", "show", "discover", "health", "parse", "history"])

@@ -129,6 +129,21 @@ driven against the real extension.** Its gating is tested with a fake transport
 (`tests/test_mcp.py`), nothing more.
 Proof: `scopeproof/mcp.py`, `scopeproof/burp.py`, `tests/test_mcp.py`. Commit `0c01699`.
 
+### Bug bounty report gate for HackerOne and Bugcrowd
+`scopeproof bounty --platform hackerone|bugcrowd` turns a stored finding into the field set
+that program asks for and refuses it until it would survive triage. The CVSS v3.1 base score
+is computed from the vector rather than taken on trust, and a claimed severity that
+contradicts the score blocks the report. A missing impact, remediation, evidence or second
+reproduction step blocks it. An asset outside the engagement scope blocks it. Duplicates among
+the engagement's own findings block it. Cookies, authorization headers, bearer tokens, JWTs,
+api keys, private keys, AWS keys, passwords, email addresses and Luhn-valid card numbers block
+it until `--redact` masks them, which is the difference between a report a program accepts and
+one that leaks a customer's data.
+Live on the local fixture: the recorded report was blocked over a customer email in its own
+evidence, and `--redact --markdown` produced a paste-ready HackerOne report with the email
+masked and the score at 6.5 (medium) from the vector.
+Proof: `scopeproof/bounty.py`, `tests/test_bounty.py` (29 tests). Commit `29bf107`.
+
 ## What is specified but not built
 
 `docs/SPEC_OFFENSIVE.md` holds the 29-section capability specification verbatim.

@@ -107,6 +107,11 @@ def claim_from_store(store, finding_id: str) -> dict:
         "evidence": links,
         "version": latest.get("version") or finding.get("version") or 1,
         "impact": latest.get("impact") or "",
+        "remediation": latest.get("remediation") or finding.get("remediation") or "",
+        "source": latest.get("source") or "",
+        "skill": latest.get("skill") or "",
+        "cvss": latest.get("cvss") or "",
+        "evidence_ids": sorted({link["evidence_id"] for link in links}),
         "conditions": _as_list(latest.get("conditions")),
         "producer": latest.get("producer") or finding.get("producer") or "",
     }

@@ -1,60 +1,51 @@
 # PUSH_NOTES
 
-This archive is the tracked tree of `scopeproof` at the commit named below. It is the
-replacement for a direct push: the web uploader route returns HTTP 400 on commit for this
-repository, so the tree travels as a zip and someone with working credentials vendors it.
+Generated from the tracked tree at its head on 2026-12-09 22:23 UTC.
+The newest commit in the list below is the head this archive was built from.
+Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
-| Commit | What it does |
-| --- | --- |
-| `1c733b3` | export: one command for the client deliverable; declines keep their reason in both languages |
-| `b321fdd` | report: counts and plan counts on their own lines, labels first; console: show why a plan was declined; `serve --data-dir` finds `evidence.db` at the dir root |
-| `1acad4b` | recon: map the surface inside the scope (hosts, tech, endpoints, forms, js, secrets) with passive sources gated by the engagement; intel: local CVE index from KEV, NVD and GitHub advisories with FTS matching |
-| `54c987c` | browser: gated Playwright loop with flow mapping, two-session replay, anonymous baseline control, and findings stored against evidence |
-| `3c9ffa1` | docs: the user's 29-section offensive spec verbatim with provenance, plus a requirement-by-requirement status file; killswitch: stop switch read on every request, CLI `stop`/`resume`/`stats` |
-| `0c01699` | mcp: MCP client (streamable http, sse, stdio) with per-tool permissions, and a Burp provider that gates every send through the scope and the stop switch; README rewritten |
-| `8a35e90` | readme: cite the commit that added the MCP client |
-| (this commit) | docs: push notes for whoever vendors this tree |
+```
+b321fdd report: counts and plan counts on their own lines, labels first, so no viewer can reorder them; console: show why a plan was declined; serve --data-dir finds evidence.db at the dir root
+1acad4b recon: map the surface inside the scope (hosts, tech, endpoints, forms, js, secrets) with passive sources gated by the engagement; intel: local CVE index from KEV, NVD and GitHub advisories with FTS matching
+54c987c browser: gated Playwright loop with flow mapping, two-session replay, anonymous baseline control, and findings stored against evidence
+3c9ffa1 docs: the user's 29-section offensive spec verbatim with provenance, plus a requirement-by-requirement status file; killswitch: stop switch read on every request, CLI stop/resume/stats
+0c01699 mcp: MCP client (streamable http, sse, stdio) with per-tool permissions, and a Burp provider that gates every send through the scope and the stop switch; README rewritten to state what works, what is specified, and which tools are not integrated
+8a35e90 readme: cite the commit that added the MCP client
+52fe9dd docs: push notes for whoever vendors this tree
+2080f22 verify: independent verification engine with the five verdict classes; one agent may not approve its own finding
+c7c375e docs: record the verification engine in the README and in SPEC_STATUS section 20
+3eb34fd tools: tool registry with per-tool permissions, discovery, real version probes, scope gate, parsers for six output formats, limits and a run history
+d224ccd readme: cite the commit that added the tool registry
+29bf107 bounty: HackerOne and Bugcrowd report shape with a computed CVSS score, duplicate detection, a sensitive-data gate and redaction
+9648533 readme: cite the commit that added the bounty report gate
+906eafe docs: regenerate push notes from this head
+6e01eac docs: regenerate push notes from this head
+```
 
-The remote `msm-a2z-build/scopeproof` is at `580b887`. Everything above it is new.
-
-## What is in the tree that was not in 580b887
-
-New modules: `scopeproof/recon.py`, `scopeproof/intel.py`, `scopeproof/browser.py`,
-`scopeproof/mcp.py`, `scopeproof/burp.py`, `scopeproof/killswitch.py`.
-Changed: `scopeproof/config.py` (passive sources), `scopeproof/httpclient.py` (stop switch),
-`scopeproof/__main__.py` (recon, hunt, intel, stop, resume, stats), `scopeproof/report.py`
-and `scopeproof/i18n.py` (per-line counts), `scopeproof/server.py` and `scopeproof/ui/index.html`
-(decline reason), `README.md`.
-New tests: `tests/test_recon.py`, `tests/test_intel.py`, `tests/test_browser.py`,
-`tests/test_killswitch.py`, `tests/test_mcp.py`, and the fixture app `tests/fixture_app.py`.
-New docs: `docs/SPEC_OFFENSIVE.md`, `docs/SPEC_STATUS.md`, this file.
-
-## How to run the tests
+## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 114 tests, ~8 s
+python3 -m unittest discover -s tests      # 196 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip
-themselves when Playwright or a Chrome binary is missing. Nothing else needs a network
-connection.
+themselves when Playwright or a Chrome binary is missing. Nothing else needs a network.
 
 ## Runtime requirements
 
 - Python 3.10 or newer. Standard library only for the engine, the evidence store, the CVE
   index and the report writer.
-- `playwright` (pip) for the browser loop, plus any Chrome or Chromium binary. On the machine
-  this was built on: `pip install playwright` and the system Chrome at `/usr/bin/google-chrome`,
-  passed to Playwright as `executable_path` so no browser download is needed.
-- Outbound HTTPS for `scopeproof intel update` (CISA KEV, NVD, GitHub advisories) and for any
-  recon or scan run against an authorized target.
-- `node` and `npx` only if you want to drive the MCP client against a Node-based MCP server.
-  The reference server used for the MCP tests is `@modelcontextprotocol/server-everything`.
+- `playwright` (pip) for the browser loop, plus any Chrome or Chromium binary, passed to
+  Playwright as `executable_path` so no browser download is needed.
+- Outbound HTTPS for `scopeproof intel update` and for recon or scan runs against an
+  authorized target.
+- `node` and `npx` only for a Node-based MCP server. The reference server used in the tests
+  is `@modelcontextprotocol/server-everything`.
 - No root, no docker, no maven, no Gradle. Tested on 1 vCPU and 2 GB of RAM.
 
-## Notes for whoever merges this into `saqr-ai`
+## Merge notes
 
 - The package imports as `scopeproof`; keep the directory name when vendoring under
   `vendor/scopeproof` or the imports in the tests need rewriting.
@@ -62,5 +53,5 @@ connection.
   the owner's own demo host. They are not credentials.
 - The stop switch is the file `STOP` in the run directory (`<data-dir>/STOP`). Anything that
   sends traffic must consult `scopeproof.killswitch` before it does.
-- The Burp provider has never been run against a real Burp installation. `docs/SPEC_STATUS.md`
-  says so, and the provider reports `verified_against_real_burp: false` about itself.
+- The Burp provider has never been run against a real Burp installation, and it reports
+  `verified_against_real_burp: false` about itself.

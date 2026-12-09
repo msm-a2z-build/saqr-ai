@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS finding_versions (
   fact TEXT, inference TEXT, source TEXT, skill TEXT, proof_level TEXT,
   quote TEXT, no_traffic_reason TEXT, title TEXT, severity TEXT,
   remediation TEXT, url TEXT, affected TEXT, created_at TEXT, plan_id TEXT,
-  impact TEXT, conditions TEXT, producer TEXT,
+  impact TEXT, conditions TEXT, producer TEXT, cvss TEXT,
   UNIQUE(finding_id, version)
 );
 CREATE TABLE IF NOT EXISTS finding_evidence (
@@ -144,7 +144,7 @@ class Store:
                 self._conn.execute(f"ALTER TABLE {table} ADD COLUMN plan_id TEXT")
         version_columns = {row["name"] for row in
                           self._conn.execute("PRAGMA table_info(finding_versions)").fetchall()}
-        for column in ("impact", "conditions", "producer"):
+        for column in ("impact", "conditions", "producer", "cvss"):
             if column not in version_columns:
                 self._conn.execute(f"ALTER TABLE finding_versions ADD COLUMN {column} TEXT")
         plan_columns = {row["name"] for row in
@@ -265,8 +265,8 @@ class Store:
                 """INSERT INTO finding_versions (finding_id, engagement_id, version, fact,
                    inference, source, skill, proof_level, quote, no_traffic_reason, title,
                    severity, remediation, url, affected, created_at, plan_id,
-                   impact, conditions, producer)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   impact, conditions, producer, cvss)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     finding_id, engagement_id, 1, finding.get("fact"),
                     finding.get("inference") or finding.get("description"),
@@ -275,7 +275,7 @@ class Store:
                     finding.get("url"), json.dumps(finding.get("affected") or []), now,
                     finding.get("plan_id"), finding.get("impact"),
                     json.dumps(finding.get("conditions") or []),
-                    finding.get("producer") or "",
+                    finding.get("producer") or "", finding.get("cvss") or "",
                 ),
             )
             for evidence_id, role in links:
@@ -307,8 +307,8 @@ class Store:
                 """INSERT INTO finding_versions (finding_id, engagement_id, version, fact,
                    inference, source, skill, proof_level, quote, no_traffic_reason, title,
                    severity, remediation, url, affected, created_at, plan_id,
-                   impact, conditions, producer)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   impact, conditions, producer, cvss)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     finding_id, previous["engagement_id"], next_version, merged.get("fact"),
                     merged.get("inference"), merged.get("source"), merged.get("skill"),
@@ -316,7 +316,7 @@ class Store:
                     merged.get("no_traffic_reason"), merged.get("title"), merged.get("severity"),
                     merged.get("remediation"), merged.get("url"), merged.get("affected"),
                     utcnow(), merged.get("plan_id"), merged.get("impact"),
-                    merged.get("conditions"), merged.get("producer"),
+                    merged.get("conditions"), merged.get("producer"), merged.get("cvss"),
                 ),
             )
             self._conn.execute(

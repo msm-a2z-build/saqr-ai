@@ -41,6 +41,7 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Independent verification engine with five verdict classes | not started |  | nothing built; the current check only proves a quote exists |
 | Independent verification with five verdict classes | partial | `scopeproof verify` re-reads the evidence, re-checks the scope and the quote, optionally re-sends the request and compares it, names an alternative explanation, and refuses to let one agent approve its own finding; live on the fixture it confirmed the server-version finding and flagged the cross-account read as needing the recorded session (2080f22) | not wired into `export` yet, and only GET is replayed |
 | Tool registry with permissions and normalized output | partial | one entry per tool with discovery, a real version probe, allow/ask/deny with deny by default, argument validation, a scope gate in front of anything that sends traffic, parsers for six tool output formats tested on recorded output, byte and record caps, a timeout that kills the process group, and a tool_runs history; on this machine 4 present, 19 absent, and the registry names the python httpx as a different program rather than counting it (tests/test_tools.py, 32 tests) | no parser for Burp, ZAP, Amass, the mobile tools or the binary tools; no memory or CPU cap on a child process |
+| Bug bounty report gate for HackerOne and Bugcrowd shape | partial | `scopeproof bounty` builds each program's field set, computes the CVSS v3.1 base score from the vector instead of trusting a number, blocks a claimed severity that contradicts it, blocks a missing impact, remediation, evidence or reproduction steps, blocks an out-of-scope asset, finds duplicates among the engagement's own findings, and blocks on cookies, tokens, api keys, private keys, email addresses and Luhn-valid card numbers until `--redact` masks them; live on the fixture it blocked the recorded report over a customer email and produced a paste-ready HackerOne report once redacted (tests/test_bounty.py, 29 tests) | one finding at a time, no bulk submission, no HTML or PDF for the bounty shape, no cross-engagement dedup |
 | Bug bounty report writer with dedup and a quality gate | partial | en/ar report with dedup, quotes and PDF (b321fdd) | no HackerOne/Bugcrowd field shape, no severity/impact quality gate |
 | Dashboard whose numbers come from the database | partial | `scopeproof stats` reads exchanges, findings by severity, plans by status and the audit head straight from the evidence database (live: 6 exchanges, 4 findings, 1 plan, audit head 124e0358…) | numbers are on the command line, not yet in the console UI |
 
@@ -527,30 +528,30 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 
 | # | Requirement | Status | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | كتابة تقارير متوافقة مع متطلبات برامج Bug Bounty. | not started |  |  |
-| 2 | توليد Title واضح. | not started |  |  |
-| 3 | كتابة Summary. | not started |  |  |
-| 4 | كتابة Vulnerability Description. | not started |  |  |
-| 5 | تحديد Affected Asset. | not started |  |  |
-| 6 | توضيح Preconditions. | not started |  |  |
-| 7 | كتابة Reproduction Steps. | not started |  |  |
-| 8 | إرفاق Evidence. | not started |  |  |
-| 9 | شرح Security Impact. | not started |  |  |
-| 10 | تحديد Severity مع تبريرها. | not started |  |  |
-| 11 | إضافة Remediation Recommendations. | not started |  |  |
-| 12 | إزالة المعلومات الحساسة غير الضرورية. | not started |  |  |
-| 13 | اكتشاف التقارير المكررة. | not started |  |  |
-| 14 | مراجعة جودة التقرير قبل التصدير. | not started |  |  |
-| 15 | لا توجد ادعاءات غير مثبتة. | not started |  |  |
-| 16 | خطوات إعادة الإنتاج واضحة. | not started |  |  |
-| 17 | التأثير الأمني محدد. | not started |  |  |
-| 18 | الأدلة مرتبطة بكل ادعاء. | not started |  |  |
-| 19 | لا توجد بيانات شخصية أو أسرار غير ضرورية. | not started |  |  |
-| 20 | لا توجد مبالغة في الخطورة. | not started |  |  |
-| 21 | Markdown. | not started |  |  |
-| 22 | HTML. | not started |  |  |
-| 23 | PDF. | not started |  |  |
-| 24 | JSON. | not started |  |  |
+| 1 | كتابة تقارير متوافقة مع متطلبات برامج Bug Bounty. | partial | `scopeproof bounty --platform hackerone|bugcrowd` builds the field set each program asks for (tests/test_bounty.py, 29 tests) | one finding at a time; no bulk submission and no API upload |
+| 2 | توليد Title واضح. | partial | a title under 6 characters blocks the report and one over 120 warns (tests/test_bounty.py) |  |
+| 3 | كتابة Summary. | partial | the summary comes from the recorded fact, so it cannot drift from the evidence (tests/test_bounty.py) |  |
+| 4 | كتابة Vulnerability Description. | partial | the description comes from the recorded inference (tests/test_bounty.py) |  |
+| 5 | تحديد Affected Asset. | partial | the asset is the recorded url and it is re-checked against the engagement scope; an out-of-scope asset blocks (tests/test_bounty.py) |  |
+| 6 | توضيح Preconditions. | partial | preconditions are listed with whether each was verified, and an unverified one blocks confirmation in the verifier (tests/test_bounty.py) |  |
+| 7 | كتابة Reproduction Steps. | partial | fewer than two reproduction steps blocks the report (tests/test_bounty.py) |  |
+| 8 | إرفاق Evidence. | partial | the evidence ids travel with the report and no evidence blocks it (tests/test_bounty.py) |  |
+| 9 | شرح Security Impact. | partial | a missing impact blocks the report and a generic one warns (tests/test_bounty.py) |  |
+| 10 | تحديد Severity مع تبريرها. | partial | the CVSS v3.1 base score is computed from the vector, and a claimed severity that contradicts the score blocks the report (tests/test_bounty.py) |  |
+| 11 | إضافة Remediation Recommendations. | partial | a missing remediation blocks the report (tests/test_bounty.py) |  |
+| 12 | إزالة المعلومات الحساسة غير الضرورية. | partial | cookies, authorization headers, bearer tokens, JWTs, api keys, private keys, AWS keys, passwords, email addresses and Luhn-valid card numbers are found and block the report until `--redact` masks them (tests/test_bounty.py) | the pattern list is not exhaustive; a name or address in prose is not detected |
+| 13 | اكتشاف التقارير المكررة. | partial | the same check on the same asset, or the same title on the same asset, is reported as a duplicate and blocks (tests/test_bounty.py) | no cross-engagement duplicate check |
+| 14 | مراجعة جودة التقرير قبل التصدير. | partial | the gate runs before anything is written, and `--markdown` only writes reports that passed (tests/test_bounty.py) |  |
+| 15 | لا توجد ادعاءات غير مثبتة. | partial | a finding without a recorded fact or without evidence cannot pass the gate (tests/test_bounty.py) |  |
+| 16 | خطوات إعادة الإنتاج واضحة. | partial | the steps are numbered and at least two are required (tests/test_bounty.py) |  |
+| 17 | التأثير الأمني محدد. | partial | impact is required and generic wording is called out (tests/test_bounty.py) |  |
+| 18 | الأدلة مرتبطة بكل ادعاء. | partial | every claim carries the evidence ids it came from (tests/test_bounty.py) |  |
+| 19 | لا توجد بيانات شخصية أو أسرار غير ضرورية. | partial | `--redact` masks personal data and credentials, and the gate refuses the report until it does (tests/test_bounty.py) |  |
+| 20 | لا توجد مبالغة في الخطورة. | partial | a severity that disagrees with the computed CVSS score blocks the report (tests/test_bounty.py) |  |
+| 21 | Markdown. | partial | `--markdown` writes the paste-ready report (tests/test_bounty.py) |  |
+| 22 | HTML. | partial | the client report export writes HTML per language (b321fdd); the bounty-shaped report is markdown only | no HTML for the bounty shape |
+| 23 | PDF. | partial | the client report export writes PDF per language (b321fdd) | no PDF for the bounty shape |
+| 24 | JSON. | partial | `--out` writes the reviews and payloads as json (tests/test_bounty.py) |  |
 
 ### 22. Research Memory & Knowledge Graph
 
@@ -719,8 +720,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 36 |
-| not started | 487 |
+| partial | 60 |
+| not started | 463 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

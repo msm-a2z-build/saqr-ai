@@ -1,31 +1,44 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at commit `d224ccd` (the archive `scopeproof-d224ccd.zip`).
-- Supersedes the earlier vendored copies at `52fe9dd` and `580b887` in one step.
+- Source: `msm-a2z-build/scopeproof`, tree at head `e435302` (the archive `scopeproof-e435302.zip`).
+  The code is the same as the `9648533` archive; `e435302` differs only in `PUSH_NOTES.md`, regenerated
+  from a run instead of hand-written.
+- Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
+  replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (166 tests).
+  `python3 -m unittest discover -s tests` (196 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
 
-What this tree adds over the last copy: an independent verification engine (five verdict classes, scope
-and quote re-checked, a live re-run compared byte for byte, alternative explanations named, a verifier
-that may not approve its own finding, and a report set refused while any finding is unreportable); a tool
-registry (one entry per tool with category, traffic flag, permission, parser, arguments, install hint and
-timeout, deny by default, a `tool_runs` row for every run including refused ones, output caps and a
-process-group timeout); and parsers for nmap XML, nuclei jsonl, httpx jsonl, subfinder lines, semgrep
-json and trivy json, each tested on recorded output.
+What this tree carries: the planner and approved-test runner; the independent verification engine (five
+verdict classes, scope and quote re-checked, a live re-run compared byte for byte, alternative
+explanations named, a verifier that may not approve its own finding, and a report set refused while any
+finding is unreportable); a tool registry with deny-by-default permissions, a `tool_runs` row for every
+run including refused ones, output caps and a process-group timeout; parsers for nmap XML, nuclei jsonl,
+httpx jsonl, subfinder lines, semgrep json and trivy json; recon, CVE intel, a gated browser loop, an MCP
+client and a Burp provider; and the bug bounty report gate for HackerOne and Bugcrowd shape, which
+computes the CVSS v3.1 base score from the vector rather than trusting a supplied number, blocks a claimed
+severity that contradicts the score, blocks a report missing impact, remediation, evidence or a second
+reproduction step, blocks an out-of-scope asset, finds duplicates inside the engagement, and blocks
+cookies, tokens, API keys, private keys, email addresses and Luhn-valid card numbers until redaction masks
+them.
 
-Unverified, and stated by the module itself: none of those external binaries is installed on this
-machine, so no parser has been run against a live tool; discovery reports what is present and absent on
-PATH and refuses to count `/usr/local/bin/httpx` as projectdiscovery httpx. The Burp provider has never
-been driven against a real Burp installation and reports `verified_against_real_burp: false`.
+Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
+on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH
+and refuses to count `/usr/local/bin/httpx` as projectdiscovery httpx; the Burp provider has never been
+driven against a real Burp installation and reports `verified_against_real_burp: false`.
 
 Its tests run inside this repository's suite (`tests/test_vendored_scopeproof.py`), so a platform change
 that breaks the security module fails the platform build. Two sample engagement files
 (`engagement.json`, `engagement-recon.json`) are demo data, not credentials. The stop switch is the file
 `STOP` in the run directory, and anything that sends traffic consults `scopeproof.killswitch` first.
 
-To update: unzip a newer tree over this directory, update the commit and date above, run the suite.
+`PUSH_NOTES.md` inside this tree is the security agent's to maintain and has been stale before; this file
+is the record of what was vendored and when.
+
+One thing in the shipped `README.md` is still wrong, left exactly as it came: it describes the NVD pull as
+a 7-day window, while `scopeproof/intel.py` asks NVD for 30 days (`fetch_nvd(days=30)`) capped by pages
+(10 pages of 2,000). The code is the behaviour; the sentence in the README is not.
