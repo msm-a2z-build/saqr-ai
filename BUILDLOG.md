@@ -282,3 +282,21 @@ out of Postgres, and a server restart that still returned the runs. That restart
 matters: the data is in the database, not in the process.
 
 Test suite: 145 passed.
+
+## The API moves to FastAPI + Pydantic
+
+The routes and their behaviour were already separated from the plumbing in `api.Api`, so the port is
+a new surface, not a rewrite: `api/app.py` builds a FastAPI application that calls the same methods
+and adds what FastAPI is for. Pydantic models for every request body and for the core responses
+(login, me, runs, run detail, audit, approvals), a session dependency that accepts a bearer token or
+the `nawa_session` cookie, an error handler that keeps the old `{"error": "..."}` shape instead of
+FastAPI's `{"detail": ...}`, and a validation handler that turns a bad body into a 400 with a
+readable field name rather than a 422 envelope. Chat stays a real stream: `StreamingResponse` over
+the same generator, so the SSE framing is unchanged.
+
+The CLI now serves the ASGI app through uvicorn. The standard library server is still there behind
+`--engine stdlib` and still tested, so nothing is lost while the front end is rebuilt.
+
+Test suite: 152 passed (7 new in `tests/test_fastapi_api.py`: cookie and bearer auth, the error
+shape, run creation and isolation, the audit chain, approvals decided once, the chat stream
+recording a run, and the pages plus the OpenAPI schema).

@@ -340,6 +340,8 @@ def main() -> int:
     parser.add_argument("--config", default=None, help="path to config/models.json")
     parser.add_argument("--create-owner", nargs=2, metavar=("EMAIL", "PASSWORD"),
                         help="create the first owner account and exit")
+    parser.add_argument("--engine", choices=("fastapi", "stdlib"), default="fastapi",
+                        help="which HTTP stack serves the API (fastapi is the default; stdlib is the fallback)")
     args = parser.parse_args()
     db = open_database(args.db)
     accounts = Accounts(db)
@@ -358,6 +360,14 @@ def main() -> int:
         router = build_failover_router(args.config)
     except Exception as exc:  # noqa: BLE001
         print("no model router:", exc)
+    if args.engine == "fastapi":
+        import uvicorn
+
+        from .app import create_app
+
+        print(f"listening on http://{args.host}:{args.port} (FastAPI)")
+        uvicorn.run(create_app(db, router=router), host=args.host, port=args.port, log_level="warning")
+        return 0
     server = serve(db, router=router, host=args.host, port=args.port)
     print(f"listening on http://{args.host}:{server.server_address[1]}")
     try:

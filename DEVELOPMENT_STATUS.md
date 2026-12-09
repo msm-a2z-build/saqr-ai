@@ -118,9 +118,9 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. FastAPI + Pydantic port of the API (today it is the Python standard library `http.server`
-   with hand-written routing and validation), then a Next.js + TypeScript + Tailwind front end
-   against the same endpoints.
+2. Next.js + TypeScript + Tailwind front end against the same endpoints. The API itself is on
+   FastAPI + Pydantic now (`api/app.py`); the standard library server remains behind
+   `--engine stdlib` as a fallback and is still tested.
 3. Redis + Celery for jobs, Playwright for browser work, Docker for packaging, pgvector when
    embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.

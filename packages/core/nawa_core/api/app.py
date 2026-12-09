@@ -1,0 +1,279 @@
+"""The API as a FastAPI application with Pydantic models.
+
+The routes and their behaviour live in `server.Api`; this module is the HTTP surface: typed request
+bodies, a session dependency, JSON error shapes, and the SSE stream. `server.serve()` (the standard
+library server) stays available as a fallback, but the app here is what the CLI runs.
+
+Errors keep the same shape as before (`{"error": "..."}`) so the dashboard and the tests read the
+same thing they always did, and a validation failure is a 400 with a readable message rather than
+FastAPI's default 422 envelope.
+"""
+from __future__ import annotations
+
+from typing import Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from ..db.accounts import User
+from ..db.store import Database
+from .server import STATIC, Api
+
+
+# ---- request and response models -------------------------------------------------
+
+class LoginBody(BaseModel):
+    email: str = Field(min_length=3, max_length=320, description="the account email")
+    password: str = Field(min_length=1, max_length=1024)
+
+
+class UserOut(BaseModel):
+    id: str
+    email: str
+    role: str
+
+
+class LoginOut(BaseModel):
+    token: str
+    user: UserOut
+
+
+class MeOut(BaseModel):
+    user: UserOut
+    permissions: list[str]
+
+
+class RunBody(BaseModel):
+    goal: str = Field(min_length=1, max_length=4000)
+
+
+class RunOut(BaseModel):
+    id: str
+    user_id: str
+    goal: str
+    status: str
+    created_at: str
+    updated_at: str
+
+
+class RunsOut(BaseModel):
+    runs: list[RunOut]
+
+
+class ItemOut(BaseModel):
+    id: str
+    kind: str
+    payload: dict
+    ts: str
+
+
+class RunDetailOut(BaseModel):
+    run: RunOut
+    items: list[ItemOut]
+
+
+class AuditEntryOut(BaseModel):
+    """One audit entry. The last element of the list is the chain summary, which carries
+    `chain_ok` and `broken_at` and no entry fields, so everything here is optional."""
+
+    action: str | None = None
+    # the store keeps the detail as JSON text, and this surface passes it through unchanged
+    detail: str | dict | None = None
+    ts: str | None = None
+    hash: str | None = None
+    chain_ok: bool | None = None
+    broken_at: int | None = None
+
+
+class AuditOut(BaseModel):
+    audit: list[AuditEntryOut]
+
+
+class ApprovalOut(BaseModel):
+    id: str
+    user_id: str
+    run_id: str | None = None
+    tool: str
+    capability: str
+    target: str | None = None
+    reason: str = ""
+    status: str
+    created_at: str
+    decided_at: str | None = None
+    decided_by: str | None = None
+    note: str | None = None
+
+
+class ApprovalsOut(BaseModel):
+    pending: list[ApprovalOut]
+    recent: list[ApprovalOut]
+
+
+class ApprovalBody(BaseModel):
+    decision: Literal["allow", "deny"]
+    note: str = Field(default="", max_length=2000)
+
+
+class ApprovalDecisionOut(BaseModel):
+    approval: ApprovalOut
+
+
+class KeyBody(BaseModel):
+    provider: str = Field(min_length=1, max_length=64)
+    key: str = Field(min_length=1, max_length=4096)
+
+
+class ProviderBody(BaseModel):
+    provider: str = Field(min_length=1, max_length=64)
+
+
+class ChainsBody(BaseModel):
+    chains: dict[str, list[str]]
+
+
+class ChatBody(BaseModel):
+    message: str = Field(min_length=1, max_length=20000)
+
+
+class OkOut(BaseModel):
+    ok: bool = True
+
+
+# ---- the application -------------------------------------------------------------
+
+def create_app(db: Database, router=None) -> FastAPI:
+    api = Api(db, router=router)
+    app = FastAPI(
+        title="Saqr AI",
+        version="0.1",
+        description="The internal Saqr AI API: runs, approvals, models and the chat stream.",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+    )
+
+    def session(request: Request) -> User:
+        header = request.headers.get("authorization", "")
+        token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+        if not token:
+            token = request.cookies.get("nawa_session", "")
+        user = api.accounts.resolve(token) if token else None
+        if user is None:
+            raise HTTPException(status_code=401, detail="sign in first")
+        return user
+
+    def fail(status: int, payload: dict) -> None:
+        raise HTTPException(status_code=status, detail=str(payload.get("error", "error")))
+
+    @app.exception_handler(HTTPException)
+    def on_http_error(request: Request, exc: HTTPException) -> JSONResponse:  # noqa: ARG001
+        return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+
+    @app.exception_handler(RequestValidationError)
+    def on_bad_body(request: Request, exc: RequestValidationError) -> JSONResponse:  # noqa: ARG001
+        first = exc.errors()[0] if exc.errors() else {}
+        field = ".".join(str(part) for part in first.get("loc", ())[1:]) or "body"
+        return JSONResponse({"error": f"{field}: {first.get('msg', 'invalid')}"}, status_code=400)
+
+    # ---- auth
+    @app.post("/api/login", response_model=LoginOut)
+    def login(body: LoginBody, request: Request, response: Response) -> dict:
+        status, payload = api.login(body.model_dump(), request.headers.get("user-agent", ""))
+        if status != 200:
+            fail(status, payload)
+        response.set_cookie("nawa_session", payload["token"], httponly=True, samesite="strict", path="/")
+        return payload
+
+    @app.post("/api/logout", response_model=OkOut)
+    def logout(request: Request) -> dict:
+        header = request.headers.get("authorization", "")
+        if header.lower().startswith("bearer "):
+            api.accounts.logout(header[7:].strip())
+        return {"ok": True}
+
+    @app.get("/api/me", response_model=MeOut)
+    def me(user: User = Depends(session)) -> dict:
+        return api.me(user)[1]
+
+    # ---- runs
+    @app.get("/api/runs", response_model=RunsOut)
+    def list_runs(user: User = Depends(session)) -> dict:
+        return api.list_runs(user)[1]
+
+    @app.post("/api/runs", response_model=dict, status_code=201)
+    def create_run(body: RunBody, user: User = Depends(session)) -> dict:
+        status, payload = api.create_run(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.get("/api/runs/{run_id}", response_model=RunDetailOut)
+    def run_detail(run_id: str, user: User = Depends(session)) -> dict:
+        status, payload = api.run_detail(user, run_id)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.get("/api/runs/{run_id}/audit", response_model=AuditOut)
+    def run_audit(run_id: str, user: User = Depends(session)) -> dict:
+        status, payload = api.run_audit(user, run_id)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    # ---- approvals
+    @app.get("/api/approvals", response_model=ApprovalsOut)
+    def list_approvals(user: User = Depends(session)) -> dict:
+        return api.list_approvals(user)[1]
+
+    @app.post("/api/approvals/{approval_id}", response_model=ApprovalDecisionOut)
+    def decide_approval(approval_id: str, body: ApprovalBody, user: User = Depends(session)) -> dict:
+        status, payload = api.decide_approval(user, approval_id, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    # ---- models
+    @app.get("/api/models")
+    def models_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        return api.models_state()[1]
+
+    @app.post("/api/models/key")
+    def save_key(body: KeyBody, user: User = Depends(session)) -> dict:
+        status, payload = api.save_key(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.post("/api/models/refresh")
+    def refresh_models(body: ProviderBody, user: User = Depends(session)) -> dict:
+        status, payload = api.refresh_models(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.post("/api/models/chain")
+    def save_chains(body: ChainsBody, user: User = Depends(session)) -> dict:
+        status, payload = api.save_chains(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    # ---- chat, streamed
+    @app.post("/api/chat")
+    def chat(body: ChatBody, user: User = Depends(session)) -> StreamingResponse:
+        return StreamingResponse(
+            api.chat_events(user, body.model_dump()),
+            media_type="text/event-stream",
+            headers={"cache-control": "no-store", "x-accel-buffering": "no"},
+        )
+
+    # ---- the pages
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC / "index.html")
+
+    app.mount("/", StaticFiles(directory=str(STATIC), html=True), name="static")
+    return app
