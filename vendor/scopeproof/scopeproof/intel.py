@@ -52,6 +52,20 @@ CREATE INDEX IF NOT EXISTS pkg_idx ON advisories(package);
 CREATE VIRTUAL TABLE IF NOT EXISTS advisories_fts USING fts5(
   adv_id, package, title, summary, content='advisories', content_rowid='rowid'
 );
+CREATE TABLE IF NOT EXISTS advisory_cpe (
+  adv_key TEXT NOT NULL,          -- advisories.key
+  criteria TEXT NOT NULL,         -- the cpe:2.3 string NVD says is affected
+  vendor TEXT DEFAULT '',
+  product TEXT DEFAULT '',
+  version TEXT DEFAULT '',        -- the version in the criteria, "*" when it is a range
+  vulnerable INTEGER DEFAULT 1,
+  version_start_including TEXT DEFAULT '',
+  version_start_excluding TEXT DEFAULT '',
+  version_end_including TEXT DEFAULT '',
+  version_end_excluding TEXT DEFAULT '',
+  PRIMARY KEY (adv_key, criteria)
+);
+CREATE INDEX IF NOT EXISTS cpe_product_idx ON advisory_cpe(product);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -93,39 +107,62 @@ def fetch_kev() -> list:
     return rows
 
 
-def fetch_nvd(days: int = 30, max_pages: int = 10, per_page: int = 2000) -> list:
+def parse_nvd(payload: dict) -> list:
+    """One NVD API 2.0 page as index rows, keeping the configurations the CPE lookup needs."""
+    rows = []
+    for item in payload.get("vulnerabilities") or []:
+        cve = item.get("cve") or {}
+        descriptions = [d.get("value", "") for d in cve.get("descriptions", [])
+                        if d.get("lang") == "en"]
+        metrics = cve.get("metrics", {})
+        score, severity = None, ""
+        for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
+            for metric in metrics.get(key, []):
+                data_block = metric.get("cvssData", {})
+                if score is None:
+                    score = data_block.get("baseScore")
+                    severity = (metric.get("baseSeverity")
+                                or data_block.get("baseSeverity") or "").lower()
+        cpes = []
+        for configuration in cve.get("configurations") or []:
+            for node in configuration.get("nodes") or []:
+                for match in node.get("cpeMatch") or []:
+                    cpes.append({
+                        "criteria": match.get("criteria") or "",
+                        "vulnerable": bool(match.get("vulnerable")),
+                        "version_start_including": match.get("versionStartIncluding") or "",
+                        "version_start_excluding": match.get("versionStartExcluding") or "",
+                        "version_end_including": match.get("versionEndIncluding") or "",
+                        "version_end_excluding": match.get("versionEndExcluding") or "",
+                    })
+        rows.append({
+            "source": "nvd", "adv_id": cve.get("id", ""), "cpes": cpes,
+            "title": (descriptions[0] if descriptions else "")[:200],
+            "summary": (descriptions[0] if descriptions else "")[:4000],
+            "severity": severity, "cvss": score,
+            "published": cve.get("published", ""), "modified": cve.get("lastModified", ""),
+            "url": "https://nvd.nist.gov/vuln/detail/" + (cve.get("id") or ""),
+        })
+    return rows
+
+
+def fetch_nvd(days: int = 30, max_pages: int = 10, per_page: int = 2000,
+              keyword: str = "") -> list:
     end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     rows = []
     for page in range(max_pages):
-        query = urllib.parse.urlencode({
+        params = {
             "lastModStartDate": start.strftime("%Y-%m-%dT%H:%M:%S.000+00:00"),
             "lastModEndDate": end.strftime("%Y-%m-%dT%H:%M:%S.000+00:00"),
             "resultsPerPage": per_page, "startIndex": page * per_page,
-        })
+        }
+        if keyword:
+            params["keywordSearch"] = keyword
+        query = urllib.parse.urlencode(params)
         data = json.loads(_get(f"{NVD}?{query}", timeout=120).decode("utf-8", "replace"))
         vulns = data.get("vulnerabilities", [])
-        for item in vulns:
-            cve = item.get("cve", {})
-            descriptions = [d.get("value", "") for d in cve.get("descriptions", [])
-                            if d.get("lang") == "en"]
-            metrics = cve.get("metrics", {})
-            score, severity = None, ""
-            for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
-                for metric in metrics.get(key, []):
-                    data_block = metric.get("cvssData", {})
-                    if score is None:
-                        score = data_block.get("baseScore")
-                        severity = (metric.get("baseSeverity")
-                                    or data_block.get("baseSeverity") or "").lower()
-            rows.append({
-                "source": "nvd", "adv_id": cve.get("id", ""),
-                "title": (descriptions[0] if descriptions else "")[:200],
-                "summary": (descriptions[0] if descriptions else "")[:4000],
-                "severity": severity, "cvss": score,
-                "published": cve.get("published", ""), "modified": cve.get("lastModified", ""),
-                "url": "https://nvd.nist.gov/vuln/detail/" + (cve.get("id") or ""),
-            })
+        rows.extend(parse_nvd(data))
         if len(vulns) < per_page or page * per_page + len(vulns) >= data.get("totalResults", 0):
             break
         time.sleep(6)  # NVD asks for a pause between paged calls without a key
@@ -239,6 +276,21 @@ class Index:
                  (row.get("package") or "").lower(), row.get("title", ""), row.get("summary", ""),
                  row.get("severity", ""), row.get("cvss"), row.get("published", ""),
                  row.get("modified", ""), row.get("url", ""), int(row.get("exploited") or 0), now))
+            cpes = row.get("cpes") or []
+            if cpes:
+                self.db.execute("DELETE FROM advisory_cpe WHERE adv_key=?", (key,))
+                for cpe in cpes:
+                    vendor, product, version = cpe_parts(cpe.get("criteria") or "")
+                    self.db.execute(
+                        """INSERT OR REPLACE INTO advisory_cpe (adv_key, criteria, vendor, product,
+                             version, vulnerable, version_start_including, version_start_excluding,
+                             version_end_including, version_end_excluding)
+                           VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                        (key, cpe.get("criteria") or "", vendor, product, version,
+                         int(bool(cpe.get("vulnerable"))), cpe.get("version_start_including") or "",
+                         cpe.get("version_start_excluding") or "",
+                         cpe.get("version_end_including") or "",
+                         cpe.get("version_end_excluding") or ""))
             added += 1
         if rebuild_fts:
             self.rebuild_fts()
@@ -372,3 +424,140 @@ def lead_line(rows) -> str:
     return ("Retrieved leads, to test and not to report: " + "; ".join(parts)
             + ". " + LEAD_NOTE + ".")
 
+
+
+# ------------------------------------------------------- product and version to CPE
+#: A scanner reports a product the way its author wrote it, and NVD names the same product in a CPE
+#: token. This map is the only bridge between the two, and it is written out on purpose: a product
+#: that is not in it is reported as unmapped rather than guessed at, because a CPE guessed wrong
+#: attaches another product's CVEs to this host.
+PRODUCT_ALIASES = {
+    "apache httpd": ("apache", "http_server"),
+    "apache http server": ("apache", "http_server"),
+    "httpd": ("apache", "http_server"),
+    "nginx": ("nginx", "nginx"),
+    "openssh": ("openbsd", "openssh"),
+    "openbsd openssh": ("openbsd", "openssh"),
+    "lighttpd": ("lighttpd", "lighttpd"),
+    "vsftpd": ("vsftpd_project", "vsftpd"),
+    "proftpd": ("proftpd", "proftpd"),
+    "postfix": ("postfix", "postfix"),
+    "exim smtpd": ("exim", "exim"),
+    "exim": ("exim", "exim"),
+    "microsoft iis httpd": ("microsoft", "internet_information_services"),
+    "iis httpd": ("microsoft", "internet_information_services"),
+    "tomcat": ("apache", "tomcat"),
+    "apache tomcat": ("apache", "tomcat"),
+    "mysql": ("oracle", "mysql"),
+    "mariadb": ("mariadb", "mariadb"),
+    "postgresql": ("postgresql", "postgresql"),
+    "redis": ("redis", "redis"),
+    "openssl": ("openssl", "openssl"),
+    "samba smbd": ("samba", "samba"),
+    "samba": ("samba", "samba"),
+    "openssh portable": ("openbsd", "openssh"),
+    "bind": ("isc", "bind"),
+    "squid": ("squid-cache", "squid"),
+    "php": ("php", "php"),
+}
+
+
+def _split_cpe(criteria: str) -> list:
+    """Split a cpe:2.3 string on colons that are not escaped."""
+    parts, current, escaped = [], "", False
+    for character in criteria:
+        if escaped:
+            current += character
+            escaped = False
+        elif character == "\\":
+            escaped = True
+        elif character == ":":
+            parts.append(current)
+            current = ""
+        else:
+            current += character
+    parts.append(current)
+    return parts
+
+
+def cpe_parts(criteria: str) -> tuple:
+    """vendor, product, version out of a cpe:2.3 string. Anything unreadable becomes empty."""
+    parts = _split_cpe(criteria or "")
+    if len(parts) < 6 or parts[0] != "cpe" or not parts[1].startswith("2."):
+        return "", "", ""
+    return parts[3].lower(), parts[4].lower(), parts[5]
+
+
+def _version_tuple(text: str) -> tuple:
+    numbers = re.findall(r"\d+", text or "")
+    return tuple(int(number) for number in numbers) or (0,)
+
+
+def _version_in_range(version: str, row) -> tuple:
+    """Whether this version is inside the range NVD gave, and how that was decided."""
+    exact = (row["version"] or "").strip()
+    if exact not in ("", "*", "-"):
+        return (exact == version or version.startswith(exact + ".")), "exact " + exact
+    have = _version_tuple(version)
+    checks = []
+    if row["version_start_including"]:
+        checks.append(("start>=", _version_tuple(row["version_start_including"]), have >= _version_tuple(row["version_start_including"])))
+    if row["version_start_excluding"]:
+        checks.append(("start>", _version_tuple(row["version_start_excluding"]), have > _version_tuple(row["version_start_excluding"])))
+    if row["version_end_including"]:
+        checks.append(("end<=", _version_tuple(row["version_end_including"]), have <= _version_tuple(row["version_end_including"])))
+    if row["version_end_excluding"]:
+        checks.append(("end<", _version_tuple(row["version_end_excluding"]), have < _version_tuple(row["version_end_excluding"])))
+    if not checks:
+        return False, "the CPE names no version and no range"
+    return all(check[2] for check in checks), ", ".join(
+        check[0] + " " + ".".join(str(part) for part in check[1]) for check in checks)
+
+
+def cpe_leads(db_path: str, product: str, version: str, limit: int = 10) -> dict:
+    """Advisories for one product and version, looked up in the local index and nowhere else.
+
+    The answer says how each row was matched: an exact version in the CPE, or a version inside the
+    range NVD published. A product this map does not know is reported as unmapped, with the name it
+    was asked about, rather than being matched against a product name that looks similar.
+    """
+    key = " ".join((product or "").lower().replace("_", " ").split())
+    vendor, token = PRODUCT_ALIASES.get(key, ("", ""))
+    result = {"product": product, "version": version, "cpe_product": token, "vendor": vendor,
+              "matched": False, "rows": [], "why": "", "checked": 0}
+    if not token:
+        result["why"] = ("no CPE mapping for " + repr(product) + " in this index's product map, so "
+                         "nothing is claimed about its CVEs")
+        return result
+    if not version:
+        result["why"] = "the scanner reported no version, so no range can be checked"
+        return result
+    if not os.path.exists(db_path):
+        result["why"] = "there is no local CVE index at " + db_path
+        return result
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    rows = db.execute(
+        """SELECT c.adv_key, c.criteria, c.version, c.version_start_including,
+                  c.version_start_excluding, c.version_end_including, c.version_end_excluding,
+                  a.adv_id, a.title, a.severity, a.cvss, a.url, a.exploited, a.fetched_at
+           FROM advisory_cpe c JOIN advisories a ON a.key = c.adv_key
+           WHERE c.product = ? AND c.vulnerable = 1""", (token,)).fetchall()
+    result["checked"] = len(rows)
+    for row in rows:
+        inside, how = _version_in_range(version, row)
+        if not inside:
+            continue
+        result["rows"].append({
+            "adv_id": row["adv_id"], "title": row["title"], "severity": row["severity"],
+            "cvss": row["cvss"], "url": row["url"], "exploited": bool(row["exploited"]),
+            "criteria": row["criteria"], "matched_by": how, "fetched_at": row["fetched_at"],
+        })
+        if len(result["rows"]) >= limit:
+            break
+    db.close()
+    result["matched"] = bool(result["rows"])
+    if not result["matched"]:
+        result["why"] = ("the index holds " + str(result["checked"]) + " CPE row(s) for " + token +
+                         " and none covers version " + version)
+    return result
