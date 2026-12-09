@@ -66,6 +66,18 @@ export class ApiError extends Error {
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 
+export type SecurityVerdict = {
+  verdict: string;
+  confidence: string;
+  reportable: boolean;
+  reason: string;
+};
+
+export type SecurityWeakness = {
+  cwe: { id: string | number; name: string } | null;
+  capec: { id: string | number; name?: string }[];
+};
+
 export type SecurityFinding = {
   id: string;
   engagement: string;
@@ -75,6 +87,8 @@ export type SecurityFinding = {
   version: number;
   quote: string | null;
   no_traffic_reason: string | null;
+  verdict: SecurityVerdict | null;
+  weakness: SecurityWeakness | null;
 };
 
 export type SecurityState = {
@@ -89,6 +103,8 @@ export type SecurityState = {
     exchanges: number;
     plans_pending: number;
     by_severity: Record<string, number>;
+    by_verdict?: Record<string, number>;
+    reportable?: number;
   };
   integrity: { ok: boolean; broken: { finding: string; version: number; evidence_id: number }[] };
 };

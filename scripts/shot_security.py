@@ -45,6 +45,22 @@ for url, title, sev, quote, body in [
     })
 os.environ["NAWA_SECURITY_DB"] = str(work / "evidence.sqlite")
 
+# the verifier's verdicts, as the module records them: the screen shows the class and the reason, and a
+# finding with no verdict row reads as not verified rather than as clean
+for title, verdict, confidence, reportable, reason in [
+    ("/.git/config is publicly readable", "Confirmed", "high", True,
+     "the same request produced the same observable response, and the evidence, scope, preconditions "
+     "and impact all hold"),
+    ("/.env is publicly readable", "Needs Manual Verification", "low", False,
+     "the claim's severity or preconditions are not backed by what was recorded"),
+]:
+    evidence.add_verification("eng-2026-12", {
+        "finding_id": "fnd-" + title[:6].replace("/", "").replace(" ", "-").lower(),
+        "verdict": verdict, "confidence": confidence, "reportable": reportable,
+        "checks": [], "reasons": [reason], "requires_manual": [], "repro": None,
+        "verifier": "run-1-verifier", "producer": "agent-producer", "finding_version": 1,
+    })
+
 import uvicorn
 
 with socket.socket() as sock:

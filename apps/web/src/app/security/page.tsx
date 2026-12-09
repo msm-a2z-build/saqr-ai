@@ -3,9 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
-import { ApiError, securityState, type SecurityState } from "@/lib/api";
+import { ApiError, securityState, type SecurityFinding, type SecurityState } from "@/lib/api";
 
-const SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"];
+const VERDICT_ORDER = [
+  "Confirmed",
+  "Strong Evidence",
+  "Informational",
+  "Needs Manual Verification",
+  "False Positive",
+];
+
+const verdictRank = (finding: SecurityFinding) => {
+  const name = finding.verdict?.verdict;
+  const index = name ? VERDICT_ORDER.indexOf(name) : -1;
+  return index === -1 ? VERDICT_ORDER.length : index;
+};
 
 export default function SecurityPage() {
   const { t } = useShell();
@@ -35,6 +47,7 @@ export default function SecurityPage() {
         { label: t("security.findings"), value: state.counts.findings },
         { label: t("security.exchanges"), value: state.counts.exchanges },
         { label: t("security.pending"), value: state.counts.plans_pending },
+        { label: t("security.reportable"), value: state.counts.reportable ?? 0 },
       ]
     : [];
 
@@ -91,27 +104,54 @@ export default function SecurityPage() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="text-left text-dim">
-                  <th className="font-normal pb-2 w-[92px]">{t("security.severity")}</th>
+                  <th className="font-normal pb-2 w-[270px]">{t("security.verdict")}</th>
                   <th className="font-normal pb-2">{t("security.finding")}</th>
+                  <th className="font-normal pb-2 w-[210px]">{t("security.weakness")}</th>
                   <th className="font-normal pb-2">{t("security.quote")}</th>
                 </tr>
               </thead>
               <tbody>
                 {[...state.findings]
-                  .sort(
-                    (a, b) =>
-                      SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity),
-                  )
+                  .sort((a, b) => verdictRank(a) - verdictRank(b))
                   .map((finding) => (
                     <tr key={finding.id} className="align-top">
-                      <td className="py-1.5">
-                        <span className="pill">{finding.severity}</span>
+                      <td className="py-1.5 pe-3">
+                        {finding.verdict ? (
+                          <>
+                            <div className="flex items-center gap-1.5">
+                              <span className="pill">{finding.verdict.verdict}</span>
+                              <span className="text-[11.5px] text-dim">
+                                {finding.verdict.confidence}
+                              </span>
+                            </div>
+                            {finding.verdict.reason ? (
+                              <div className="text-[11.5px] text-dim">
+                                {t("security.verdict.reason")}: {finding.verdict.reason}
+                              </div>
+                            ) : null}
+                            <div className="text-[11.5px] text-dim">
+                              {finding.verdict.reportable
+                                ? t("security.reportable")
+                                : t("security.notReportable")}
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-[11.5px] text-dim">{t("security.noVerdict")}</span>
+                        )}
                       </td>
                       <td className="py-1.5 pe-3">
                         <div>{finding.title}</div>
                         {finding.url ? (
                           <div className="ltr text-[12px] text-dim">{finding.url}</div>
                         ) : null}
+                        <div className="text-[11.5px] text-dim">
+                          {t("security.severity")}: {finding.severity}
+                        </div>
+                      </td>
+                      <td className="py-1.5 pe-3 ltr text-[12px]">
+                        {finding.weakness?.cwe
+                          ? `CWE-${finding.weakness.cwe.id} ${finding.weakness.cwe.name}`
+                          : ""}
                       </td>
                       <td className="py-1.5 ltr text-[12px]">
                         {finding.quote ?? finding.no_traffic_reason ?? "—"}
