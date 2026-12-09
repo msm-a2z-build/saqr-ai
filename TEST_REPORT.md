@@ -1,11 +1,11 @@
 # Test report
 
 Every number here is from a command run on this machine, with the command shown.
-Last run: 9 December 2026, 22:44 EET.
+Last run: 9 December 2026, 22:47 EET.
 
 ```
 $ python3 -m pytest
-135 passed in 14.81s
+137 passed in 15.98s
 ```
 
 ## Suites
@@ -27,7 +27,7 @@ $ python3 -m pytest
 | `test_submission.py` | CVSS scores match published values (9.8/7.5/6.1/1.8/0.0), submission refused without evidence, three platform formats, two assets in one run |
 | `test_failover.py` | each retryable failure moves down the chain; a 400 does not; all-fail names every model; rules entry keeps the run going; a run continues across a failover and records both models |
 | `test_db_auth.py` | migrations run once; scrypt with salt; same password gives different hashes; email unique and case-insensitive; session token stored as a hash; expiry, logout and a disabled account all revoke; RBAC matrix (member cannot promote, admin cannot touch an owner); one user cannot read another's run; `read_any` reads without owning; audit log chains and verifies |
-| `test_api.py` | every screen carries the product name (Fahd AI, in both languages); the shared design system is served (one design, two themes; English default, Arabic option, `.ltr` isolation); login rejects a wrong password; protected endpoints need a session; login sets an HttpOnly cookie; runs are created and listed for their owner only; a run needs a goal; **the chat stream really streams** (events arrive as separate chunks); the dashboard is served and is not a placeholder; a static path cannot escape the static folder; the models page is served; the provider list comes from the catalog; a key is stored in a 600 file and never returned; adding a key asks the provider for its own model list; without a key the bundled list is shown and says so; the chain is saved to a file and unknown names are dropped |
+| `test_api.py` | a chat becomes a recorded run (question and answer stored, status done); the run page is served; a run exposes its audit trail and nobody else's; every screen carries the product name (Saqr AI, in both languages); the shared design system is served (one design, two themes; English default, Arabic option, `.ltr` isolation); login rejects a wrong password; protected endpoints need a session; login sets an HttpOnly cookie; runs are created and listed for their owner only; a run needs a goal; **the chat stream really streams** (events arrive as separate chunks); the dashboard is served and is not a placeholder; a static path cannot escape the static folder; the models page is served; the provider list comes from the catalog; a key is stored in a 600 file and never returned; adding a key asks the provider for its own model list; without a key the bundled list is shown and says so; the chain is saved to a file and unknown names are dropped |
 
 ## Runs executed end to end (not tests, real runs)
 
@@ -68,7 +68,7 @@ The models page was captured from a live server (headless Chrome, real login coo
 
 ## How to reproduce
 ```bash
-cd nawa && python3 -m pytest               # 135 passed
+cd nawa && python3 -m pytest               # 137 passed
 python3 scripts/hunt.py --lab               # no network needed
 python3 scripts/demo_documents.py           # needs reportlab + pypdf
 python3 scripts/demo_failover.py            # local servers only

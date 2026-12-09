@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Fahd AI</title>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Saqr AI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/theme.css">
 </head><body>
 <header class="top">
-  <span class="brand" data-i18n="app.name">Fahd AI</span>
+  <span class="brand" data-i18n="app.name">Saqr AI</span>
   <nav><a href="/" class="on" data-i18n="nav.dashboard">Dashboard</a>
        <a href="/models.html" data-i18n="nav.models">Models</a></nav>
   <span class="spacer"></span>
@@ -82,7 +82,8 @@ async function refresh() {
     }
     for (const run of runs) {
       const li = document.createElement("li");
-      const goal = document.createElement("span");
+      const goal = document.createElement("a");
+      goal.href = "/run.html?id=" + encodeURIComponent(run.id);
       goal.textContent = run.goal;
       const pill = document.createElement("span");
       pill.className = "pill"; pill.textContent = run.status;
@@ -151,12 +152,14 @@ $("send").onclick = async () => {
         const data = (frame.match(/^data: (.+)$/m) || [])[1];
         if (!event || !data) continue;
         const payload = JSON.parse(data);
+        if (event === "run") $("out").dataset.runId = payload.run_id;
         if (event === "model") $("model").textContent = payload.model;
         if (event === "delta") $("out").textContent += payload.text;
         if (event === "error") { $("chat-err").textContent = payload.error; $("chat-err").classList.remove("hidden"); }
       }
     }
     $("stream-state").textContent = t("chat.finished");
+    await refresh();
   } catch (err) {
     $("stream-state").textContent = t(err.name === "AbortError" ? "chat.stopped" : "chat.failed");
     if (err.name !== "AbortError") { $("chat-err").textContent = err.message; $("chat-err").classList.remove("hidden"); }

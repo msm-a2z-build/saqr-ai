@@ -78,6 +78,16 @@ class RunStore:
                     "SELECT * FROM run_items WHERE run_id = ? AND user_id = ? ORDER BY ts",
                     (run_id, self.get(user, run_id)["user_id"]))]
 
+    def audit_for(self, user: User, run_id: str) -> list[dict]:
+        """Audit entries about this run, plus whether the whole chain still verifies."""
+        self.get(user, run_id)
+        rows = self.db.conn.execute(
+            "SELECT action, subject, detail, ts, hash, prev_hash FROM audit_log WHERE subject = ? ORDER BY rowid",
+            (run_id,))
+        ok, broken_at = self.db.audit_ok()
+        return [{"action": row["action"], "detail": row["detail"], "ts": row["ts"], "hash": row["hash"]}
+                for row in rows] + [{"chain_ok": ok, "broken_at": broken_at}]
+
     def delete(self, user: User, run_id: str) -> None:
         run = self.get(user, run_id)
         if run["user_id"] != user.id and not user.can("run:delete:any"):

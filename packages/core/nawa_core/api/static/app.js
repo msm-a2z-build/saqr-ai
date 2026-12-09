@@ -1,7 +1,10 @@
 /* Language and theme for every page. English is the default; Arabic is the option. */
+/* The product name lives here and nowhere else in the UI. Change these two strings to rename it. */
+const PRODUCT = { en: "Saqr AI", ar: "صقر AI" };
+
 const STRINGS = {
   en: {
-    "app.name": "Fahd AI", "nav.dashboard": "Dashboard", "nav.models": "Models",
+    "app.name": PRODUCT.en, "nav.dashboard": "Dashboard", "nav.models": "Models",
     "auth.title": "Sign in", "auth.email": "Email", "auth.password": "Password",
     "auth.submit": "Sign in", "auth.signout": "Sign out",
     "auth.hint": "Accounts are created on this machine with:",
@@ -27,10 +30,15 @@ const STRINGS = {
     "models.nokey": "no key", "models.nokeyneeded": "no key needed",
     "models.note.bundled": "no key yet, so this is the bundled starting list",
     "models.role.work": "work", "models.role.plan": "plan", "models.role.verify": "verify",
-    "theme.to": "Dark", "theme.to.light": "Light", "lang.to": "العربية"
+    "theme.to": "Dark", "theme.to.light": "Light", "lang.to": "العربية",
+    "run.back": "← all runs", "run.items": "What happened", "run.audit": "Audit trail",
+    "run.audit.lead": "Every state change of this run is appended to a hash chain.",
+    "run.chain.ok": "chain verifies", "run.chain.bad": "chain broken",
+    "run.items.empty": "this run has no items yet",
+    "run.kind.chat.question": "question", "run.kind.chat.answer": "answer"
   },
   ar: {
-    "app.name": "فهد AI", "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات",
+    "app.name": PRODUCT.ar, "nav.dashboard": "لوحة التحكم", "nav.models": "الموديلات",
     "auth.title": "تسجيل الدخول", "auth.email": "البريد", "auth.password": "كلمة السر",
     "auth.submit": "دخول", "auth.signout": "خروج",
     "auth.hint": "الحسابات بتتعمل على الجهاز بالأمر:",
@@ -56,7 +64,12 @@ const STRINGS = {
     "models.nokey": "من غير مفتاح", "models.nokeyneeded": "مش محتاج مفتاح",
     "models.note.bundled": "لسه مفيش مفتاح، فالقائمة دي من الكتالوج اللي معانا",
     "models.role.work": "الشغل", "models.role.plan": "التخطيط", "models.role.verify": "التحقق",
-    "theme.to": "غامق", "theme.to.light": "فاتح", "lang.to": "English"
+    "theme.to": "غامق", "theme.to.light": "فاتح", "lang.to": "English",
+    "run.back": "→ كل المهام", "run.items": "اللي حصل", "run.audit": "سجل التدقيق",
+    "run.audit.lead": "كل تغيير في حالة المهمة بيتضاف لسلسلة هاش.",
+    "run.chain.ok": "السلسلة سليمة", "run.chain.bad": "السلسلة مكسورة",
+    "run.items.empty": "المهمة دي لسه مفيهاش بنود",
+    "run.kind.chat.question": "سؤال", "run.kind.chat.answer": "إجابة"
   }
 };
 
@@ -69,6 +82,8 @@ const ui = {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.dataset.theme = this.theme();
+    const suffix = document.documentElement.dataset.title;
+    document.title = PRODUCT[lang] + (suffix ? " · " + suffix : "");
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = this.t(el.dataset.i18n);
     for (const el of document.querySelectorAll("[data-i18n-ph]")) el.placeholder = this.t(el.dataset.i18nPh);
     const langBtn = document.getElementById("lang-toggle");

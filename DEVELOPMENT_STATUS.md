@@ -3,7 +3,7 @@
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 9 December 2026, 22:45 EET. Test suite: **135 passed** (`python3 -m pytest`, 14.81 s).
+Last updated: 9 December 2026, 22:47 EET. Test suite: **137 passed** (`python3 -m pytest`, 15.98 s).
 
 Product defaults, decided by the owner: **English is the default language, Arabic is the option**
 (Arabic stays for client-facing reports), **dark is the default theme, light is the alternate**,
@@ -11,7 +11,7 @@ and technical values (provider names, model ids, paths, hashes) stay left to rig
 
 ## Name
 
-The product is **Fahd AI** (Arabic: فهد AI). ScopeProof stays the name of the security agent
+The product is **Saqr AI** (Arabic: صقر AI). ScopeProof stays the name of the security agent
 module inside it, not the platform name. The GitHub repository (`msm-a2z-build/nawa`), the folder
 `~/nawa` and the Python package `nawa_core` still carry the old working name; they get renamed
 when the owner asks for it, because renaming the package touches every import.
@@ -57,7 +57,8 @@ when the owner asks for it, because renaming the package touches every import.
 - `static/app.js`: English/Arabic strings for every label, `dir`/`lang` switched at the root,
   `.ltr` isolation for technical values, and the chosen theme and language remembered in
   `localStorage`. Defaults: `en` + `dark`.
-- Applied to both screens (dashboard and models), not one page.
+- Applied to every screen (dashboard, models, run detail), not one page.
+- The product name is one constant in `app.js` (`PRODUCT`), so a rename is two strings plus the docs.
 
 ### Workstream 4, what is real
 - `packages/core/nawa_core/api/server.py`: stdlib HTTP server, HTTP/1.1, real chunked SSE.
@@ -68,6 +69,13 @@ when the owner asks for it, because renaming the package touches every import.
   model from the list the provider returned, refresh that list, edit the failover chain and save it.
 - Keys go to `~/.nawa/secrets.env` with mode 600 (override `NAWA_SECRETS`). Never in the database,
   never in a response: the API returns only whether a key exists and its last four characters.
+
+### Run detail (workstream 4)
+- `/run.html?id=...` reads `/api/runs/<id>` and `/api/runs/<id>/audit`: the goal, status, the items
+  in order (question, answer, with the model that answered), and the audit entries with their hash
+  prefixes plus a live chain check.
+- A chat message is now a run: the endpoint creates the run, records `chat.question` and
+  `chat.answer`, and sets the status when the stream ends. The dashboard lists it and links to it.
 
 ### Workstream 4, what is missing
 - Approvals UI, agent screens, run detail page, user administration screens.

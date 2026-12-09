@@ -8,7 +8,7 @@ Local model, measured on this box:
 
 Limits: every cap we invented is gone. Policy max_approvals defaults to None, Task.max_steps to None, scope rate and total limits to None. The loop runs until the brain says finish or a person cancels. tests/test_limits.py proves a 10-step task runs past the old six-step default, 25 approvals in a row are all asked, and an out-of-scope host is still denied. 59 tests pass.
 
-# Fahd AI build log
+# Saqr AI build log
 
 Newest at the top. Read this first at a checkpoint: it says what runs, what does
 not, what is blocked, and what the next hour should do.
@@ -227,13 +227,25 @@ The workspace blocks `git remote add`, so pushes go by URL:
 The token lives in `~/.nawa/github_token`, mode 600, outside the repo. The askpass script reads it
 from there, so no token appears on a command line or in a log.
 
-## 22:45 EET - the product is named Fahd AI
+## 22:45 EET - the product is named Saqr AI
 
 Renamed everywhere a person sees it: page titles and the header brand on both screens, the
-English and Arabic name strings, the model-facing system prompt ("You are Fahd AI..."), the
+English and Arabic name strings, the model-facing system prompt ("You are Saqr AI..."), the
 evidence report footer, the package description, README and the design mock-ups.
 ScopeProof stays the security agent module inside the platform.
 Not renamed, on purpose: the GitHub repo (msm-a2z-build/nawa), the folder ~/nawa, the Python
 package nawa_core and the env var prefixes (NAWA_SECRETS, NAWA_CHAINS, ...). Renaming the package
 touches every import; it happens when the owner asks for it, in one commit with tests.
 Test suite: 135 passed.
+
+## 22:47 EET - name settled: Saqr AI, and a run detail screen
+
+The product name changed three times in five minutes (Fahd AI, Asad AI, Saqr AI). To stop the churn
+the UI now holds it in one constant, `PRODUCT` in `app.js`, and the pages take their titles from it,
+so the next rename is two strings.
+
+Run detail: `/run.html?id=...` shows the goal, status, every item in order with the model that
+answered, and the audit entries with their hash prefixes and a live chain check. A chat message is
+now a real run: the endpoint creates it, records `chat.question` and `chat.answer`, and sets the
+status when the stream ends, so the dashboard list links to something that exists.
+Test suite: 137 passed.

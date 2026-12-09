@@ -61,6 +61,12 @@ class Api:
         except NotFound as exc:
             return 404, {"error": str(exc)}
 
+    def run_audit(self, user: User, run_id: str) -> tuple[int, dict]:
+        try:
+            return 200, {"audit": self.runs.audit_for(user, run_id)}
+        except NotFound as exc:
+            return 404, {"error": str(exc)}
+
     # ---- models ------------------------------------------------------
     def models_state(self) -> tuple[int, dict]:
         from ..gateway import catalog, keystore
@@ -140,10 +146,21 @@ class Api:
         if hasattr(self.router, "chain_for"):
             entries = self.router.chain_for("work")
             label = entries[0][0] if entries else "default"
+        try:
+            run = self.runs.create(user, message)
+        except PermissionError as exc:
+            yield f'event: error\ndata: {json.dumps({"error": str(exc)})}\n\n'.encode()
+            return
+        # the conversation is a run: the question and the answer are its items, so it can be read later
+        self.runs.add_item(user, run["id"], "chat.question", {"text": message, "model": label})
+        yield f'event: run\ndata: {json.dumps({"run_id": run["id"]})}\n\n'.encode()
         yield f'event: model\ndata: {json.dumps({"model": label})}\n\n'.encode()
+        text = ""
+        status = "done"
         try:
             if hasattr(self.router, "stream"):
                 for chunk in self.router.stream("work", messages, []):
+                    text += chunk
                     yield f'event: delta\ndata: {json.dumps({"text": chunk})}\n\n'.encode()
             else:
                 completion = self.router.complete("work", messages, [])
@@ -154,7 +171,11 @@ class Api:
                     yield f'event: delta\ndata: {json.dumps({"text": text[index:index + 24]})}\n\n'.encode()
             yield b'event: done\ndata: {}\n\n'
         except Exception as exc:  # noqa: BLE001
+            status = "failed"
             yield f'event: error\ndata: {json.dumps({"error": str(exc)[:300]})}\n\n'.encode()
+        finally:
+            self.runs.add_item(user, run["id"], "chat.answer", {"text": text, "model": label, "chars": len(text)})
+            self.runs.set_status(user, run["id"], status)
 
 
 def make_handler(api: Api):
@@ -216,7 +237,11 @@ def make_handler(api: Api):
                 if path.startswith("/api/runs/"):
                     if not user:
                         return self._json(401, {"error": "sign in first"})
-                    return self._json(*api.run_detail(user, path.rsplit("/", 1)[-1]))
+                    tail = path.rstrip("/").rsplit("/", 1)[-1]
+                    if tail == "audit":
+                        run_id = path.rstrip("/").split("/")[-2]
+                        return self._json(*api.run_audit(user, run_id))
+                    return self._json(*api.run_detail(user, tail))
                 return self._json(404, {"error": "no such endpoint"})
             if self._static(path):
                 return
@@ -287,7 +312,7 @@ def serve(db: Database, router=None, host: str = "127.0.0.1", port: int = 8000) 
 def main() -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Run the Fahd AI API and dashboard.")
+    parser = argparse.ArgumentParser(description="Run the Saqr AI API and dashboard.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--db", default=None)

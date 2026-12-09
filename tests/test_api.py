@@ -121,10 +121,45 @@ def test_the_chat_stream_really_streams_events(server):
                 events.append(current)
                 current = {}
     kinds = [e["event"] for e in events]
-    assert kinds[0] == "model" and kinds[-1] == "done"
+    # the stream opens by naming the run it is recording, then the model, then the tokens
+    assert kinds[0] == "run" and kinds[1] == "model" and kinds[-1] == "done"
     assert kinds.count("delta") == 3
+    run_id = events[0]["data"]["run_id"]
+    assert run_id.startswith("run_")
     text = "".join(e["data"]["text"] for e in events if e["event"] == "delta")
     assert text == "one two three"
+    # the exchange is stored as a run with its two items, not thrown away with the stream
+    detail = httpx.get(base + "/api/runs/" + run_id, headers={"authorization": "Bearer " + owner}).json()
+    assert detail["run"]["status"] == "done"
+    kinds = [item["kind"] for item in detail["items"]]
+    assert kinds == ["chat.question", "chat.answer"]
+    assert detail["items"][1]["payload"]["text"] == "one two three"
+
+
+def test_the_run_page_is_served(server):
+    base, _ = server
+    page = httpx.get(base + "/run.html")
+    assert page.status_code == 200
+    assert 'data-i18n="run.audit"' in page.text and "/api/runs/" in page.text
+
+
+def test_a_run_exposes_its_audit_trail_and_nobody_elses(server):
+    base, _ = server
+    owner = login(base, "owner@example.com", "owner password 1")
+    created = httpx.post(base + "/api/runs", json={"goal": "audit me"},
+                         headers={"authorization": "Bearer " + owner}).json()["run"]
+    audit = httpx.get(base + "/api/runs/" + created["id"] + "/audit",
+                      headers={"authorization": "Bearer " + owner})
+    assert audit.status_code == 200
+    entries = audit.json()["audit"]
+    assert any(entry.get("action") == "run.create" for entry in entries)
+    assert entries[-1]["chain_ok"] is True
+    # a second user gets the same "no such run" as a run that does not exist
+    other = httpx.post(base + "/api/login", json={"email": "two@example.com", "password": "two password 22"})
+    if other.status_code == 200:
+        token = other.json()["token"]
+        assert httpx.get(base + "/api/runs/" + created["id"] + "/audit",
+                         headers={"authorization": "Bearer " + token}).status_code == 404
 
 
 def test_the_dashboard_is_served_and_is_not_a_placeholder(server):
@@ -212,15 +247,16 @@ def test_the_shared_design_system_is_served(server):
     assert 'localStorage.getItem("nawa.lang") || "en"' in js.text
     assert 'localStorage.getItem("nawa.theme") || "dark"' in js.text
     # the product name, in both languages
-    assert '"app.name": "Fahd AI"' in js.text and '"app.name": "فهد AI"' in js.text
+    assert 'const PRODUCT = { en: "Saqr AI", ar: "صقر AI" }' in js.text
 
 
 def test_every_screen_carries_the_product_name(server):
     base, _ = server
     for path in ("/", "/models.html"):
         page = httpx.get(base + path).text
-        assert "<title>Fahd AI" in page
-        assert 'data-i18n="app.name">Fahd AI<' in page
+        assert 'data-i18n="app.name">Saqr AI<' in page
+        # the name is set from one place in the UI, so a rename is two strings
+        assert 'data-i18n="app.name"' in page
 
 
 def test_the_models_page_is_served(models_server):

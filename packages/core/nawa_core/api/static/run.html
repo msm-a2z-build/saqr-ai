@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-title="Run"><head><meta charset="utf-8"><title>Saqr AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/theme.css">
+</head><body>
+<header class="top">
+  <span class="brand" data-i18n="app.name">Saqr AI</span>
+  <nav><a href="/" data-i18n="nav.dashboard">Dashboard</a>
+       <a href="/models.html" data-i18n="nav.models">Models</a></nav>
+  <span class="spacer"></span>
+  <div class="controls">
+    <button class="toggle" id="lang-toggle">العربية</button>
+    <button class="toggle" id="theme-toggle">Dark</button>
+  </div>
+</header>
+<main>
+  <p class="hint" style="margin:0 0 6px"><a href="/" data-i18n="run.back">← all runs</a></p>
+  <h1 id="goal">—</h1>
+  <p class="lead"><span class="pill" id="status">—</span>
+     <span class="pill ltr" id="created"></span>
+     <span class="pill ltr" id="run-id"></span></p>
+
+  <div class="card">
+    <div class="step"><span class="num">1</span><h2 class="section-title" data-i18n="run.items">What happened</h2></div>
+    <div id="items" class="hint">—</div>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">2</span><h2 class="section-title" data-i18n="run.audit">Audit trail</h2></div>
+    <p class="hint" style="margin:0 0 10px" data-i18n="run.audit.lead">Every state change of this run is appended to a hash chain.</p>
+    <p id="chain" class="pill" style="display:inline-block">—</p>
+    <div id="audit" class="hint" style="margin-top:10px">—</div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const t = (key) => window.nawaUI.t(key);
+const runId = new URLSearchParams(location.search).get("id");
+
+async function api(path) {
+  const res = await fetch(path, { credentials: "same-origin" });
+  if (res.status === 401) { window.location = "/"; throw new Error("signed out"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function block(label, body, meta) {
+  const wrap = document.createElement("div");
+  wrap.className = "card";
+  wrap.style.margin = "0 0 10px";
+  const head = document.createElement("div");
+  head.className = "step"; head.style.margin = "0 0 8px";
+  const name = document.createElement("span");
+  name.className = "pill"; name.textContent = label;
+  head.appendChild(name);
+  if (meta) {
+    const m = document.createElement("span");
+    m.className = "pill ltr"; m.textContent = meta;
+    head.appendChild(m);
+  }
+  const text = document.createElement("pre");
+  text.className = "out"; text.style.margin = "0"; text.textContent = body;
+  wrap.append(head, text);
+  return wrap;
+}
+
+async function load() {
+  if (!runId) return;
+  const { run, items } = await api("/api/runs/" + encodeURIComponent(runId));
+  $("goal").textContent = run.goal;
+  $("status").textContent = run.status;
+  $("created").textContent = (run.created_at || "").slice(0, 19).replace("T", " ");
+  $("run-id").textContent = run.id;
+  const box = $("items");
+  box.className = "";
+  box.innerHTML = "";
+  if (!items.length) { box.className = "hint"; box.textContent = t("run.items.empty"); }
+  for (const item of items) {
+    const payload = item.payload || {};
+    const label = t("run.kind." + item.kind) || item.kind;
+    const body = payload.text !== undefined ? payload.text : JSON.stringify(payload, null, 1);
+    box.appendChild(block(label, body, payload.model || ""));
+  }
+  const audit = await api("/api/runs/" + encodeURIComponent(runId) + "/audit");
+  const entries = audit.audit || [];
+  const summary = entries.find((e) => "chain_ok" in e) || { chain_ok: false };
+  $("chain").textContent = summary.chain_ok ? t("run.chain.ok") : t("run.chain.bad");
+  $("chain").className = "pill " + (summary.chain_ok ? "on" : "");
+  const list = $("audit");
+  list.className = "";
+  list.innerHTML = "";
+  for (const entry of entries) {
+    if ("chain_ok" in entry) continue;
+    const row = document.createElement("div");
+    row.style.padding = "6px 0";
+    row.style.borderBottom = "1px dashed var(--line)";
+    const action = document.createElement("b");
+    action.className = "ltr"; action.textContent = entry.action;
+    const when = document.createElement("span");
+    when.className = "hint ltr"; when.style.marginInlineStart = "8px";
+    when.textContent = (entry.ts || "").slice(11, 19);
+    const hash = document.createElement("div");
+    hash.className = "hint ltr"; hash.style.fontSize = "11px";
+    hash.textContent = (entry.hash || "").slice(0, 26) + "…";
+    row.append(action, when, hash);
+    list.appendChild(row);
+  }
+}
+
+document.addEventListener("nawa:applied", () => { load().catch(() => {}); });
+load().catch((err) => { $("goal").textContent = err.message; });
+</script>
+</body></html>

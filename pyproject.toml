@@ -1,7 +1,7 @@
 [project]
-name = "fahd-ai"
+name = "saqr-ai"
 version = "0.1.0"
-description = "Fahd AI: autonomous work platform core. Phase 1 skeleton."
+description = "Saqr AI: autonomous work platform core. Phase 1 skeleton."
 requires-python = ">=3.10"
 dependencies = ["httpx>=0.27", "numpy>=1.26"]
 

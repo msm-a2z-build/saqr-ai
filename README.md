@@ -1,6 +1,6 @@
-# Fahd AI
+# Saqr AI
 
-An autonomous work platform. The product is **Fahd AI** (فهد AI); ScopeProof is the security agent
+An autonomous work platform. The product is **Saqr AI** (صقر AI); ScopeProof is the security agent
 module inside it. This repository is the phase 1 core: the run engine,
 the policy funnel, the egress boundary, the evidence store, the model gateway and
 memory. It runs today against a local target with a scripted brain. It has not run
