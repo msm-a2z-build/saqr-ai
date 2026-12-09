@@ -1,5 +1,8 @@
 # Saqr AI
 
+Repository: https://github.com/msm-a2z-build/saqr-ai (private). One product, one repository: the
+platform and its security module live here together.
+
 Saqr AI (صقر AI) is an autonomous AI platform. Its first product is an offensive security research
 engine for bug bounty hunters and red teams: a run takes a goal and a signed scope, fetches what it
 needs through a guarded network path, records what it observed with the exact quote, and refuses

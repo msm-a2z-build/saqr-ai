@@ -227,4 +227,4 @@ tree, copied at source commit `580b887` with its history left where it was and t
 | A security scan inside a platform run, through the policy and the approval callback | done | the `security_scan` commit | The module's planner, recon, browser loop and MCP client are not reachable from a platform run. |
 | A security run started from the console as its own execute mode | not started | - | `"mode": "security"` on the execute endpoint, and an engagement picker in the console. |
 | Burp integration verified against a real Burp | not started | - | The provider exists and reports `verified_against_real_burp: false` about itself. |
-| The repository is renamed to `saqr-ai` | done | - | Old URLs redirect (GitHub keeps the redirect). |
+| The repository is renamed to `saqr-ai` | done | - | The new URL is https://github.com/msm-a2z-build/saqr-ai; the old API URL answers 301 to the new one, and a push to the new URL succeeds. |
