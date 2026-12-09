@@ -27,6 +27,9 @@ CAPABILITY_RULES: dict[str, Decision] = {
     # a security scan sends traffic at a host and writes findings; it asks every time, and the
     # scope the run was signed with is what bounds it
     "security:scan": "ask",
+    # reading a mobile package is a file read with consequences (findings, and the package may be
+    # a client's unreleased build), so the exact path is approved every time
+    "security:mobile": "ask",
 }
 
 

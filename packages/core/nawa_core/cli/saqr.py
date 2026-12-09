@@ -591,6 +591,91 @@ PASSTHROUGH = {
 }
 
 
+def _ask_app(path: str) -> bool:
+    """The approval for reading one package, in the terminal, naming the exact file."""
+    print("    mobile audit: read " + path + " and report what it ships")
+    try:
+        answer = input("    approve reading this package? [y/N] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print("    no answer, so the package is not read")
+        return False
+    return answer in ("y", "yes")
+
+
+def cmd_app(args) -> int:
+    """Audit one mobile package: the decoded manifest, its configs, its strings and its findings."""
+    _module_path()
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+
+    from nawa_core.security import mobile_run
+
+    package = Path(args.path).expanduser()
+    if not package.exists():
+        print("not found: " + str(package))
+        return 2
+    data_dir = Path(args.data_dir or Path.home() / ".nawa" / "app-audit")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    db = data_dir / "evidence.db"
+    store = Store(str(db))
+    audit = AuditLog(str(data_dir / "audit.jsonl"))
+    # the registry calls an approver with (call, reason, action_hash), so the callback takes those
+    def approver(call, reason: str, action_hash: str) -> bool:
+        if args.yes:
+            return True
+        return _ask_app(str((call.args or {}).get("path") or package))
+    print("saqr app: " + str(package))
+    print("evidence " + str(db))
+    result = mobile_run.audit_app(str(package), str(data_dir), store=store, audit=audit,
+                                 approval=approver, emit=print)
+    if not result["ran"]:
+        print("the audit did not run: " + result["why"])
+        return 3
+    report = result["report"]
+    facts = report["facts"]
+    application = facts.get("application") or {}
+    print()
+    print("package " + (report.get("package") or "?") + "  version " +
+          str(facts.get("version_name") or "?") + " (" + str(facts.get("version_code") or "?") + ")")
+    print("sha256 " + result["sha256"] + "  " + str(report.get("bytes")) + " bytes")
+    print("minSdk " + str(facts.get("min_sdk")) + "  targetSdk " + str(facts.get("target_sdk")) +
+          "  debuggable " + str(application.get("debuggable")) +
+          "  allowBackup " + str(application.get("allow_backup")))
+    print("permissions " + str(len(facts.get("permissions") or [])) + ", components " +
+          str(len(facts.get("components") or [])) + ", dex " +
+          str(len((report.get("inventory") or {}).get("dex") or [])) + ", native libraries " +
+          str(len((report.get("inventory") or {}).get("native_libraries") or [])))
+    network = report.get("network_config") or {}
+    print("network security config: " + ("present, base cleartext " + str(network.get("base_cleartext"))
+                                         if network.get("present") else "not shipped"))
+    rule = report.get("backup_rule") or {}
+    print("backup rule: " + (rule.get("kind", "none") + ", " + str(len(rule.get("excludes") or [])) +
+                             " exclude(s)" if rule.get("present") else "not shipped"))
+    print("strings read from dex " + str(report.get("strings_read")) + ", credential-shaped leads " +
+          str(len(report.get("leads") or [])))
+    print()
+    print("findings")
+    if not result["findings"]:
+        print("  none: nothing this audit checks for is present in the package")
+    for finding, stored in zip(result["findings"], result["stored"]):
+        print("  " + (stored.get("id") or "(not stored)") + "  " + finding["severity"].upper() +
+              "  " + finding["check_id"])
+        print("    " + finding["title"])
+        print("    fact: " + finding["fact"])
+        print("    why it matters: " + finding["impact"])
+        if stored.get("refused"):
+            print("    the store refused this row: " + stored["refused"])
+    print()
+    print("coverage: " + str(len(result["findings"])) + " check(s) raised a finding from " +
+          str(report.get("xml_entries_read")) + " XML resource(s) and " +
+          str(report.get("strings_read")) + " string(s); a check that found nothing is not listed")
+    if args.json:
+        print(json.dumps({"package": report.get("package"), "sha256": result["sha256"],
+                          "findings": result["findings"], "stored": result["stored"]},
+                         ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_chat(args) -> int:
     from nawa_core.cli.chat import cmd_chat as run_chat
 
@@ -640,6 +725,13 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
     run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
+
+    app = sub.add_parser("app", help="audit one mobile package and store its findings")
+    app.add_argument("path", help="the .apk to read")
+    app.add_argument("--data-dir", default="", help="where the evidence database lives")
+    app.add_argument("--yes", action="store_true", help="approve reading the package without prompting")
+    app.add_argument("--json", action="store_true", help="also print the findings as JSON")
+    app.set_defaults(func=cmd_app)
 
     chat = sub.add_parser("chat", help="talk to the model in the terminal; a sentence cannot run a tool")
     chat.add_argument("--model", default="gpt-4o-mini", help="the model this session starts with")
