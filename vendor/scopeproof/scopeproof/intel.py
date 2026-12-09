@@ -193,7 +193,7 @@ class Index:
         self.db = sqlite3.connect(path)
         self.db.executescript(SCHEMA)
 
-    def upsert(self, rows: list) -> int:
+    def upsert(self, rows: list, rebuild_fts: bool = True) -> int:
         now = _now()
         added = 0
         for row in rows:
@@ -213,10 +213,16 @@ class Index:
                  row.get("severity", ""), row.get("cvss"), row.get("published", ""),
                  row.get("modified", ""), row.get("url", ""), int(row.get("exploited") or 0), now))
             added += 1
-        self.db.execute("INSERT INTO advisories_fts(advisories_fts) VALUES('rebuild')")
+        if rebuild_fts:
+            self.rebuild_fts()
         self.db.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('last_update',?)", (now,))
         self.db.commit()
         return added
+
+    def rebuild_fts(self) -> None:
+        """Rebuild the full-text index once, after a bulk load rather than per page."""
+        self.db.execute("INSERT INTO advisories_fts(advisories_fts) VALUES('rebuild')")
+        self.db.commit()
 
     def stats(self) -> dict:
         row = self.db.execute("SELECT count(*) FROM advisories").fetchone()

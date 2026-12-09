@@ -44,6 +44,7 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Bug bounty report gate for HackerOne and Bugcrowd shape | partial | `scopeproof bounty` builds each program's field set, computes the CVSS v3.1 base score from the vector instead of trusting a number, blocks a claimed severity that contradicts it, blocks a missing impact, remediation, evidence or reproduction steps, blocks an out-of-scope asset, finds duplicates among the engagement's own findings, and blocks on cookies, tokens, api keys, private keys, email addresses and Luhn-valid card numbers until `--redact` masks them; live on the fixture it blocked the recorded report over a customer email and produced a paste-ready HackerOne report once redacted (tests/test_bounty.py, 29 tests) | one finding at a time, no bulk submission, no HTML or PDF for the bounty shape, no cross-engagement dedup |
 | Bug bounty report writer with dedup and a quality gate | partial | en/ar report with dedup, quotes and PDF (b321fdd) | no HackerOne/Bugcrowd field shape, no severity/impact quality gate |
 | Dashboard whose numbers come from the database | partial | `scopeproof stats` reads exchanges, findings by severity, plans by status and the audit head straight from the evidence database (live: 6 exchanges, 4 findings, 1 plan, audit head 124e0358…) | numbers are on the command line, not yet in the console UI |
+| Console panels for verdicts and tool runs | partial | the console now shows a numbers panel (exchanges, findings, findings verified, findings without a verdict, reportable verdicts, plans, tool runs ok and failed, audit rows, stop switch state, verdict counts by class, plan counts by status), a verification verdicts table with the reason each verdict was given, and a tool runs table, all read from the evidence database on every refresh; checked by screenshot on a live server (tests/test_console.py) | numbers are not clickable through to the underlying rows, and there is no per-asset view |
 
 ## Status by section
 
@@ -610,16 +611,16 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 
 | # | Requirement | Status | Proof | What is missing |
 | --- | --- | --- | --- | --- |
-| 1 | Active Research Sessions. | not started |  |  |
-| 2 | Discovered Assets. | not started |  |  |
-| 3 | Analyzed Endpoints. | not started |  |  |
-| 4 | Potential Findings. | not started |  |  |
-| 5 | Confirmed Findings. | not started |  |  |
-| 6 | False Positives. | not started |  |  |
-| 7 | Pending Verification. | not started |  |  |
-| 8 | Agent Activity. | not started |  |  |
-| 9 | Tool Execution Status. | not started |  |  |
-| 10 | Research Progress. | not started |  |  |
+| 1 | Active Research Sessions. | partial | the console keeps one engagement session with its scope, budget and stop switch state, all read from the database (tests/test_console.py) | no multi-session research workspace |
+| 2 | Discovered Assets. | partial | the numbers panel counts exchanges recorded and the recon and browser maps write hosts and endpoints into them (tests/test_console.py) | no dedicated asset table yet |
+| 3 | Analyzed Endpoints. | partial | endpoints appear through the exchange list and the recon map (tests/test_console.py) | no per-endpoint view |
+| 4 | Potential Findings. | partial | findings without a verdict are counted as such in the panel (tests/test_console.py) |  |
+| 5 | Confirmed Findings. | partial | the verdict counts read from the verifications table, one row per class (tests/test_console.py) |  |
+| 6 | False Positives. | partial | False Positive is one of the counted classes (tests/test_console.py) |  |
+| 7 | Pending Verification. | partial | Needs Manual Verification is counted and each verdict shows the reason it was given (tests/test_console.py) |  |
+| 8 | Agent Activity. | partial | the audit row count and chain head are on the screen (tests/test_console.py) | no per-agent activity view |
+| 9 | Tool Execution Status. | partial | the tool runs table shows tool, result, record count and time from the tool_runs table (tests/test_console.py) |  |
+| 10 | Research Progress. | partial | exchanges, findings, verified findings and plans are counted on screen (tests/test_console.py) | no progress percentage, because there is no defined total to be a percentage of |
 | 11 | Resource Consumption. | not started |  |  |
 
 ### 25. Safe Autonomous Execution & Scope Enforcement
@@ -720,8 +721,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | Status | Rows |
 | --- | --- |
 | done | 0 |
-| partial | 60 |
-| not started | 463 |
+| partial | 70 |
+| not started | 453 |
 | total | 523 |
 
 Nothing in the 29 sections is done end to end. The partial rows are the pieces that exist in code and have a test or a live run behind them.

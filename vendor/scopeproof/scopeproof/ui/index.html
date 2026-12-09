@@ -86,6 +86,22 @@ a{color:var(--accent)}
   <tbody id="proposals"><tr><td colspan="4" class="muted">No proposals.</td></tr></tbody></table>
 </section>
 <section>
+  <h2>Numbers from the database</h2>
+  <div id="numbers" class="muted">-</div>
+</section>
+<section>
+  <h2>Verification verdicts</h2>
+  <table>
+    <thead><tr><th>Verdict</th><th>Confidence</th><th>Finding</th><th>Why</th></tr></thead>
+    <tbody id="verdicts"><tr><td colspan="4" class="muted">Nothing verified yet.</td></tr></tbody></table>
+</section>
+<section>
+  <h2>Tool runs</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Result</th><th>Records</th><th>When</th></tr></thead>
+    <tbody id="toolruns"><tr><td colspan="4" class="muted">No tool has run yet.</td></tr></tbody></table>
+</section>
+<section>
   <h2>Audit</h2>
   <div id="audit" class="muted">-</div>
 </section>
@@ -132,6 +148,25 @@ function render(state){
   document.getElementById("plans").innerHTML = plans || '<tr><td colspan="5" class="muted">No test plan yet.</td></tr>';
   document.getElementById("audit").innerHTML =
     `chain head <code>${esc(state.audit_head)}</code> &middot; ${state.audit_ok ? "intact" : "BROKEN"}`;
+  const numbers = (state.numbers||[]).map(n=>
+    `<div>${esc(n.label)}: <b>${esc(n.value)}</b></div>`).join("");
+  document.getElementById("numbers").innerHTML = numbers || "No numbers yet.";
+  const titles = {};
+  (state.findings||[]).forEach(f=>{ titles[f.id] = f.title || ""; });
+  const verdicts = Object.entries(state.verdicts||{}).map(([id,v])=>{
+    let why = "";
+    try { why = (JSON.parse(v.reasons||"[]")[0]) || ""; } catch(e) { why = ""; }
+    return `<tr><td>${esc(v.verdict)}</td><td>${esc(v.confidence)}</td>
+      <td><code>${esc(id)}</code><br><span class="muted">${esc(titles[id]||"")}</span></td>
+      <td>${esc(why)}</td></tr>`;
+  }).join("");
+  document.getElementById("verdicts").innerHTML = verdicts ||
+    '<tr><td colspan="4" class="muted">Nothing verified yet.</td></tr>';
+  const runs = (state.tool_runs||[]).map(r=>
+    `<tr><td><code>${esc(r.tool)}</code></td><td>${r.ok ? "ok" : "failed or refused"}</td>
+     <td>${esc(r.record_count ?? 0)}</td><td class="muted">${esc(r.ts)}</td></tr>`).join("");
+  document.getElementById("toolruns").innerHTML = runs ||
+    '<tr><td colspan="4" class="muted">No tool has run yet.</td></tr>';
 }
 
 async function refresh(){ render(await api("/api/state")); }

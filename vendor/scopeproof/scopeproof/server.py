@@ -68,6 +68,9 @@ class Session:
         if not self.engagement:
             return {"engagement": None, "findings": [], "proposals": [], "audit_head": ""}
         findings = self.store.findings(self.engagement.id)
+        verdicts = self.store.latest_verdicts(self.engagement.id)
+        tool_runs = self.store.tool_runs(self.engagement.id, limit=10)
+        numbers = self.numbers(findings, verdicts, tool_runs)
         return {
             "engagement": self.engagement.to_dict(),
             "findings": findings,
@@ -83,7 +86,47 @@ class Session:
                 sev: sum(1 for f in findings if f["severity"] == sev)
                 for sev in ("critical", "high", "medium", "low")
             },
+            "verdicts": verdicts,
+            "tool_runs": tool_runs,
+            "numbers": numbers,
         }
+
+    def numbers(self, findings, verdicts, tool_runs) -> list:
+        """Every number on the screen comes from the database, as a label and a value."""
+        from . import killswitch
+
+        rows = self.audit.read()
+        plans = self.store.plans(self.engagement.id)
+        exchanges = self.store.exchanges(self.engagement.id, limit=100000)
+        by_status = {}
+        for plan in plans:
+            by_status[plan["status"]] = by_status.get(plan["status"], 0) + 1
+        classes = {}
+        for row in verdicts.values():
+            name = row.get("verdict") or "unrecorded"
+            classes[name] = classes.get(name, 0) + 1
+        all_runs = self.store.tool_runs(self.engagement.id, limit=100000)
+        runs_ok = sum(1 for row in all_runs if row.get("ok"))
+        runs_failed = sum(1 for row in all_runs if not row.get("ok"))
+        data_dir = killswitch.data_dir_for_store(self.store)
+        out = [
+            ("exchanges recorded", len(exchanges)),
+            ("findings", len(findings)),
+            ("findings verified", len(verdicts)),
+            ("findings without a verdict", len(findings) - len(verdicts)),
+            ("reportable verdicts", sum(1 for row in verdicts.values() if row.get("reportable"))),
+            ("plans", len(plans)),
+            ("tool runs ok", runs_ok),
+            ("tool runs failed or refused", runs_failed),
+            ("audit rows", len(rows)),
+            ("stop switch", ("engaged: " + (killswitch.reason(data_dir) or ""))
+             if killswitch.engaged(data_dir) else "clear"),
+        ]
+        for name in sorted(classes):
+            out.append(("verdict " + name, classes[name]))
+        for name in sorted(by_status):
+            out.append(("plan " + name, by_status[name]))
+        return [{"label": label, "value": value} for label, value in out]
 
     def plan(self, urls=None) -> dict:
         from . import plans as plans_mod

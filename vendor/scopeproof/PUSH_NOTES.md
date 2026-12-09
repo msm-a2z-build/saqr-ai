@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:23 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:24 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-b321fdd report: counts and plan counts on their own lines, labels first, so no viewer can reorder them; console: show why a plan was declined; serve --data-dir finds evidence.db at the dir root
-1acad4b recon: map the surface inside the scope (hosts, tech, endpoints, forms, js, secrets) with passive sources gated by the engagement; intel: local CVE index from KEV, NVD and GitHub advisories with FTS matching
-54c987c browser: gated Playwright loop with flow mapping, two-session replay, anonymous baseline control, and findings stored against evidence
 3c9ffa1 docs: the user's 29-section offensive spec verbatim with provenance, plus a requirement-by-requirement status file; killswitch: stop switch read on every request, CLI stop/resume/stats
 0c01699 mcp: MCP client (streamable http, sse, stdio) with per-tool permissions, and a Burp provider that gates every send through the scope and the stop switch; README rewritten to state what works, what is specified, and which tools are not integrated
 8a35e90 readme: cite the commit that added the MCP client
@@ -22,12 +19,15 @@ d224ccd readme: cite the commit that added the tool registry
 9648533 readme: cite the commit that added the bounty report gate
 906eafe docs: regenerate push notes from this head
 6e01eac docs: regenerate push notes from this head
+e435302 docs: regenerate push notes from this head
+a65cc0e console: numbers, verification verdicts and tool runs read from the evidence database; stats reports verdicts, tool runs and the intel index
+59f0299 readme: cite the commit that added the console panels
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 196 tests
+python3 -m unittest discover -s tests      # 199 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

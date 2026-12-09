@@ -104,6 +104,24 @@ def cmd_stats(args):
     print("plans " + str(len(plans)) + " " + str(by_plan))
     print("audit rows " + str(len(rows)))
     print("audit head " + (rows[-1]["hash"][:32] if rows else "none"))
+    verdicts = store.latest_verdicts(engagement.id)
+    by_verdict = {}
+    for row in verdicts.values():
+        name = row.get("verdict") or "unrecorded"
+        by_verdict[name] = by_verdict.get(name, 0) + 1
+    print("verified findings " + str(len(verdicts)) + " of " + str(len(findings)) + " "
+          + str(by_verdict))
+    runs = store.tool_runs(engagement.id, limit=100000)
+    print("tool runs " + str(len(runs)) + " ok " + str(sum(1 for r in runs if r["ok"]))
+          + " failed or refused " + str(sum(1 for r in runs if not r["ok"])))
+    from . import intel as intel_mod
+    for candidate in ("intel/cve.db", os.path.join(os.path.dirname(os.path.abspath(
+            args.engagement)), "intel", "cve.db")):
+        if os.path.exists(candidate):
+            stats = intel_mod.Index(candidate).stats()
+            print("intel index " + str(stats["entries"]) + " rows " + str(stats["mb"]) + " MB "
+                  + str(stats["by_source"]) + " last update " + stats["last_update"])
+            break
     from . import killswitch as ks
     print("stop switch " + ("ENGAGED: " + ks.reason(ks.data_dir_for_store(store))
                             if ks.engaged(ks.data_dir_for_store(store)) else "clear"))

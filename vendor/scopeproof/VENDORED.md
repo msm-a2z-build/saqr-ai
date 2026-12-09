@@ -1,14 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `e435302` (the archive `scopeproof-e435302.zip`).
-  The code is the same as the `9648533` archive; `e435302` differs only in `PUSH_NOTES.md`, regenerated
-  from a run instead of hand-written.
+- Source: `msm-a2z-build/scopeproof`, tree at head `af7692b` (the archive `scopeproof-af7692b.zip`),
+  199 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (196 tests).
+  `python3 -m unittest discover -s tests` (199 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -25,6 +24,14 @@ severity that contradicts the score, blocks a report missing impact, remediation
 reproduction step, blocks an out-of-scope asset, finds duplicates inside the engagement, and blocks
 cookies, tokens, API keys, private keys, email addresses and Luhn-valid card numbers until redaction masks
 them.
+
+Its console reads the database instead of describing it: a numbers panel on every refresh (exchanges,
+findings, findings verified, findings without a verdict, reportable verdicts, plans, tool runs ok, tool
+runs failed or refused, audit rows, stop switch state, one line per verdict class and per plan status),
+a table of verification verdicts with confidence and the reason each was given, and a table of tool runs
+with result and record count. `scopeproof stats` prints the same counts plus the intel index size. Those
+verdict rows are the shape a platform run reads: a run takes the verdict class and its reason from the
+store rather than re-deriving one from the finding.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

@@ -72,13 +72,20 @@ Proof: `scopeproof/evidence.py`, `scopeproof/audit.py`, `tests/test_evidence.py`
 (the audit chain is exercised there), `scopeproof/__main__.py` (`cmd_audit`). Live head on the Tolvix run: `124e03589a7a8da76fe3450fa2685285`.
 Commit `b321fdd`.
 
-### CVE index with live feeds and stack matching
-`scopeproof intel` pulls CISA KEV, NVD API 2.0 and GitHub Advisories into one SQLite database
-with full-text search, records the fetch time, and matches a detected stack to the advisories
-that mention it, exploited-in-the-wild entries first.
-Measured on this machine: 5,921 entries, 8.87 MB, last update 2026-12-09T21:53:03Z, of which
-1,821 are KEV. Known limits, stated: the NVD pull is a 7-day window rather than the whole
-corpus, and GitHub's paging returned 100 distinct advisories for 5 pages requested.
+### CVE index: a recent window, not the archive
+`scopeproof intel` pulls CISA KEV, the NVD 2.0 API and GitHub Advisories into one SQLite
+database with full-text search, records the fetch time, and answers "which advisories mention
+this technology or package", exploited-in-the-wild entries first.
+Measured on this machine: 5,921 rows, 9.3 MB, last update 2026-12-09T21:53:03Z, of which 1,821
+are KEV. Sources and their exact contribution: nvd 4,000, kev 1,821, ghsa 100.
+What that is not: coverage from 2000 to now. The NVD pull asks for records modified in the last
+30 days and stops at 4,000, so it holds the recently modified tail; only 21 rows are dated
+before 2017 and 4,258 are dated 2026. Against NVD's own count of 384,864 CVE records, that is
+about 1.5 percent. Exploit-DB, Metasploit modules and nuclei templates are not in the index at
+all; KEV is the only exploitation-grade source present.
+The index is read by `scopeproof intel query` and by nothing else: the scanner, planner, agent
+loop and report writer do not consult it, so it is stored and reachable rather than wired into
+detection.
 Proof: `scopeproof/intel.py`, `tests/test_intel.py`. Commit `1acad4b`.
 
 ### Report writer with Arabic and English PDF export
@@ -112,6 +119,17 @@ subfinder lines, semgrep json, trivy json, and the platform's own recon and brow
 tested on recorded output. A parser is not an integration: none of those external binaries is
 installed here, so none of them has ever been run by this platform.
 Proof: `scopeproof/tools.py`, `tests/test_tools.py` (32 tests). Commit `3eb34fd`.
+
+### Console that reads the database
+`scopeproof serve` opens a local console. Its numbers panel is generated from the evidence
+database on every refresh: exchanges recorded, findings, findings verified, findings without a
+verdict, reportable verdicts, plans, tool runs ok and failed or refused, audit rows, stop switch
+state, verdict counts by class and plan counts by status. Two tables sit under it: the
+verification verdicts with the reason each verdict was given, and the tool runs with their
+result and record count. Nothing on that panel is typed in by hand, so the screen cannot drift
+from the record.
+Proof: `scopeproof/server.py` (`Session.numbers`), `scopeproof/ui/index.html`,
+`tests/test_console.py`. Commit `a65cc0e`.
 
 ### MCP client, and a Burp provider that is not yet proven
 `scopeproof/mcp.py` is a Model Context Protocol client speaking JSON-RPC 2.0 over Streamable
