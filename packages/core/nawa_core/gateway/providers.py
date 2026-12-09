@@ -77,6 +77,11 @@ BUILTIN: dict[str, ProviderSpec] = {
                              None, 0.0, 0.0, free=True, notes="llama.cpp server, OpenAI-compatible"),
     "groq": ProviderSpec("groq", "openai_compat", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile",
                          "GROQ_API_KEY", 0.59, 0.79),
+    # a third-party relay: prompts leave through someone else's service, so the console labels it as
+    # such. It speaks the Responses API and rejects /chat/completions, hence the "responses" kind.
+    "xingchi": ProviderSpec("xingchi", "responses", "https://api.xingchiapi.com/v1", "gpt-6.1-sol",
+                            "XINGCHI_API_KEY", 0.0, 0.0, free=False,
+                            notes="third-party relay: prompts leave through api.xingchiapi.com"),
 }
 
 

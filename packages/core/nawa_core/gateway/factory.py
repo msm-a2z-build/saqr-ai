@@ -31,6 +31,10 @@ def build_brain(spec: ProviderSpec, model: str | None = None) -> Brain:
     if spec.kind == "anthropic":
         return AnthropicBrain(model, base_url=spec.base_url, api_key=spec.key(),
                               price_in=spec.price_in_per_mtok, price_out=spec.price_out_per_mtok)
+    if spec.kind == "responses":
+        from .responses_adapter import ResponsesBrain
+
+        return ResponsesBrain(model, base_url=spec.base_url, api_key=spec.key(), provider=spec.name)
     if spec.kind == "gemini":
         return GeminiBrain(model, base_url=spec.base_url, api_key=spec.key(),
                            price_in=spec.price_in_per_mtok, price_out=spec.price_out_per_mtok)

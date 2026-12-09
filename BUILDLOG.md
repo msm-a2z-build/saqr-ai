@@ -409,3 +409,28 @@ relay's `x-openai-actor-authorization` header and a coding-client User-Agent, wi
 collected from the stream because the relay does not answer a non-streaming request in time. It is not
 wired or tested against the relay yet: that needs the relay key, which waits on the operator's vault
 approval.
+
+## The relay answers as the default
+
+The XingChi relay is registered as a provider (`kind: responses`, base `https://api.xingchiapi.com/v1`,
+model `gpt-6.1-sol`) and sits first in the `work` and `plan` chains, with Gemini after it. The console
+labels it "third-party relay" and shows the relay's own note, because prompts leave through someone
+else's service and that must be visible, not buried in a config file.
+
+One real streamed answer through the default, through the product's own path (a run row, the Celery
+task, the router, the run item, the audit chain): model `xingchi:gpt-6.1-sol`, HTTP 200, 6.3 seconds,
+and the relay's actual text:
+
+> A hash chain makes an audit log tamper-evident by including the previous entry's hash in each new
+> entry, so changes to earlier records can be detected.
+
+Gemini, same path, is the fallback and answered in 0.6 seconds.
+
+Two things this pass fixed in the console: providers with no key environment showed a fake "key ..."
+pill (a provider that needs no key now says "no key needed"), and the provider list now puts the
+providers that have a key first, so the one a person can actually use is the one at the top and the
+selected provider by default.
+
+Known and shown honestly: the Gemini model-list refresh returns `403 PERMISSION_DENIED` for this key,
+so the console falls back to the bundled list and says so on the page. Generation works; listing does
+not, and the page does not pretend otherwise.

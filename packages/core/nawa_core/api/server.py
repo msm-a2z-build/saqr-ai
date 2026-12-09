@@ -90,16 +90,23 @@ class Api:
 
         items = []
         for name, spec in catalog.providers().items():
-            key_state = keystore.describe(spec.get("key_env"))
+            # a provider with no key_env needs no key; describe(None) would say "configured"
+            key_env = spec.get("key_env")
+            key_state = keystore.describe(key_env) if key_env else {"configured": False, "last4": None}
             entry = catalog.list_models(name) if key_state["configured"] else {
                 "provider": name, "models": spec.get("models") or [], "source": "bundled",
                 "fetched_at": None, "note": "no key yet, so this is the bundled starting list"}
+            notes = spec.get("notes") or ""
             items.append({"name": name, "kind": spec.get("kind"), "base_url": spec.get("base_url"),
+                          "notes": notes,
+                          "relay": "third-party relay" in notes or spec.get("kind") == "responses",
                           "free": spec.get("free", False), "key_env": spec.get("key_env"),
                           "has_key": key_state["configured"], "last4": key_state["last4"],
                           "models": entry.get("models", []), "source": entry.get("source"),
                           "fetched_at": entry.get("fetched_at_human") or entry.get("fetched_at"),
                           "note": entry.get("note", ""), "error": entry.get("error")})
+        # a provider that already has a key comes first: it is the one a person can use right now
+        items.sort(key=lambda item: (not item["has_key"], item["name"]))
         return 200, {"providers": items, "chains": catalog.load_chains(),
                      "secrets": {"path": str(keystore.path()), "mode": keystore.file_mode()}}
 

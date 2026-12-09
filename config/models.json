@@ -1,32 +1,53 @@
 {
-  "_comment": "Role mapping and provider overrides. Adding a provider is an entry here, not code. Prices are list prices on 9 Dec 2026 for the default model, used for cost accounting only.",
-  "roles": {
-    "plan": "openai",
-    "work": "openrouter",
-    "verify": "gemini"
+ "_comment": "Role mapping and provider overrides. Adding a provider is an entry here, not code. Prices are list prices on 9 Dec 2026 for the default model, used for cost accounting only.",
+ "roles": {
+  "plan": "xingchi",
+  "work": "xingchi",
+  "verify": "gemini"
+ },
+ "chains": {
+  "_comment": "Order matters. The first entry is tried, and the run moves to the next one only when a model fails in a way another model can fix: quota exhausted, rate limited, auth rejected, provider down, timeout. Every move is recorded in the run. Edit this list freely; 'rules' means no model at all.",
+  "work": [
+   "xingchi",
+   "gemini",
+   "anthropic",
+   "openai",
+   "openrouter",
+   "local",
+   "rules"
+  ],
+  "plan": [
+   "xingchi",
+   "gemini",
+   "openai",
+   "anthropic",
+   "openrouter",
+   "local",
+   "rules"
+  ],
+  "verify": [
+   "gemini",
+   "openai",
+   "local",
+   "rules"
+  ]
+ },
+ "providers": {
+  "openrouter": {
+   "default_model": "deepseek/deepseek-chat-v3-0324:free",
+   "free": true
   },
-  "chains": {
-    "_comment": "Order matters. The first entry is tried, and the run moves to the next one only when a model fails in a way another model can fix: quota exhausted, rate limited, auth rejected, provider down, timeout. Every move is recorded in the run. Edit this list freely; 'rules' means no model at all.",
-    "work": ["anthropic", "openai", "gemini", "openrouter", "local", "rules"],
-    "plan": ["openai", "anthropic", "openrouter", "local", "rules"],
-    "verify": ["gemini", "openai", "local", "rules"]
+  "ollama": {
+   "default_model": "qwen2.5:0.5b-instruct",
+   "base_url": "http://127.0.0.1:11434/v1"
   },
-  "providers": {
-    "openrouter": {
-      "default_model": "deepseek/deepseek-chat-v3-0324:free",
-      "free": true
-    },
-    "ollama": {
-      "default_model": "qwen2.5:0.5b-instruct",
-      "base_url": "http://127.0.0.1:11434/v1"
-    },
-    "local": {
-      "kind": "openai_compat",
-      "base_url": "http://127.0.0.1:8000/v1",
-      "default_model": "any-openai-compatible-model",
-      "api_key_env": null,
-      "free": true,
-      "notes": "point this at any OpenAI-compatible endpoint, including a self-hosted one"
-    }
+  "local": {
+   "kind": "openai_compat",
+   "base_url": "http://127.0.0.1:8000/v1",
+   "default_model": "any-openai-compatible-model",
+   "api_key_env": null,
+   "free": true,
+   "notes": "point this at any OpenAI-compatible endpoint, including a self-hosted one"
   }
+ }
 }

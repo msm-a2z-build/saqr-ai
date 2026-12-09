@@ -39,6 +39,8 @@ export type Provider = {
   base_url: string | null;
   free: boolean;
   key_env: string | null;
+  notes?: string;
+  relay?: boolean;
   has_key: boolean;
   last4: string | null;
   models: string[];

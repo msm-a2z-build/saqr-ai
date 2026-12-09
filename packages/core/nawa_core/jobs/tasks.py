@@ -81,8 +81,10 @@ def _messages(goal: str):
 
 
 def _label(router) -> str:
+    """The provider and model that will be tried first, e.g. xingchi:gpt-6.1-sol."""
     if hasattr(router, "chain_for"):
         entries = router.chain_for("work")
         if entries:
-            return entries[0][0]
+            name, brain = entries[0]
+            return getattr(brain, "name", None) or name
     return "default"

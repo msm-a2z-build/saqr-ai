@@ -35,7 +35,10 @@ export default function ModelsPage() {
         plan: payload.chains.plan ?? [],
         verify: payload.chains.verify ?? [],
       });
-      if (!selected && payload.providers.length) setSelected(payload.providers[0].name);
+      if (!selected && payload.providers.length) {
+        const ready = payload.providers.find((item) => item.has_key) ?? payload.providers[0];
+        setSelected(ready.name);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "could not read the providers");
     }
@@ -128,6 +131,11 @@ export default function ModelsPage() {
             >
               <span className="name">{item.name}</span>
               <span className="flex items-center gap-1.5">
+                {item.relay ? (
+                  <span className="pill" title={item.notes ?? ""}>
+                    third-party relay
+                  </span>
+                ) : null}
                 {item.free ? <span className="pill">free</span> : null}
                 <span className={"pill " + (item.has_key ? "on" : "")}>
                   {item.has_key ? `key …${item.last4 ?? ""}` : item.key_env ? t("models.nokey") : t("models.nokeyneeded")}
