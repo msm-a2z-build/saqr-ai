@@ -1,16 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:58 UTC.
+Generated from the tracked tree at its head on 2026-12-09 23:14 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-f185034 docs: cite the commit
-263b9e2 docs: regenerate push notes from this head
-6ae4df9 recon dispatches to the external tools and records what did not run
-0258cb3 docs: cite the recon tool dispatch
 0c51e0a docs: regenerate push notes from this head
 e6c1ee5 endpoint inventory: canonical identity, exchange-time provenance, stored history
 389752a docs: cite the endpoint inventory, its provenance and its stored history
@@ -22,12 +18,16 @@ f6d768a research planning: coverage gaps, paths from what was found, priority an
 a5b432d docs: section 2 planning rows and the research section cite f6d768a
 5093c54 docs: regenerate push notes from this head
 a553831 findings state the impact they observed, or they are refused at creation
+7b4416d docs: regenerate push notes from this head
+1c7a86a quotes that prove a file without carrying it, refusals that do not kill a run, replay that reaches the verifier
+d81b86f docs: regenerate push notes from this head
+98b944e a request with no response is recorded as a failure, and a report carries no live credential
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 350 tests
+python3 -m unittest discover -s tests      # 358 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

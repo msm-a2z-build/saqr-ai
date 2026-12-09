@@ -201,6 +201,14 @@ class Store:
         row = self._conn.execute("SELECT * FROM exchanges WHERE id=?", (exchange_id,)).fetchone()
         return dict(row) if row else None
 
+    def latest_exchange_for(self, engagement_id: str, url: str):
+        """The newest recorded attempt at this url: a response, or a failure with its note."""
+        row = self._conn.execute(
+            "SELECT * FROM exchanges WHERE engagement_id=? AND url=? ORDER BY id DESC LIMIT 1",
+            (engagement_id, url),
+        ).fetchone()
+        return dict(row) if row else None
+
     def exchanges(self, engagement_id: str, limit: int = 500) -> list:
         rows = self._conn.execute(
             "SELECT * FROM exchanges WHERE engagement_id=? ORDER BY id DESC LIMIT ?",

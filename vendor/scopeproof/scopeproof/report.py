@@ -13,6 +13,7 @@ resolves. English and Arabic are both first-class outputs.
 from __future__ import annotations
 
 import hashlib
+import re
 import html
 import json
 from datetime import datetime, timezone
@@ -154,8 +155,37 @@ def _headers_pre(pairs) -> str:
     return "\n".join(lines) if lines else "(none)"
 
 
+URL_CRED_RE = re.compile(r"([a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@")
+
+
+def redact_body(body: str) -> str:
+    """A report is read by people who did not run the test: a live credential never goes in.
+
+    The evidence still shows the file's shape and the line that proves it, and the value is
+    replaced by its length and a hash, so the client can match it against their own secrets
+    without the report carrying one.
+    """
+    from .active import SECRET_NAME_RE, SECRET_VALUE_RE, _fingerprint
+
+    lines = []
+    for line in (body or "").splitlines():
+        name, sep, value = line.partition("=")
+        if (sep and value.strip() and SECRET_NAME_RE.search(name)
+                and not name.lstrip().startswith(("<", "#", "//"))):
+            fingerprint = _fingerprint(value.strip())
+            lines.append(name + "=<redacted: " + str(fingerprint["length"]) +
+                         " chars, sha256 " + fingerprint["sha256_12"] + ">")
+            continue
+        if URL_CRED_RE.search(line):
+            line = URL_CRED_RE.sub(r"\1<redacted>@", line)
+        elif SECRET_VALUE_RE.search(line):
+            line = SECRET_VALUE_RE.sub("<redacted>", line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def _evidence_block(exchange: dict, lang: str) -> str:
-    body = exchange.get("resp_body") or ""
+    body = redact_body(exchange.get("resp_body") or "")
     excerpt = body[:1200]
     if len(body) > len(excerpt):
         excerpt += f"\n... [{len(body) - len(excerpt)} more bytes; full body hash below]"

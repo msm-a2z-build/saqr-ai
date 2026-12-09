@@ -345,23 +345,63 @@ def cmd_verify(args):
         repro = None
         note = ""
         replay = args.live or claim.get("check_id") in verify_mod.REPLAY_BY_DEFAULT
-        if replay and client is not None and not args.live:
-            print("    re-running " + (claim.get("check_id") or "") +
-                  ": a read the approval already covered")
         if replay and client is not None:
+            # The replay sends the request again when it can. When it cannot, it reads what the
+            # record holds for this url: a response the run already captured, or the recorded
+            # failure of an attempt that produced nothing. A fresh send is the only thing that
+            # counts as reproduction; a record read back is reported as what it is.
+            rec, replay_source = None, ""
+            if not args.live:
+                print("    re-running " + (claim.get("check_id") or "") +
+                      ": a read the approval already covered")
             try:
                 rec = client.fetch(claim["url"], "GET",
                                    extra_headers=replay_headers or None)
+                replay_source = "fresh request"
+                if not (rec.get("status") or 0):
+                    note = rec.get("note") or "no response was recorded"
+                    rec = None
+            except Exception as exc:  # noqa: BLE001
+                note = type(exc).__name__ + ": " + str(exc)[:160]
+            if rec is not None:
                 repro = {
                     "url": claim["url"],
                     "status": rec.get("status"),
                     "body_sha256": verify_mod.body_hash(rec.get("resp_body") or ""),
                     "final_url": rec.get("final_url"),
                     "exchange_id": rec.get("evidence_id"),
+                    "replay_source": replay_source,
                     "session_headers": [h for h, _ in replay_headers],
                 }
-            except Exception as exc:  # noqa: BLE001
-                note = type(exc).__name__ + ": " + str(exc)[:160]
+            else:
+                stored = store.latest_exchange_for(engagement.id, claim["url"])
+                if stored and (stored.get("status") or 0):
+                    repro = {
+                        "url": claim["url"],
+                        "status": stored.get("status"),
+                        "body_sha256": stored.get("body_sha256") or verify_mod.body_hash(
+                            stored.get("resp_body") or ""),
+                        "final_url": stored.get("final_url"),
+                        "exchange_id": stored.get("id"),
+                        "replay_source": "recorded exchange " + str(stored.get("id")),
+                        "session_headers": [h for h, _ in replay_headers],
+                    }
+                    print("    the re-send produced nothing, so the replay reads the exchange "
+                          "already recorded (" + str(stored.get("id")) + ")")
+                elif stored:
+                    reason = stored.get("note") or "no status was recorded"
+                    repro = {
+                        "url": claim["url"],
+                        "status": stored.get("status") or 0,
+                        "body_sha256": verify_mod.body_hash(stored.get("resp_body") or ""),
+                        "final_url": stored.get("final_url"),
+                        "exchange_id": stored.get("id"),
+                        "failed": True,
+                        "note": reason,
+                        "session_headers": [h for h, _ in replay_headers],
+                    }
+                    print("    the attempt for " + (claim.get("check_id") or "") +
+                          " produced no response: " + reason)
         try:
             verdict = verifier.verify(claim, repro=repro)
         except verify_mod.VerificationRefused as exc:
@@ -1223,6 +1263,12 @@ def cmd_run_plan(args):
               f'{item["summary"]}')
         for finding in item["findings"]:
             print(f'  {finding["severity"].upper():7} {finding["title"]}  [{finding["url"]}]')
+        for miss in item.get("refused_findings") or []:
+            print(f'  REFUSED BY THE STORE {miss["url"]}: {miss["reason"]}')
+        for miss in item.get("failed") or []:
+            print(f'  NO RESPONSE {miss["url"]}: {miss["reason"]}')
+        for block in item.get("refused") or []:
+            print(f'  BLOCKED {block["url"]}: {block["reason"]}')
     print(f'\nrequests sent: {result["requests_sent"]}  '
           f'approved and run: {len(result["run"])}  '
           f'still waiting for approval: {result["not_approved"]}')

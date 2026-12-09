@@ -95,7 +95,7 @@ class ExposedPathImpactTest(unittest.TestCase):
         self.assertIn("established", impact)
 
     def test_the_finding_carries_the_impact_and_the_fingerprints(self):
-        body = "API_TOKEN=supersecretvalue123\n"
+        body = "API_TOKEN=supersecretvalue123\nDB_HOST=db.internal\n"
         pair = {"request": {"meta": {"path": "/.env", "what": "an environment file",
                                      "baseline_sha": ""}},
                 "record": record(body)}
@@ -103,7 +103,7 @@ class ExposedPathImpactTest(unittest.TestCase):
         self.assertEqual(len(found), 1)
         finding = found[0]
         self.assertEqual(finding["severity"], "high")
-        self.assertIn("1 variable name(s)", finding["impact"])
+        self.assertIn("2 variable name(s)", finding["impact"])
         self.assertEqual(finding["secrets_seen"][0]["name"], "API_TOKEN")
         self.assertNotIn("supersecretvalue123", str(finding))
 

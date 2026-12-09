@@ -9,6 +9,7 @@ from . import checks, planner
 from .agent import propose_tests
 from .httpclient import Blocked, GatedClient
 from .scope import ScopeGate
+from .evidence import EvidenceError
 
 
 def consolidate(findings: list) -> list:
@@ -40,6 +41,8 @@ class Scanner:
         self.gate = ScopeGate(engagement)
         self.client = GatedClient(engagement, self.gate, store, audit)
         self.model = model
+        #: findings the evidence store refused, kept so a run can report them
+        self.refused = []
 
     ASSET_SUFFIXES = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp",
                       ".woff", ".woff2", ".ttf", ".map", ".mp4", ".pdf")

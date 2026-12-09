@@ -217,6 +217,15 @@ class Verifier:
         if not repro:
             return {"check": "reproducible", "passed": None,
                     "detail": "the request was not re-sent, so nothing confirms it still behaves this way"}
+        if (repro.get("replay_source") or "").startswith("recorded exchange"):
+            return {"check": "reproducible", "passed": None,
+                    "detail": ("the replay read the exchange already recorded (" +
+                               str(repro.get("replay_source")) + "), so nothing new confirms "
+                               "it still behaves this way")}
+        if repro.get("failed"):
+            return {"check": "reproducible", "passed": False,
+                    "detail": "the attempt produced no response: "
+                              + str(repro.get("note") or "no status was recorded")}
         recorded = None
         for link in claim.get("evidence") or []:
             exchange = self.store.exchange(link["evidence_id"]) or {}

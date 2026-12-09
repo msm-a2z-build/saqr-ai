@@ -17,7 +17,9 @@ from __future__ import annotations
 import json
 import uuid
 
-from . import active, intel, planner
+from . import active
+from . import intel, planner
+from .evidence import EvidenceError
 from .httpclient import Blocked
 
 #: where the local advisory index lives, relative to the working directory
@@ -106,7 +108,7 @@ def run_approved(engagement, store, audit, client, plan_ids=None) -> dict:
                             "status": "refused",
                             "reason": "the request list changed after it was approved"})
             continue
-        pairs, sent, refused = [], 0, []
+        pairs, sent, refused, failed = [], 0, [], []
         for request in plan["requests"]:
             try:
                 record = client.fetch(request["url"], request.get("method", "GET"),
@@ -116,14 +118,36 @@ def run_approved(engagement, store, audit, client, plan_ids=None) -> dict:
                 pairs.append({"request": request, "record": None,
                               "blocked": exc.decision.reason})
                 continue
+            except Exception as exc:  # noqa: BLE001
+                # the request left the process and nothing came back. That is a fact about
+                # the attempt, so it is recorded as a failure, not as a request that went
+                # through with an empty response.
+                reason = type(exc).__name__ + ": " + str(exc)[:160]
+                failed.append({"url": request["url"], "reason": reason})
+                pairs.append({"request": request, "record": None, "failed": reason})
+                continue
+            if not (record.get("status") or 0):
+                # the client recorded the attempt, but no response arrived. The exchange row
+                # holds the transport note, so a replay can read what actually happened.
+                reason = record.get("note") or "no response was recorded"
+                failed.append({"url": request["url"], "reason": reason,
+                               "evidence_id": record.get("evidence_id")})
+                pairs.append({"request": request, "record": record, "failed": reason})
+                continue
             sent += 1
             pairs.append({"request": request, "record": record})
 
         findings = active.analyze(plan["test_id"], pairs)
+        refused_findings = []
         for finding in findings:
             finding["plan_id"] = plan["id"]
             finding["id"] = f"fnd-{uuid.uuid4().hex[:10]}"
-            store.add_finding(engagement.id, finding)
+            try:
+                store.add_finding(engagement.id, finding)
+            except EvidenceError as exc:
+                # the store refused it; keep the rest of the plan running
+                refused_findings.append({"check_id": finding.get("check_id"),
+                                         "url": finding.get("url"), "reason": str(exc)})
         counts = active.summarize(plan["test_id"], pairs)
         summary = active.summary_text("en", plan["test_id"], counts)
         store.mark_plan_run(plan["id"], json.dumps(counts), len(findings))
@@ -136,6 +160,7 @@ def run_approved(engagement, store, audit, client, plan_ids=None) -> dict:
             "approval_ref": plan.get("decision_ref"),
             "requests_sent": sent,
             "requests_refused": len(refused),
+            "requests_failed": len(failed),
             "findings": len(findings),
             "summary": summary,
         })
@@ -146,6 +171,8 @@ def run_approved(engagement, store, audit, client, plan_ids=None) -> dict:
             "status": "run",
             "requests_sent": sent,
             "refused": refused,
+            "failed": failed,
+            "refused_findings": refused_findings,
             "findings": [{"id": f["id"], "severity": f["severity"], "title": f["title"],
                           "url": f["url"]} for f in findings],
             "summary": summary,

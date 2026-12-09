@@ -119,3 +119,31 @@ class ReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReportNeverCarriesASecretTest(unittest.TestCase):
+    """A report goes to people who did not run the test. A live credential must not be in it."""
+
+    def test_an_environment_file_body_is_redacted_by_name_length_and_hash(self):
+        body = "APP_NAME=acme\nDB_PASSWORD=supersecretvalue123\nAPI_TOKEN=tok_9f8e7d6c5b\n"
+        exchange = dict(EXCHANGE, resp_body=body, body_bytes=len(body))
+        page = report.build(engagement(), [finding()], [exchange], [], "Summary text.")
+        self.assertNotIn("supersecretvalue123", page)
+        self.assertNotIn("tok_9f8e7d6c5b", page)
+        self.assertIn("APP_NAME=acme", page)
+        self.assertIn("DB_PASSWORD=&lt;redacted: 19 chars, sha256 ", page)
+
+    def test_a_credential_inside_a_url_is_redacted(self):
+        body = '[remote "origin"]\n\turl = https://deploy:hunter2@git.acme.example/site.git\n'
+        exchange = dict(EXCHANGE, resp_body=body, body_bytes=len(body))
+        page = report.build(engagement(), [finding()], [exchange], [], "Summary text.")
+        self.assertNotIn("hunter2", page)
+        self.assertIn("https://&lt;redacted&gt;@git.acme.example/site.git", page)
+
+    def test_the_arabic_report_redacts_the_same_way(self):
+        body = "DB_PASSWORD=supersecretvalue123\n"
+        exchange = dict(EXCHANGE, resp_body=body, body_bytes=len(body))
+        page = report.build(engagement(), [finding()], [exchange], [], "Summary text.",
+                            lang="ar")
+        self.assertNotIn("supersecretvalue123", page)
+        self.assertIn("redacted: 19 chars, sha256 ", page)

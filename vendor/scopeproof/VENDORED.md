@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `7b4416d` (the archive `scopeproof-7b4416d.zip`),
-  350 tests from a fresh extract. It supersedes `d1c0f11` (324 tests).
-- Supersedes the earlier vendored copies at `d1c0f11`, `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
+- Source: `msm-a2z-build/scopeproof`, tree at head `f483a28` (the archive `scopeproof-f483a28.zip`),
+  358 tests from a fresh extract. It supersedes `7b4416d` (350 tests) and `d1c0f11` (324 tests).
+- Supersedes the earlier vendored copies at `7b4416d`, `d1c0f11`, `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (350 tests).
+  `python3 -m unittest discover -s tests` (358 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -126,6 +126,18 @@ that breaks the security module fails the platform build. Two sample engagement 
 
 `PUSH_NOTES.md` inside this tree is the security agent's to maintain and has been stale before; this file
 is the record of what was vendored and when.
+
+At `f483a28` the chain closes end to end on a fixture that serves `/.git/config` and `/.env`: both
+findings verify as Confirmed at high and both reach the report set. The runner stores a response when it
+arrives, stores a failure with its reason and its exchange id, and a replay that cannot re-send reports a
+record read back (which does not raise confidence) or no reproduction, never a pass; a record compared
+with itself is never Confirmed. The quote rule that `7b4416d` broke is fixed, so a finding's quote is a
+verbatim body line again.
+
+The client report in this tree redacts the response body: `report.redact_body` replaces a credential-shaped
+value with its length and a sha256 prefix and marks url userinfo, in English and Arabic, so an exported
+report does not carry a live password, token or git remote credential. Any platform export must go through
+that function rather than formatting its own report.
 
 At `7b4416d` the finding is what carries the evidence of impact. A finding at high or critical severity
 with no observed impact now raises where it is built, instead of being refused later by verification, so a

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 QUOTE_CAP = 320
+#: the store refuses a quote shorter than this, so a check must not build one
+QUOTE_MIN = 12
 MARKER = "<spx7Qz9>"
 ORIGIN_PROBE = "https://scopeproof.invalid"
 REDIRECT_PROBE = "https://scopeproof.invalid/redirect-target"
@@ -438,24 +440,69 @@ def _redact_url(url: str) -> str:
     return urllib.parse.urlunsplit(parts._replace(netloc=user + ":***@" + host))
 
 
+# A value shaped like a credential never goes into a quote: a password inside a url, a bearer
+# token, or a long unbroken run of token characters after an equals sign.
+SECRET_VALUE_RE = re.compile(
+    r"[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]+@|\b[Bb]earer\s+\S{8,}"
+    r"|=\s*[A-Za-z0-9_\-+/=]{16,}")
+
+
+def _carries_a_secret(line: str) -> bool:
+    return bool(SECRET_VALUE_RE.search(line or ""))
+
+
 def _safe_quote(path: str, body: str) -> str:
     """A quote from the response that proves the exposure without carrying the secret.
 
-    The verifier checks that a finding's quote appears verbatim in the record, so the quote has
-    to be a contiguous piece of the body. For a file that holds secrets, the proof is the shape
-    of a line, not its value: the variable name and the equals sign, or the section header of a
-    git config. The values themselves are recorded as a length and a hash by _impact_for_path.
+    The store checks that a finding's quote appears verbatim in the record and is at least
+    QUOTE_MIN characters, so a quote is always a contiguous piece of the body. For a file that
+    holds secrets the proof is the shape of the file, not the value: a whole line whose value is
+    not a credential, a variable name with its equals sign, or a section header with the key
+    under it. The values themselves are recorded as a length and a hash by _impact_for_path.
+    An empty string means the response offered nothing that proves it without leaking, and the
+    check then reports no finding rather than a finding the store would refuse.
     """
-    text = (body or "").strip()
+    lines = (body or "").splitlines()
     if path == "/.env":
-        match = re.search(r"(?m)^[A-Za-z_][A-Za-z0-9_]*\s*=", body or "")
-        if match:
-            return match.group(0)[:QUOTE_CAP]
+        # a whole line whose value is plainly not a credential proves the file and shows its shape
+        for line in lines:
+            name, sep, value = line.partition("=")
+            if not sep or not value.strip():
+                continue
+            if SECRET_NAME_RE.search(name) or _carries_a_secret(line):
+                continue
+            if len(line.strip()) >= QUOTE_MIN:
+                return line.strip()[:QUOTE_CAP]
+        # otherwise the variable name and its equals sign, with no value at all
+        best = ""
+        for line in lines:
+            name, sep, _value = line.partition("=")
+            if not sep:
+                continue
+            candidate = name.strip() + "="
+            if len(candidate) >= QUOTE_MIN and len(candidate) > len(best):
+                best = candidate
+        if best:
+            return best[:QUOTE_CAP]
     if path == "/.git/config":
-        match = re.search(r"(?m)^\s*\[[^\]]+\]", body or "")
-        if match:
-            return match.group(0).strip()[:QUOTE_CAP]
-    return text[:QUOTE_CAP]
+        # a section header with the first key under it: the file's own shape, no remote url
+        for index, line in enumerate(lines):
+            if not re.match(r"^\s*\[[^\]]+\]", line):
+                continue
+            block = [line.strip()]
+            for following in lines[index + 1:]:
+                if not following.strip():
+                    continue
+                block.append(following)
+                break
+            quote = "\n".join(block).strip()
+            if len(quote) >= QUOTE_MIN and not _carries_a_secret(quote):
+                return quote[:QUOTE_CAP]
+    candidates = [line.strip() for line in lines
+                  if len(line.strip()) >= QUOTE_MIN and not _carries_a_secret(line)]
+    if candidates:
+        return max(candidates, key=len)[:QUOTE_CAP]
+    return ""
 
 
 def _impact_for_path(path: str, body: str, record: dict):
@@ -546,13 +593,22 @@ def _paths_analyze(pairs) -> list:
         impact, exposed, secrets = _impact_for_path(path, body, record)
         severity = "high" if path in ("/.git/config", "/.env") and exposed else "medium"
         quote = _safe_quote(path, body)
-        # a bare "NAME=" is short but it is the proof for an environment file: it shows the
-        # file's shape without carrying the value
-        if len(quote) < 12 and not (path == "/.env" and "=" in quote):
-            content_type_header = _header(record, "content-type")
-            quote = f"Content-Type: {content_type_header}" if content_type_header else ""
-        if len(quote) < 12 and not (path == "/.env" and "=" in quote):
-            continue  # nothing literal to quote, so nothing to report
+        # A quote has to be a line of the body. A bare "NAME=" is short but it is the proof
+        # for an environment file: it shows the file's shape without carrying the value.
+        # A response header is not a quote: it appears nowhere in the body, so the evidence
+        # store refuses it, and there is no fallback to one.
+        if len(quote) < QUOTE_MIN:
+            # every line of the body carries a credential-shaped value, so no quote can prove
+            # the exposure without carrying the secret. Nothing is claimed, and the reason is
+            # recorded rather than dropped.
+            REFUSALS.append({
+                "test_id": "sensitive-paths",
+                "check_id": "active-exposed-path",
+                "reason": ("the response at " + str(path) + " had no line that proves the file "
+                           "without carrying a credential-shaped value"),
+                "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            })
+            continue
         out.append(_finding(
             "active-exposed-path",
             f"{what.capitalize()} is served to anyone",

@@ -23,7 +23,9 @@ from __future__ import annotations
 import json
 import urllib.parse
 
-from . import active, checks, planner
+from . import active
+from . import checks, planner
+from .evidence import EvidenceError
 
 TOOL_SCHEMA = [
     {"name": "http",
@@ -76,6 +78,8 @@ class Agent:
         self.max_steps = max_steps
         self.transcript = []
         self.findings = []
+        #: findings the evidence store refused, kept so the run can report them
+        self.refused = []
         self.verbose = verbose or (lambda line: None)
         self.stopped = ""
         self._by_key = {}
@@ -150,7 +154,15 @@ class Agent:
                     self.store.revise_finding(existing, latest["version"],
                                               {"affected": json.dumps(affected + [url])})
             return existing
-        stored = self.store.add_finding(self.engagement.id, finding)
+        try:
+            stored = self.store.add_finding(self.engagement.id, finding)
+        except EvidenceError as exc:
+            self.refused.append({"check_id": finding.get("check_id"),
+                                 "url": finding.get("url"), "reason": str(exc)})
+            self.audit.append({"event": "finding_refused",
+                               "check": finding.get("check_id"),
+                               "url": finding.get("url"), "reason": str(exc)})
+            return None
         self._by_key[key] = stored
         finding["id"] = stored
         self.findings.append(finding)

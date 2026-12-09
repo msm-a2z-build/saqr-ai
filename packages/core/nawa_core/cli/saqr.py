@@ -350,7 +350,18 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     else:
         emit("\nnothing approved, so nothing ran")
 
-    verification = verify_engagement(engagement, store, audit, gate, client, run_id)
+    # A live re-run is traffic, so it is on only when every approved request is a read the approval
+    # already covered. That is what turns a finding whose claim holds into Confirmed instead of
+    # "the request was not re-sent", and it is stated in the terminal either way.
+    reads_only = bool(approved) and all(
+        str(request.get("method") or "GET").upper() in READ_METHODS
+        for plan in proposed if plan["id"] in approved
+        for request in (plan.get("requests") or []))
+    emit("\nverification: " + ("live re-run on, because every approved request is a read the approval "
+                                "already covered" if reads_only else
+                                "no live re-run, because a re-send would be traffic the approval never "
+                                "saw"))
+    verification = verify_engagement(engagement, store, audit, gate, client, run_id, live=reads_only)
     coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
                               verification, scope=scope, accounts=accounts)
 

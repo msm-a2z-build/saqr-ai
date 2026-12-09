@@ -145,7 +145,11 @@ class OtherActiveTestsTest(unittest.TestCase):
                   "resp_headers": [("Content-Type", "text/plain")], "evidence_id": 5}
         findings = active.analyze("sensitive-paths", self._pair({"path": "/.env"}, record))
         self.assertEqual(findings[0]["severity"], "high")
-        self.assertIn("APP_KEY", findings[0]["quote"])
+        # the quote proves the file without carrying a value: a variable name and its equals
+        # sign, never the secret on the other side of it
+        self.assertEqual(findings[0]["quote"], "DB_PASSWORD=")
+        self.assertNotIn("secret", findings[0]["quote"])
+        self.assertNotIn("base64:abc", findings[0]["quote"])
 
     def test_open_redirect(self):
         record = {"url": "http://shop.test/go?next=x", "status": 302, "resp_body": "",
