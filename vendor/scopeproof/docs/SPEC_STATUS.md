@@ -594,8 +594,8 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 19 | ScoutSuite. | not started |  |  |
 | 20 | Trivy. | not started |  | registry entry and a tested parser for its json output; not installed here |
 | 21 | Tool Registry. | partial | `scopeproof/tools.py` holds one entry per tool with category, whether it sends traffic, permission, parser, arguments, install hint and timeout; `scopeproof tools list` prints it (tests/test_tools.py, 2080f22) |  |
-| 22 | Tool Discovery. | partial | `scopeproof tools discover` reports 4 present and 19 absent on this machine by checking PATH, and a binary that is a different program with the same name is not counted (the python httpx case) (tests/test_tools.py) |  |
-| 23 | Version Detection. | partial | `scopeproof tools health` runs each binary's own version command and records the first line (tests/test_tools.py) |  |
+| 22 | Tool Discovery. | partial | `scopeproof tools discover` reports 4 present and 19 absent on this machine by checking PATH, and a binary that is a different program with the same name is not counted (the python httpx case); `scopeproof tools discover --json` prints the same result as a capability manifest a control plane can register: schema, machine facts (os, arch, root, cores, memory, display, disk), and per tool the name, present, version, path, permission, category and whether it sends traffic, plus any worker declarations (tests/test_tools.py, tests/test_workers.py, aa4daf6) | no push to a control plane; the manifest is printed, and delivering it stays the platform's job |
+| 23 | Version Detection. | partial | `scopeproof tools health` runs each binary's own version command; a version string is only reported when that command succeeded, and what an unhealthy binary printed is kept as raw output instead, which is how the python httpx here stays absent with its output quoted as the reason (tests/test_workers.py, aa4daf6) |  |
 | 24 | Health Checks. | partial | the same probe reports healthy or the reason it is not usable, with the install hint (tests/test_tools.py) |  |
 | 25 | Input Validation. | partial | required and unknown arguments are refused before anything runs (tests/test_tools.py) |  |
 | 26 | Output Parsing. | partial | parsers for nmap XML, nuclei jsonl, httpx jsonl, subfinder lines, semgrep json and trivy json, each tested on recorded sample output (tests/test_tools.py) | no parser for Burp, ZAP, Amass or the mobile and binary tools |
@@ -605,7 +605,7 @@ No claim is made anywhere in this file that Burp, Ghidra, CodeQL, MobSF, ZAP or 
 | 30 | Error Handling. | partial | a non-zero exit raises with the stderr tail and records the failure; unreadable output raises instead of crashing the run (tests/test_tools.py) |  |
 | 31 | Resource Limits. | partial | output is capped in bytes and records are capped in count, and a timed-out tool leaves no orphan process (tests/test_tools.py) | no memory or CPU cap on the child yet |
 | 32 | Tool Permissions. | partial | allow, ask and deny per tool with deny as the default for anything unlisted; ask needs a named approval and a refusal stops the run before anything executes (tests/test_tools.py) |  |
-| 33 | Tool Execution History. | partial | `scopeproof tools history --engagement ...` reads the tool_runs table (tests/test_tools.py) |  |
+| 33 | Tool Execution History. | partial | `scopeproof tools history --engagement ...` reads the tool_runs table, which now also records which worker a call was pinned to and why a pinned call was refused (tests/test_tools.py, tests/test_workers.py, aa4daf6) | the history is per engagement, not per worker, so a worker's own record has to be filtered by hand |
 
 ### 24. Research Workspace & Advanced Dashboard
 
@@ -749,3 +749,14 @@ are not.
 | A2 | Load MITRE CAPEC with the weaknesses it targets and the techniques it belongs to | done | 615 patterns, 1,212 links to weaknesses, 308 links to ATT&CK techniques, own source key and fetch date; the reverse lookup answers which weaknesses a pattern goes at (tests/test_catalogue.py, 7a0ff88) | no execution-flow or prerequisite fields from CAPEC are stored |
 | A3 | A finding carries its weakness and the patterns worth trying against it | done | the HTML and JSON reports label each finding with CWE and CAPEC; live on the recorded engagement four of five findings were labelled, clickjacking as CWE-1021 with CAPEC 103, 181, 222, missing HSTS as CWE-319, missing CSP as CWE-693, permissive CORS as CWE-942, and a finding the catalogue cannot place gets no label (tests/test_catalogue.py, 7a0ff88) | the wording-based mapping covers the checks that exist today; a check added later needs its own hint |
 | A4 | The planner picks the next test from the weakness's patterns | not started |  | the report side is wired; the planner does not yet turn a weakness into a proposed test |
+
+## Appendix: capability manifest and worker pinning
+
+The specification has no row for this either. It was asked for so that work can be spread across
+several machines, so it is tracked here and these rows are not counted in the totals above.
+
+| # | Requirement | Status | Proof | What is missing |
+| --- | --- | --- | --- | --- |
+| B1 | A machine-readable capability manifest a control plane can register | done | `scopeproof tools discover --json` prints schema `scopeproof.capabilities/1` with the machine block (os, release, arch, root, cpu count, memory, display, free disk) and one row per tool carrying present, version, path, reason, permission, category and whether it sends traffic; nothing in it is inferred, every value comes from the probe (tests/test_workers.py, aa4daf6) | the manifest is printed and stored nowhere; pushing it to a control plane is the platform's job, not this package's |
+| B2 | A tool call pinned to a named worker, refused when that worker did not declare the tool | done | `Runner.run(..., worker_id=...)` refuses with a reason, records the refusal in tool_runs with the worker id, and refuses an unknown worker rather than treating the call as unpinned; declarations load from a json file a control plane writes (tests/test_workers.py, aa4daf6) | the declaration is what the worker says it can run; nothing checks it against that machine's own probe yet |
+| B3 | A coverage record that says a test was skipped because no worker could run it | not started |  | the refusal is recorded per call; nothing yet reads the refusals across workers to report coverage |

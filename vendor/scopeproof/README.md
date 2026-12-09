@@ -169,6 +169,20 @@ tested on recorded output. A parser is not an integration: none of those externa
 installed here, so none of them has ever been run by this platform.
 Proof: `scopeproof/tools.py`, `tests/test_tools.py` (32 tests). Commit `3eb34fd`.
 
+### Capabilities a control plane can register, and a call pinned to one worker
+`scopeproof tools discover --json` prints a capability manifest rather than a paragraph: the schema,
+the machine (os, release, arch, root, cores, memory, display, free disk), and one row per tool with
+present, version, path, reason, permission, category and whether it sends traffic. Every value comes
+from the probe. A tool is present only when its own version command succeeded, and a version string
+is only reported then: the python httpx on this machine answers to the name and is recorded as
+absent with its output quoted as the reason, never as projectdiscovery's httpx.
+A run can be pinned to a worker: `Runner.run(..., worker_id="w1")` refuses a tool that worker did
+not declare, refuses a worker that declared nothing here rather than treating the call as unpinned,
+and records the refusal in `tool_runs` with the worker id, so a later coverage record can say the
+test was skipped because no worker could run it.
+Measured here: 4 present, 19 absent, 1 vCPU, 1,993 MB, no root, no display.
+Proof: `scopeproof/tools.py`, `tests/test_workers.py`. Commit aa4daf6.
+
 ### Console that reads the database
 `scopeproof serve` opens a local console. Its numbers panel is generated from the evidence
 database on every refresh: exchanges recorded, findings, findings verified, findings without a

@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import shutil
 import signal
 import subprocess
@@ -183,6 +184,39 @@ CATALOG = {
 
 
 # --------------------------------------------------------------------- registry
+#: the shape a control plane reads when it registers this machine
+CAPABILITY_SCHEMA = "scopeproof.capabilities/1"
+
+
+def machine_facts() -> dict:
+    """What this machine is, as the probe sees it. Nothing here is inferred."""
+    facts = {
+        "os": platform.system().lower() or "",
+        "release": platform.release(),
+        "arch": platform.machine(),
+        "python": platform.python_version(),
+        "cpu_count": os.cpu_count() or 0,
+        "root": (os.geteuid() == 0) if hasattr(os, "geteuid") else False,
+        "display": bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")),
+    }
+    memory_kb = 0
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("MemTotal:"):
+                    memory_kb = int(line.split()[1])
+                    break
+    except OSError:
+        memory_kb = 0
+    facts["memory_mb"] = int(memory_kb / 1024) if memory_kb else 0
+    try:
+        usage = shutil.disk_usage(os.getcwd())
+        facts["disk_free_gb"] = round(usage.free / (1024 ** 3), 1)
+    except OSError:
+        facts["disk_free_gb"] = 0
+    return facts
+
+
 class Registry:
     """Per-tool permissions with a default for anything unlisted."""
 
@@ -192,6 +226,8 @@ class Registry:
         self.catalog = dict(catalog or CATALOG)
         self.default = default
         self.overrides = {}
+        #: worker id -> the tool names that worker declared it can run
+        self.workers = {}
         for name, decision in (permissions or {}).items():
             self.set(name, decision)
 
@@ -245,6 +281,58 @@ class Registry:
             return self.probe(name).get("healthy", False)
         return shutil.which(tool.binary) is not None
 
+    # -- workers -------------------------------------------------------
+    def declare_worker(self, worker_id: str, tools) -> None:
+        """Record what a named worker says it can run. An empty declaration is a claim too."""
+        self.workers[str(worker_id)] = sorted({str(name) for name in (tools or [])})
+
+    def load_workers(self, path: str) -> dict:
+        """Read the declarations a control plane wrote: {"w1": ["nmap", "nuclei"], ...}."""
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        if not isinstance(payload, dict):
+            raise ValueError("worker declarations must be an object of id -> tool names")
+        for worker_id, names in payload.items():
+            if isinstance(names, dict):  # allow {"tools": [...]} as well as a bare list
+                names = names.get("tools") or []
+            self.declare_worker(worker_id, names)
+        return dict(self.workers)
+
+    def worker_declares(self, worker_id: str, name: str) -> bool:
+        return name in self.workers.get(str(worker_id), [])
+
+    # -- the capability manifest ---------------------------------------
+    def manifest(self) -> dict:
+        """One machine-readable payload a control plane can register without reading prose."""
+        tools = []
+        for name in self.names():
+            probe = self.probe(name)
+            tool = self.get(name)
+            tools.append({
+                "name": name,
+                "present": bool(probe.get("present")),
+                "healthy": bool(probe.get("healthy")),
+                "version": probe.get("version", ""),
+                "path": probe.get("path", ""),
+                "reason": probe.get("reason", ""),
+                "install_hint": probe.get("install_hint", ""),
+                "permission": self.permission(name),
+                "category": tool.category,
+                "sends_traffic": tool.sends_traffic,
+                "builtin": tool.builtin,
+                "parser": tool.parser,
+            })
+        present = [row["name"] for row in tools if row["present"]]
+        return {
+            "schema": CAPABILITY_SCHEMA,
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "machine": machine_facts(),
+            "tools": tools,
+            "workers": {worker: {"tools": names} for worker, names in self.workers.items()},
+            "counts": {"tools": len(tools), "present": len(present),
+                       "absent": len(tools) - len(present)},
+        }
+
     def discover(self) -> dict:
         found, missing = {}, {}
         for name in self.names():
@@ -286,8 +374,15 @@ class Registry:
             healthy = False
             reason = (f"{path} answers to the name {tool.binary} but is not "
                       f"{tool.version_marker}; it is a different program with the same name")
+        # A version string is only reported when the tool's own version command succeeded.
+        # What an unhealthy binary printed is kept as raw output, never as its version: the
+        # httpx name on this machine answers with a python client that is a different program.
+        if not healthy and not reason:
+            reason = "version command failed with exit code " + str(proc.returncode)
         return {"tool": name, "present": healthy, "healthy": healthy,
-                "version": version[:120], "exit_code": proc.returncode,
+                "version": version[:120] if healthy else "",
+                "raw_output": "" if healthy else version[:200],
+                "exit_code": proc.returncode,
                 "elapsed_ms": int((time.time() - started) * 1000), "path": path,
                 "reason": reason, "install_hint": tool.install_hint if not healthy else ""}
 
@@ -527,13 +622,25 @@ class Runner:
             self.store.add_tool_run(row.get("engagement_id") or "", row)
 
     def run(self, name: str, args: dict | None = None, target: str = "",
-            engagement_id: str = "") -> dict:
+            engagement_id: str = "", worker_id: str = "") -> dict:
         args = dict(args or {})
 
         def refuse(exc, reason):
             self._record({"tool": name, "ok": False, "reason": reason,
-                          "engagement_id": engagement_id})
+                          "engagement_id": engagement_id, "worker": worker_id})
             raise exc
+
+        # A pinned call is only dispatched when that worker declared the tool. The refusal
+        # is recorded with the worker's id, so a later coverage record can say the test was
+        # skipped because no worker could run it rather than leaving a silent gap.
+        if worker_id:
+            if str(worker_id) not in self.registry.workers:
+                refuse(ToolRefused(f"worker {worker_id} has not declared anything on this "
+                                   "machine"), f"worker {worker_id} is not declared here")
+            if not self.registry.worker_declares(worker_id, name):
+                refuse(ToolRefused(f"worker {worker_id} did not declare {name}, so it is not "
+                                   "dispatched there"),
+                       f"worker {worker_id} did not declare {name}")
 
         decision = self.registry.permission(name)
         if decision == DENY:
@@ -572,7 +679,7 @@ class Runner:
         if path is None:
             row = {"tool": name, "ok": False, "reason": "binary not present",
                    "install_hint": tool.install_hint, "engagement_id": engagement_id,
-                   "started_at": started}
+                   "started_at": started, "worker": worker_id}
             self._record(row)
             raise ToolUnavailable(f"{name} is not installed: " + tool.install_hint)
 
@@ -604,7 +711,7 @@ class Runner:
             proc.communicate()
             row = {"tool": name, "ok": False, "reason": "timeout",
                    "timeout": self.timeout, "engagement_id": engagement_id,
-                   "started_at": started, "command": command}
+                   "started_at": started, "command": command, "worker": worker_id}
             self._record(row)
             raise ToolFailed(f"{name} timed out after {self.timeout}s")
         proc.stdout_text = stdout
@@ -623,7 +730,7 @@ class Runner:
                                             ).hexdigest(),
             "record_count": len(records), "truncated": truncated,
             "stderr_tail": (stderr or "")[-400:], "engagement_id": engagement_id,
-            "started_at": started,
+            "started_at": started, "worker": worker_id,
         }
         self._record(row)
         if proc.returncode != 0:

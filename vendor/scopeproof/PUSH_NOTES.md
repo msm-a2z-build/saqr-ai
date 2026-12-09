@@ -1,15 +1,12 @@
 # PUSH_NOTES
 
-Generated from the tracked tree at its head on 2026-12-09 22:32 UTC.
+Generated from the tracked tree at its head on 2026-12-09 22:33 UTC.
 The newest commit in the list below is the head this archive was built from.
 Every number below was read off a run, not written by hand.
 
 ## Commits in this archive, oldest first
 
 ```
-e435302 docs: regenerate push notes from this head
-a65cc0e console: numbers, verification verdicts and tool runs read from the evidence database; stats reports verdicts, tool runs and the intel index
-59f0299 readme: cite the commit that added the console panels
 af7692b docs: regenerate push notes from this head
 6eebb44 intel: query the index at run time from the planner; every retrieved record travels as a lead and never as a finding
 f84b244 docs: cite the commit that wired the index into the planner
@@ -22,12 +19,15 @@ eb91c7d docs: cite the commit behind the asset inventory rows
 b8a6756 docs: regenerate push notes from this head
 9eea61d recon: record products and versions and where the ways in are, and bind each product to the advisories that mention it as a lead
 f1ed419 docs: cite the commit behind the fingerprint rows
+3a16a04 docs: regenerate push notes from this head
+aa4daf6 tools: print a capability manifest a control plane can register, and pin a call to a declared worker with the refusal recorded
+693720a docs: cite the commit behind the capability and worker rows
 ```
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests      # 240 tests
+python3 -m unittest discover -s tests      # 251 tests
 ```
 
 Two of them (`tests/test_browser.py`) drive a real Chrome through Playwright and skip

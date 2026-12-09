@@ -1,13 +1,13 @@
 # Vendored: ScopeProof
 
-- Source: `msm-a2z-build/scopeproof`, tree at head `3a16a04` (the archive `scopeproof-3a16a04.zip`),
-  240 tests from a fresh extract.
+- Source: `msm-a2z-build/scopeproof`, tree at head `4c4d12c` (the archive `scopeproof-4c4d12c.zip`),
+  251 tests from a fresh extract.
 - Supersedes the earlier vendored copies at `d224ccd`, `52fe9dd` and `580b887` in one step. Each archive
   replaces this directory whole; it is never applied as a patch.
 - Vendored: 10 December 2026.
 - Method: the tracked tree copied whole. No history rewritten, no file dropped, the package directory
   keeps the name `scopeproof` and the test command is unchanged:
-  `python3 -m unittest discover -s tests` (240 tests).
+  `python3 -m unittest discover -s tests` (251 tests).
 
 ScopeProof is the security module of Saqr AI. This repository is the only repository for it now; the old
 `scopeproof` repository is not pushed to and is not a second product.
@@ -60,6 +60,18 @@ plain note that the version was never checked against the affected ranges. A pro
 finding, and a lead is not a vulnerability; both keep that note wherever they are shown. Recon also flags
 ways in (a page with a password field, a login or admin path, or an admin title, with the reasons kept)
 and tries no credentials.
+
+The worker model lives in this tree in two halves: `scopeproof tools discover --json` prints schema
+`scopeproof.capabilities/1` with a machine block (os, release, arch, root, cpu count, memory, display,
+free disk) and one row per tool (name, present, healthy, version, path, reason, permission, category,
+whether it sends traffic, and its parser), every value taken from the probe, and `--workers` lets a
+control plane hand it the worker map in the same payload; `Runner.run(..., worker_id="w1")` refuses a
+tool that worker did not declare, refuses a worker that declared nothing rather than treating the call as
+unpinned, and records the refusal in tool_runs with the worker id and the reason. A version is reported
+only when the version command succeeded, so `/usr/local/bin/httpx` (the python client) stays absent with
+its own output quoted as the reason. The module states one gap itself: refusals are recorded per call and
+nothing aggregates them into a coverage record saying a test was skipped because no worker could run it.
+That aggregation belongs to the platform.
 
 Unverified, and stated by the module itself: none of the external binaries its parsers read is installed
 on this machine, so no parser has met the real tool; discovery reports what is present and absent on PATH

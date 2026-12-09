@@ -102,7 +102,8 @@ CREATE TABLE IF NOT EXISTS tool_runs (
   record_count INTEGER,
   truncated INTEGER,
   reason TEXT,
-  stderr_tail TEXT
+  stderr_tail TEXT,
+  worker TEXT
 );
 CREATE TABLE IF NOT EXISTS inventory (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -151,6 +152,10 @@ class Store:
                         self._conn.execute("PRAGMA table_info(plans)").fetchall()}
         if "decision_reason" not in plan_columns:
             self._conn.execute("ALTER TABLE plans ADD COLUMN decision_reason TEXT")
+        run_columns = {row["name"] for row in
+                       self._conn.execute("PRAGMA table_info(tool_runs)").fetchall()}
+        if "worker" not in run_columns:
+            self._conn.execute("ALTER TABLE tool_runs ADD COLUMN worker TEXT")
 
     # ---- exchanges ---------------------------------------------------
     def add_exchange(self, engagement_id: str, rec: dict) -> int:
@@ -566,15 +571,15 @@ class Store:
         with self._lock:
             cur = self._conn.execute(
                 """INSERT INTO tool_runs (engagement_id, ts, tool, ok, exit_code, elapsed_ms,
-                   command, output_sha256, record_count, truncated, reason, stderr_tail)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   command, output_sha256, record_count, truncated, reason, stderr_tail, worker)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     engagement_id or row.get("engagement_id") or "",
                     utcnow(), row.get("tool"), 1 if row.get("ok") else 0,
                     row.get("exit_code"), row.get("elapsed_ms"),
                     json.dumps(row.get("command") or []), row.get("output_sha256"),
                     row.get("record_count"), 1 if row.get("truncated") else 0,
-                    row.get("reason"), row.get("stderr_tail"),
+                    row.get("reason"), row.get("stderr_tail"), row.get("worker") or "",
                 ),
             )
             self._conn.commit()

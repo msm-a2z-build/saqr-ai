@@ -222,6 +222,12 @@ def cmd_tools(args):
     if getattr(args, "action_name", ""):
         args.action = args.action_name
     registry = tools_mod.Registry()
+    if getattr(args, "workers_file", ""):
+        try:
+            registry.load_workers(args.workers_file)
+        except (OSError, ValueError) as exc:
+            print("cannot read the worker declarations: " + str(exc), file=sys.stderr)
+            return 2
     if args.action == "list":
         payload = registry.describe()
         for row in payload["tools"]:
@@ -231,6 +237,9 @@ def cmd_tools(args):
         print("default for anything unlisted: " + payload["default"])
         return 0
     if args.action == "discover":
+        if getattr(args, "json", False):
+            print(json.dumps(registry.manifest(), indent=2, ensure_ascii=False))
+            return 0
         found = registry.discover()
         print("present " + str(found["present_count"]) + ": " +
               (", ".join(sorted(found["present"])) or "none"))
@@ -282,8 +291,9 @@ def cmd_tools(args):
             print("no tool runs recorded for " + engagement.id)
             return 0
         for row in rows:
-            print("{ts}  {tool:<12} {state:<6} {count} records  {reason}".format(
-                ts=row["ts"], tool=row["tool"], state="ok" if row["ok"] else "failed",
+            print("{ts}  {tool:<12} {worker:<8} {state:<6} {count} records  {reason}".format(
+                ts=row["ts"], tool=row["tool"], worker=row.get("worker") or "-",
+                state="ok" if row["ok"] else "failed",
                 count=row["record_count"] or 0, reason=row["reason"] or ""))
         return 0
     print("unknown action " + args.action)
@@ -1072,6 +1082,10 @@ def main(argv=None):
             p.add_argument("--file", default="")
             p.add_argument("--limit", type=int, default=20)
             p.add_argument("--out", default="")
+            p.add_argument("--json", action="store_true",
+                           help="with discover: print the capability manifest a control plane reads")
+            p.add_argument("--workers", dest="workers_file", default="",
+                           help="json file of worker declarations: {\"w1\": [\"nmap\"]}")
             p.add_argument("action_name", nargs="?", default="",
                            help="list, show, discover, health, parse or history")
         if name == "verify":
