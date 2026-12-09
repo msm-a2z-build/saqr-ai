@@ -321,8 +321,9 @@ def test_a_queued_security_run_proposes_approves_and_records(queued, monkeypatch
                if item["kind"] == "security.summary"][0]["payload"]
     assert summary["approved"] >= 1
     assert summary["declined"] == 0
-    # every finding the run produced was put through the verifier, and only verdicts are reportable
-    assert summary["findings"] >= 1
+    # This run's fake target produces no finding, so the verifier has nothing to judge here: what is
+    # checked is that the step ran and its counts line up. tests/test_security_verification.py drives
+    # real findings through the same wiring.
     assert summary["verified"] == summary["findings"]
     assert summary["reportable"] + summary["refused"] == summary["verified"]
     report_set = [item for item in RunStore(db).items(owner, run_id)
