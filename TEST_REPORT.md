@@ -68,7 +68,7 @@ The models page was captured from a live server (headless Chrome, real login coo
 
 ## How to reproduce
 ```bash
-cd nawa && python3 -m pytest               # 184 passed (179 platform + the vendored module's 82 run inside two of them)
+cd nawa && python3 -m pytest               # 187 passed (185 platform + the vendored module's 114 run inside two of them)
 cd apps/web && npx tsc --noEmit && npx next build   # the front end type-checks and exports
 python3 scripts/hunt.py --lab               # no network needed
 python3 scripts/demo_documents.py           # needs reportlab + pypdf

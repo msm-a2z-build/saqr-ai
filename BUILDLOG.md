@@ -479,3 +479,20 @@ change that breaks the security module fails the platform build.
 
 The vendored copy was run before it was trusted: 82 tests passed in its own tree, and they pass from
 this one.
+
+## The security module's engine behind the platform's funnel
+
+ScopeProof arrived at `52fe9dd` as a zip and replaced the older tree at `vendor/scopeproof`. Its own
+command reports the truth about it: `python3 -m unittest discover -s tests` runs 114 tests and they pass
+in about five seconds. Those tests now run inside this repository's suite, so the module cannot rot
+quietly.
+
+The engine is wired as a tool, not as a second path. `security_scan` (capability `security:scan`, which
+the policy answers with *ask*) is registered in the same registry the engine uses, so a call passes
+`ToolRegistry.dispatch`, the policy, the approval callback, the run's items and the audit chain. It builds
+a ScopeProof engagement from the platform's signed scope, so the module keeps its own deny-by-default
+scope gate, and the findings land in the evidence database the console reads.
+
+Three tests hold that: a scan that is approved runs and its findings are read back through the bridge, a
+scan whose approval is refused never touches the evidence database, and a scan that the module's own gate
+refuses is recorded as an error rather than run.

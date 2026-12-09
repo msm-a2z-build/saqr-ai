@@ -37,10 +37,13 @@ worker and database.
   machine.
 - **Docker**: `Dockerfile` and `docker-compose.yml` are written and have never been run. There is no
   Docker daemon on the machine they were written on.
-- **Security module**: ScopeProof is vendored at `vendor/scopeproof` (source commit `580b887`, recorded
-  in `vendor/scopeproof/VENDORED.md`) and its 82 tests run inside this repository's suite. The console's
+- **Security module**: ScopeProof is vendored at `vendor/scopeproof` (source commit `52fe9dd`, recorded
+  in `vendor/scopeproof/VENDORED.md`) and its 114 tests run inside this repository's suite. The console's
   Security area reads its evidence database read-only through `packages/core/nawa_core/security/bridge.py`
-  and shows the findings, the quotes they cite, and whether every evidence link still resolves.
+  and shows the findings, the quotes they cite, and whether every evidence link still resolves. A security
+  scan is a tool call (`security_scan`, capability `security:scan`, which the policy answers with *ask*)
+  inside the same engine, so it passes the policy, the approval callback, the run's items and the audit
+  chain like any other call.
 
 ## The six screens
 
@@ -115,7 +118,7 @@ packages/core/nawa_core/
   tools/              registry (the funnel), http, fs, shell, evidence, memory
   evidence/           exchanges, facts, bindings, findings, report renderer
   memory/             four memory kinds, dedupe, conflicts
-  security/           read-only bridge to the vendored security module's evidence database
+  security/           the bridge to the vendored module's evidence, and the security_scan tool
   db/                 schema, SQLite and PostgreSQL, accounts, runs, approvals
 apps/web/             the Next.js console and its committed static export
 vendor/scopeproof/    the security module, vendored at 580b887 with its own tests
@@ -127,7 +130,7 @@ tests/                177 tests
 ## Running it
 
 ```bash
-python3 -m pytest                                   # 177 tests, no key, no network
+python3 -m pytest                                   # 187 tests, no key, no network
 
 PYTHONPATH=packages/core python3 -m nawa_core.api.server --create-owner you@example.com 'a password'
 PYTHONPATH=packages/core python3 -m nawa_core.api.server --port 8000        # console at http://127.0.0.1:8000/
@@ -143,9 +146,16 @@ recon against a local lab server and writes submission reports in three formats.
 
 The same list, as a table with commits, is in DEVELOPMENT_STATUS.md.
 
-- **Starting a security run from the console.** The Security area reads real evidence, and the queue
-  runs answer and engine runs. A run started in security mode, driving the vendored module's planner and
-  scanner behind the same approvals, is not wired yet.
+- **A security run started from the console as its own mode.** The `security_scan` tool is wired through
+  the engine, the policy and the approvals, and the Security area reads the evidence it produces. There is
+  no `"mode": "security"` on the execute endpoint yet, and the module's planner, recon, browser loop and
+  MCP client are not reachable from a platform run.
+- **Burp.** The security module has a Burp provider that gates every send through the scope and the stop
+  switch. It has never been driven against a real Burp installation, and it reports
+  `verified_against_real_burp: false` about itself. Treat it as unverified.
+- **The security module's own unverified parts**, from its `docs/SPEC_STATUS.md`: the browser loop needs
+  Playwright and a Chrome binary (two of its tests skip without them), the MCP client was exercised against
+  one reference server, and the CVE index needs outbound HTTPS to update.
 - **The eight-agent orchestration.** One engine runs a plan of tasks. The eight agents in section 4 of
   the master prompt are not separate agents, and the QA agent is a verifier inside the engine rather
   than an agent that reviews another agent's work.

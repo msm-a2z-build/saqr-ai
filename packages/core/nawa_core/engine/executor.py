@@ -30,8 +30,10 @@ def default_registry():
     from ..tools.http_tool import HttpGetTool, HttpSendTool
     from ..tools.registry import ToolRegistry
 
+    from ..security.tool import SecurityScanTool
+
     return ToolRegistry([HttpGetTool(), HttpSendTool(), FsReadTool(), FsWriteTool(),
-                         RecordFactTool(), RecordFindingTool(), RememberTool()])
+                         RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool()])
 
 
 def approval_callback(db: Database, user: User, run_id: str, timeout: float = 300.0):

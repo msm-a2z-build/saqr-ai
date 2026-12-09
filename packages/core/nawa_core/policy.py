@@ -24,6 +24,9 @@ CAPABILITY_RULES: dict[str, Decision] = {
     "memory.read": "allow",
     "memory.write": "allow",
     "report.write": "allow",
+    # a security scan sends traffic at a host and writes findings; it asks every time, and the
+    # scope the run was signed with is what bounds it
+    "security:scan": "ask",
 }
 
 

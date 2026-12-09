@@ -222,7 +222,9 @@ tree, copied at source commit `580b887` with its history left where it was and t
 
 | Item | Status | Proved by | What is missing |
 |------|--------|-----------|-----------------|
-| The security module is in this repository and its tests run here | done | a945835 | - |
+| The security module is in this repository and its tests run here | done | the 52fe9dd vendor commit | - |
 | The console reads the security evidence database | done | the commit after a945835 | - |
-| A security run started from the console through the queue and approvals | not started | - | The mode, the engagement bridge and the approval gate. |
+| A security scan inside a platform run, through the policy and the approval callback | done | the `security_scan` commit | The module's planner, recon, browser loop and MCP client are not reachable from a platform run. |
+| A security run started from the console as its own execute mode | not started | - | `"mode": "security"` on the execute endpoint, and an engagement picker in the console. |
+| Burp integration verified against a real Burp | not started | - | The provider exists and reports `verified_against_real_burp: false` about itself. |
 | The repository is renamed to `saqr-ai` | done | - | Old URLs redirect (GitHub keeps the redirect). |
