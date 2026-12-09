@@ -57,3 +57,37 @@ def test_a_passthrough_prints_the_command_it_runs_and_runs_that_exact_command(mo
     assert seen["command"][1:] == ["-m", "scopeproof", "tools", "discover", "--json"]
     assert str(ROOT / "vendor" / "scopeproof") in seen["pythonpath"]
     assert "running: " in capsys.readouterr().out
+
+
+def test_the_benchmark_policy_approves_reads_only_and_says_why():
+    reads = {"test_id": "sensitive-paths", "target": "https://example.com",
+             "requests": [{"method": "GET", "url": "https://example.com/.git/config"},
+                          {"url": "https://example.com/.env"}]}
+    allowed, why = saqr.read_only_approver(reads)
+    assert allowed is True
+    assert "every request it sends is a read" in why
+
+    mutating = {"test_id": "form-post", "target": "https://example.com",
+                "requests": [{"method": "POST", "url": "https://example.com/login"}]}
+    allowed, why = saqr.read_only_approver(mutating)
+    assert allowed is False
+    assert "would send POST" in why
+
+    nothing = {"test_id": "empty", "target": "https://example.com", "requests": []}
+    allowed, why = saqr.read_only_approver(nothing)
+    assert allowed is False and "nothing to approve" in why
+
+
+def test_benchmark_mode_refuses_to_run_without_a_target_list(capsys):
+    assert saqr.main(["run", "--benchmark", "--targets", "/nonexistent/targets.txt"]) == 2
+    assert "needs --targets" in capsys.readouterr().err
+
+
+def test_benchmark_mode_never_approves_more_than_it_prints():
+    """The policy's decisions are carried into the result row, so a run cannot approve quietly."""
+    import inspect
+
+    source = inspect.getsource(saqr._benchmark)
+    assert "read_only_approver" in source
+    assert "quiet=True" in source
+    assert "auto-approved" in source

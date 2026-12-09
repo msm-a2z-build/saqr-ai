@@ -6,6 +6,12 @@ proposal in the terminal, runs what was approved, verifies every finding, and pr
 and the reportable set. A refusal is recorded with its reason and shows up in the coverage record, and a
 run that finds nothing ends normally: the exit condition is coverage, not severity.
 
+`--benchmark` runs a list of targets without a person at the keyboard, and it is the only mode that
+approves anything on its own. Its policy is narrow and printed: a proposal is auto-approved only when
+every request it would send is a read (GET or HEAD), and anything else is refused with the reason and
+recorded in that target's coverage record. What was auto-approved and why is printed and written to the
+result file, so a benchmark run cannot quietly approve more than it says.
+
 The module's own subcommands are passed through rather than wrapped thin, and the command is printed
 before it runs, so anyone using this can see exactly what executed.
 """
@@ -24,6 +30,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[4]
 VENDOR = ROOT / "vendor" / "scopeproof"
+READ_METHODS = ("GET", "HEAD")
 
 
 def _module_path() -> None:
@@ -76,17 +83,32 @@ def _print_plan(index: int, total: int, plan: dict) -> None:
     print(f"    requests: {len(plan.get('requests') or [])}")
 
 
-def _ask_terminal(plan: dict) -> bool:
+def _ask_terminal(plan: dict) -> tuple[bool, str]:
     while True:
         answer = input("    approve this test? [y/N] ").strip().lower()
         if answer in ("y", "yes"):
-            return True
+            return True, "approved at the terminal prompt"
         if answer in ("", "n", "no"):
-            return False
+            return False, "declined at the terminal prompt"
         print("    answer y or n")
 
 
-def cmd_run(args) -> int:
+def read_only_approver(plan: dict) -> tuple[bool, str]:
+    """The benchmark policy: a proposal is approved only when every request it sends is a read."""
+    methods = {str(request.get("method") or "GET").upper() for request in plan.get("requests") or []}
+    if not methods:
+        return False, "benchmark policy: the proposal sends no request, so there is nothing to approve"
+    beyond = sorted(methods - set(READ_METHODS))
+    if beyond:
+        return False, ("benchmark policy: refused because it would send " + ", ".join(beyond) +
+                       ", which is not a read")
+    return True, ("benchmark policy: approved because every request it sends is a read (" +
+                  ", ".join(sorted(methods)) + ")")
+
+
+def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
+                    emit=print) -> dict:
+    """Plan, approve, run, verify and record coverage for one signed scope."""
     _module_path()
     from scopeproof import plans
     from scopeproof.audit import AuditLog
@@ -98,97 +120,179 @@ def cmd_run(args) -> int:
     from nawa_core.security.runner import (coverage_record, engagement_from_scope,
                                            verify_engagement)
 
-    scope, host = _scope_for(args.url, _ports(args.ports), args.minutes)
     run_id = "cli-" + uuid.uuid4().hex[:10]
-    print(f"saqr {run_id}: {host} on ports {', '.join(str(p) for p in scope.targets[0].ports)}")
-    print(f"scope {scope.id} signed by {scope.signed_by}, expires {scope.expires_at.isoformat()}")
-
-    if args.allow_private:
-        print("allow-private: the module's public-address rule is relaxed for this scope entry "
-              "because --allow-private was given")
-    engagement = engagement_from_scope(scope, run_id, allow_private=args.allow_private)
-    path = Path(args.data_dir) / "evidence.db" if args.data_dir else Path(evidence_path())
+    engagement = engagement_from_scope(scope, run_id)
+    path = Path(data_dir) / "evidence.db" if data_dir else Path(evidence_path())
     path.parent.mkdir(parents=True, exist_ok=True)
     store = Store(str(path))
     audit = AuditLog(str(path.parent / "audit.jsonl"))
     gate = ScopeGate(engagement)
     client = GatedClient(engagement, gate, store, audit)
-    print(f"evidence {path}")
-    print(f"engagement {engagement.id}, scope entries {', '.join(e.host for e in engagement.scope)}")
+    emit(f"evidence {path}")
+    emit(f"engagement {engagement.id}, scope entries {', '.join(e.host for e in engagement.scope)}")
 
-    starts = [args.url if "://" in args.url else "https://" + args.url]
     try:
-        built = plans.build(engagement, store, audit, client, urls=starts)
+        built = plans.build(engagement, store, audit, client, urls=[url])
     except Blocked as exc:
-        print("the scope gate refused the starting URL: " + str(exc)[:300], file=sys.stderr)
-        return 2
-    print(f"planned {len(built.get('proposals', []))} proposal(s), "
-          f"{len(built.get('pages', []))} page(s) recorded")
+        emit("the scope gate refused the starting URL: " + str(exc)[:300])
+        return {"target": url, "host": host, "scope": scope.id, "error": str(exc)[:300],
+                "exit": "refused", "complete": False, "nothing_found": True,
+                "tested": [], "skipped": [{"what": url, "why": str(exc)[:300]}],
+                "reportable": [], "verdicts": [], "decisions": []}
+    emit(f"planned {len(built.get('proposals', []))} proposal(s), "
+         f"{len(built.get('pages', []))} page(s) recorded")
     for blocked in built.get("blocked") or []:
-        print("  not proposed: " + json.dumps(blocked, ensure_ascii=False)[:300])
+        emit("  not proposed: " + json.dumps(blocked, ensure_ascii=False)[:300])
 
     proposed = store.plans(engagement.id, status="proposed")
-    approved, declined = [], []
+    approved, declined, decisions = [], [], []
     for index, plan in enumerate(proposed, start=1):
-        _print_plan(index, len(proposed), plan)
-        allowed = True if args.yes else _ask_terminal(plan)
+        if not quiet:
+            _print_plan(index, len(proposed), plan)
+        allowed, why = approver(plan)
+        decisions.append({"plan": plan["id"], "test": plan.get("test_id"),
+                          "target": plan.get("target"), "approved": bool(allowed), "why": why})
+        if quiet:
+            emit(f"  {'approve' if allowed else 'refuse '} {plan.get('test_id')} on "
+                 f"{plan.get('target')}: {why}")
         if allowed:
             store.decide_plan(plan["id"], "approved", by="terminal:" + str(scope.signed_by),
                               ref="cli:" + run_id)
             approved.append(plan["id"])
         else:
             store.decide_plan(plan["id"], "rejected", by="terminal:" + str(scope.signed_by),
-                              ref="cli:" + run_id, reason="declined at the terminal prompt")
+                              ref="cli:" + run_id, reason=why)
             declined.append(plan["id"])
 
-    outcome = {"results": [], "approved": approved, "declined": declined}
+    outcome = {"run": [], "approved": approved, "declined": declined}
     if approved:
-        print(f"\nrunning {len(approved)} approved test(s)")
+        emit(f"\nrunning {len(approved)} approved test(s)")
         outcome = plans.run_approved(engagement, store, audit, client, plan_ids=approved)
         outcome["declined"] = declined
         for result in (outcome.get("run") or outcome.get("results") or []):
-            print(f"  {result.get('test_id')} on {result.get('target')}: {result.get('status')}, "
-                  f"{result.get('requests_sent')} request(s) sent, "
-                  f"{len(result.get('findings') or [])} finding(s)")
+            emit(f"  {result.get('test_id')} on {result.get('target')}: {result.get('status')}, "
+                 f"{result.get('requests_sent')} request(s) sent, "
+                 f"{len(result.get('findings') or [])} finding(s)")
     else:
-        print("\nnothing approved, so nothing ran")
+        emit("\nnothing approved, so nothing ran")
 
     verification = verify_engagement(engagement, store, audit, gate, client, run_id)
     coverage = coverage_record(engagement, store, built, proposed, approved, declined, outcome,
                               verification, scope=scope)
 
-    print("\nfindings")
+    emit("\nfindings")
     if not verification["verdicts"]:
-        print("  none reached the verifier")
+        emit("  none reached the verifier")
     for verdict in verification["verdicts"]:
-        print(f"  {verdict['finding_id']}  {verdict['verdict']}  {verdict['confidence']}  "
-              f"{verdict['reason']}")
+        emit(f"  {verdict['finding_id']}  {verdict['verdict']}  {verdict['confidence']}  "
+             f"{verdict['reason']}")
         for item in verdict["requires_manual"]:
-            print("      manual: " + str(item))
+            emit("      manual: " + str(item))
 
-    print("\nreportable set")
+    emit("\nreportable set")
     if not verification["report_set"]:
-        print("  empty")
+        emit("  empty")
     for finding_id in verification["report_set"]:
-        print("  " + finding_id)
+        emit("  " + finding_id)
     for refused in verification["refused"]:
-        print(f"  refused: {refused['finding_id']}  {refused['verdict']}  {refused['reason']}")
+        emit(f"  refused: {refused['finding_id']}  {refused['verdict']}  {refused['reason']}")
 
-    print("\ncoverage record")
-    print("  " + coverage["plain"])
-    print(f"  exit: {coverage['exit']}, complete: {coverage['complete']}, "
-          f"nothing found: {coverage['nothing_found']}")
+    emit("\ncoverage record")
+    emit("  " + coverage["plain"])
+    emit(f"  exit: {coverage['exit']}, complete: {coverage['complete']}, "
+         f"nothing found: {coverage['nothing_found']}")
     for row in coverage["tested"]:
-        print(f"  ran: {row['test']} on {row['target']} ({row['requests_sent']} request(s))")
+        emit(f"  ran: {row['test']} on {row['target']} ({row['requests_sent']} request(s))")
     for row in coverage["skipped"]:
-        print(f"  skipped: {row['what']} - {row['why']}")
-    print(f"  budget: {coverage['budget']['requests_sent']} request(s) sent, "
-          f"budget {coverage['budget']['requests_budget']}")
+        emit(f"  skipped: {row['what']} - {row['why']}")
+    emit(f"  budget: {coverage['budget']['requests_sent']} request(s) sent, "
+         f"budget {coverage['budget']['requests_budget']}")
     if coverage["note"]:
-        print("  " + coverage["note"])
+        emit("  " + coverage["note"])
+
+    return {"target": url, "host": host, "scope": scope.id, "engagement": engagement.id,
+            "evidence": str(path), "exit": coverage["exit"], "complete": coverage["complete"],
+            "nothing_found": coverage["nothing_found"], "tested": coverage["tested"],
+            "skipped": coverage["skipped"], "budget": coverage["budget"],
+            "report": coverage["report"], "reportable": verification["report_set"],
+            "refused": verification["refused"], "verdicts": verification["verdicts"],
+            "decisions": decisions}
+
+
+def cmd_run(args) -> int:
+    if args.benchmark:
+        return _benchmark(args)
+    scope, host = _scope_for(args.url, _ports(args.ports), args.minutes)
+    print(f"saqr: {host} on ports {', '.join(str(p) for p in scope.targets[0].ports)}")
+    print(f"scope {scope.id} signed by {scope.signed_by}, expires {scope.expires_at.isoformat()}")
+    if args.allow_private:
+        print("allow-private: the module's public-address rule is relaxed for this scope entry "
+              "because --allow-private was given")
+    scope_private = args.allow_private
+    if scope_private:
+        _relax_private(scope)
+    approver = (lambda plan: (True, "approved by --yes, which approves every proposal"))
+    if not args.yes:
+        approver = _ask_terminal
+    result = _execute_target(scope, host, args.url if "://" in args.url else "https://" + args.url,
+                             approver, data_dir=args.data_dir)
     if args.json:
-        print(json.dumps({"coverage": coverage, "verification": verification}, ensure_ascii=False,
-                         indent=2))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _relax_private(scope) -> None:
+    """Record the relaxation on the scope itself so the engagement built from it carries it."""
+    scope.allow_private = True
+
+
+def _benchmark(args) -> int:
+    targets = Path(args.targets)
+    if not targets.is_file():
+        print("benchmark mode needs --targets with one URL per line", file=sys.stderr)
+        return 2
+    urls = [line.strip() for line in targets.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")]
+    if not urls:
+        print("the target list is empty", file=sys.stderr)
+        return 2
+    print(f"benchmark mode: {len(urls)} target(s) from {targets}")
+    print("policy: a proposal is auto-approved only when every request it sends is a read "
+          "(GET or HEAD); anything else is refused and recorded in that target's coverage record")
+    results = []
+    for url in urls:
+        print()
+        print("=" * 78)
+        print("target " + url)
+        try:
+            scope, host = _scope_for(url, _ports(args.ports), args.minutes)
+        except SystemExit as exc:
+            print("  skipped: " + str(exc))
+            results.append({"target": url, "error": str(exc), "exit": "refused",
+                            "complete": False, "nothing_found": True, "tested": [], "skipped": [],
+                            "reportable": [], "verdicts": [], "decisions": []})
+            continue
+        if args.allow_private:
+            _relax_private(scope)
+        results.append(_execute_target(scope, host, url, read_only_approver,
+                                       data_dir=args.data_dir, quiet=True))
+    approved_total = sum(1 for row in results for d in row.get("decisions", []) if d["approved"])
+    refused_total = sum(1 for row in results for d in row.get("decisions", []) if not d["approved"])
+    print()
+    print("=" * 78)
+    print(f"benchmark summary: {len(results)} target(s), {approved_total} proposal(s) auto-approved "
+          f"as reads, {refused_total} refused by the read-only policy")
+    for row in results:
+        reportable = len(row.get("reportable") or [])
+        print(f"  {row['target']}: exit {row.get('exit')}, complete {row.get('complete')}, "
+              f"{len(row.get('tested') or [])} test(s) ran, {reportable} reportable")
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", encoding="utf-8") as handle:
+            for row in results:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(f"written: {out} ({len(results)} line(s), one per target)")
     return 0
 
 
@@ -213,14 +317,19 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="sign a scope for one target, plan, approve and run in the terminal")
-    run.add_argument("url", help="the target, for example https://example.com")
+    run.add_argument("url", nargs="?", default="", help="the target, for example https://example.com")
     run.add_argument("--ports", default="443", help="ports the scope is signed for, default 443")
     run.add_argument("--minutes", type=int, default=120, help="how long the authorisation lasts")
     run.add_argument("--yes", action="store_true", help="approve every proposal without prompting")
     run.add_argument("--data-dir", default="", help="where the evidence database lives")
     run.add_argument("--allow-private", action="store_true",
                      help="allow a loopback or private address, which the module refuses by default")
-    run.add_argument("--json", action="store_true", help="also print the coverage record and verdicts as JSON")
+    run.add_argument("--json", action="store_true",
+                     help="also print the coverage record and verdicts as JSON")
+    run.add_argument("--benchmark", action="store_true",
+                     help="benchmark mode: run a list of targets with the read-only approval policy")
+    run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
+    run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
 
     for name, help_text in PASSTHROUGH.items():
@@ -233,6 +342,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "run" and not args.benchmark and not args.url:
+        parser.error("run needs a target URL, or --benchmark with --targets")
     return int(args.func(args) or 0)
 
 

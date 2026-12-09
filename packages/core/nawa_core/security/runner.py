@@ -48,6 +48,7 @@ def engagement_from_scope(scope, run_id: str, allow_private: bool = False):
     _module()
     from scopeproof.config import Engagement, ScopeEntry
 
+    allow_private = bool(allow_private or getattr(scope, "allow_private", False))
     entries = []
     for target in scope.targets:
         if getattr(target, "kind", "") != "host":
