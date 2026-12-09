@@ -62,13 +62,13 @@ The models page was captured from a live server (headless Chrome, real login coo
 - Streaming through a real provider: no key exists on this machine by the owner's decision. The
   live-model-list path is proven against a local OpenAI-compatible server that requires a key and
   returns two model names; a real provider has not been asked.
-- Approvals UI, agent screens, run detail page, user administration: not built.
+- Agent screens and user administration: not built.
 - Postgres: only SQLite is wired; the migrations are plain SQL but no Postgres adapter exists.
 - Nothing over TLS; the server binds loopback.
 
 ## How to reproduce
 ```bash
-cd nawa && python3 -m pytest               # 140 passed
+cd nawa && python3 -m pytest               # 145 passed
 python3 scripts/hunt.py --lab               # no network needed
 python3 scripts/demo_documents.py           # needs reportlab + pypdf
 python3 scripts/demo_failover.py            # local servers only

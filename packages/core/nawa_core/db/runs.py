@@ -82,7 +82,8 @@ class RunStore:
         """Audit entries about this run, plus whether the whole chain still verifies."""
         self.get(user, run_id)
         rows = self.db.conn.execute(
-            "SELECT action, subject, detail, ts, hash, prev_hash FROM audit_log WHERE subject = ? ORDER BY rowid",
+            "SELECT action, subject, detail, ts, hash, prev_hash FROM audit_log WHERE subject = ? "
+            "ORDER BY " + self.db.row_order,
             (run_id,))
         ok, broken_at = self.db.audit_ok()
         return [{"action": row["action"], "detail": row["detail"], "ts": row["ts"], "hash": row["hash"]}

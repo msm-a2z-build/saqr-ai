@@ -261,3 +261,24 @@ decision is 409). Screen: `/approvals.html`, linked from every page, with Allow,
 Honest limit: no endpoint starts a tool-using run yet, so the callback is tested directly rather
 than through a live run. That wiring comes with the run executor.
 Test suite: 140 passed.
+
+## PostgreSQL, tested against a real server
+
+`pgserver` 0.1.4 ships PostgreSQL 16.2 inside a wheel, so a real server runs on this machine with no
+root, no system install and no cloud account. `db/schema_pg.py` holds the Postgres migrations (the
+audit table gets a `seq BIGSERIAL` so the chain has a stable order), `db/postgres.py` is a small
+connection shim that turns the one query dialect the stores are written in (`?`) into `%s`, and
+`open_database()` picks the backend from the DSN.
+
+Two bugs the Postgres tests caught, both invisible on SQLite: the migration and audit inserts built
+their placeholders with `%s` and then ran them through the translator, which escaped them to `%%s`;
+and `audit_for` ordered by `rowid`, a column Postgres does not have. Every query is now written once
+with `?` and the order column comes from the database object.
+
+Beyond the store tests, the whole API was driven over HTTP with the server pointed at the Postgres
+DSN: login, `/api/me`, create a run, run detail, run audit (chain verifies), models, approvals list
+and decision, chat streaming (which creates a run and records its items), the row counts read back
+out of Postgres, and a server restart that still returned the runs. That restart is the part that
+matters: the data is in the database, not in the process.
+
+Test suite: 145 passed.

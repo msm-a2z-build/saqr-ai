@@ -21,7 +21,7 @@ when the owner asks for it, because renaming the package touches every import.
 | # | Workstream | State | Evidence |
 | --- | --- | --- | --- |
 | 1 | Architecture and project setup | **Done** | `nawa-phase0-architecture.pdf` (29 pp), modular repo under `packages/core`, `pyproject.toml`, BUILDLOG |
-| 2 | Database and user management | **Done for SQLite** (Postgres not started) | `db/schema.py`, `db/store.py`, `db/accounts.py`, `db/runs.py`; 18 tests in `tests/test_db_auth.py` |
+| 2 | Database and user management | **Done on SQLite and PostgreSQL** | `db/schema.py`, `db/schema_pg.py`, `db/store.py`, `db/postgres.py`, `db/accounts.py`, `db/runs.py`; 18 tests in `tests/test_db_auth.py`, 5 against a live Postgres in `tests/test_postgres.py` |
 | 3 | AI model gateway | **Done except streaming against a real provider** | 16 providers in the bundled catalog plus `config/models.json`, per-role chains, failover with recorded moves, cost accounting, live model listing, SSE `stream()` on the OpenAI-compatible adapter |
 | 4 | Main dashboard and chat | **Partly done** | real HTTP API + login + runs + SSE chat + models page. Missing: approvals UI, agent screens, runs detail beyond a list |
 
@@ -41,7 +41,16 @@ when the owner asks for it, because renaming the package touches every import.
 - Intelligent routing by cost/speed/quality: the chain is ordered by the user, not scored by us.
 
 ### Workstream 2, what is real
-- SQLite with hand-written migrations (versions 1 and 2), applied once, idempotent.
+- SQLite with hand-written migrations (versions 1 and 3), applied once, idempotent.
+- PostgreSQL through the same store code: `db/schema_pg.py` holds the Postgres migrations and
+  `db/postgres.py` is a thin connection shim that translates the one query dialect (`?`) into
+  `%s`. `open_database(dsn)` picks the backend from the DSN. Verified end to end against a real
+  server: `pgserver` 0.1.4 (bundled PostgreSQL 16.2, no root, no external service), migrations,
+  users, sessions, RBAC, run isolation, the audit chain and approvals, then the HTTP API itself
+  (login, runs, run detail, run audit, models, approvals, chat SSE) and a server restart that kept
+  the data. Two real bugs came out of that run and are fixed: placeholders passed through the
+  translator twice in the migration and audit inserts, and `ORDER BY rowid` in `audit_for`, which
+  SQLite has and Postgres does not.
 - Passwords: scrypt with a per-user salt; two users with the same password get different hashes.
 - Sessions: the database stores a SHA-256 hash of the token, never the token; expiry, logout and
   disabling an account all revoke.
@@ -109,5 +118,9 @@ no admin, no evaluation engine, no observability, no deployment.
 
 ## Next
 1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
-2. Postgres adapter beside SQLite (schema already written as plain SQL migrations).
+2. FastAPI + Pydantic port of the API (today it is the Python standard library `http.server`
+   with hand-written routing and validation), then a Next.js + TypeScript + Tailwind front end
+   against the same endpoints.
+3. Redis + Celery for jobs, Playwright for browser work, Docker for packaging, pgvector when
+   embeddings land.
 3. A real provider round trip the first time the owner adds a key, including a streamed answer.
