@@ -64,6 +64,12 @@ LABELS = {
                           "system is secure: anything not listed here was not read."),
         "none": "None recorded.",
         "meaning": "What it means",
+        "repro": "How to reproduce",
+        "repro_send": "Send this request exactly as it was sent:",
+        "repro_proof": "The proof is the response, status",
+        "repro_no_line": "(no body line was cited for this finding)",
+        "repro_missing": "No stored request backs this finding, so there is no reproduction to print.",
+        "repro_after": "The request was answered at",
         "action": "What to do",
         "withheld": "The value after the name is withheld: it looks like a credential.",
         "by_severity": "By severity",
@@ -113,6 +119,12 @@ LABELS = {
                           "أي شيء غير مذكور هنا لم يُقرأ."),
         "none": "لا يوجد.",
         "meaning": "ما يعنيه",
+        "repro": "كيف تعيد إنتاجه",
+        "repro_send": "أرسل هذا الطلب كما أُرسل تماماً:",
+        "repro_proof": "الدليل هو الاستجابة، بحالة",
+        "repro_no_line": "(لم يُقتبس سطر من جسم الاستجابة)",
+        "repro_missing": "لا يوجد طلب مخزَّن يسند هذه النتيجة، لذلك لا يوجد ما يُطبع لإعادة الإنتاج.",
+        "repro_after": "أُجيب الطلب على",
         "action": "ما يجب عمله",
         "withheld": "القيمة بعد الاسم محجوبة: تبدو بيانات اعتماد.",
         "by_severity": "حسب الخطورة",
@@ -202,6 +214,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                      "remediation": latest.get("remediation"),
                      "evidence": [{"id": item, "url": by_id[item].get("url"),
                                    "status": by_id[item].get("status")} for item in resolved]}
+            entry["reproduction"] = _reproduction(entry, by_id)
             source = str(latest.get("source") or "")
             if resolved or source.startswith("tool_run:"):
                 if not resolved:
@@ -374,6 +387,81 @@ CHECK_MEANINGS = {
 BYPASS_MEANING = ("The path answers with content to a request the server refuses a plain one, so "
                   "anyone can read what it holds without the credentials the refusal was there to "
                   "require.")
+
+
+def _reproduction(finding: dict, by_id: dict) -> dict:
+    """The request as it was actually sent, so a reader can send it again themselves.
+
+    It is read out of the stored exchange and never rebuilt from the finding: a request assembled
+    from what the finding says would be a plausible request, and a report that prints a plausible
+    request instead of the real one teaches the client to trust a reproduction that may not
+    reproduce anything. Where no exchange is stored, it says so.
+    """
+    ids = [int(item["id"]) for item in finding.get("evidence") or []]
+    if not ids:
+        return {"available": False, "why": "no_exchange"}
+    row = by_id.get(ids[0]) or {}
+    if not row:
+        return {"available": False, "why": "no_exchange"}
+    try:
+        from scopeproof.httpclient import redact_headers
+        from scopeproof.report import redact_body
+    except Exception:  # noqa: BLE001 - the vendor tree is always beside us, but never assume
+        redact_headers = lambda pairs: pairs  # noqa: E731
+        redact_body = lambda body: body  # noqa: E731
+    try:
+        pairs = json.loads(row.get("req_headers") or "[]")
+    except ValueError:
+        pairs = []
+    headers = [str(name) + ": " + str(value) for name, value in redact_headers(pairs)]
+    body = redact_body(row.get("req_body") or "")
+    return {"available": True, "exchange_id": ids[0], "method": row.get("method"),
+            "url": row.get("url"), "request_line": str(row.get("method") or "GET") + " " +
+            str(row.get("url") or "") + " HTTP/1.1",
+            "headers": headers, "body": body,
+            "status": row.get("status"), "ts": row.get("ts"),
+            "final_url": row.get("final_url") if row.get("final_url") != row.get("url") else ""}
+
+
+def _repro_markdown(finding: dict, L: dict) -> list:
+    """The reproduction as copyable blocks: the request, then the line that proves the answer."""
+    repro = finding.get("reproduction") or {}
+    out = ["**" + L["repro"] + "**", ""]
+    if not repro.get("available"):
+        out.extend([L["repro_missing"], ""])
+        return out
+    out.extend([L["repro_send"], "", "```http", str(repro.get("request_line"))])
+    out.extend(repro.get("headers") or [])
+    body = str(repro.get("body") or "")
+    if body:
+        out.extend(["", body])
+    out.extend(["```", ""])
+    proof = str(finding.get("quote") or "").strip()
+    out.extend([L["repro_proof"] + " " + str(repro.get("status")) + ":", "", "```http",
+                proof or L["repro_no_line"], "```"])
+    if repro.get("final_url"):
+        out.extend(["", L["repro_after"] + " " + str(repro["final_url"]) + "."])
+    out.append("")
+    return out
+
+
+def _repro_html(finding: dict, L: dict) -> str:
+    """The same two blocks for the page, still selectable and copyable as text."""
+    repro = finding.get("reproduction") or {}
+    if not repro.get("available"):
+        return ("<div class='repro'><h4>" + _esc(L["repro"]) + "</h4><p>"
+                + _esc(L["repro_missing"]) + "</p></div>")
+    request = [str(repro.get("request_line"))] + list(repro.get("headers") or [])
+    body = str(repro.get("body") or "")
+    if body:
+        request.extend(["", body])
+    proof = str(finding.get("quote") or "").strip() or L["repro_no_line"]
+    after = ("<p>" + _esc(L["repro_after"]) + " <code>" + _esc(str(repro["final_url"]))
+             + "</code>.</p>" if repro.get("final_url") else "")
+    return ("<div class='repro'><h4>" + _esc(L["repro"]) + "</h4><p>" + _esc(L["repro_send"])
+            + "</p><pre dir='ltr'>" + _esc("\n".join(request)) + "</pre><p>"
+            + _esc(L["repro_proof"]) + " <strong>" + _esc(str(repro.get("status"))) + "</strong>:"
+            + "</p><pre dir='ltr'>" + _esc(proof) + "</pre>" + after + "</div>")
 
 
 def _meaning(finding: dict) -> str:
@@ -604,11 +692,13 @@ def to_markdown(report: dict) -> str:
                 lines.append(">")
                 lines.append("> " + L["withheld"])
             lines.append("")
-        if finding.get("inference"):
-            meaning = _meaning(finding)
-            if meaning:
-                lines.append("**" + L["meaning"] + "**: " + meaning)
+        # the meaning and the reproduction belong to every finding that has evidence, whether or
+        # not the engine wrote an inference line of its own
+        meaning = _meaning(finding)
+        if meaning:
+            lines.append("**" + L["meaning"] + "**: " + meaning)
             lines.append("")
+        lines.extend(_repro_markdown(finding, L))
         if finding.get("remediation"):
             lines.append("**" + L["action"] + "**: " + str(finding["remediation"]))
             lines.append("")
@@ -698,6 +788,7 @@ def to_html(report: dict) -> str:
                + _esc(_meaning(finding)) + "</p>" if _meaning(finding) else "")
             + ("<p class='action'><strong>" + _esc(L["action"]) + "</strong>: "
                + _esc(str(finding["remediation"])) + "</p>" if finding.get("remediation") else "")
+            + _repro_html(finding, L)
             + "</section>")
     unbacked = "".join("<li><strong>" + _esc(str(entry["title"])) + "</strong> (" +
                        _esc(str(entry["check_id"])) + ", " + _esc(str(entry["severity"])) +
@@ -746,6 +837,10 @@ def to_html(report: dict) -> str:
  .sev-info{{background:#eef1f2;color:#2d3436}}
  .finding{{border-top:1px solid #e4e4e4;padding-top:.6rem;margin-top:1.4rem}}
  .meaning{{margin:.6rem 0 .2rem}} .action{{margin:.2rem 0 0}}
+ .repro{{margin:1rem 0 .4rem;border-left:3px solid #d9dde3;padding:.2rem 0 .2rem .9rem}}
+ .repro h4{{margin:.2rem 0 .4rem;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em}}
+ .repro pre{{background:#f6f7f9;border:1px solid #e3e6ea;padding:.6rem .7rem;overflow-x:auto;
+  white-space:pre-wrap;word-break:break-word}}
  .withheld{{font-style:italic;color:#555;margin:.2rem 0 0}}
  h1{{margin-bottom:.4rem}} h2{{margin-top:2rem;border-bottom:1px solid #eee;padding-bottom:.2rem}}
 </style></head>

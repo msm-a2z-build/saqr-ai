@@ -138,3 +138,73 @@ def test_a_coverage_reason_is_a_sentence_not_tool_output(store_dir):
     assert "needs the results of net-ports-001" in text
     page = report_export.to_html(report)
     assert "nmap" not in page
+
+
+def test_the_reproduction_is_the_request_that_was_stored(store_dir):
+    """A reader has to be able to send it again. The block is read out of the exchange, so what it
+    prints is what was sent, headers and body included."""
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "POST", "url": "https://shop.example/api/login", "status": 200,
+        "req_headers": [["Content-Type", "application/json"], ["Accept", "application/json"]],
+        "req_body": '{"user":"al"}', "resp_body": '{"ok":true,"role":"admin"}', "body_bytes": 23})
+    store.add_finding(ENG, {
+        "check_id": "web-api-spec-exposed", "title": "The login route answers the admin role",
+        "severity": "high", "proof_level": "recorded_activity",
+        "url": "https://shop.example/api/login", "evidence_ids": [exchange_id],
+        "quote": '{"ok":true,"role":"admin"}', "fact": "POST /api/login returned the admin role"})
+    report = report_export.build(str(store_dir / "evidence.db"))
+    entry = [item for item in report["findings"] if str(item["url"]).endswith("/api/login")][0]
+    repro = entry["reproduction"]
+    assert repro["available"] and repro["method"] == "POST"
+    assert repro["request_line"] == "POST https://shop.example/api/login HTTP/1.1"
+    assert "Content-Type: application/json" in repro["headers"]
+    assert repro["body"] == '{"user":"al"}'
+    text = report_export.to_markdown(report)
+    assert "```http" in text and "POST https://shop.example/api/login HTTP/1.1" in text
+    assert '{"user":"al"}' in text and '{"ok":true,"role":"admin"}' in text
+    assert "POST https://shop.example/api/login HTTP/1.1" in report_export.to_html(report)
+
+
+def test_a_credential_in_the_stored_request_stays_withheld_in_the_reproduction(store_dir):
+    """The PoC section is not a second place to leak what the quote already withholds."""
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "GET", "url": "https://shop.example/me", "status": 200,
+        "req_headers": [["Authorization", "Bearer sk-live-9f8e7d6c"], ["Cookie", "sid=abc123"]],
+        "req_body": "password=hunter2", "resp_body": "hello there, reader", "body_bytes": 19})
+    store.add_finding(ENG, {
+        "check_id": "web-cors-wildcard", "title": "Any origin may read /me", "severity": "medium",
+        "proof_level": "recorded_activity", "url": "https://shop.example/me",
+        "evidence_ids": [exchange_id], "quote": "hello there, reader",
+        "fact": "any origin allowed"})
+    report = report_export.build(str(store_dir / "evidence.db"))
+    text = report_export.to_markdown(report)
+    page = report_export.to_html(report)
+    for secret in ("sk-live-9f8e7d6c", "abc123", "hunter2"):
+        assert secret not in text, secret
+        assert secret not in page, secret
+    assert "Authorization: <redacted>" in text
+
+
+def test_a_finding_with_no_stored_exchange_says_so_instead_of_inventing_a_request(store_dir):
+    """A tool's verdict has no request of its own. Assembling one would print a request that was
+    never sent, in the section a client is meant to trust most."""
+    store = Store(str(store_dir / "evidence.db"))
+    run_id = store.add_tool_run(ENG, {"tool": "nuclei", "ok": True, "exit_code": 0,
+                                      "command": ["nuclei", "-u", "https://shop.example"],
+                                      "record_count": 1})
+    store.add_finding(ENG, {
+        "check_id": "web-exposed-path", "title": "A template was found by a scanner",
+        "severity": "medium", "proof_level": "unverified", "url": "https://shop.example/x",
+        "evidence_ids": [], "source": "tool_run:" + str(run_id),
+        "quote": "template matched at /x", "fact": "nuclei matched a template"})
+    report = report_export.build(str(store_dir / "evidence.db"))
+    entry = [item for item in report["findings"] if str(item["url"]).endswith("/x")][0]
+    repro = entry["reproduction"]
+    assert repro == {"available": False, "why": "no_exchange"}
+    text = report_export.to_markdown(report)
+    assert "No stored request backs this finding" in text
+    own = "\n".join(report_export._repro_markdown(entry, report["labels"]))
+    assert "HTTP/1.1" not in own and "No stored request backs this finding" in own
+    assert "No stored request backs this finding" in report_export.to_html(report)
