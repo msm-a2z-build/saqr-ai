@@ -42,11 +42,17 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
 STATUSES = ("running", "completed", "unproven", "refused", "failed")
 
 
-def default_path() -> Path:
+def default_path():
+    """Where the registry lives: a file path, or a postgres:// URL when one is configured."""
     override = os.environ.get("SAQR_RUNS_DB", "").strip()
+    if override.startswith(POSTGRES_SCHEMES):
+        return override
     if override:
         return Path(override).expanduser()
     return Path("~/.nawa/runs.db").expanduser()
+
+
+POSTGRES_SCHEMES = ("postgres://", "postgresql://")
 
 
 #: columns added after the first release, so a registry written by an older build still opens
@@ -54,11 +60,24 @@ LATER_COLUMNS = (("sensitive", "INTEGER"), ("sensitive_why", "TEXT"))
 
 
 def _connect(path=None):
-    target = Path(path) if path else default_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(target))
-    conn.row_factory = sqlite3.Row
+    """The registry, on whichever engine the target names. Schema and columns are the same."""
+    chosen = path if path is not None else default_path()
+    if str(chosen).startswith(POSTGRES_SCHEMES):
+        import psycopg2
+
+        from .db.postgres import _Connection
+
+        conn = _Connection(psycopg2.connect(str(chosen)))
+    else:
+        target = Path(chosen)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(target))
+        conn.row_factory = sqlite3.Row
     conn.execute(SCHEMA)
+    if not isinstance(conn, sqlite3.Connection):
+        # Postgres has no rowid, so the registry gets an insertion-order column of its own, the
+        # same way the audit log does.
+        conn.execute("ALTER TABLE runs ADD COLUMN IF NOT EXISTS seq BIGSERIAL")
     have = {row["name"] for row in conn.execute("PRAGMA table_info(runs)").fetchall()}
     for name, kind in LATER_COLUMNS:
         if name not in have:
@@ -120,9 +139,10 @@ def get(run_id: str, path=None):
 def recent(limit: int = 50, path=None) -> list:
     """Newest first. A registry that cannot be read is reported, never treated as an empty history."""
     conn = _connect(path)
+    order = "rowid" if isinstance(conn, sqlite3.Connection) else "seq"
     try:
         rows = conn.execute(
-            "SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT ?",
+            "SELECT * FROM runs ORDER BY started_at DESC, " + order + " DESC LIMIT ?",
             (int(limit),)).fetchall()
         return [dict(row) for row in rows]
     finally:

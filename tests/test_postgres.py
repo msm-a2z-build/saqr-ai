@@ -179,3 +179,49 @@ def test_evidence_store_upsert_path_updates_instead_of_duplicating(evidence_stor
     proposals = evidence_store.proposals("eng-pg")
     assert len(proposals) == 1
     assert proposals[0]["title"] == "second"
+
+
+# ---- the run registry, the row the console reads ------------------------------------------
+from nawa_core import runs as run_registry                          # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def registry_dsn(dsn):
+    """Its own database: the platform has two tables called `runs` with different columns.
+
+    `nawa_core.runs` (the machine's run history) and `nawa_core.db.runs` (the API's run store)
+    both create `runs`, which is invisible while each lives in its own SQLite file and is a
+    collision the moment both share one Postgres database. Until that is settled, the registry
+    is proved on a database of its own rather than silently writing into the other table.
+    """
+    import psycopg2
+
+    admin = psycopg2.connect(dsn)
+    admin.autocommit = True
+    admin.cursor().execute("DROP DATABASE IF EXISTS run_registry")
+    admin.cursor().execute("CREATE DATABASE run_registry")
+    admin.close()
+    return dsn.replace("/postgres?", "/run_registry?")
+
+
+def test_run_registry_writes_and_reads_on_postgres(registry_dsn):
+    dsn = registry_dsn
+    run_id = run_registry.start("scan", "postgres run", "http://127.0.0.1:8099", path=dsn)
+    row = run_registry.get(run_id, dsn)
+    assert row["status"] == "running"
+    assert row["target"] == "http://127.0.0.1:8099"
+
+    done = run_registry.finish(run_id, "completed", steps=4, steps_ran=4, findings=2,
+                               proof_met=True, path=dsn)
+    assert done["status"] == "completed"
+    assert done["findings"] == 2
+    assert done["proof_met"] == 1
+
+    history = run_registry.recent(10, dsn)
+    assert [item["id"] for item in history] == [run_id]
+
+
+def test_run_registry_default_path_accepts_a_postgres_url(monkeypatch, registry_dsn):
+    monkeypatch.setenv("SAQR_RUNS_DB", registry_dsn)
+    run_id = run_registry.start("scan", "from env", "http://127.0.0.1:8099")
+    assert run_registry.get(run_id)["name"] == "from env"
