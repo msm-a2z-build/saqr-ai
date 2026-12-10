@@ -1,0 +1,50 @@
+# A skill that runs: a cross-domain policy that trusts every origin.
+#
+# Flash and Silverlight read these two files to decide which origins may talk to the host. A policy
+# that names a specific origin is a decision. A policy that allows "*" is the host saying yes to
+# everything, including origins it has never heard of, and it is the interesting case. A published
+# policy without a wildcard is therefore recorded as a step that ran and raises nothing.
+
+name: crossdomain-policy
+version: 1
+domain: web
+description: >
+  Ask for /crossdomain.xml and /clientaccesspolicy.xml, and raise a policy that allows every origin.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: flash
+    tool: http
+    args: {url: "{target}/crossdomain.xml"}
+  - id: silverlight
+    tool: http
+    args: {url: "{target}/clientaccesspolicy.xml"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  markers: ['<allow-access-from domain="*"', '<domain uri="*"']
+  title: The cross-domain policy allows every origin
+  check_id: web-crossdomain-wildcard
+  severity: low
+
+notes: >
+  Severity is low because the runtimes that read these files are themselves out of use; the finding
+  is worth a line in the report and not a page. A policy that names origins is left alone, and the
+  comparison records that it was read.

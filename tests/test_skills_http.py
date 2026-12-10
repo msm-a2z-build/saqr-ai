@@ -349,3 +349,22 @@ def test_api_spec_needs_the_document_not_a_200(tmp_path, site):
     hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
     assert hits == ["/swagger.json"], hits
     assert '"swagger":' in result["findings"][0]["quote"]
+
+
+def test_server_status_is_the_page_not_a_200(tmp_path, site):
+    result, _ = _run("server-status-exposure", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/server-status"], hits
+    assert "Apache Server Status" in result["findings"][0]["quote"]
+
+
+def test_crossdomain_raises_the_wildcard_and_not_a_named_origin(tmp_path, site):
+    result, _ = _run("crossdomain-policy", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/crossdomain.xml"], hits
+    assert "allow-access-from" in result["findings"][0]["quote"]
+    assert result["findings"][0]["severity"] == "low"
+    # the Silverlight policy names one origin, so it was read and not raised
+    assert "out of 2 checked" in result["compare_why"], result["compare_why"]

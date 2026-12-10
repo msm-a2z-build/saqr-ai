@@ -140,6 +140,30 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b"not found")
             return
 
+        if path == "/server-status":
+            self._send(200, b"<html><head><title>Apache Server Status for 127.0.0.1</title>"
+                            b"</head><body>requests</body></html>",
+                       [("Content-Type", "text/html")])
+            return
+        if path == "/server-info":
+            self._send(404, b"not found")
+            return
+
+        if path == "/crossdomain.xml":
+            self._send(200, b'<?xml version="1.0"?>\n<cross-domain-policy>\n'
+                            b'  <allow-access-from domain="*" />\n</cross-domain-policy>\n',
+                       [("Content-Type", "text/xml")])
+            return
+        if path == "/clientaccesspolicy.xml":
+            # a policy that names one origin is a decision, not a wildcard
+            self._send(200, b'<?xml version="1.0"?>\n<access-policy>\n  <cross-domain-access>\n'
+                            b'    <policy><allow-from http-request-headers="*">\n'
+                            b'      <domain uri="https://app.example" />\n'
+                            b'    </allow-from></policy>\n  </cross-domain-access>\n'
+                            b'</access-policy>\n',
+                       [("Content-Type", "text/xml")])
+            return
+
         if path == "/go":
             target = (parse_qs(parts.query).get("next") or [""])[0]
             self._send(302, b"", [("Location", target)])

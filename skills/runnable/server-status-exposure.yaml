@@ -1,0 +1,50 @@
+# A skill that runs: the Apache status page, proven by the page's own title.
+#
+# mod_status prints the server's current requests, the client addresses behind them, the worker state
+# and the uptime, to anyone who asks for /server-status. It is meant for the machine's own monitoring
+# and is usually published by accident. A 200 alone is not the page, so the marker decides.
+
+name: server-status-exposure
+version: 1
+domain: web
+description: >
+  Ask for /server-status and /server-info, the two pages mod_status and mod_info publish, and raise
+  each one that answered with the page rather than with the application.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: status
+    tool: http
+    args: {url: "{target}/server-status"}
+  - id: info
+    tool: http
+    args: {url: "{target}/server-info"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  markers: ["Apache Server Status", "Apache Server Information"]
+  title: The server status page is published, which shows the requests other clients are making
+  check_id: web-server-status-exposed
+  severity: medium
+
+notes: >
+  The status page names the clients the server is serving and the requests they are making, so the
+  stored body is sensitive in a different way from a leaked file: it is other people's traffic. The
+  finding says which page answered and leaves the rest to the owner.
