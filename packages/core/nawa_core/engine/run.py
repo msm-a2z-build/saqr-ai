@@ -230,7 +230,11 @@ class RunEngine:
             step += 1
             result.steps = step
             for attempt in getattr(completion, "attempts", []) or []:
-                result.models.append(f"{attempt['label']} (failed: {attempt['reason']})")
+                if attempt.get("reason") == "skipped":
+                    # passed over because it was already out of the chain, and the record says so
+                    result.models.append(f"{attempt['label']} (skipped: {attempt.get('error', '')})")
+                else:
+                    result.models.append(f"{attempt['label']} (failed: {attempt['reason']})")
             result.models.append(f"{completion.provider}:{completion.model}")
             self.audit.append("model.step", "task", task.id,
                               {"step": step, "provider": completion.provider,

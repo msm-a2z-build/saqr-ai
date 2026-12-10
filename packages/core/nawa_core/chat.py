@@ -14,6 +14,7 @@ Two properties this module keeps, because they are the ones a client notices:
 from __future__ import annotations
 
 from .db.store import new_id, now
+from .gateway.failover import MoveRecorder
 from .gateway.messages import Message
 
 SYSTEM = ("You are the assistant inside Saqr AI, running on the user's own machine. Answer in the "
@@ -139,34 +140,59 @@ class Chat:
         messages = self.history(user, thread_id)
         yield {"event": "model", "data": {"model": label}}
         parts = []
+        # every move this turn makes is shown to the reader and written to the chain: a turn that
+        # was answered by another model must not be stored under the name of the one that failed
+        recorder = MoveRecorder(self.router)
+        moves: list[dict] = []
+
+        def show(taken: list[dict]):
+            for move in taken:
+                moves.append(move)
+                self.db.audit("model.failover", thread_id, move, user.id)
+                yield {"event": "model.failover", "data": move}
+
         try:
-            if hasattr(self.router, "stream"):
-                for chunk in self.router.stream("work", messages, []):
-                    parts.append(chunk)
-                    yield {"event": "delta", "data": {"text": chunk}}
-            else:
-                completion = self.router.complete("work", messages, [])
-                if completion.error:
-                    raise RuntimeError(completion.error)
-                for index in range(0, len(completion.text), 24):
-                    chunk = completion.text[index:index + 24]
-                    parts.append(chunk)
-                    yield {"event": "delta", "data": {"text": chunk}}
+            with recorder:
+                if hasattr(self.router, "stream"):
+                    for chunk in self.router.stream("work", messages, []):
+                        yield from show(recorder.drain())
+                        parts.append(chunk)
+                        yield {"event": "delta", "data": {"text": chunk}}
+                else:
+                    completion = self.router.complete("work", messages, [])
+                    yield from show(recorder.drain())
+                    if completion.error:
+                        raise RuntimeError(completion.error)
+                    for index in range(0, len(completion.text), 24):
+                        chunk = completion.text[index:index + 24]
+                        parts.append(chunk)
+                        yield {"event": "delta", "data": {"text": chunk}}
         except Exception as exc:  # noqa: BLE001 - the failure is shown, not swallowed
             answer = "".join(parts)
+            for _ in show(recorder.drain()):
+                pass
             if answer:
-                self._append(user, thread_id, "assistant", answer, label)
+                self._append(user, thread_id, "assistant", answer, self._answered(label))
             self.db.audit("chat.error", thread_id, {"error": str(exc)[:500]}, user.id)
             yield {"event": "error", "data": {"error": str(exc)[:500]}}
             return
+        for _ in show(recorder.drain()):
+            pass
+        answered = self._answered(label)
         answer = "".join(parts)
-        stored = self._append(user, thread_id, "assistant", answer, label)
+        stored = self._append(user, thread_id, "assistant", answer, answered)
         self.db.conn.execute("UPDATE chat_threads SET model=? WHERE id=? AND user_id=?",
-                             (label, thread_id, user.id))
+                             (answered, thread_id, user.id))
         self.db.conn.commit()
-        self.db.audit("chat.turn", thread_id, {"model": label, "chars": len(answer)}, user.id)
+        self.db.audit("chat.turn", thread_id,
+                      {"model": answered, "asked": label, "moves": len(moves), "chars": len(answer)},
+                      user.id)
         yield {"event": "message", "data": {"message": stored}}
         yield {"event": "done", "data": {}}
+
+    def _answered(self, asked: str) -> str:
+        """The model that really answered: the router's own record, not the head of the chain."""
+        return str(getattr(self.router, "last_label", None) or asked)
 
     def _label(self) -> str:
         """The model that will answer, named by the brain itself rather than guessed here.
@@ -179,6 +205,12 @@ class Chat:
             entries = self.router.chain_for("work")
         brains = getattr(self.router, "brains", {}) or {}
         if entries:
+            out = getattr(self.router, "out_reason", None)
+            for label, brain in entries:
+                # a model that is out of the chain is not the one that will answer
+                if out is not None and out(label) is not None:
+                    continue
+                return str(getattr(brain, "name", "") or label)
             label, brain = entries[0][0], entries[0][1]
             return str(getattr(brain, "name", "") or label)
         if "default" in brains:

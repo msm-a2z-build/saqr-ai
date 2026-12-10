@@ -347,6 +347,7 @@ class Api:
         if self.router is None:
             yield b'event: error\ndata: {"error": "no model router configured"}\n\n'
             return
+        from ..gateway.failover import MoveRecorder
         from ..gateway.messages import Message
 
         messages = [Message(role="user", content=message)]
@@ -365,24 +366,46 @@ class Api:
         yield f'event: model\ndata: {json.dumps({"model": label})}\n\n'.encode()
         text = ""
         status = "done"
+        moves: list[dict] = []
+        recorder = MoveRecorder(self.router)
+
+        def record(taken: list[dict]) -> bytes:
+            for move in taken:
+                moves.append(move)
+                self.db.audit("model.failover", run["id"], move, user_id=user.id)
+            return b"".join(f'event: model.failover\ndata: {json.dumps(m)}\n\n'.encode() for m in taken)
+
         try:
-            if hasattr(self.router, "stream"):
-                for chunk in self.router.stream("work", messages, []):
-                    text += chunk
-                    yield f'event: delta\ndata: {json.dumps({"text": chunk})}\n\n'.encode()
-            else:
-                completion = self.router.complete("work", messages, [])
-                if completion.error:
-                    raise RuntimeError(completion.error)
-                text = completion.text
-                for index in range(0, len(text), 24):
-                    yield f'event: delta\ndata: {json.dumps({"text": text[index:index + 24]})}\n\n'.encode()
+            with recorder:
+                if hasattr(self.router, "stream"):
+                    for chunk in self.router.stream("work", messages, []):
+                        wire = record(recorder.drain())
+                        if wire:
+                            yield wire
+                        text += chunk
+                        yield f'event: delta\ndata: {json.dumps({"text": chunk})}\n\n'.encode()
+                else:
+                    completion = self.router.complete("work", messages, [])
+                    wire = record(recorder.drain())
+                    if wire:
+                        yield wire
+                    if completion.error:
+                        raise RuntimeError(completion.error)
+                    text = completion.text
+                    for index in range(0, len(text), 24):
+                        yield f'event: delta\ndata: {json.dumps({"text": text[index:index + 24]})}\n\n'.encode()
             yield b'event: done\ndata: {}\n\n'
         except Exception as exc:  # noqa: BLE001
             status = "failed"
+            wire = record(recorder.drain())
+            if wire:
+                yield wire
             yield f'event: error\ndata: {json.dumps({"error": str(exc)[:300]})}\n\n'.encode()
         finally:
-            self.runs.add_item(user, run["id"], "chat.answer", {"text": text, "model": label, "chars": len(text)})
+            answered = str(getattr(self.router, "last_label", None) or label)
+            self.runs.add_item(user, run["id"], "chat.answer",
+                               {"text": text, "model": answered, "asked": label,
+                                "moves": len(moves), "chars": len(text)})
             self.runs.set_status(user, run["id"], status)
 
 

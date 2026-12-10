@@ -15,7 +15,7 @@
    "to": "openai:gpt-4o",
    "reason": "quota_exhausted",
    "error": "http 429: {\"error\": {\"code\": \"insufficient_quota\", \"message\": \"You exceeded your current quota, please check your plan\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
+   "ts": "2026-12-10T16:12:52+0200"
   },
   {
    "role": "work",
@@ -23,7 +23,7 @@
    "to": "gemini:2.5-pro",
    "reason": "provider_down",
    "error": "http 503: {\"error\": {\"message\": \"Service Unavailable\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
+   "ts": "2026-12-10T16:12:52+0200"
   },
   {
    "role": "work",
@@ -31,31 +31,7 @@
    "to": "local:qwen2.5-0.5b",
    "reason": "auth_rejected",
    "error": "http 401: {\"error\": {\"message\": \"Invalid API key provided\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
-  },
-  {
-   "role": "work",
-   "from": "anthropic:claude-sonnet",
-   "to": "openai:gpt-4o",
-   "reason": "quota_exhausted",
-   "error": "http 429: {\"error\": {\"code\": \"insufficient_quota\", \"message\": \"You exceeded your current quota, please check your plan\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
-  },
-  {
-   "role": "work",
-   "from": "openai:gpt-4o",
-   "to": "gemini:2.5-pro",
-   "reason": "provider_down",
-   "error": "http 503: {\"error\": {\"message\": \"Service Unavailable\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
-  },
-  {
-   "role": "work",
-   "from": "gemini:2.5-pro",
-   "to": "local:qwen2.5-0.5b",
-   "reason": "auth_rejected",
-   "error": "http 401: {\"error\": {\"message\": \"Invalid API key provided\"}}",
-   "ts": "2026-12-09T22:18:36+0200"
+   "ts": "2026-12-10T16:12:52+0200"
   }
  ],
  "models_per_step": [
@@ -63,9 +39,9 @@
   "openai:gpt-4o (failed: provider_down)",
   "gemini:2.5-pro (failed: auth_rejected)",
   "local:local",
-  "anthropic:claude-sonnet (failed: quota_exhausted)",
-  "openai:gpt-4o (failed: provider_down)",
-  "gemini:2.5-pro (failed: auth_rejected)",
+  "anthropic:claude-sonnet (skipped: out: quota_exhausted)",
+  "openai:gpt-4o (skipped: out: provider_down)",
+  "gemini:2.5-pro (skipped: out: auth_rejected)",
   "local:local"
  ],
  "output": "Finished on the local model, with a tool call in the middle.",
@@ -76,9 +52,6 @@
   "model.failover",
   "model.step",
   "tool.call",
-  "model.failover",
-  "model.failover",
-  "model.failover",
   "model.step",
   "task.end",
   "run.end"

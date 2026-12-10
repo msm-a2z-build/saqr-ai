@@ -1,7 +1,10 @@
 """OpenAI-compatible chat completions adapter (hosted providers and local models).
 
 Untested against a live provider: there is no API key on this machine. The code
-path is exercised by the gateway unit tests with a stubbed transport.
+path is exercised by the gateway unit tests, and since 10 Dec 2026 also against a real
+HTTP server on the loopback that speaks this protocol, so the request, the status codes
+and the SSE parsing are real HTTP rather than a stubbed transport. A hosted provider's
+own answer has still not been spent on.
 """
 from __future__ import annotations
 

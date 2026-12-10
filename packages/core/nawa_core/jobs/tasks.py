@@ -52,12 +52,16 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
         if mode == "security":
             return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
+        from ..gateway.failover import MoveRecorder
+
         label = _label(router)
         runs.add_item(user, run_id, "chat.question", {"text": run["goal"], "model": label})
         text = ""
+        recorder = MoveRecorder(router)
         try:
-            for chunk in router.stream("work", _messages(run["goal"]), []):
-                text += chunk
+            with recorder:
+                for chunk in router.stream("work", _messages(run["goal"]), []):
+                    text += chunk
         except Exception as exc:  # noqa: BLE001 - a provider failure is a failed run, not a crashed worker
             error = str(exc)[:300]
             runs.add_item(user, run_id, "chat.error", {"error": error, "model": label})
@@ -66,13 +70,20 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
                      user_id=user.id)
             return {"run_id": run_id, "status": "failed", "error": error}
 
+        moves = recorder.drain()
+        for move in moves:
+            runs.add_item(user, run_id, "model.failover", move)
+            db.audit("model.failover", run_id, move, user_id=user.id)
+        answered = str(getattr(router, "last_label", None) or label)
         runs.add_item(user, run_id, "chat.answer",
-                      {"text": text, "model": label, "chars": len(text)})
+                      {"text": text, "model": answered, "asked": label, "moves": len(moves),
+                       "chars": len(text)})
         runs.set_status(user, run_id, "done")
         db.audit("run.worker", run_id,
-                 {"task_id": self.request.id, "state": "done", "chars": len(text), "model": label},
+                 {"task_id": self.request.id, "state": "done", "chars": len(text),
+                  "model": answered, "asked": label, "moves": len(moves)},
                  user_id=user.id)
-        return {"run_id": run_id, "status": "done", "model": label, "chars": len(text)}
+        return {"run_id": run_id, "status": "done", "model": answered, "chars": len(text)}
     finally:
         db.close()
 

@@ -22,7 +22,7 @@ when the owner asks for it, because renaming the package touches every import.
 | --- | --- | --- | --- |
 | 1 | Architecture and project setup | **Done** | `nawa-phase0-architecture.pdf` (29 pp), modular repo under `packages/core`, `pyproject.toml`, BUILDLOG |
 | 2 | Database and user management | **Done on SQLite and PostgreSQL** | `db/schema.py`, `db/schema_pg.py`, `db/store.py`, `db/postgres.py`, `db/accounts.py`, `db/runs.py`; 18 tests in `tests/test_db_auth.py`, 5 against a live Postgres in `tests/test_postgres.py` |
-| 3 | AI model gateway | **Done except streaming against a real provider** | 16 providers in the bundled catalog plus `config/models.json`, per-role chains, failover with recorded moves, cost accounting, live model listing, SSE `stream()` on the OpenAI-compatible adapter |
+| 3 | AI model gateway | **Done except streaming against a real provider** | 16 providers in the bundled catalog plus `config/models.json`, per-role chains, failover with recorded moves, a failed model kept out of the chain until its stay-out expires, cost accounting, live model listing, SSE `stream()` on the OpenAI-compatible adapter |
 | 4 | Main dashboard and chat | **Partly done** | real HTTP API + login + runs + SSE chat + models page + run detail with the engine's items and the audit chain + approvals screen + security screen + accounts screen. Missing: agent screens (the eight named agents are phase 2 work) |
 
 ### Workstream 3, what is real
@@ -31,9 +31,27 @@ when the owner asks for it, because renaming the package touches every import.
 - Failover triggers on exactly five cases: quota exhausted, rate limited, auth rejected, provider down, timeout.
 - Every move is recorded: `model.failover` in the audit chain, and `TaskResult.models` shows, per step, which model failed and which answered.
 - `rules` (no model at all) can sit at the end of a chain, so a run finishes with no key.
+- A model that failed for one of those five reasons is out of the chain for a while, so the next
+  step of a run and the next message of a conversation do not pay the same failing call again:
+  quota 1 h, rate limit 60 s, rejected key 15 min, provider down 2 min, timeout 60 s. The stay-out
+  expires on its own and is on the record: a step that passed a model over says so and names the
+  reason. It only saves failing calls; it never claims the provider's quota is back.
+- A chat answer is stored under the model that actually answered, not the head of the chain. The
+  move is an SSE `model.failover` event for the reader and a `model.failover` row in the audit
+  chain, on all three chat surfaces (threads, the stdlib server, the queued worker).
 - Measured: `scripts/demo_failover.py`, four local servers answering with real HTTP 429/503/401, three moves per step, run status `done`, 6 moves recorded across 2 steps.
+- Measured: `tests/test_failover_chain.py`, 10 tests. Eight of them fail on the tree before the
+  change and pass after it. Two of the ten use a real HTTP server on the loopback speaking the
+  OpenAI protocol through the real adapter, so a real 429 with a real quota body travels the real
+  request path; the second step is proved not to call the failed provider again (its hit count
+  stays 1).
 
 ### Workstream 3, what is missing
+- No real provider's quota has ever been hit here. The 429s are real HTTP from a local server that
+  speaks the protocol; a provider's own 429 is the same shape over the same path, but it has not
+  been spent on, so the classification of a real provider's quota body is untested.
+- A provider that dies after the first token cannot be resumed elsewhere without repeating text
+  already shown, so that case raises and the caller decides instead of silently duplicating.
 - A chat answer has not been made through a real provider: the SSE path is implemented and tested
   against a local OpenAI-compatible server, and no completion has been spent on a real key.
 - The provider *listing* path is now proved against two real services, 10 Dec 2026: through the
@@ -225,7 +243,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 177 tests pass; Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 486 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

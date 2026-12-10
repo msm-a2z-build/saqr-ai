@@ -14,6 +14,11 @@ What triggers a move, and nothing else:
 A malformed request is not one of these: another model will reject it the same way, so it
 fails the step instead of being retried down the chain. And there is no silent downgrade:
 every move is an entry in the run's record, with the reason and the error text.
+
+A model that failed for one of these reasons is out of the chain for a while, so the next step
+of the run and the next message of a conversation do not pay the same failing call again. The
+stay-out is per model, it expires on its own, and it is on the record too: a step that skipped a
+model says so and names the reason it was out.
 """
 from __future__ import annotations
 
@@ -24,6 +29,18 @@ from dataclasses import dataclass, field
 from .messages import Brain, Completion, Message
 
 RETRYABLE = ("quota_exhausted", "rate_limited", "auth_rejected", "provider_down", "timeout")
+
+# how long a model stays out of the chain after each failure. A quota resets on the provider's
+# own clock, not ours, so the stay-out only saves the failing calls; it never claims the quota is
+# back. A rate limit clears in seconds, a dead provider in minutes, a revoked key not at all
+# without a person, so that one is short enough to pick up a newly saved key.
+COOLDOWN_SECONDS = {
+    "quota_exhausted": 3600,
+    "rate_limited": 60,
+    "auth_rejected": 900,
+    "provider_down": 120,
+    "timeout": 60,
+}
 
 _QUOTA = re.compile(r"quota|insufficient_quota|billing|credit balance|exceeded your current", re.I)
 _RATE = re.compile(r"rate.?limit|too many requests|429", re.I)
@@ -90,7 +107,7 @@ class FailoverRouter:
     """Walks the chain for a role. Same surface as ModelRouter, plus a record of every move."""
 
     def __init__(self, chains: dict[str, list[tuple[str, Brain]]], budget_cents: float = 100.0,
-                 on_move=None) -> None:
+                 on_move=None, cooldown: dict[str, int] | None = None, clock=None) -> None:
         if not chains:
             raise ValueError("a failover router needs at least one chain")
         self.chains = chains
@@ -99,6 +116,36 @@ class FailoverRouter:
         self.moves: list[Move] = []
         self.calls: list[dict] = []
         self.on_move = on_move
+        self.cooldown = dict(COOLDOWN_SECONDS if cooldown is None else cooldown)
+        self.clock = clock or time.time
+        self.cooling: dict[str, dict] = {}     # label -> {"reason", "until", "at"}
+        self.last_label: str | None = None     # the label that actually answered the last call
+
+    # ---- who is out of the chain, and why ------------------------------
+    def out_reason(self, label: str) -> str | None:
+        """The reason this model is out of the chain right now, or None when it may be tried."""
+        entry = self.cooling.get(label)
+        if not entry:
+            return None
+        if self.clock() >= entry["until"]:
+            self.cooling.pop(label, None)      # the stay-out expired on its own
+            return None
+        return entry["reason"]
+
+    def cooldowns(self) -> dict[str, dict]:
+        """The models currently out, with the reason and the seconds left. For the record."""
+        now = self.clock()
+        return {label: {"reason": entry["reason"], "seconds_left": round(entry["until"] - now)}
+                for label, entry in self.cooling.items() if entry["until"] > now}
+
+    def _stand_down(self, label: str, reason: str) -> None:
+        seconds = self.cooldown.get(reason, 0)
+        if seconds > 0:
+            self.cooling[label] = {"reason": reason, "at": self.clock(),
+                                   "until": self.clock() + seconds}
+
+    def _back(self, label: str) -> None:
+        self.cooling.pop(label, None)
 
     def chain_for(self, role: str) -> list[tuple[str, Brain]]:
         return self.chains.get(role) or self.chains.get("default") or next(iter(self.chains.values()))
@@ -108,12 +155,19 @@ class FailoverRouter:
         errors: list[str] = []
         attempts: list[dict] = []
         for index, (label, brain) in enumerate(chain):
+            out = self.out_reason(label)
+            if out is not None and index + 1 < len(chain):
+                # named, not hidden: the record shows this model was passed over and why
+                attempts.append({"label": label, "reason": "skipped", "error": f"out: {out}"})
+                continue
             try:
                 completion = brain.complete(messages, tools, role=role)
                 status = getattr(completion, "status", None)
             except Exception as exc:  # noqa: BLE001 - a provider raising is a provider failing
                 completion, status = Completion(error=str(exc), model=label, provider=label), None
             if completion.error is None:
+                self._back(label)
+                self.last_label = f"{completion.provider}:{completion.model}"
                 completion.attempts = attempts
                 self.spent_cents += completion.cost_cents
                 self.calls.append({"role": role, "label": label, "model": completion.model,
@@ -126,6 +180,7 @@ class FailoverRouter:
                 return Completion(error=f"{label} failed in a way another model cannot fix: "
                                         f"{completion.error}", model=label, provider=label,
                                   attempts=attempts)
+            self._stand_down(label, reason)
             if index + 1 >= len(chain):
                 break
             move = Move(role=role, from_label=label, to_label=chain[index + 1][0],
@@ -146,11 +201,14 @@ class FailoverRouter:
         """
         chain = self.chain_for(role)
         for index, (label, brain) in enumerate(chain):
+            if self.out_reason(label) is not None and index + 1 < len(chain):
+                continue
             try:
                 iterator = brain.stream(messages, tools, role=role)
                 first = next(iterator)
             except Exception as exc:  # noqa: BLE001
                 reason = classify(str(exc)) or "provider_down"
+                self._stand_down(label, reason)
                 if index + 1 >= len(chain):
                     raise RuntimeError("every model in the chain failed: " + str(exc)) from exc
                 move = Move(role=role, from_label=label, to_label=chain[index + 1][0],
@@ -159,9 +217,44 @@ class FailoverRouter:
                 if self.on_move is not None:
                     self.on_move(move.to_dict())
                 continue
+            self._back(label)
+            self.last_label = label
             yield first
             yield from iterator
             return
+
+
+class MoveRecorder:
+    """Collects the moves made while one turn runs, so that turn can show them.
+
+    Used as a context manager around a stream: the moves happen before the first token, and the
+    caller drains them into its own events and its own record. The router's previous hook is
+    chained, never replaced, so an engine that already records moves keeps recording them.
+    """
+
+    def __init__(self, router) -> None:
+        self.router = router
+        self.moves: list[dict] = []
+        self.previous = getattr(router, "on_move", None)
+        self.active = hasattr(router, "on_move")
+
+    def __enter__(self):
+        if self.active:
+            def hook(move, _previous=self.previous):
+                self.moves.append(move)
+                if _previous is not None:
+                    _previous(move)
+            self.router.on_move = hook
+        return self
+
+    def __exit__(self, *exc_info):
+        if self.active:
+            self.router.on_move = self.previous
+        return False
+
+    def drain(self) -> list[dict]:
+        taken, self.moves = self.moves, []
+        return taken
 
 
 DEFAULT_CHAIN = ["anthropic", "openai", "gemini", "openrouter", "local", "rules"]
