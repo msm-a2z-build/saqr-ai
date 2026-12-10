@@ -46,6 +46,7 @@ class PayloadEntry:
     proof: dict = field(default_factory=lambda: {"kind": "signal"})
     selector: dict = field(default_factory=dict)
     destructive: bool = False
+    severity: str = "info"
     notes: str = ""
     source: str = ""
 
@@ -54,7 +55,7 @@ class PayloadEntry:
                 "technique": self.technique, "payload": self.payload, "signal": self.signal,
                 "parameter": self.parameter, "method": self.method, "proof": self.proof,
                 "selector": self.selector, "destructive": self.destructive,
-                "notes": self.notes, "source": self.source}
+                "severity": self.severity, "notes": self.notes, "source": self.source}
 
 
 def load(path) -> list:
@@ -73,7 +74,8 @@ def load(path) -> list:
             payload=str(raw.get("payload") or ""), signal=raw.get("signal") or {},
             parameter=str(raw.get("parameter") or ""), method=str(raw.get("method") or "GET"),
             proof=raw.get("proof") or {"kind": "signal"}, selector=raw.get("selector") or {},
-            destructive=bool(raw.get("destructive")), notes=str(raw.get("notes") or ""),
+            destructive=bool(raw.get("destructive")),
+            severity=str(raw.get("severity") or "info"), notes=str(raw.get("notes") or ""),
             source=str(raw.get("source") or "")))
     problems = lint(entries)
     if problems:
@@ -152,6 +154,29 @@ def signal_seen(entry, response: dict) -> tuple:
     return False, "the signal has no kind this runner knows"
 
 
+def signal_quote(entry, response: dict) -> str:
+    """The verbatim text that satisfied the signal, for a finding to quote.
+
+    The code that saw the signal is the only place that knows the exact span, so it hands the span
+    back instead of a description of it. A finding that quotes a description is refused by the
+    evidence store, correctly: the record does not contain the words.
+    """
+    signal = entry.signal or {}
+    kind, part = signal.get("kind"), signal.get("part")
+    if part == "header":
+        haystack = "\n".join(str(pair[0]) + ": " + str(pair[1])
+                             for pair in response.get("resp_headers") or [])
+    else:
+        haystack = str(response.get("resp_body") or "")
+    if kind == "word":
+        value = str(signal.get("value") or "")
+        return value if value and value in haystack else ""
+    if kind == "regex":
+        match = re.search(str(signal.get("value") or ""), haystack)
+        return match.group(0) if match else ""
+    return ""
+
+
 def send(entry, target: str, gate, client, store=None, audit=None, emit=None) -> dict:
     """Send one payload inside the signed scope, or refuse it and record that it was refused."""
     if entry.destructive:
@@ -215,6 +240,7 @@ def send(entry, target: str, gate, client, store=None, audit=None, emit=None) ->
     row["signal_seen"] = seen
     row["signal_why"] = why
     row["proof_met"] = seen
+    row["signal_quote"] = signal_quote(entry, response) if seen else ""
     if audit is not None:
         audit.append({"event": "payload_sent", "payload": entry.id, "url": url,
                       "status": row["status_code"], "signal_seen": seen,

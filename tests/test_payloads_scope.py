@@ -239,3 +239,58 @@ def test_a_request_that_never_landed_is_failed_not_sent(wiring, tmp_path):
     assert row["proof_met"] is False
     events = [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()]
     assert any(e.get("event") == "payload_failed" for e in events), events
+
+
+def test_a_proved_payload_hands_back_the_text_it_matched(wiring):
+    """The code that saw the signal knows the exact span, so it hands back the span, not a story."""
+    entry = _entry("web-xss-001")
+    row = payloads.send(entry, wiring["site"] + "/search", wiring["gate"], wiring["client"],
+                        store=wiring["store"], audit=wiring["audit"])
+    assert row["proof_met"] is True
+    assert row["signal_quote"] == "<script>alert('SQR')</script>", row["signal_quote"]
+
+
+def test_a_payload_that_proved_nothing_hands_back_no_quote(wiring):
+    entry = _entry("web-traversal-001")
+    row = payloads.send(entry, wiring["site"] + "/search", wiring["gate"], wiring["client"],
+                        store=wiring["store"], audit=wiring["audit"])
+    assert row["proof_met"] is False
+    assert row["signal_quote"] == ""
+
+
+def test_a_proved_payload_becomes_a_finding_the_store_holds(wiring):
+    """A payload result that lives only in the terminal is a report that says nothing was found."""
+    entry = _entry("web-xss-001")
+    row = payloads.send(entry, wiring["site"] + "/search", wiring["gate"], wiring["client"],
+                        store=wiring["store"], audit=wiring["audit"])
+    stored, refused = saqr._store_payload_findings(wiring["store"], wiring["engagement"].id,
+                                                   [row], [entry])
+    assert refused == []
+    assert len(stored) == 1
+    findings = wiring["store"].findings(wiring["engagement"].id)
+    assert [item["check_id"] for item in findings] == ["web-xss-001"]
+    assert findings[0]["severity"] == "info"
+
+
+def test_a_payload_finding_the_store_refuses_is_named_not_dropped(wiring):
+    """A short quote is not evidence: the refusal is returned, so the run can say it on screen."""
+    entry = _entry("web-xss-001")
+    row = payloads.send(entry, wiring["site"] + "/search", wiring["gate"], wiring["client"],
+                        store=wiring["store"], audit=wiring["audit"])
+    row["signal_quote"] = "x"
+    stored, refused = saqr._store_payload_findings(wiring["store"], wiring["engagement"].id,
+                                                   [row], [entry])
+    assert stored == []
+    assert refused and refused[0]["id"] == "web-xss-001"
+    assert "quote" in refused[0]["why"]
+    assert wiring["store"].findings(wiring["engagement"].id) == []
+
+
+def test_a_payload_that_proved_nothing_is_never_stored(wiring):
+    entry = _entry("web-traversal-001")
+    row = payloads.send(entry, wiring["site"] + "/search", wiring["gate"], wiring["client"],
+                        store=wiring["store"], audit=wiring["audit"])
+    stored, refused = saqr._store_payload_findings(wiring["store"], wiring["engagement"].id,
+                                                   [row], [entry])
+    assert stored == [] and refused == []
+    assert wiring["store"].findings(wiring["engagement"].id) == []

@@ -190,3 +190,10 @@ must not be lost if this directory is ever refreshed from an archive:
   refused, so a playbook printed findings the report could not show: a report that says nothing was
   found while the run found something. A cited run that is not in the store is refused with that
   reason, so the id cannot be a number typed into a row.
+- `payloads.py`: a payload that proves its signal now hands back the text it matched, and an entry
+  may carry its own severity. `signal_quote()` returns the verbatim span (the matched group for a
+  regex signal, the literal word for a word signal) and `send()` carries it as `signal_quote` on the
+  row; `PayloadEntry.severity` defaults to `info` and is read from the library. Before this, the
+  only description of a match was a sentence ("found 'x'"), and the evidence store correctly refuses
+  a finding whose quote is not in the record, so every payload that fired would have been refused at
+  the store: a run printing "proved 1" with nothing in the store for the report to show.

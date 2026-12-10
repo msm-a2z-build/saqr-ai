@@ -847,6 +847,35 @@ def cmd_playbook(args) -> int:
     return 0
 
 
+def _store_payload_findings(store, engagement_id: str, rows: list, entries: list) -> tuple:
+    """Every payload that proved its signal becomes a finding, or the reason the store refused it.
+
+    The store is what a report is built from. A payload result that lives only in the terminal is a
+    report that says nothing was found while the run found something, which is the failure this
+    whole audit was about.
+    """
+    by_id = {entry.id: entry for entry in entries}
+    stored, refused = [], []
+    for row in rows or []:
+        if row.get("status") != "sent" or not row.get("proof_met"):
+            continue
+        entry = by_id.get(row["id"])
+        finding = {"check_id": row["id"],
+                   "severity": str(getattr(entry, "severity", "info") or "info"),
+                   "title": str(row.get("title") or ""),
+                   "description": str(getattr(entry, "technique", "") or "").strip(),
+                   "matched_at": row.get("url"), "url": row.get("url"),
+                   "proof_level": "recorded_activity",
+                   "evidence": ([{"id": row["exchange_id"], "role": "proof"}]
+                                if row.get("exchange_id") else []),
+                   "quote": str(row.get("signal_quote") or "")}
+        try:
+            stored.append(store.add_finding(engagement_id, finding))
+        except Exception as exc:  # a refusal is named, never dropped quietly
+            refused.append({"id": row["id"], "why": type(exc).__name__ + ": " + str(exc)[:200]})
+    return stored, refused
+
+
 def cmd_payload(args) -> int:
     """Send the library's payloads inside a signed scope, or refuse them and say so."""
     _module_path()
@@ -909,6 +938,7 @@ def cmd_payload(args) -> int:
     except BaseException as exc:
         run_registry.finish(run_id, "failed", note=type(exc).__name__ + ": " + str(exc)[:200])
         raise
+    stored_findings, unreportable = _store_payload_findings(store, engagement.id, rows, entries)
     sent = [row for row in rows if row["status"] == "sent"]
     refused = [row for row in rows if row["status"] == "refused"]
     failed = [row for row in rows if row["status"] == "failed"]
@@ -923,11 +953,16 @@ def cmd_payload(args) -> int:
     for row in sent:
         if not row["proof_met"]:
             print("  sent and proved nothing: " + row["id"] + " (" + row["signal_why"] + ")")
+    print("stored " + str(len(stored_findings)) + " finding(s) with their evidence")
+    for entry_row in unreportable:
+        print("  UNREPORTABLE " + entry_row["id"] + ": the store refused it (" +
+              entry_row["why"] + ")")
     payload_status = ("refused" if rows and len(refused) == len(rows) else
                       ("completed" if proved else "unproven"))
     sensitive, sensitive_why = _sensitivity(store, engagement.id)
     run_registry.finish(run_id, payload_status, steps=len(rows), steps_ran=len(sent),
-                        findings=len(proved), sensitive=sensitive, sensitive_why=sensitive_why,
+                        findings=len(stored_findings), sensitive=sensitive,
+                        sensitive_why=sensitive_why,
                         note=("sent " + str(len(sent)) + ", refused " + str(len(refused)) +
                               ", failed " + str(len(failed)) + ", proved " + str(len(proved))))
     print("run " + run_id + " recorded as " + payload_status)
