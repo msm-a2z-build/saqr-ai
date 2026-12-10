@@ -83,3 +83,50 @@ Where a line says stated, it is his own requirement, not an interpretation.
     is needed at deployment.
 24. English default, Arabic option, dark theme default. No usage limits in the
     product.
+
+## Language and stack (stated 10:49, recorded verbatim)
+
+His words, as sent, with nothing added:
+
+1. Python - the core engine: AI agents and multi-agent orchestration, planning and decisions,
+   vulnerability and result analysis, integrating Burp, Nmap, Semgrep, Ghidra, HTTP request and
+   response analysis, fuzzing automation and vulnerability research, model gateway, memory and RAG.
+   Tech: FastAPI, Pydantic, SQLAlchemy, asyncio.
+2. TypeScript - the interface: dashboard, agent command center, research workspace, attack surface
+   graph, projects and tasks, evidence and reports, realtime with the engine.
+   Tech: React, Next.js, Tailwind CSS, WebSocket.
+3. Go - execution and infrastructure: running many tasks in parallel, worker management, managing
+   tool processes, high performance recon services, handling thousands of tasks and requests,
+   standalone execution services. Tech: Goroutines, gRPC, Cobra.
+4. Rust - sensitive and high performance components: efficient data processing, sensitive sandbox
+   components, parsers for data and protocols, specialised analysis tools, components needing
+   precise memory control. Tech: Tokio, Serde, Axum.
+5. SQL - the database: projects and users, assets and findings, evidence and research results, tasks
+   and execution log, linking results together. Tech: PostgreSQL, Redis, pgvector.
+
+Additional languages for research, which Saqr must be able to work with rather than be written in:
+C/C++ for fuzzing and binary research and memory analysis, Java for Android and some web apps,
+Kotlin for Android, JavaScript for web and client-side, PHP for WordPress and PHP apps, C# for .NET
+apps, Bash for running tools and automating Linux environments.
+
+His closing line, which is the part that governs the rest: the platform does not have to be written
+in all these languages, the engine has to know how to work with tools and projects written in them.
+
+### Current state against that target (recorded, not a plan)
+
+- Python with FastAPI: built. The engine, the CLI, the playbooks, the skills, the evidence store and
+  the report export all run today.
+- TypeScript with Next.js, React and Tailwind: built. The console and dashboard are a static export
+  reading the engine's own console builder.
+- Pydantic and SQLAlchemy: not used. The API validates with its own models and the store is SQL
+  through the vendored evidence module.
+- Go: not present. Parallel execution today is Python workers declared on the command line.
+- Rust: not present.
+- SQL database: SQLite, one file per data directory. No PostgreSQL, no Redis, no pgvector.
+- Research languages: the engine drives external tools as processes and reads their output, which is
+  how it works with projects in C/C++, Java, Kotlin, JavaScript, PHP, C# and Bash today. It does not
+  parse those languages itself.
+
+The gap between the two lists is a decision for him, not an inference to make here: whether to hold
+to Python and TypeScript now and add Go, Rust and PostgreSQL when a measured need appears, or commit
+to all five at once. Until he answers, nothing in the tree changes on account of this section.
