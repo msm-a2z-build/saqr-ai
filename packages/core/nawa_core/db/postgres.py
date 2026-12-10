@@ -70,6 +70,10 @@ class _Cursor:
     def rowcount(self) -> int:
         return self._cursor.rowcount
 
+    @property
+    def description(self):
+        return self._cursor.description
+
 
 class _Connection:
     """The slice of the sqlite3 connection the rest of the code uses."""
@@ -127,7 +131,13 @@ class _Connection:
         # DictCursor rows answer both `row["name"]` and `row[0]`, the way sqlite3.Row does, so a
         # store that reads a row by position does not have to change to run here.
         cursor = self._connection.cursor(cursor_factory=psycopg2.extras.DictCursor)
-        cursor.execute(statement, params)
+        try:
+            cursor.execute(statement, params)
+        except Exception:
+            # a failed statement leaves the transaction unusable, and the caller may have a
+            # fallback to try (a search with no full-text index, for one)
+            self._connection.rollback()
+            raise
         if wants_id:
             row = cursor.fetchone() if cursor.rowcount else None
             wrapped = _Cursor(cursor)

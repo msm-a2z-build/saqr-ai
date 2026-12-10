@@ -70,8 +70,53 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
+#: Set by the platform when the index lives in a configured database instead of a file.
+CONNECT = None
+
+
+def _is_postgres(target) -> bool:
+    return str(target).startswith(("postgres://", "postgresql://"))
+
+
+def _open(path: str):
+    """A connection to the index, on whichever engine `path` names.
+
+    SQLite gives this index a full-text table. Postgres has no fts5, so there the search falls back
+    to the LIKE query below, which the module already carries: a real capability difference, said
+    rather than papered over.
+    """
+    if CONNECT is not None:
+        return CONNECT(path)
+    db = sqlite3.connect(path)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def _index_exists(db_path) -> bool:
+    """Whether there is an index to read: a file on disk, or a table in the configured database."""
+    if not (_is_postgres(db_path) or CONNECT is not None):
+        return os.path.exists(db_path)
+    try:
+        db = _open(db_path)
+    except Exception:  # noqa: BLE001 - a database that will not open holds no index
+        return False
+    try:
+        db.execute("SELECT adv_id FROM advisories LIMIT 1").fetchall()
+        return True
+    except Exception:  # noqa: BLE001 - no advisories table means no index
+        return False
+    finally:
+        db.close()
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+SCHEMA_PG = SCHEMA.replace(
+    """CREATE VIRTUAL TABLE IF NOT EXISTS advisories_fts USING fts5(
+  adv_id, package, title, summary, content='advisories', content_rowid='rowid'
+);""", "")
 
 
 def _get(url: str, timeout: float = 60.0, data: bytes | None = None,
@@ -253,9 +298,12 @@ def _terms(hints) -> list:
 class Index:
     def __init__(self, path: str):
         self.path = path
-        os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
-        self.db = sqlite3.connect(path)
-        self.db.executescript(SCHEMA)
+        # the platform sets CONNECT only when it is on a database, and then this index is there too
+        self.postgres = CONNECT is not None or _is_postgres(path)
+        if not self.postgres:
+            os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+        self.db = _open(path)
+        self.db.executescript(SCHEMA_PG if self.postgres else SCHEMA)
 
     def upsert(self, rows: list, rebuild_fts: bool = True) -> int:
         now = _now()
@@ -300,13 +348,15 @@ class Index:
 
     def rebuild_fts(self) -> None:
         """Rebuild the full-text index once, after a bulk load rather than per page."""
+        if self.postgres:
+            return
         self.db.execute("INSERT INTO advisories_fts(advisories_fts) VALUES('rebuild')")
         self.db.commit()
 
     def stats(self) -> dict:
         row = self.db.execute("SELECT count(*) FROM advisories").fetchone()
-        by_source = dict(self.db.execute(
-            "SELECT source, count(*) FROM advisories GROUP BY source").fetchall())
+        by_source = {row[0]: row[1] for row in self.db.execute(
+            "SELECT source, count(*) FROM advisories GROUP BY source").fetchall()}
         exploited = self.db.execute("SELECT count(*) FROM advisories WHERE exploited=1").fetchone()[0]
         last = self.db.execute("SELECT value FROM meta WHERE key='last_update'").fetchone()
         size = os.path.getsize(self.path) if os.path.exists(self.path) else 0
@@ -351,7 +401,7 @@ class Index:
             "WHERE advisories_fts MATCH ? ORDER BY a.exploited DESC, a.cvss DESC LIMIT ?")
         try:
             rows = self.db.execute(query, ('"' + term.replace('"', '') + '"', limit)).fetchall()
-        except sqlite3.OperationalError:
+        except Exception:  # noqa: BLE001 - no full-text table on this engine: the LIKE query answers
             rows = []
         if not rows:
             rows = self.db.execute(
@@ -532,11 +582,10 @@ def cpe_leads(db_path: str, product: str, version: str, limit: int = 10) -> dict
     if not version:
         result["why"] = "the scanner reported no version, so no range can be checked"
         return result
-    if not os.path.exists(db_path):
+    if not _index_exists(db_path):
         result["why"] = "there is no local CVE index at " + db_path
         return result
-    db = sqlite3.connect(db_path)
-    db.row_factory = sqlite3.Row
+    db = _open(db_path)
     rows = db.execute(
         """SELECT c.adv_key, c.criteria, c.version, c.version_start_including,
                   c.version_start_excluding, c.version_end_including, c.version_end_excluding,

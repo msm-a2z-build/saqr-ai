@@ -102,8 +102,27 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def connect(db_path: str) -> sqlite3.Connection:
-    db = sqlite3.connect(db_path)
+#: Set by the platform when the index lives in a configured database instead of a file.
+CONNECT = None
+
+ERRORS = (sqlite3.Error,)
+try:
+    import psycopg2 as _psycopg2
+
+    ERRORS = ERRORS + (_psycopg2.Error,)
+except ImportError:
+    pass
+
+
+def _open(db_path: str):
+    """A connection to the index, on whichever engine `db_path` names."""
+    if CONNECT is not None:
+        return CONNECT(db_path)
+    return sqlite3.connect(db_path)
+
+
+def connect(db_path: str) -> "sqlite3.Connection":
+    db = _open(db_path)
     db.executescript(SCHEMA)
     return db
 
@@ -253,8 +272,8 @@ def weakness(db_path: str, cwe_id: int) -> dict:
     if not db_path:
         return {}
     try:
-        db = sqlite3.connect(db_path)
-    except sqlite3.Error:
+        db = _open(db_path)
+    except ERRORS:
         return {}
     try:
         found = _row(db, "SELECT * FROM weaknesses WHERE cwe_id=?", (int(cwe_id),))
@@ -275,7 +294,7 @@ def weakness(db_path: str, cwe_id: int) -> dict:
             "ON t.capec_id = p.capec_id WHERE t.cwe_id=? ORDER BY p.capec_id",
             (int(cwe_id),))]
         return found
-    except sqlite3.Error:
+    except ERRORS:
         return {}
     finally:
         db.close()
@@ -292,14 +311,14 @@ def weaknesses_for(db_path: str, capec_id: int) -> list:
     if not db_path:
         return []
     try:
-        db = sqlite3.connect(db_path)
-    except sqlite3.Error:
+        db = _open(db_path)
+    except ERRORS:
         return []
     try:
         return [dict(zip(("cwe_id", "name"), r)) for r in db.execute(
             "SELECT w.cwe_id, w.name FROM weaknesses w JOIN pattern_targets t "
             "ON t.cwe_id = w.cwe_id WHERE t.capec_id=? ORDER BY w.cwe_id", (int(capec_id),))]
-    except sqlite3.Error:
+    except ERRORS:
         return []
     finally:
         db.close()
@@ -352,8 +371,8 @@ def for_finding(db_path: str, finding: dict) -> dict:
 
 def stats(db_path: str) -> dict:
     try:
-        db = sqlite3.connect(db_path)
-    except sqlite3.Error:
+        db = _open(db_path)
+    except ERRORS:
         return {}
     try:
         out = {}
@@ -361,7 +380,7 @@ def stats(db_path: str) -> dict:
                       "pattern_techniques"):
             try:
                 out[table] = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-            except sqlite3.Error:
+            except ERRORS:
                 out[table] = 0
         return out
     finally:

@@ -36,6 +36,14 @@ def apply() -> dict:
         return _Connection(psycopg2.connect(settings.database_url() or url))
 
     evidence.CONNECTION_FACTORY = factory
+
+    # the reference indexes (weakness catalogue, CVE index) move with the stores: a run whose
+    # evidence is in a database should not be reading its index off a file on one machine
+    from scopeproof import catalogue, intel
+
+    catalogue.CONNECT = factory
+    intel.CONNECT = factory
+
     described = settings.describe()
     described["store"] = "evidence store opens on " + url.split("@")[-1]
     return described

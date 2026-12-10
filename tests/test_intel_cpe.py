@@ -18,9 +18,11 @@ from scopeproof import intel  # noqa: E402
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "intel"
 
 
-@pytest.fixture(scope="module")
-def index_path(tmp_path_factory):
-    path = tmp_path_factory.mktemp("intel") / "nvd.db"
+@pytest.fixture()
+def index_path(tmp_path):
+    # one index per test: on a configured database each test has a database of its own, and an
+    # index built in an earlier test's database is not there to read
+    path = tmp_path / "nvd.db"
     index = intel.Index(str(path))
     rows = []
     for fixture in sorted(FIXTURES.glob("CVE-*.json")):

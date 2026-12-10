@@ -213,3 +213,9 @@ must not be lost if this directory is ever refreshed from an archive:
   rows. When it is None the store opens SQLite on `path`, exactly as before; when it is a callable
   the store asks it for a connection instead, so one setting (`SAQR_DB_URL`) moves every store onto
   PostgreSQL together. The schema and the guards are untouched; only the connection's origin changes.
+- `catalogue.py` and `intel.py`: each carries a module-level `CONNECT` hook, set by the platform when
+  the reference indexes live in a configured database. With it unset both open their own SQLite file
+  exactly as before. The index search is the one real capability difference: SQLite gives `intel` an
+  fts5 table, Postgres has none, so there the search falls back to the LIKE query the module already
+  carried rather than pretending the full-text index exists. `cpe_leads` asks the engine whether an
+  index is there instead of asking the filesystem, which on a database would always answer no.

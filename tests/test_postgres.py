@@ -242,3 +242,64 @@ def test_parsed_tool_records_land_in_the_postgres_store(evidence_store):
     kept = tool_records.for_run(evidence_store, run_id)
     assert [row["kind"] for row in kept] == ["service"]
     assert kept[0]["data"]["version"] == "nginx/1.25.3"
+
+
+# ---- the reference indexes, which a finding's label and CVE lead read --------------------
+def test_the_weakness_catalogue_reads_from_postgres(dsn):
+    sys.path.insert(0, str(ROOT / "vendor" / "scopeproof"))
+    from scopeproof import catalogue
+
+    import psycopg2
+
+    connection = _Connection(psycopg2.connect(dsn))
+    connection.execute("DROP TABLE IF EXISTS weaknesses, weakness_edges, patterns,"
+                       " pattern_targets, pattern_techniques CASCADE")
+    connection.commit()
+    original = catalogue.CONNECT
+    # a fresh connection per call, the way the platform's own factory works: these functions close
+    # what they opened, so handing them one shared connection would close it under the next caller
+    catalogue.CONNECT = lambda path: _Connection(psycopg2.connect(dsn))
+    try:
+        db = catalogue.connect("postgres:" + dsn)
+        db.execute("INSERT INTO weaknesses (cwe_id, name, description, abstraction, status,"
+                   " fetched_at) VALUES (?,?,?,?,?,?)",
+                   (79, "Improper Neutralization of Input", "html injection", "Base", "Stable",
+                    "2026-12-10T00:00:00+00:00"))
+        db.commit()
+        found = catalogue.weakness("postgres:" + dsn, 79)
+        assert found["name"] == "Improper Neutralization of Input"
+        assert catalogue.stats("postgres:" + dsn)["weaknesses"] == 1
+    finally:
+        catalogue.CONNECT = original
+        connection.close()
+
+
+def test_the_cve_index_writes_and_matches_on_postgres(dsn):
+    import json
+
+    from scopeproof import intel
+
+    import psycopg2
+
+    connection = _Connection(psycopg2.connect(dsn))
+    connection.execute("DROP TABLE IF EXISTS advisories, advisory_cpe, meta CASCADE")
+    connection.commit()
+    original = intel.CONNECT
+    intel.CONNECT = lambda path: _Connection(psycopg2.connect(dsn))
+    try:
+        index = intel.Index("postgres:" + dsn)
+        fixtures = sorted((ROOT / "tests" / "fixtures" / "intel").glob("CVE-*.json"))
+        rows = []
+        for fixture in fixtures:
+            rows.extend(intel.parse_nvd(json.loads(fixture.read_text(encoding="utf-8"))))
+        kept = index.upsert(rows)
+        assert kept > 0
+        stats = index.stats()
+        assert stats["entries"] == kept
+        # no fts5 on Postgres: the search falls back to LIKE, which still answers
+        found = index.match(tech=("apache",))
+        assert found, "the CVE index answers a product lookup on Postgres"
+        assert stats["path"].startswith("postgres")
+    finally:
+        intel.CONNECT = original
+        connection.close()
