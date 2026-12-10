@@ -108,6 +108,11 @@ export default function ConsolePage() {
                     label={run.status === "running" ? t("console.run_running") : run.status}
                   />
                   <span className="rounded bg-white/5 px-2 py-0.5 text-xs">{run.kind}</span>
+                  {run.sensitive ? (
+                    <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-400">
+                      {t("console.sensitive")}
+                    </span>
+                  ) : null}
                   <span className="text-sm font-medium">{run.name}</span>
                   <span className="break-all font-mono text-xs text-muted">{run.target}</span>
                 </div>
@@ -122,6 +127,9 @@ export default function ConsolePage() {
                     <span className="text-amber-400"> ({t("console.run_gone")})</span>
                   ) : null}
                 </p>
+                {run.sensitive_why ? (
+                  <p className="mt-1 text-xs text-amber-400">{run.sensitive_why}</p>
+                ) : null}
                 {run.note ? <p className="mt-1 text-xs text-muted">{run.note}</p> : null}
               </li>
             ))}
@@ -184,6 +192,11 @@ export default function ConsolePage() {
                 {lead.quote ? (
                   <p className="mt-1 border-l-2 border-line pl-2 text-xs italic text-muted">
                     {t("console.quote")}: {lead.quote}
+                  </p>
+                ) : null}
+                {lead.quote_hidden ? (
+                  <p className="mt-1 border-l-2 border-amber-500/40 pl-2 text-xs text-amber-400">
+                    {t("console.quote_hidden")}: {lead.quote_why}
                   </p>
                 ) : null}
               </li>

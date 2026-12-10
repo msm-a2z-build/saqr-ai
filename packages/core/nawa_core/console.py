@@ -45,6 +45,10 @@ def _store(path: str):
 def build(paths=None, run_limit: int = 50) -> dict:
     """The run history first, then what each store holds, every line marked backed or not."""
     paths = list(paths if paths is not None else default_paths())
+    # the run history comes first, and it decides which stores must not show their quotes: a finding
+    # from a run that stored a credential-shaped value is listed without the quote
+    runs, runs_why = _runs(run_limit)
+    sensitive = {(row["store"], row["engagement"]) for row in runs if row.get("sensitive")}
     assets, leads, stores = [], [], []
     for path in paths:
         if not Path(path).exists():
@@ -84,6 +88,14 @@ def build(paths=None, run_limit: int = 50) -> dict:
                 source = str(latest.get("source") or "")
                 tool_backed = source.startswith("tool_run:")
                 backed = bool(evidence_ids) or tool_backed
+                quote = str(latest.get("quote") or "")[:240]
+                hidden = ""
+                if (path, engagement) in sensitive:
+                    hidden = ("the run that recorded this finding stored a credential-shaped "
+                              "value, so its quote stays in the store on this machine")
+                elif quote and _looks_like_secret(quote):
+                    hidden = ("this quote itself looks like a credential, so it stays in the store "
+                              "on this machine")
                 leads.append({
                     "store": path, "engagement": engagement, "id": finding["id"],
                     "check_id": str(finding.get("check_id") or ""),
@@ -93,7 +105,8 @@ def build(paths=None, run_limit: int = 50) -> dict:
                     "url": str(finding.get("url") or ""),
                     "backed": backed,
                     "evidence_count": len(evidence_ids),
-                    "quote": str(latest.get("quote") or "")[:240],
+                    "quote": "" if hidden else quote,
+                    "quote_hidden": bool(hidden), "quote_why": hidden,
                     "why": ("linked to " + str(len(evidence_ids)) + " exchange(s) in this store"
                             if evidence_ids else
                             ("backed by the " + source.split(":", 1)[1] + " tool run in this store"
@@ -105,7 +118,6 @@ def build(paths=None, run_limit: int = 50) -> dict:
                        "exchanges": len(_all_exchanges(store)),
                        "findings": len(_all_findings(store)),
                        "assets": len([row for row in assets if row["store"] == path])})
-    runs, runs_why = _runs(run_limit)
     totals = {
         "runs": len(runs), "runs_completed": len([row for row in runs
                                                  if row["status"] == "completed"]),
@@ -137,11 +149,19 @@ def _runs(limit: int) -> tuple:
             "steps": int(row.get("steps") or 0), "steps_ran": int(row.get("steps_ran") or 0),
             "findings": int(row.get("findings") or 0),
             "proof_met": bool(row.get("proof_met")) if row.get("proof_met") is not None else None,
+            "sensitive": bool(row.get("sensitive")),
+            "sensitive_why": str(row.get("sensitive_why") or ""),
             "store": store, "store_present": bool(store) and Path(store).exists(),
             "engagement": str(row.get("engagement_id") or ""),
             "note": str(row.get("note") or ""),
         })
     return out, ""
+
+
+def _looks_like_secret(text: str) -> bool:
+    from nawa_core.security.sensitive import quote_looks_like_secret
+
+    return quote_looks_like_secret(text)
 
 
 def _all_exchanges(store) -> list:

@@ -33,7 +33,9 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
     data_dir TEXT,
     store TEXT,
     audit TEXT,
-    note TEXT
+    note TEXT,
+    sensitive INTEGER,
+    sensitive_why TEXT
 )"""
 
 #: the statuses a run can end in. A run that never finished keeps `running`.
@@ -47,12 +49,20 @@ def default_path() -> Path:
     return Path("~/.nawa/runs.db").expanduser()
 
 
+#: columns added after the first release, so a registry written by an older build still opens
+LATER_COLUMNS = (("sensitive", "INTEGER"), ("sensitive_why", "TEXT"))
+
+
 def _connect(path=None):
     target = Path(path) if path else default_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(target))
     conn.row_factory = sqlite3.Row
     conn.execute(SCHEMA)
+    have = {row["name"] for row in conn.execute("PRAGMA table_info(runs)").fetchall()}
+    for name, kind in LATER_COLUMNS:
+        if name not in have:
+            conn.execute("ALTER TABLE runs ADD COLUMN " + name + " " + kind)
     conn.commit()
     return conn
 
@@ -80,16 +90,18 @@ def start(kind: str, name: str, target: str, data_dir: str = "", engagement_id: 
 
 
 def finish(run_id: str, status: str, steps: int = 0, steps_ran: int = 0, findings: int = 0,
-           proof_met=None, note: str = "", path=None) -> dict:
+           proof_met=None, note: str = "", sensitive: bool = False, sensitive_why: str = "",
+           path=None) -> dict:
     if status not in STATUSES:
         raise ValueError("unknown run status " + repr(status) + ": " + ", ".join(STATUSES))
     conn = _connect(path)
     try:
         conn.execute(
             "UPDATE runs SET status=?, finished_at=?, steps=?, steps_ran=?, findings=?,"
-            " proof_met=?, note=? WHERE id=?",
+            " proof_met=?, note=?, sensitive=?, sensitive_why=? WHERE id=?",
             (status, _now(), int(steps), int(steps_ran), int(findings),
-             None if proof_met is None else int(bool(proof_met)), str(note)[:400], run_id))
+             None if proof_met is None else int(bool(proof_met)), str(note)[:400],
+             int(bool(sensitive)), str(sensitive_why)[:300], run_id))
         conn.commit()
     finally:
         conn.close()

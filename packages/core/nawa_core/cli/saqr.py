@@ -554,6 +554,17 @@ def cmd_run(args) -> int:
     return 0
 
 
+def _sensitivity(store, engagement_id: str) -> tuple:
+    """Whether this run stored anything that must not be shown on a screen, and why."""
+    from nawa_core.security import sensitive as sensitive_scan
+
+    try:
+        return sensitive_scan.scan(store, engagement_id)
+    except Exception as exc:  # a scan that fails must not turn into a silent "not sensitive"
+        return True, ("could not tell whether this run stored a secret (" +
+                      type(exc).__name__ + "), so it is treated as sensitive")
+
+
 def _skill_methods(args) -> tuple:
     """The methods the run authorises: GET and HEAD always, plus whatever the operator names."""
     methods = ["GET", "HEAD"]
@@ -866,8 +877,9 @@ def cmd_payload(args) -> int:
             print("  sent and proved nothing: " + row["id"] + " (" + row["signal_why"] + ")")
     payload_status = ("refused" if rows and len(refused) == len(rows) else
                       ("completed" if proved else "unproven"))
+    sensitive, sensitive_why = _sensitivity(store, engagement.id)
     run_registry.finish(run_id, payload_status, steps=len(rows), steps_ran=len(sent),
-                        findings=len(proved),
+                        findings=len(proved), sensitive=sensitive, sensitive_why=sensitive_why,
                         note=("sent " + str(len(sent)) + ", refused " + str(len(refused)) +
                               ", failed " + str(len(failed)) + ", proved " + str(len(proved))))
     print("run " + run_id + " recorded as " + payload_status)
@@ -1109,9 +1121,11 @@ def cmd_skill(args) -> int:
                      if str(row.get("why") or "").startswith("the gate refused")]
     status = ("refused" if refused_steps else
               ("completed" if result["proof_met"] else "unproven"))
+    sensitive, sensitive_why = _sensitivity(store, engagement_id)
     run_registry.finish(run_id, status, steps=result["total_steps"], steps_ran=result["ran"],
                         findings=len(stored_ok), proof_met=result["proof_met"],
-                        note=str(result.get("compare_why") or "")[:200])
+                        note=str(result.get("compare_why") or "")[:200],
+                        sensitive=sensitive, sensitive_why=sensitive_why)
     say("run " + run_id + " recorded as " + status)
     say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
     if args.json:
@@ -1207,8 +1221,9 @@ def cmd_web3(args) -> int:
             say("  " + str(row))
     stored_ok = [row for row in stored if not str(row).startswith("refused")]
     web3_status = "completed" if proved and len(proved) == result["ran"] else "unproven"
+    sensitive, sensitive_why = _sensitivity(store, engagement_id)
     run_registry.finish(run_id, web3_status, steps=result["entries"], steps_ran=result["ran"],
-                        findings=len(stored_ok),
+                        findings=len(stored_ok), sensitive=sensitive, sensitive_why=sensitive_why,
                         proof_met=bool(proved) and len(proved) == result["ran"],
                         note=("proved " + str(len(proved)) + " of " + str(result["ran"]) +
                               " that ran"))

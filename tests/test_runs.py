@@ -105,3 +105,71 @@ def test_the_console_reports_a_registry_it_cannot_read(monkeypatch, tmp_path):
     state = console.build(paths=[])
     assert state["runs"] == []
     assert state["runs_why"], "an unreadable registry is said out loud"
+
+
+# ---------------------------------------------------------------- what must not reach a screen
+
+def test_a_body_with_a_credential_is_flagged_and_a_json_result_is_not():
+    from nawa_core.security import sensitive
+
+    assert sensitive.body_is_sensitive("DB_PASSWORD=hunter2hunter2\n") is True
+    assert sensitive.body_is_sensitive('{"jsonrpc":"2.0","result":"0x0000000000000000"}') is False
+    assert sensitive.body_is_sensitive("") is False
+
+
+def test_a_quote_is_judged_by_its_shape_not_by_looking_random():
+    from nawa_core.security import sensitive
+
+    assert sensitive.quote_looks_like_secret("DB_PASSWORD=fixture-not-a-real-secret") is True
+    assert sensitive.quote_looks_like_secret("postgres://user:pw@db.internal/app") is True
+    assert sensitive.quote_looks_like_secret('"result":"0x0000000000000000000000"') is False
+
+
+def test_the_registry_gains_the_sensitivity_columns_on_an_older_database(tmp_path):
+    import sqlite3
+
+    old = tmp_path / "old.db"
+    conn = sqlite3.connect(str(old))
+    conn.execute("CREATE TABLE runs (id TEXT PRIMARY KEY, kind TEXT, name TEXT, target TEXT,"
+                 " status TEXT, started_at TEXT, finished_at TEXT, steps INTEGER,"
+                 " steps_ran INTEGER, findings INTEGER, proof_met INTEGER, engagement_id TEXT,"
+                 " scope_id TEXT, data_dir TEXT, store TEXT, audit TEXT, note TEXT)")
+    conn.execute("INSERT INTO runs (id, status) VALUES ('run-old', 'completed')")
+    conn.commit()
+    conn.close()
+
+    rows = runs.recent(path=str(old))
+    assert rows[0]["id"] == "run-old"
+    assert rows[0]["sensitive"] in (0, None)
+
+
+def test_a_run_that_stored_a_credential_is_flagged_and_its_quote_is_hidden(registry, site, tmp_path):
+    """exposed-paths stores the first bytes of /.env, which on a real host is a live secret."""
+    code = saqr.main(["skill", "run", "exposed-paths", site, "--allow-private",
+                      "--data-dir", str(tmp_path / "run"), "--minutes", "5"])
+    assert code == 0
+    run = runs.recent()[0]
+    assert run["sensitive"] == 1, run
+    assert "credential-shaped" in run["sensitive_why"]
+    assert ".env" in run["sensitive_why"]
+    assert "fixture-not-a-real-secret" not in run["sensitive_why"], "the flag must not carry the value"
+
+    state = console.build(paths=[run["store"]])
+    env_leads = [lead for lead in state["leads"] if lead["url"].endswith("/.env")]
+    assert env_leads, state["leads"]
+    assert env_leads[0]["quote_hidden"] is True
+    assert env_leads[0]["quote"] == ""
+    assert "store on this machine" in env_leads[0]["quote_why"]
+    assert state["runs"][0]["sensitive"] is True
+
+
+def test_a_run_that_stored_no_secret_keeps_its_quotes(registry, site, tmp_path):
+    code = saqr.main(["skill", "run", "security-headers", site + "/", "--allow-private",
+                      "--data-dir", str(tmp_path / "run"), "--minutes", "5"])
+    assert code == 0
+    run = runs.recent()[0]
+    assert run["sensitive"] == 0, run
+    state = console.build(paths=[run["store"]])
+    assert state["leads"]
+    assert all(lead["quote_hidden"] is False for lead in state["leads"])
+    assert all(lead["quote"] for lead in state["leads"])

@@ -131,6 +131,8 @@ export type ConsoleLead = {
   backed: boolean;
   evidence_count: number;
   quote: string;
+  quote_hidden: boolean;
+  quote_why: string;
   why: string;
 };
 export type ConsoleRun = {
@@ -149,6 +151,8 @@ export type ConsoleRun = {
   store_present: boolean;
   engagement: string;
   note: string;
+  sensitive: boolean;
+  sensitive_why: string;
 };
 
 export type ConsoleState = {
