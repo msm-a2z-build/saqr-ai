@@ -197,3 +197,7 @@ must not be lost if this directory is ever refreshed from an archive:
   only description of a match was a sentence ("found 'x'"), and the evidence store correctly refuses
   a finding whose quote is not in the record, so every payload that fired would have been refused at
   the store: a run printing "proved 1" with nothing in the store for the report to show.
+- `playbook.py`: an entry may declare `superseded_by`, the check ids that report the same fact more
+  specifically. Two checks reporting one fact at two severities make a reader choose which to
+  believe, which is the ambiguity this product exists to remove, so the general entry does not
+  report beside the specific one. The field is data only; the rule lives in the platform's runner.

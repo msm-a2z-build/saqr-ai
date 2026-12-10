@@ -150,6 +150,55 @@ def _cpe_step(entry, context, data_dir: str, store=None) -> dict:
     return {"ok": True, "records": records, "exit_code": 0, "skipped": skipped}
 
 
+def _skill_step(skill_name: str, step: dict, target: str, gate=None, store=None, audit=None,
+                emit=print, dispatch=None) -> dict:
+    """Run one runnable skill as a playbook step, sharing this run's gate, store and engagement."""
+    from ..skills import runnable
+
+    root = Path(__file__).resolve().parents[4]
+    path = root / "skills" / "runnable" / (skill_name if skill_name.endswith(".yaml")
+                                           else skill_name + ".yaml")
+    if not path.exists():
+        return {"ok": False, "why": "no runnable skill at " + str(path)}
+    try:
+        skill = runnable.load(path)
+    except runnable.SkillRunError as exc:
+        return {"ok": False, "why": type(exc).__name__ + ": " + str(exc)[:200]}
+    if gate is None or store is None:
+        return {"ok": False, "why": "a skill step needs the playbook's gate and store"}
+    from scopeproof.audit import AuditLog  # noqa: F401  (the audit chain is passed in already)
+    from scopeproof.httpclient import Blocked, GatedClient
+
+    engagement = getattr(gate, "engagement", None)
+    if engagement is None:
+        return {"ok": False, "why": "the gate carries no engagement, so evidence cannot be filed"}
+    client = GatedClient(engagement, gate, store, audit)
+
+    def fetch(url: str, headers: dict, method: str = "GET") -> dict:
+        try:
+            return client.fetch(url, method, extra_headers=headers or None)
+        except Blocked as exc:
+            decision = getattr(exc, "decision", None)
+            raise runnable.Refused("the gate refused " + method + " " + url + ": " +
+                                   str(getattr(decision, "reason", "") or exc))
+
+    inputs = {"target": target}
+    for key, value in (step.get("args") or {}).items():
+        if isinstance(value, str):
+            inputs[key] = value.replace("{target}", target)
+        else:
+            inputs[key] = value
+    try:
+        result = runnable.run(skill, inputs, fetch=fetch, dispatch=dispatch,
+                              tool_dispatch=dispatch, audit=audit, emit=emit)
+    except runnable.SkillRunError as exc:
+        return {"ok": False, "why": type(exc).__name__ + ": " + str(exc)[:200]}
+    return {"ok": True, "records": result.get("records") or [],
+            "findings": result.get("findings") or [],
+            "proof_met": bool(result.get("proof_met")),
+            "why": str(result.get("proof_why") or "")[:200]}
+
+
 def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, store=None,
                   audit=None, emit=print):
     """One dispatcher for every step kind, shared by playbooks and skills.
@@ -206,6 +255,13 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
             from . import web3 as web3_intel
 
             return web3_intel.run_step(step, target, context)
+        if step.get("skill"):
+            # a step that runs a runnable skill, inside the engagement this playbook already holds:
+            # the skill's requests go through this run's gate and its findings land in this run's
+            # store, so the report resolves them. A skill run that built its own engagement would
+            # put the evidence in another engagement, which is the defect this tree already fixed.
+            return _skill_step(str(step.get("skill")), step, target, gate=gate, store=store,
+                               audit=audit, emit=emit, dispatch=dispatch)
         if name not in ("nmap", "httpx", "nuclei", "subfinder"):
             return {"ok": False, "why": "this dispatcher cannot run " + (name or "an unnamed tool")}
         # the gate is asked before anything is arranged: a step aimed outside the signed scope is
@@ -269,6 +325,50 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
     return dispatch
 
 
+def drop_superseded(rows: list, entries: list) -> list:
+    """Drop a general check's finding when a specific check reported the same fact for that target.
+
+    Two checks reporting one fact at two severities leave a reader to decide which to believe, and
+    that decision is what this product is supposed to remove. The rule is about the fact, not the
+    entry that happened to produce it: one scan answers several entries, so the general check id is
+    suppressed wherever it appears, as long as the specific check reported that fact for that target.
+    The specific check owns the severity; the general one says it is not reporting, and why, in the
+    place its finding would have appeared.
+    """
+    generic = {}
+    for entry in entries:
+        check_id = str((getattr(entry, "proof", {}) or {}).get("check_id") or "")
+        owners = [str(item) for item in (getattr(entry, "superseded_by", []) or [])]
+        if check_id and owners:
+            generic.setdefault(check_id, []).extend(name for name in owners if name != check_id)
+    if not generic:
+        return rows
+    by_url = {}
+    for row in rows:
+        for finding in row.get("findings") or []:
+            url = str(finding.get("matched_at") or finding.get("url") or "")
+            by_url.setdefault(url, set()).add(str(finding.get("check_id")))
+    for row in rows:
+        kept, not_reported = [], list(row.get("not_reported") or [])
+        for finding in row.get("findings") or []:
+            check_id = str(finding.get("check_id") or "")
+            url = str(finding.get("matched_at") or finding.get("url") or "")
+            covering = [name for name in generic.get(check_id, [])
+                        if name in by_url.get(url, set())]
+            if covering:
+                not_reported.append({
+                    "check_id": check_id,
+                    "why": "covered by " + ", ".join(covering) +
+                           ", which reports the same fact more specifically",
+                    "url": url})
+            else:
+                kept.append(finding)
+        row["findings"] = kept
+        if not_reported:
+            row["not_reported"] = not_reported
+    return rows
+
+
 def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=print,
                  gate=None, store=None, audit=None) -> dict:
     """Load one playbook file and run it against one target."""
@@ -284,6 +384,8 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
     dispatch = make_dispatch(target, data_dir=data_dir, approver=approver, gate=gate,
                              store=store, audit=audit, emit=emit)
     result = engine.run(entries, facts, dispatch, emit=emit)
+    # one fact, one report: a general check does not report beside a specific one that found it
+    result["rows"] = drop_superseded(result.get("rows") or [], entries)
     if store is not None:
         # a playbook that prints a finding and leaves the store empty is a report that says nothing
         # was found while the console says something was: the findings go in with the evidence the
@@ -316,6 +418,9 @@ def finding_lines(rows: list) -> list:
                          str(finding.get("title") or "") +
                          (" - " + str(finding.get("matched_at")) if finding.get("matched_at")
                           else ""))
+        for entry in row.get("not_reported") or []:
+            lines.append("    not reported " + str(entry.get("check_id")) + " from " +
+                         str(row.get("id")) + ": " + str(entry.get("why")))
         for entry in row.get("unreportable") or []:
             lines.append("    UNREPORTABLE " + str(entry.get("check_id") or "") +
                          " from " + str(row.get("id")) + ": the store refused it (" +
@@ -337,12 +442,16 @@ def store_findings(store, engagement_id: str, rows: list) -> list:
         row.setdefault("unreportable", [])
         tool_run_id = int((row.get("kept") or {}).get("tool_run_id") or 0)
         for finding in row.get("findings") or []:
-            entry = {key: value for key, value in finding.items()
-                     if key not in ("evidence", "evidence_ids")}
+            # `evidence` is the step's own detail; `evidence_ids` is the link the store resolves,
+            # so a finding from a skill step keeps its exchange link instead of losing it here
+            entry = {key: value for key, value in finding.items() if key != "evidence"}
             # one scan answers several entries, and each entry's row carries every match the scan
-            # made: the same finding must not be stored three times for one host
+            # made: the same finding must not be stored three times for one host. Two findings from
+            # one check id are two facts (two headers), so the identity is the finding, not the id.
             identity = (str(entry.get("check_id") or ""),
-                        str(finding.get("matched_at") or entry.get("url") or ""))
+                        str(finding.get("matched_at") or entry.get("url") or ""),
+                        str(entry.get("severity") or ""),
+                        str(entry.get("title") or ""))
             if identity in seen:
                 continue
             seen.add(identity)

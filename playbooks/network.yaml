@@ -46,11 +46,29 @@ entries:
     domain: network
     title: Check for the headers a browser needs the site to send
     technique: >
-      Run the shipped template that matches a 200 response with no X-Frame-Options header, which is
-      the condition a clickjacking report needs before anything else is claimed.
+      Run the per-header audit against one response: it reads the headers that came back and raises
+      each one the site did not send, with that header's own severity. The specific check owns the
+      severity, so a general "some header is missing" report is not printed beside it.
+    looks_for: a 200 response that does not send one of the named security headers
+    proof: {kind: finding, check_id: web-security-headers}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: security-headers
+        args: {target: "{target}"}
+
+  - id: net-frame-001
+    domain: network
+    title: Ask for a response with no X-Frame-Options, the clickjacking precondition
+    technique: >
+      Run the shipped template that matches a 200 response carrying no X-Frame-Options header. It is
+      the one fact that template reports, and the per-header audit reports it too, so when that audit
+      found the same thing this entry does not report beside it.
     looks_for: a 200 response that does not send X-Frame-Options
     proof: {kind: finding, check_id: saqr-missing-security-header}
     severity_hint: info
+    superseded_by: [web-security-headers]
     selector: {target_kind: [url]}
     steps:
       - tool: nuclei

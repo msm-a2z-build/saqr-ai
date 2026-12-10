@@ -23,4 +23,8 @@ http:
         part: header
         words:
           - "x-frame-options"
+        # nuclei matches a word case-sensitively, and a header name is sent as X-Frame-Options, so
+        # without this the matcher never found the header and every site that sends it was reported
+        # as not sending it: a false positive on the one fact this template claims
+        case-insensitive: true
         negative: true

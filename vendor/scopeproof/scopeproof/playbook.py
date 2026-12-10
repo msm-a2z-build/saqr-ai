@@ -52,13 +52,18 @@ class Entry:
     #: what an earlier one found; an entry that names a producer which never ran is recorded as not
     #: run rather than run against nothing.
     inputs_from: list = field(default_factory=list)
+    #: checks that report the same fact more specifically. When one of them produced a finding for
+    #: the same target, this entry's finding is not reported: a reader must not have to choose
+    #: between two severities for one fact.
+    superseded_by: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {"id": self.id, "domain": self.domain, "title": self.title,
                 "technique": self.technique, "looks_for": self.looks_for,
                 "proof": self.proof, "steps": self.steps, "selector": self.selector,
                 "severity_hint": self.severity_hint, "source": self.source,
-                "notes": self.notes, "inputs_from": list(self.inputs_from)}
+                "notes": self.notes, "inputs_from": list(self.inputs_from),
+                "superseded_by": list(self.superseded_by)}
 
 
 def load(path) -> list:
@@ -79,7 +84,8 @@ def load(path) -> list:
             steps=list(raw.get("steps") or []), selector=raw.get("selector") or {},
             severity_hint=str(raw.get("severity_hint") or "info"),
             source=str(raw.get("source") or ""), notes=str(raw.get("notes") or ""),
-            inputs_from=list(raw.get("inputs_from") or [])))
+            inputs_from=list(raw.get("inputs_from") or []),
+            superseded_by=list(raw.get("superseded_by") or [])))
     problems = lint(entries)
     if problems:
         raise PlaybookError(str(path) + " has " + str(len(problems)) + " problem(s): " +
