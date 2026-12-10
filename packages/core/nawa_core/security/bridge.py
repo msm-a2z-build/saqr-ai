@@ -19,13 +19,46 @@ from pathlib import Path
 DEFAULT_PATH = Path.home() / ".nawa" / "security" / "evidence.sqlite"
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 
+#: What a read can fail with. SQLite and Postgres raise different types for the same situation.
+READ_ERRORS = (sqlite3.Error,)
+try:  # a Postgres read fails with its own error type; both mean "could not read"
+    import psycopg2 as _psycopg2
+
+    READ_ERRORS = READ_ERRORS + (_psycopg2.Error,)
+except ImportError:  # no driver installed, so no Postgres read to fail
+    pass
+
 
 def evidence_path() -> Path:
     return Path(os.environ.get("NAWA_SECURITY_DB") or DEFAULT_PATH)
 
 
-def _connect(path: Path) -> sqlite3.Connection:
-    """Read-only. A reader must never be able to change evidence."""
+def evidence_target() -> str:
+    """Where the evidence is: the configured database, or the file the module keeps."""
+    from nawa_core import settings
+
+    return settings.database_url() or str(evidence_path())
+
+
+def _connect(path: Path):
+    """Read-only. A reader must never be able to change evidence.
+
+    With `SAQR_DB_URL` set the evidence is in a database, so the reader opens it in a read-only
+    transaction: the guarantee is the engine's, not this module's promise.
+    """
+    from nawa_core import settings
+
+    url = settings.database_url()
+    if url:
+        import psycopg2
+        import psycopg2.extras
+
+        from nawa_core.db.postgres import _Connection
+
+        raw = psycopg2.connect(url, cursor_factory=psycopg2.extras.DictCursor,
+                               options="-c default_transaction_read_only=on")
+        raw.autocommit = True
+        return _Connection(raw)
     uri = "file:" + str(path) + "?mode=ro"
     conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -34,6 +67,11 @@ def _connect(path: Path) -> sqlite3.Connection:
 
 def summary(path: Path | None = None) -> dict:
     """What the console shows. Real rows, or a stated reason there are none."""
+    from nawa_core import settings
+
+    if settings.database_url():
+        return _summary_from_database(settings.database_url())
+
     path = Path(path or evidence_path())
     if not path.is_file():
         return {
@@ -48,7 +86,7 @@ def summary(path: Path | None = None) -> dict:
         }
     try:
         conn = _connect(path)
-    except sqlite3.Error as exc:
+    except READ_ERRORS as exc:
         return {
             "available": False,
             "path": str(path),
@@ -60,7 +98,7 @@ def summary(path: Path | None = None) -> dict:
         }
     try:
         return _read(conn, path)
-    except sqlite3.Error as exc:
+    except READ_ERRORS as exc:
         return {
             "available": False,
             "path": str(path),
@@ -70,6 +108,40 @@ def summary(path: Path | None = None) -> dict:
                        "by_severity": {s: 0 for s in SEVERITIES}},
             "integrity": {"ok": False, "broken": []},
         }
+    finally:
+        conn.close()
+
+
+def _empty(target: str, reason: str, ok: bool = True) -> dict:
+    """The shape a reader gets when there is no evidence to read, with the reason stated."""
+    return {
+        "available": False, "path": target, "reason": reason,
+        "engagements": [], "findings": [],
+        "counts": {"engagements": 0, "findings": 0, "exchanges": 0, "plans_pending": 0,
+                   "by_severity": {s: 0 for s in SEVERITIES}},
+        "integrity": {"ok": ok, "broken": []},
+    }
+
+
+def _summary_from_database(url: str) -> dict:
+    """The same reading, from the configured database instead of a file."""
+    target = url.split("@")[-1]
+    try:
+        conn = _connect(Path(target))
+    except READ_ERRORS as exc:
+        return _empty(target, "the evidence database could not be opened read-only: "
+                       + str(exc)[:200], ok=False)
+    try:
+        present = conn.execute(
+            "SELECT count(*) AS n FROM information_schema.tables"
+            " WHERE table_name = 'findings'").fetchone()["n"]
+        if not present:
+            return _empty(target, "no evidence store in this database yet: run an engagement "
+                                  "with the vendored module to create one")
+        return _read(conn, Path(target))
+    except READ_ERRORS as exc:
+        return _empty(target, "the database is not a ScopeProof evidence store: " + str(exc)[:200],
+                      ok=False)
     finally:
         conn.close()
 
@@ -155,7 +227,7 @@ def _read(conn: sqlite3.Connection, path: Path) -> dict:
                 "reportable": bool(row["reportable"]),
                 "reason": (reasons or [""])[0],
             }
-    except sqlite3.OperationalError:
+    except READ_ERRORS:
         verdicts = {}
     labels = _weakness_labels(findings)
     for finding in findings:
