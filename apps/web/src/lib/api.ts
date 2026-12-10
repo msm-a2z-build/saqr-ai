@@ -109,6 +109,45 @@ export type SecurityState = {
   integrity: { ok: boolean; broken: { finding: string; version: number; evidence_id: number }[] };
 };
 
+export type ConsoleAsset = {
+  store: string;
+  engagement: string;
+  url: string;
+  method: string;
+  source: string;
+  created_at: string;
+  backed: boolean;
+  why: string;
+};
+export type ConsoleLead = {
+  store: string;
+  engagement: string;
+  id: string;
+  check_id: string;
+  title: string;
+  severity: string;
+  proof_level: string;
+  url: string;
+  backed: boolean;
+  evidence_count: number;
+  quote: string;
+  why: string;
+};
+export type ConsoleState = {
+  assets: ConsoleAsset[];
+  leads: ConsoleLead[];
+  stores: { path: string; read: boolean; why: string; exchanges: number; findings: number;
+    assets: number }[];
+  totals: {
+    stores: number; stores_read: number; assets: number; assets_backed: number;
+    leads: number; leads_backed: number;
+  };
+};
+
+export async function consoleState(): Promise<ConsoleState> {
+  return api<ConsoleState>("/api/console");
+}
+
 export async function securityState(): Promise<SecurityState> {
   return api<SecurityState>("/api/security");
 }

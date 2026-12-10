@@ -278,6 +278,13 @@ def create_app(db: Database, router=None) -> FastAPI:
     def security_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
         return api.security_state()[1]
 
+    @app.get("/api/console")
+    def console_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        """Assets and leads from this machine's evidence stores, each marked backed or not."""
+        from ..console import build
+
+        return build()
+
     @app.post("/api/security/scope", status_code=201)
     def security_scope(body: SecurityScopeBody, user: User = Depends(session)) -> dict:
         """Sign a scope for one host, on the server, as the signed-in user."""

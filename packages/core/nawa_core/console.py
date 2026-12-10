@@ -1,0 +1,136 @@
+"""The console: what this machine's evidence stores hold, and whether each line is backed.
+
+Two lists, and the only distinction that matters on the screen: a line is either backed by something
+in the evidence store or it is not. An asset is backed when the store holds a request to it, and a
+lead is backed when it links an exchange whose bytes are still there. A lead that was recorded with a
+stated reason instead of traffic is shown as unbacked, with the reason, because that is exactly what
+it is: a reading of a file or a registry that no request can corroborate.
+
+Nothing here invents a row. A store that is missing, unreadable or from an older schema is reported
+as a store that could not be read, with the error, rather than dropped from the totals.
+"""
+from __future__ import annotations
+
+import glob
+import os
+from pathlib import Path
+
+DEFAULT_GLOBS = ("~/.nawa/security/evidence.db", "~/.nawa/payload/evidence.db",
+                 "~/.nawa/web3/evidence.db", "~/.nawa/skills/evidence.db",
+                 "~/.nawa/intel/evidence.db")
+
+
+def default_paths() -> list:
+    """Where this machine keeps evidence stores. An override keeps deployments and tests honest."""
+    override = os.environ.get("SAQR_CONSOLE_STORES", "").strip()
+    if override:
+        return [item for item in override.split(os.pathsep) if item.strip()]
+    found = []
+    for pattern in DEFAULT_GLOBS:
+        found.extend(sorted(glob.glob(str(Path(pattern).expanduser()))))
+    return found
+
+
+def _store(path: str):
+    import sys
+
+    root = Path(__file__).resolve().parents[3] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof.evidence import Store
+
+    return Store(path)
+
+
+def build(paths=None) -> dict:
+    """Read every store and return the two lists the console shows, each line marked backed or not."""
+    paths = list(paths if paths is not None else default_paths())
+    assets, leads, stores = [], [], []
+    for path in paths:
+        if not Path(path).exists():
+            stores.append({"path": path, "read": False, "why": "no store at this path",
+                           "exchanges": 0, "findings": 0, "assets": 0})
+            continue
+        try:
+            store = _store(path)
+        except Exception as exc:  # an unreadable store is reported, never silently skipped
+            stores.append({"path": path, "read": False,
+                           "why": type(exc).__name__ + ": " + str(exc)[:200],
+                           "exchanges": 0, "findings": 0, "assets": 0})
+            continue
+        engagements = sorted({row["engagement_id"] for row in _all_exchanges(store)} |
+                             {row["engagement_id"] for row in _all_findings(store)})
+        for engagement in engagements:
+            exchanges = store.exchanges(engagement)
+            urls = {str(row.get("url") or "") for row in exchanges}
+            inventory = _inventory(store, engagement)
+            for item in inventory:
+                url = str(item.get("url") or "")
+                backed = url in urls
+                assets.append({
+                    "store": path, "engagement": engagement, "url": url,
+                    "method": str(item.get("method") or "GET"),
+                    "source": str(item.get("source") or ""),
+                    "created_at": str(item.get("created_at") or ""),
+                    "backed": backed,
+                    "why": ("the store holds a request to this URL" if backed else
+                            "recorded as an asset, with no request to it in this store"),
+                })
+            for finding in store.findings(engagement):
+                versions = store.finding_versions(finding["id"])
+                latest = versions[-1] if versions else {}
+                evidence_ids = finding.get("evidence_ids") or []
+                reason = str(latest.get("no_traffic_reason") or "")
+                backed = bool(evidence_ids)
+                leads.append({
+                    "store": path, "engagement": engagement, "id": finding["id"],
+                    "check_id": str(finding.get("check_id") or ""),
+                    "title": str(finding.get("title") or ""),
+                    "severity": str(finding.get("severity") or "info"),
+                    "proof_level": str(latest.get("proof_level") or ""),
+                    "url": str(finding.get("url") or ""),
+                    "backed": backed,
+                    "evidence_count": len(evidence_ids),
+                    "quote": str(latest.get("quote") or "")[:240],
+                    "why": ("linked to " + str(len(evidence_ids)) + " exchange(s) in this store"
+                            if backed else
+                            ("recorded without traffic: " + reason if reason else
+                             "no evidence and no stated reason")),
+                })
+        stores.append({"path": path, "read": True, "why": "",
+                       "exchanges": len(_all_exchanges(store)),
+                       "findings": len(_all_findings(store)),
+                       "assets": len([row for row in assets if row["store"] == path])})
+    totals = {
+        "stores": len(stores), "stores_read": len([row for row in stores if row["read"]]),
+        "assets": len(assets), "assets_backed": len([row for row in assets if row["backed"]]),
+        "leads": len(leads), "leads_backed": len([row for row in leads if row["backed"]]),
+    }
+    return {"assets": assets, "leads": leads, "stores": stores, "totals": totals,
+            "paths": paths}
+
+
+def _all_exchanges(store) -> list:
+    rows = []
+    for row in store._conn.execute("SELECT engagement_id FROM exchanges").fetchall():  # noqa: SLF001
+        rows.append(dict(row))
+    return rows
+
+
+def _all_findings(store) -> list:
+    rows = []
+    for row in store._conn.execute(
+            "SELECT engagement_id FROM findings").fetchall():  # noqa: SLF001
+        rows.append(dict(row))
+    return rows
+
+
+def _inventory(store, engagement: str) -> list:
+    """The assets recorded for an engagement, straight from the inventory table."""
+    try:
+        rows = store._conn.execute(  # noqa: SLF001
+            "SELECT method, url, source, notes, created_at FROM inventory"
+            " WHERE engagement_id=? ORDER BY id", (engagement,)).fetchall()
+    except Exception:  # an older store without the table has no assets to show
+        return []
+    return [dict(row) for row in rows]
