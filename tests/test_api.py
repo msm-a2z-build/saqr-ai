@@ -407,4 +407,7 @@ def test_a_refresh_with_no_key_stored_asks_nobody_and_says_so(models_server):
     body = httpx.post(base + "/api/models/refresh", json={"provider": "testprovider"},
                       headers={"authorization": "Bearer " + token}).json()
     assert body["source"] == "bundled"
+    assert body["models"] == ["bundled-only"]
     assert body["note"] == "no key stored for this provider yet, so the bundled list is shown"
+    # no error line: a provider nobody configured yet has nothing to report as broken
+    assert not body.get("error")

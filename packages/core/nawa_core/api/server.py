@@ -271,9 +271,14 @@ class Api:
         if provider not in specs:
             return 404, {"error": "unknown provider: " + provider}
         key_state = keystore.describe(specs[provider].get("key_env"))
-        listing = catalog.list_models(provider, refresh=True)
         if not key_state["configured"] and specs[provider].get("list") != "none":
-            listing["note"] = "no key stored for this provider yet, so the bundled list is shown"
+            # nothing to ask with: a request with no key is refused by the provider and that refusal
+            # would be shown as an error on a provider nobody has configured yet, which reads as a
+            # broken key instead of a key that was never added
+            return 200, {"provider": provider, "models": list(specs[provider].get("models") or []),
+                         "source": "bundled", "error": None, "fetched_at": None,
+                         "note": "no key stored for this provider yet, so the bundled list is shown"}
+        listing = catalog.list_models(provider, refresh=True)
         return 200, listing
 
     def save_chains(self, user: User, body: dict) -> tuple[int, dict]:
