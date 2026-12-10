@@ -1,0 +1,46 @@
+# A network skill that runs: service versions, at a rate that will not hurt the target.
+#
+# The imported corpus entry (scanning-network-with-nmap-advanced) opens with the aggressive form:
+# a full-range SYN scan at --min-rate 5000 with -T4, then -sV -sC -O for versions, scripts and the
+# OS. That shape is written for a corporate range in a maintenance window. Two parts of it do not
+# belong in a procedure this product runs on someone else's production host: the timing that a
+# saturated segment turns into false negatives, and the parts that need root or a second opinion.
+#
+# So this skill runs the version step only, as a connect scan (-sT, no raw socket, no root), with
+# -Pn because a container or a firewall otherwise answers "host seems down" for a host that is up,
+# and a bounded version intensity. No OS detection: it is a guess, and a guess is not evidence.
+
+name: nmap-service-scan
+version: 1
+domain: network
+description: >
+  Connect-scan the ports in scope and read the service and version behind each open one, recording
+  the command nmap was given and how many records it returned.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the URL the scope was signed for, for example https://host:8443
+
+steps:
+  - id: services
+    tool: nmap
+    args:
+      flags: ["-sV", "--version-intensity", "2"]
+
+proof: {kind: records, record_kind: port, min: 1}
+allowed_tools: [nmap]
+
+notes: >
+  The proof is the port record: a scan that returns nothing proves nothing, and that is reported as
+  a run that proved nothing rather than as a closed host. What this skill does not do is decide
+  whether a version is vulnerable. It runs the version probe, and the run records nmap's exact
+  command, the number of records it returned and the hash of its output. The parsed records are in
+  the run's result; they are not yet written to the evidence store, so a version cannot be read back
+  out of the store after the run. That is a gap in this product and not a property of the skill, and
+  the honest report says so instead of pointing at a stored version that is not there.
+
+  A nmap built from source without its data files answers "Unable to find nmap-services" and the
+  run reports itself unproven with nmap's own words: that is the operator's environment to fix, and
+  the report says so instead of inventing a result.

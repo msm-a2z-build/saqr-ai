@@ -28,8 +28,8 @@ def test_the_shipped_skills_load_and_lint_clean():
     assert names == ["access-bypass", "api-spec-exposure", "contract-triage", "cookie-flags",
                      "cors-reflect", "crossdomain-policy", "directory-listing", "exposed-paths",
                      "git-exposure", "host-header-reflect", "host-triage", "http-methods",
-                     "nuclei-safe-scan", "open-redirect", "phpinfo-exposure", "security-headers",
-                     "server-status-exposure"], rows
+                     "nmap-service-scan", "nuclei-safe-scan", "open-redirect", "phpinfo-exposure",
+                     "security-headers", "server-status-exposure"], rows
     assert all(row["problem"] == "" for row in rows), rows
 
 

@@ -115,3 +115,22 @@ def test_the_nuclei_skill_runs_the_safe_profile_the_corpus_describes():
     for forbidden in ("-update-templates", "-ut", "-headless", "-dast", "-oast"):
         assert forbidden not in flat, forbidden + " is in the skill's arguments"
     assert skill.proof["record_kind"] == "vulnerability", skill.proof
+
+
+def test_the_nmap_skill_asks_for_versions_and_not_for_a_root_scan():
+    """The corpus entry opens with a full-range SYN scan at -T4. This skill runs the safe part.
+
+    A SYN scan needs a raw socket and therefore root; OS detection is a guess; script scanning sends
+    a second round of traffic nobody approved. The version step is the part that produces a fact a
+    CVE index can be checked against, so that is the part that runs.
+    """
+    skill = next(row["skill"] for row in runnable.discover(SKILLS)
+                 if row["skill"] and row["skill"].name == "nmap-service-scan")
+    assert runnable.lint(skill) == [], runnable.lint(skill)
+    args = skill.steps[0]["args"]
+    assert skill.steps[0]["tool"] == "nmap"
+    assert "-sV" in args["flags"], args["flags"]
+    flat = " ".join(str(part) for part in args["flags"])
+    for forbidden in ("-sS", "-O", "-sC", "-T4", "-T5", "--min-rate"):
+        assert forbidden not in flat, forbidden + " is in the skill's arguments"
+    assert skill.proof["record_kind"] == "port", skill.proof
