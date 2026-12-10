@@ -32,6 +32,15 @@ class RunStore:
         self.db.audit("run.create", run_id, {"goal": goal[:200]}, user_id=user.id)
         return self.get(user, run_id)
 
+    def attach_scope(self, user: User, run_id: str, scope_id: str) -> dict:
+        """Point the run at its authorization row. A reference, never a copy of the document."""
+        self.get(user, run_id)
+        self.db.conn.execute("UPDATE runs SET scope_id = ?, updated_at = ? WHERE id = ?",
+                             (scope_id, now(), run_id))
+        self.db.conn.commit()
+        self.db.audit("run.scope", run_id, {"scope": scope_id}, user_id=user.id)
+        return self.get(user, run_id)
+
     def get(self, user: User, run_id: str) -> dict:
         row = self.db.conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
         if row is None:

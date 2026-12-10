@@ -21,7 +21,8 @@ from .app import celery_app
 
 @celery_app.task(name="saqr.answer_run", bind=True, max_retries=0)
 def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer",
-               scope: dict | None = None, urls: list | None = None) -> dict:
+               scope: dict | str | None = None, urls: list | None = None,
+               granted: list | None = None) -> dict:
     """Run the goal: a plain model answer, or the tool-using engine inside a signed scope."""
     from ..db.accounts import Accounts
     from ..db.runs import NotFound, RunStore
@@ -50,7 +51,8 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
         if mode == "engine":
             return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id)
         if mode == "brain":
-            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, brain=True)
+            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, brain=True,
+                                granted=granted)
         if mode == "security":
             return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
@@ -115,35 +117,60 @@ def _label(router) -> str:
     return "default"
 
 
-def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str | None = None,
-                 brain: bool = False) -> dict:
-    """The run as a real engine execution. The scope is checked here too, not only at the API."""
-    import os
+def _live_scope(db, user, run_id: str, scope, task_id: str | None = None):
+    """The signed scope this run acts under, loaded from its row and re-checked.
 
+    A caller that hands over the document itself gets it recorded first and then reads it back by
+    reference, so every execution after the first is checked against the stored row, not a copy that
+    travelled through a queue message.
+    """
     from ..db.runs import RunStore
-    from ..engine.executor import run_engine
-    from ..scope import Scope
+    from ..db.scopes import ScopeNotFound, ScopeRefused, ScopeStore
 
     runs = RunStore(db)
-    if not isinstance(scope, dict):
-        runs.add_item(user, run_id, "engine.error", {"error": "engine mode needs a signed scope"})
-        runs.set_status(user, run_id, "failed")
-        return {"run_id": run_id, "status": "failed", "error": "engine mode needs a signed scope"}
+    store = ScopeStore(db)
     try:
-        live_scope = Scope.from_dict(scope)
-        live_scope.require_active()
+        if isinstance(scope, dict):
+            stored = store.save(user, scope)
+            runs.attach_scope(user, run_id, stored["id"])
+            scope = stored["id"]
+        if not isinstance(scope, str) or not scope:
+            raise ScopeRefused("engine mode needs a signed scope")
+        return store.load(user, scope), None
+    except (ScopeNotFound, ScopeRefused) as exc:
+        error = "scope rejected: " + str(exc)[:200]
+        runs.add_item(user, run_id, "engine.error", {"error": error})
+        runs.set_status(user, run_id, "failed")
+        db.audit("run.worker", run_id, {"task_id": task_id, "state": "failed", "error": error},
+                 user_id=user.id)
+        return None, {"run_id": run_id, "status": "failed", "error": error}
     except Exception as exc:  # noqa: BLE001 - a refused scope is a failed run with the reason
         error = "scope rejected: " + str(exc)[:200]
         runs.add_item(user, run_id, "engine.error", {"error": error})
         runs.set_status(user, run_id, "failed")
         db.audit("run.worker", run_id, {"task_id": task_id, "state": "failed", "error": error},
                  user_id=user.id)
-        return {"run_id": run_id, "status": "failed", "error": error}
+        return None, {"run_id": run_id, "status": "failed", "error": error}
+
+
+def _engine_mode(db, user, run_id: str, router, scope: dict | str | None, task_id: str | None = None,
+                 brain: bool = False, granted: list | None = None) -> dict:
+    """The run as a real engine execution. The scope is checked here too, not only at the API."""
+    import os
+
+    from ..db.runs import RunStore
+    from ..engine.executor import run_engine
+
+    runs = RunStore(db)
+    live_scope, refused = _live_scope(db, user, run_id, scope, task_id=task_id)
+    if refused is not None:
+        return refused
 
     timeout = float(os.environ.get("NAWA_APPROVAL_TIMEOUT", "300"))
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": "engine", "scope": live_scope.id}, user_id=user.id)
-    result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout, brain=brain)
+    result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout, brain=brain,
+                        granted=granted)
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": result.get("status"),
               "mode": "brain" if brain else "engine", "scope": live_scope.id}, user_id=user.id)

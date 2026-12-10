@@ -99,8 +99,14 @@ class Api:
                 scope.require_active()
             except Exception as exc:  # noqa: BLE001 - a bad scope is a 400 with the reason
                 return 400, {"error": "scope rejected: " + str(exc)[:200]}
-            scope_payload = raw
-            scope_id = scope.id
+            # the authorization is recorded as its own row and the run points at it: the worker
+            # reloads and re-checks it rather than trusting a copy that travelled in a message
+            from ..db.scopes import ScopeStore
+
+            stored = ScopeStore(self.db).save(user, raw)
+            self.runs.attach_scope(user, run_id, stored["id"])
+            scope_payload = stored["id"]
+            scope_id = stored["id"]
 
         try:
             from ..jobs.tasks import answer_run
@@ -125,7 +131,46 @@ class Api:
             return 404, {"error": str(exc)}
         except ValueError as exc:
             return 409, {"error": str(exc)}
-        return 200, {"approval": approval}
+        answer: dict = {"approval": approval}
+        # an account the run was waiting for: the person's yes is the trigger that picks the run back
+        # up, by reloading its own scope row and re-checking it before anything runs
+        if decision == "allow" and approval.get("tool") == "account" and approval.get("run_id"):
+            answer["resume"] = self._resume_waiting_run(user, approval)
+        return 200, answer
+
+    def _resume_waiting_run(self, user: User, approval: dict) -> dict:
+        """Queue a waiting run again with the account it asked for, or say why it cannot resume."""
+        run_id = approval["run_id"]
+        try:
+            run = self.runs.get(user, run_id)
+        except NotFound:
+            return {"queued": False, "reason": "no such run"}
+        if run["status"] != "waiting":
+            return {"queued": False, "reason": "the run is " + str(run["status"]) + ", not waiting"}
+        from ..db.scopes import ScopeNotFound, ScopeRefused, ScopeStore
+
+        try:
+            scope_row = ScopeStore(self.db).for_run(user, run_id)
+            ScopeStore(self.db).load(user, scope_row["id"])     # expiry and hash, before any queue
+        except ScopeNotFound as exc:
+            return {"queued": False, "reason": str(exc)}
+        except ScopeRefused as exc:
+            return {"queued": False, "reason": str(exc)}
+        # the status moves before the queue is touched: a queue that runs the job inline would
+        # otherwise have its finished run overwritten by this line
+        self.runs.set_status(user, run_id, "queued")
+        try:
+            from ..jobs.tasks import answer_run
+
+            task = answer_run.delay(self.db.dsn, run_id, user.id, "brain", scope_row["id"], None,
+                                    [approval.get("target") or approval.get("reason") or "account"])
+        except Exception as exc:  # noqa: BLE001 - a broker that is down is not a resume
+            self.runs.set_status(user, run_id, "waiting")
+            return {"queued": False, "reason": "the job queue is not reachable: " + str(exc)[:160]}
+        self.db.audit("run.resume", run_id,
+                      {"approval": approval["id"], "task_id": task.id, "scope": scope_row["id"]},
+                      user_id=user.id)
+        return {"queued": True, "task_id": task.id, "scope": scope_row["id"]}
 
     def run_audit(self, user: User, run_id: str) -> tuple[int, dict]:
         try:

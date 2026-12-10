@@ -6,6 +6,7 @@ rule is the point of most of these tests: no scope, an unsigned scope, and an ex
 refused, at the API and again in the worker. The last tests run the worker's engine path for real and
 read the rows it wrote.
 """
+import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -115,9 +116,16 @@ def test_a_signed_scope_is_queued_and_the_scope_id_is_audited(seeded):
     assert payload["mode"] == "engine"
     dsn, queued_run, user_id, mode, scope, urls = fake.calls[0]
     assert urls is None
-    assert queued_run == run_id and mode == "engine" and scope["id"] == "scope-local"
+    # the worker is handed a reference to the scope row, not a copy of the document: the authorization
+    # is re-read and re-checked at execution instead of travelling through the queue
+    assert queued_run == run_id and mode == "engine" and scope.startswith("scp_")
+    from nawa_core.db.scopes import ScopeStore
+
+    stored = ScopeStore(db).get(owner, scope)
+    assert json.loads(stored["document"])["id"] == "scope-local"
+    assert RunStore(db).get(owner, run_id)["scope_id"] == scope
     rows = [row for row in db.conn.execute("SELECT detail FROM audit_log WHERE action='run.enqueue'")]
-    assert rows and "scope-local" in rows[-1][0]
+    assert rows and scope in rows[-1][0]
 
 
 def test_answer_mode_is_still_the_default(seeded):
@@ -261,7 +269,10 @@ def test_security_mode_queues_the_scope_and_the_urls(seeded):
     assert status == 202, payload
     assert payload["mode"] == "security"
     args = fake.calls[0]
-    assert args[3] == "security" and args[4]["id"] == "scope-sec"
+    from nawa_core.db.scopes import ScopeStore
+
+    assert args[3] == "security" and args[4].startswith("scp_")
+    assert json.loads(ScopeStore(db).get(owner, args[4])["document"])["id"] == "scope-sec"
     assert args[5] == ["https://example.test/"]
 
 

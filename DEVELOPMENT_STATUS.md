@@ -53,6 +53,20 @@ when the owner asks for it, because renaming the package touches every import.
   request path; the second step is proved not to call the failed provider again (its hit count
   stays 1).
 
+### The scope registry (PART 9, PART 14), what is real
+- `scopes` is a table: the signed authorization as a row, with the hash of the document that was
+  signed, the signer, the window, and the project it belongs to through the run.
+- A run stores a reference to the row, never a copy. The worker is handed the id, not the document.
+- Before any execution the worker reloads the row and checks two things: the hash of the stored
+  document against what was signed, and the expiry, against both the document and the row (a row can
+  end a run early, it can never extend a window past what was signed). A failure blocks and says
+  which of the two it was.
+- The engine still re-checks the scope before every task, not only at start.
+- Measured: `tests/test_scope_registry.py`, 6 tests: the row and the reference, an edited document
+  refused, an expired window refused, an unsigned scope refused as authority, the full resume with a
+  real approval and a real worker run, and a resume blocked because the window closed while the run
+  waited.
+
 ### The brain loop, what is real
 - `engine/brain.py`: a target in, a plan from the model, action on the engine, verification by the
   engine's own verifier, and a stated reason to stop. It stops on a critical finding that cites a
@@ -72,11 +86,11 @@ when the owner asks for it, because renaming the package touches every import.
   real model plans from a real goal is untested.
 - The loop runs end to end through the queued worker (`mode: "brain"`) and the test does exactly
   that, but the API request that queues it has not been driven over HTTP by a test.
-- Asking for an account now writes a request to the approvals screen carrying the run id, and the
-  run stays `waiting`. A loop can be handed the accounts a person has provided (`granted`), and it
-  then tells the planner they are available so the plan is not blocked by them again. What is not
-  built is the trigger: nothing queues the run again when the person answers, because a resumed run
-  needs its signed scope and a run does not store one.
+- Asking for an account writes a request to the approvals screen carrying the run id and leaves the
+  run `waiting`. The person's yes on that request queues the run again by itself: the run reloads its
+  own scope row, re-checks the document hash and the expiry, and continues with the granted account.
+  An expired window or an edited document blocks the resume and says which (commit 4b1a2d2 and the
+  scope registry below).
 
 ### Workstream 3, what is missing
 - No real provider's quota has ever been hit here. The 429s are real HTTP from a local server that
@@ -194,11 +208,9 @@ no admin, no evaluation engine, no observability, no deployment.
   calls go to the provider the user configured. That is a deliberate split and it is documented.
 
 ## Next
-1. The brain loop's account stop, closed end to end. The request reaches the approvals screen and a
-   resumed loop accepts the granted accounts. What is missing is the trigger, and it needs a
-   decision: a resumed run needs the signed scope it was queued with, and a run does not store one.
-   Either the signed scope is stored with the run (one column, expiry re-checked at resume), or the
-   caller re-sends it on resume, which a person answering the approvals screen cannot do.
+1. The scope registry's own screen: the table, the reference and the revalidation exist, but there is
+   no page that lists a project's authorization, its allowed domains, excluded assets and rate limits
+   as PART 9 describes. That is the next piece of the registry, not a fix.
 2. Workstream 4 finish: run detail, approvals, agent screens, user administration.
 2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
    the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
@@ -280,7 +292,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 496 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 502 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

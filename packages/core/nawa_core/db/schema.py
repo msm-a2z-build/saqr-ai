@@ -156,4 +156,21 @@ MIGRATIONS: list[tuple[int, str]] = [
         used_at    TEXT
     );
     """),
+
+    (8, """
+    CREATE TABLE scopes (
+        id           TEXT PRIMARY KEY,
+        user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name         TEXT NOT NULL,
+        kind         TEXT NOT NULL,
+        document     TEXT NOT NULL,
+        content_hash TEXT NOT NULL,
+        signed_by    TEXT,
+        signed_at    TEXT,
+        expires_at   TEXT NOT NULL,
+        created_at   TEXT NOT NULL
+    );
+    CREATE INDEX scopes_user ON scopes(user_id);
+    ALTER TABLE runs ADD COLUMN scope_id TEXT;
+    """),
 ]
