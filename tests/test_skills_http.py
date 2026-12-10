@@ -282,3 +282,25 @@ def test_open_redirect_proves_the_redirect_without_following_it(tmp_path, site):
     variant_rows = [row for row in wiring["store"].exchanges(wiring["engagement"].id)
                     if "next=" in row["url"]]
     assert len(variant_rows) == 1, [row["url"] for row in variant_rows]
+
+
+def test_cookie_flags_names_what_is_missing_and_never_the_value(tmp_path, site):
+    result, _ = _run("cookie-flags", tmp_path, site, inputs={"target": site + "/account"})
+    assert result["proof_met"] is True, result["proof_why"]
+    titles = sorted(finding["title"] for finding in result["findings"])
+    assert titles == ["The sessionid cookie is set without httponly",
+                      "The sessionid cookie is set without samesite"], titles
+    assert "secure only counts over https" in result["compare_why"], result["compare_why"]
+    for finding in result["findings"]:
+        assert "fixture-session-value" not in finding["quote"], finding["quote"]
+        assert finding["quote"] == "Set-Cookie: sessionid=", finding["quote"]
+
+
+def test_directory_listing_needs_the_marker_not_a_200(tmp_path, site):
+    result, _ = _run("directory-listing", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/uploads/"], hits
+    assert "Index of /" in result["findings"][0]["quote"]
+    # /backup/ answered 200 and was not raised, because the marker decides
+    assert not any("/backup/" in str(finding["matched_at"]) for finding in result["findings"])

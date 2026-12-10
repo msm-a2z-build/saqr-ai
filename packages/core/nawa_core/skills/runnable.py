@@ -143,6 +143,10 @@ def lint(skill: RunnableSkill) -> list:
             problems.append(where + ": a reflection rule needs the marker it looks for")
         if str(rule.get("kind") or "") == "header_reflect" and not rule.get("header"):
             problems.append(where + ": a header reflection rule needs the header it reads")
+        if str(rule.get("kind") or "") == "body_marker" and not rule.get("marker"):
+            problems.append(where + ": a body marker rule needs the marker it looks for")
+        if str(rule.get("kind") or "") == "cookie_flags" and not rule.get("flags"):
+            problems.append(where + ": a cookie rule names no flag to require")
         if str(rule.get("kind") or "") == "header_check":
             if not rule.get("headers") and not rule.get("header"):
                 problems.append(where + ": a header check rule names no header")
@@ -244,6 +248,9 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
                 "status": response.get("status"), "bytes": response.get("body_bytes"),
                 "resp_headers": {str(name).lower(): str(value)
                                  for name, value in (response.get("resp_headers") or [])},
+                "set_cookie": [str(value) for name, value in
+                               (response.get("resp_headers") or [])
+                               if str(name).lower() == "set-cookie"],
                 "exchange_id": response.get("evidence_id"),
                 "response_sha256": response.get("body_sha256"),
                 "body_head": str(response.get("resp_body") or "")[:400],
@@ -364,6 +371,10 @@ def compare(skill: RunnableSkill, records: list, inputs: dict = None) -> dict:
         return _compare_reflection(rule, baseline, records, kind)
     if kind == "header_check":
         return _compare_header(rule, records)
+    if kind == "body_marker":
+        return _compare_body_marker(rule, baseline, records)
+    if kind == "cookie_flags":
+        return _compare_cookies(rule, records)
     return {"findings": [], "why": "the rule " + repr(kind) + " is not one this runner evaluates"}
 
 
@@ -463,6 +474,102 @@ def _compare_header(rule: dict, records: list) -> dict:
     why = str(len(findings)) + " header finding(s) from " + str(len(answered)) + " answered header(s)"
     if skipped:
         why += "; not checked: " + "; ".join(skipped)
+    return {"findings": findings, "why": why}
+
+
+def _compare_body_marker(rule: dict, baseline: dict, records: list) -> dict:
+    """A string in a body that means something is exposed, and that the control did not carry.
+
+    The marker is not something the client sent, so this is not a reflection: it is the server's own
+    words, such as a directory index title. The quote is the line the marker sits on, which is in the
+    record verbatim.
+    """
+    marker = str(rule.get("marker") or "")
+    if not marker:
+        return {"findings": [], "why": "the rule names no marker to look for"}
+    step = str(rule.get("step") or "")
+    base_body = str(baseline.get("body_head") or "")
+    findings, seen_steps = [], []
+    for row in _http_records(records):
+        if row is baseline or not row.get("status"):
+            continue
+        if step and str(row.get("step")) != step:
+            continue
+        body = str(row.get("body_head") or "")
+        seen_steps.append(str(row.get("step")))
+        if marker.lower() not in body.lower():
+            continue
+        if marker.lower() in base_body.lower():
+            continue
+        line = next((part.strip() for part in body.splitlines() if marker.lower() in part.lower()),
+                    marker)
+        findings.append({
+            "check_id": str(rule.get("check_id") or "web-body-marker"),
+            "title": str(rule.get("title") or ("The response carries " + repr(marker))),
+            "severity": str(rule.get("severity") or "medium"), "matched_at": row.get("url"),
+            "evidence": {"step": row.get("step"), "url": row.get("url"), "marker": marker,
+                         "status": row.get("status"), "exchange_id": row.get("exchange_id")},
+            "evidence_ids": [int(row["exchange_id"])] if row.get("exchange_id") else [],
+            "quote": line[:120], "fact": ("GET " + str(row.get("url")) + " answered " +
+                                          str(row.get("status")) + " with " + repr(marker) +
+                                          " in the body, and the control did not"),
+        })
+    return {"findings": findings,
+            "why": (str(len(findings)) + " response(s) carried " + repr(marker) + " out of " +
+                    str(len(seen_steps)) + " checked")}
+
+
+def _compare_cookies(rule: dict, records: list) -> dict:
+    """Each cookie the response set, and the flags it did not set on it.
+
+    A cookie's value is a credential, so the quote is the header name and the cookie's own name with
+    its flags, never the value.
+    """
+    step = str(rule.get("step") or rule.get("baseline") or "baseline")
+    row = _by_step(records, step)
+    if not row or not row.get("status"):
+        return {"findings": [], "why": "no " + step + " response, so there are no cookies to read"}
+    scheme = str(urllib.parse.urlsplit(str(row.get("url") or "")).scheme).lower()
+    cookies = [str(value) for value in (row.get("set_cookie") or [])]
+    if not cookies:
+        return {"findings": [], "why": "the " + step + " response set no cookie"}
+    findings, skipped = [], []
+    for cookie in cookies:
+        parts = [part.strip() for part in cookie.split(";")]
+        name = parts[0].split("=", 1)[0].strip()
+        flags = {part.lower() for part in parts[1:]}
+        for wanted in rule.get("flags") or []:
+            wanted = {"name": wanted} if isinstance(wanted, str) else dict(wanted or {})
+            flag = str(wanted.get("name") or "").lower()
+            if not flag:
+                continue
+            only = [str(value).lower() for value in (wanted.get("schemes") or [])]
+            if only and scheme not in only:
+                skipped.append(flag + " only counts over " + "/".join(only) +
+                               " and this was " + (scheme or "no scheme"))
+                continue
+            if any(part.startswith(flag) for part in flags):
+                continue
+            findings.append({
+                "check_id": str(rule.get("check_id") or "web-cookie-flags"),
+                "title": ("The " + name + " cookie is set without " + flag),
+                "severity": str(wanted.get("severity") or rule.get("severity") or "low"),
+                "matched_at": row.get("url"),
+                "evidence": {"step": row.get("step"), "url": row.get("url"), "cookie": name,
+                             "flag": flag, "flags_present": sorted(flags),
+                             "exchange_id": row.get("exchange_id")},
+                "evidence_ids": [int(row["exchange_id"])] if row.get("exchange_id") else [],
+                # the quote is the header name and the cookie's own name, which is in the record
+                # verbatim; the value and the flags are not quoted because a quote has to be a
+                # substring of what was recorded, and the flags travel in the evidence instead
+                "quote": "Set-Cookie: " + name + "=",
+                "fact": ("the " + step + " response set " + name + " without " + flag +
+                         " (it set: " + ("; ".join(parts[1:]) or "no attributes") + ")"),
+            })
+    why = (str(len(findings)) + " cookie flag finding(s) from " + str(len(cookies)) +
+           " cookie(s)")
+    if skipped:
+        why += "; not checked: " + "; ".join(sorted(set(skipped)))
     return {"findings": findings, "why": why}
 
 

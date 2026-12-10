@@ -91,6 +91,28 @@ class Handler(BaseHTTPRequestHandler):
                                               ("Access-Control-Allow-Origin", "*")])
             return
 
+        if path == "/account":
+            # a session cookie with no HttpOnly and no SameSite, and this server is plain http so a
+            # missing Secure is not a finding
+            self._send(200, b"<html>account</html>",
+                       [("Content-Type", "text/html"),
+                        ("Set-Cookie", "sessionid=fixture-session-value; Path=/")])
+            return
+
+        if path == "/uploads/":
+            # a real directory index: the server's own words, not the client's
+            self._send(200, b"<html><title>Index of /uploads</title><body>..</body></html>",
+                       [("Content-Type", "text/html")])
+            return
+        if path == "/files/":
+            self._send(404, b"not found")
+            return
+        if path == "/backup/":
+            # a 200 that is not a listing: the marker is what decides, not the status
+            self._send(200, b"<html><title>Nothing here</title></body></html>",
+                       [("Content-Type", "text/html")])
+            return
+
         if path == "/go":
             target = (parse_qs(parts.query).get("next") or [""])[0]
             self._send(302, b"", [("Location", target)])

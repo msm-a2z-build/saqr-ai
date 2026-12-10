@@ -1,0 +1,43 @@
+# A skill that runs: what a cookie is missing, read from the response that set it.
+#
+# The imported corpus says to check cookie attributes. This is the check as a procedure: one GET, then
+# read every Set-Cookie the response sent and raise each flag that is not on it. Secure is checked only
+# over https, because a plain-http response cannot set it and reporting it missing there would be
+# inventing a problem.
+#
+# The finding never quotes the cookie's value. A session cookie is a credential, so the quote is the
+# header name, the cookie's name and its attributes.
+
+name: cookie-flags
+version: 1
+domain: web
+description: >
+  Read the cookies a response sets and raise each one missing HttpOnly, SameSite, or Secure over https.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: a URL that sets a session cookie, for example https://host/account
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: cookie_flags
+  step: baseline
+  check_id: web-cookie-flags
+  severity: low
+  flags:
+    - {name: httponly, severity: low}
+    - {name: samesite, severity: low}
+    - {name: secure, schemes: [https], severity: medium}
+
+notes: >
+  A missing flag is an observation, not a break: whether a cookie needs HttpOnly depends on what the
+  page does with it, and the finding states what was not set and stops.

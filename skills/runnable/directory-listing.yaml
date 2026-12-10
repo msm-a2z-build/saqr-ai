@@ -1,0 +1,53 @@
+# A skill that runs: a directory the server will list, shown by the server's own words.
+#
+# A 200 is not a listing: plenty of servers answer everything with a page. The check asks a path that
+# cannot exist first, keeps that answer as the control, and raises a path only when its body carries a
+# listing marker the control did not. This is the difference between "answered" and "listed".
+
+name: directory-listing
+version: 1
+domain: web
+description: >
+  Ask for the paths that are often left listable, and raise only a body that carries a directory
+  index marker the control response did not.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: uploads
+    tool: http
+    args: {url: "{target}/uploads/"}
+  - id: files
+    tool: http
+    args: {url: "{target}/files/"}
+  - id: backup
+    tool: http
+    args: {url: "{target}/backup/"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: baseline
+  marker: "Index of /"
+  check_id: web-directory-listing
+  severity: medium
+  title: The server listed a directory index
+
+notes: >
+  The marker is the server's own text, so a page that merely answers 200 is not raised. Other servers
+  word their index differently, and a skill that guessed from the status would be inventing findings;
+  the marker is a declared part of the rule for that reason.
