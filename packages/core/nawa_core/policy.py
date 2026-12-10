@@ -97,11 +97,14 @@ class Policy:
             method = str(call.args.get("method", "GET")).upper()
 
             # 4. forbidden space, before the scope is even consulted.
-            #    A literal address in private or metadata space is refused unless the
-            #    caller explicitly enabled demo mode, and metadata is never allowed.
+            #    A literal address in private or metadata space is refused, and metadata is
+            #    never allowed. Private space needs two keys, like the egress boundary: the
+            #    runtime flag and the signed scope's own declaration, so a flag on a call
+            #    alone cannot open the lab.
             if host.startswith("169.254.") or host in ("metadata.google.internal", "metadata"):
                 return PolicyDecision("deny", "R-NET-METADATA", f"metadata endpoint refused: {host}")
-            if is_forbidden_address(host) and not self.allow_private:
+            if is_forbidden_address(host) and not (
+                    self.allow_private and bool(getattr(scope, "allow_private", False))):
                 return PolicyDecision("deny", "R-NET-FORBIDDEN-IP", f"forbidden address: {host}")
 
             # 5. scope match

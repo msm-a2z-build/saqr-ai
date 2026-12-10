@@ -1,10 +1,17 @@
-"""Google Gemini generateContent adapter. Untested without a key; covered by a stubbed transport test."""
+"""Google Gemini generateContent adapter.
+
+The key travels in the `x-goog-api-key` header, never in the URL: a URL lands in
+logs, in a provider error that echoes it back, and in any proxy between here and
+Google. Errors are redacted before they leave this module, so a provider message
+that quotes the request cannot quote the key either.
+"""
 from __future__ import annotations
 
 import json
 
 import httpx
 
+from ..security.redact import redact
 from .messages import Brain, Completion, Message
 
 
@@ -46,16 +53,17 @@ class GeminiBrain(Brain):
             payload["tools"] = [{"functionDeclarations": [
                 {"name": t["name"], "description": t["description"],
                  "parameters": t["parameters"]} for t in tools]}]
-        url = self.base_url + "/models/" + self.model + ":generateContent?key=" + self.api_key
+        url = self.base_url + "/models/" + self.model + ":generateContent"
         # 30s hard ceiling: a provider that stalls must fall through to the next model, not stall a run
         try:
             with httpx.Client(timeout=self.timeout, trust_env=False) as client:
-                resp = client.post(url, json=payload)
+                resp = client.post(url, json=payload, headers=self._auth_headers())
         except Exception as exc:
-            return Completion(model=self.model, provider=self.provider, error=type(exc).__name__ + ": " + str(exc))
+            return Completion(model=self.model, provider=self.provider,
+                              error=redact(type(exc).__name__ + ": " + str(exc)))
         if resp.status_code >= 400:
             return Completion(model=self.model, provider=self.provider,
-                              error="http " + str(resp.status_code) + ": " + resp.text[:300])
+                              error=redact("http " + str(resp.status_code) + ": " + resp.text[:300]))
         data = resp.json()
         candidate = (data.get("candidates") or [{}])[0]
         text_parts, calls = [], []
@@ -79,12 +87,12 @@ class GeminiBrain(Brain):
         system = "\n\n".join(m.content for m in messages if m.role == "system")
         if system:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
-        url = (self.base_url + "/models/" + self.model + ":streamGenerateContent?alt=sse&key=" + self.api_key)
+        url = (self.base_url + "/models/" + self.model + ":streamGenerateContent?alt=sse")
         with httpx.Client(timeout=self.timeout, trust_env=False) as client:
-            with client.stream("POST", url, json=payload) as response:
+            with client.stream("POST", url, json=payload, headers=self._auth_headers()) as response:
                 if response.status_code >= 400:
                     body = response.read().decode("utf-8", "replace")[:300]
-                    raise RuntimeError("http " + str(response.status_code) + ": " + body)
+                    raise RuntimeError(redact("http " + str(response.status_code) + ": " + body))
                 for line in response.iter_lines():
                     if not line or not line.startswith("data:"):
                         continue
@@ -99,3 +107,7 @@ class GeminiBrain(Brain):
                         for part in (candidate.get("content") or {}).get("parts") or []:
                             if part.get("text"):
                                 yield part["text"]
+
+    def _auth_headers(self) -> dict[str, str]:
+        """The key as a header. It never appears in the URL or in an error message."""
+        return {"x-goog-api-key": self.api_key}

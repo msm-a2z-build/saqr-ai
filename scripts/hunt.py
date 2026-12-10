@@ -137,6 +137,10 @@ def run_hunt(target: str, out_root: Path, authorization: str, allow_private: boo
                   targets=[ScopeTarget(kind="host", pattern=pat, ports=(p,), methods=("GET",))
                            for pat, p in sorted(pairs)])
     scope.sign("operator", datetime.now(timezone.utc) + timedelta(hours=6))
+    if allow_private:
+        # dual consent: the lab runs on loopback, so the scope itself declares private space,
+        # the same way the CLI's --allow-private records it on the scope
+        scope.allow_private = True
     run_id = "hunt-" + datetime.now().strftime("%Y%m%d-%H%M%S")
     evidence = EvidenceStore(out_root / run_id / "evidence")
     audit = AuditChain()

@@ -15,6 +15,14 @@ def signed_scope(host, port):
     return scope.sign("op", datetime.now(timezone.utc) + timedelta(hours=1))
 
 
+def signed_lab_scope(host, port):
+    """A scope that itself declares private space: the dual consent the egress boundary now
+    requires. A runtime flag alone no longer opens the lab; the authorization says so too."""
+    scope = signed_scope(host, port)
+    scope.allow_private = True
+    return scope
+
+
 def test_in_scope_host_allowed():
     guard = EgressGuard(make_scope(), resolver=lambda host: ["93.184.216.34"])
     decision = guard.check("GET", "https://example.com/")
@@ -75,7 +83,7 @@ def server():
 
 def test_connection_goes_to_the_validated_address(server):
     port = server.server_address[1]
-    guard = EgressGuard(signed_scope("pinned.test", port), resolver=lambda host: ["127.0.0.1"],
+    guard = EgressGuard(signed_lab_scope("pinned.test", port), resolver=lambda host: ["127.0.0.1"],
                         allow_private=True)
     response = guard.fetch("GET", "http://pinned.test:" + str(port) + "/")
     assert response.ok and response.text == "pinned transport works"
@@ -84,7 +92,7 @@ def test_connection_goes_to_the_validated_address(server):
 
 def test_redirect_to_metadata_is_refused_at_the_hop(server):
     port = server.server_address[1]
-    guard = EgressGuard(signed_scope("pinned.test", port), resolver=lambda host: ["127.0.0.1"],
+    guard = EgressGuard(signed_lab_scope("pinned.test", port), resolver=lambda host: ["127.0.0.1"],
                         allow_private=True)
     response = guard.fetch("GET", "http://pinned.test:" + str(port) + "/redirect")
     assert not response.ok and "metadata" in (response.refused_reason or "")

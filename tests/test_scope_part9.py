@@ -220,6 +220,8 @@ def test_every_request_carries_the_header_the_programme_requires():
     try:
         scope = make_scope(pattern="pinned.test", port=port)
         scope.required_headers = {"X-Bug-Bounty": "al"}
+        # dual consent: the scope itself declares private space, not only the guard's flag
+        scope.allow_private = True
         guard = EgressGuard(scope, resolver=lambda host: ["127.0.0.1"], allow_private=True)
         response = guard.fetch("GET", f"http://pinned.test:{port}/")
         assert response.ok

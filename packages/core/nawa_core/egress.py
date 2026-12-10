@@ -135,8 +135,13 @@ class EgressGuard:
                 return self._refuse(host, port, f"link-local or metadata address refused: {ip}")
             addr = ipaddress.ip_address(ip)
             if addr.is_loopback or addr.is_private:
-                if not self.allow_private:
+                # two keys to open private space, not one: the runtime flag alone is not
+                # enough — the signed scope itself must declare that private space is part
+                # of the authorization. A stray flag on a tool call cannot open the lab.
+                if not (self.allow_private and bool(getattr(self.scope, "allow_private", False))):
                     return self._refuse(host, port, f"private or loopback address refused: {ip}")
+                self._log("private-allowed", host, port, ip,
+                          "private address allowed by dual consent (scope + runtime)")
                 continue
             if is_forbidden_address(ip):
                 return self._refuse(host, port, f"forbidden address refused: {ip}")

@@ -97,6 +97,48 @@ class EvidenceStore:
             prev = block["hash"]
         return True, None
 
+    @staticmethod
+    def _content_sha(kind: str, payload: dict) -> str:
+        """The hash of a record's content, sealed into its chain block.
+
+        The link hash alone proves the chain was not rewritten; this one proves the row the
+        chain points at still holds what was written into it. Together they mean an edit to
+        a statement, a quote or a severity after the fact is found, not just an edit to the
+        chain file itself.
+        """
+        blob = json.dumps({"kind": kind, **payload}, sort_keys=True, separators=(",", ":"),
+                          default=str)
+        return "sha256:" + hashlib.sha256(blob.encode()).hexdigest()
+
+    def verify_content(self) -> tuple[bool, str | None]:
+        """Recompute every sealed record's content hash against what the store holds now.
+
+        Blocks from an older flush that sealed no content hash are skipped: their chain is
+        still link-verified, and the report says the content check did not apply. A record
+        the seal names but the store no longer holds is broken, as is a record whose content
+        no longer matches what was sealed.
+        """
+        for index, block in enumerate(self._chain):
+            payload = block.get("payload") or {}
+            kind, record_id, sealed = payload.get("type"), payload.get("id"), payload.get("sha")
+            if kind not in ("exchange", "fact") or not sealed:
+                continue
+            try:
+                if kind == "exchange":
+                    row = vars(self.exchanges[record_id])
+                    content = {key: row[key] for key in ("id", "run_id", "method", "url",
+                                "status", "headers", "body_sha256", "body_ref", "ts",
+                                "refused_reason")}
+                else:
+                    row = vars(self.facts[record_id])
+                    content = {key: row[key] for key in ("id", "run_id", "statement", "kind",
+                                "confidence", "proof_level", "source_exchange_id", "created_at")}
+            except KeyError:
+                return False, f"{kind} {record_id} is sealed but no longer in the store (entry {index})"
+            if self._content_sha(kind, content) != sealed:
+                return False, f"{kind} {record_id} no longer matches what was sealed (entry {index})"
+        return True, None
+
     # ---- writes --------------------------------------------------------
     def _next(self, prefix: str) -> str:
         self._counter += 1
@@ -117,7 +159,12 @@ class EvidenceStore:
             headers=dict(headers or {}), body_sha256=digest, body_ref=body_ref,
             ts=time.strftime("%Y-%m-%dT%H:%M:%S%z"), refused_reason=refused_reason,
         )
-        self._seal({"type": "exchange", "id": exchange_id, "sha": digest})
+        self._seal({"type": "exchange", "id": exchange_id,
+                    "sha": self._content_sha("exchange", {
+                        "id": exchange_id, "run_id": run_id, "method": method, "url": url,
+                        "status": status, "headers": dict(headers or {}), "body_sha256": digest,
+                        "body_ref": body_ref, "ts": self.exchanges[exchange_id].ts,
+                        "refused_reason": refused_reason})})
         return exchange_id
 
     def add_fact(self, run_id: str, statement: str, kind: FactKind = "fact", confidence: str = "high",
@@ -132,7 +179,8 @@ class EvidenceStore:
             proof_level=proof_level, source_exchange_id=source_exchange_id,
             created_at=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         )
-        self._seal({"type": "fact", "id": fact_id})
+        self._seal({"type": "fact", "id": fact_id,
+                    "sha": self._content_sha("fact", vars(self.facts[fact_id]))})
         return fact_id
 
     def bind_evidence(self, fact_id: str, exchange_id: str, role: EvidenceRole, quote: str) -> None:
@@ -171,6 +219,10 @@ class EvidenceStore:
             if not finding.fact_ids:
                 raise ReportRefused("finding " + finding.id + " has no fact")
             for fact_id in finding.fact_ids:
+                if fact_id not in self.facts:
+                    # a fact the store no longer holds is an edited store, not a renderable one:
+                    # it is refused with the name, the same way a broken chain is
+                    raise ReportRefused("finding " + finding.id + " cites an unknown fact: " + str(fact_id))
                 fact = self.facts[fact_id]
                 if fact.kind == "fact" and not self.evidence_for(fact_id):
                     raise ReportRefused("fact " + fact_id + " has no bound evidence")

@@ -11,6 +11,8 @@ FastAPI's default 422 envelope.
 from __future__ import annotations
 
 import json
+import os
+import time
 from pathlib import Path
 from typing import Literal
 
@@ -22,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from ..db.accounts import User
 from ..db.store import Database
+from ..security.redact import redact
 from .server import STATIC, Api
 
 # The built front end. `apps/web` is a Next.js static export, committed so the product runs as one
@@ -200,6 +203,50 @@ class RevokeBody(BaseModel):
 
 # ---- the application -------------------------------------------------------------
 
+class _RateLimiter:
+    """A fixed-window counter per client, in this process, with two tiers.
+
+    The general tier keeps a confused script from hammering the dashboard; the login tier keeps
+    a password guesser from running its wordlist through the API. It is per-process state: one
+    server process counts its own traffic, which is what a single-box deployment needs, and a
+    reverse proxy in front of it still sees the same 429s.
+
+    Both tiers are settable by environment (`SAQR_RATE_LIMIT`, `SAQR_LOGIN_RATE_LIMIT`, per
+    minute); `0` turns a tier off. The counters live in one dict keyed by client and window,
+    and old windows fall out of the dict as the clock moves.
+    """
+
+    def __init__(self, general: int | None = None, login: int | None = None) -> None:
+        self.general = int(general if general is not None else
+                           os.environ.get("SAQR_RATE_LIMIT", "600"))
+        self.login = int(login if login is not None else
+                         os.environ.get("SAQR_LOGIN_RATE_LIMIT", "30"))
+        self.window = 60.0
+        self.hits: dict[tuple[str, int], int] = {}
+
+    def _key(self, request: Request, login_tier: bool) -> tuple[str, int]:
+        client = request.client.host if request.client else "unknown"
+        name = "login" if login_tier else "api"
+        bucket = int(time.time() // self.window)
+        return (client + "|" + name, bucket)
+
+    def check(self, request: Request) -> tuple[bool, int, str]:
+        """(allowed, remaining, tier). The login tier is checked first: it is the tighter one."""
+        path = request.url.path
+        login_tier = path.startswith("/api/login")
+        limit = self.login if login_tier else self.general
+        if limit <= 0:
+            return True, -1, "login" if login_tier else "api"
+        key = self._key(request, login_tier)
+        now_bucket = key[1]
+        # the window that just closed is dropped; anything older than the current window is dead
+        for stale in [k for k in self.hits if k[0] == key[0] and k[1] < now_bucket]:
+            self.hits.pop(stale, None)
+        current = self.hits.get(key, 0) + 1
+        self.hits[key] = current
+        return current <= limit, max(limit - current, 0), "login" if login_tier else "api"
+
+
 def create_app(db: Database, router=None) -> FastAPI:
     api = Api(db, router=router)
     app = FastAPI(
@@ -231,15 +278,37 @@ def create_app(db: Database, router=None) -> FastAPI:
     def fail(status: int, payload: dict) -> None:
         raise HTTPException(status_code=status, detail=str(payload.get("error", "error")))
 
+    limiter = _RateLimiter()
+
+    @app.middleware("http")
+    async def rate_limit(request: Request, call_next):
+        """Every /api request passes the counter; the pages do not (they are one load)."""
+        if not request.url.path.startswith("/api/"):
+            return await call_next(request)
+        allowed, remaining, tier = limiter.check(request)
+        if not allowed:
+            return JSONResponse({"error": "rate limit exceeded on " + tier +
+                                        ": wait for the next window"}, status_code=429,
+                                headers={"retry-after": "60"})
+        response = await call_next(request)
+        if remaining >= 0:
+            response.headers["x-ratelimit-limit"] = str(limiter.login if tier == "login"
+                                                         else limiter.general)
+            response.headers["x-ratelimit-remaining"] = str(remaining)
+        return response
+
     @app.exception_handler(HTTPException)
     def on_http_error(request: Request, exc: HTTPException) -> JSONResponse:  # noqa: ARG001
-        return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+        # an error leaves the building: any credential-shaped material inside the detail is
+        # masked here, once, at the single door every error response walks through
+        return JSONResponse({"error": redact(str(exc.detail))}, status_code=exc.status_code)
 
     @app.exception_handler(RequestValidationError)
     def on_bad_body(request: Request, exc: RequestValidationError) -> JSONResponse:  # noqa: ARG001
         first = exc.errors()[0] if exc.errors() else {}
         field = ".".join(str(part) for part in first.get("loc", ())[1:]) or "body"
-        return JSONResponse({"error": f"{field}: {first.get('msg', 'invalid')}"}, status_code=400)
+        return JSONResponse({"error": redact(f"{field}: {first.get('msg', 'invalid')}")},
+                            status_code=400)
 
     # ---- auth
     @app.post("/api/login", response_model=LoginOut)
@@ -286,6 +355,69 @@ def create_app(db: Database, router=None) -> FastAPI:
         if status >= 400:
             fail(status, payload)
         return payload
+
+    @app.get("/api/runs/{run_id}/report")
+    def run_report(run_id: str, format: Literal["md", "html", "pdf"] = "md",
+                   lang: Literal["en", "ar"] = "en", engagement: str = "",
+                   store: str = "", user: User = Depends(session)) -> Response:
+        """The client-facing document for this run's evidence, built at request time.
+
+        The store is found, not assumed: the engine's flush beside the run first, then an
+        explicit `store` path for a scopeproof module store. A store that does not exist, or a
+        chain that no longer verifies, is a 404 or a 409 with the reason — never a document
+        that looks intact.
+        """
+        import tempfile
+
+        from ..errors import ReportRefused as Refused
+        from ..report_export import build, build_engine_store, to_html, to_markdown, to_pdf
+
+        candidates: list[Path] = []
+        if store:
+            given = Path(store).expanduser().resolve()
+            if not given.is_file():
+                raise HTTPException(status_code=404, detail="no evidence store at " + str(given))
+            candidates.append(given)
+        else:
+            home_engine = Path.home() / ".nawa" / "runs" / run_id / "evidence" / "engine-evidence.json"
+            if home_engine.is_file():
+                candidates.append(home_engine)
+            local_engine = REPO / "runs" / run_id / "evidence" / "engine-evidence.json"
+            if local_engine.is_file():
+                candidates.append(local_engine)
+        if not candidates:
+            raise HTTPException(status_code=404,
+                                detail="this run has no evidence store yet; run it in engine "
+                                       "mode first, or pass the store path explicitly")
+        errors: list[str] = []
+        report = None
+        for candidate in candidates:
+            try:
+                if candidate.suffix == ".json":
+                    report = build_engine_store(str(candidate), engagement=engagement or None,
+                                                lang=lang)
+                else:
+                    report = build(str(candidate), engagement=engagement or None, lang=lang)
+                break
+            except Refused as exc:
+                errors.append(str(exc))
+        if report is None:
+            raise HTTPException(status_code=409, detail=redact("; ".join(errors) or
+                                                               "the store refused to export"))
+        try:
+            if format == "pdf":
+                with tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp) / ("saqr-report-" + run_id + ".pdf")
+                    to_pdf(report, target)
+                    data = target.read_bytes()
+                return Response(content=data, media_type="application/pdf",
+                                headers={"content-disposition":
+                                         'inline; filename="saqr-' + run_id + '.pdf"'})
+            if format == "html":
+                return Response(content=to_html(report), media_type="text/html; charset=utf-8")
+            return Response(content=to_markdown(report), media_type="text/markdown; charset=utf-8")
+        except Refused as exc:
+            raise HTTPException(status_code=409, detail=redact(str(exc))) from exc
 
     @app.post("/api/runs/{run_id}/execute", status_code=202)
     def execute_run(run_id: str, body: ExecuteBody | None = None,

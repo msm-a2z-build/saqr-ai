@@ -23,6 +23,8 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .errors import ReportRefused
+
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 
 #: What a client reads instead of an internal check id, with the CWE where the mapping is known.
@@ -1054,3 +1056,291 @@ def to_html(report: dict) -> str:
 def _esc(text: str) -> str:
     return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;"))
+
+
+# ---- the engine's own store: the JSON the RunEngine flushes beside the run -----------
+
+def _load_engine_store(store_path: str):
+    """The engine's flushed evidence, restored and verified before anything is read from it.
+
+    A tampered file is refused at the load, with the link that broke: an edited store does not
+    become a report that looks intact, it becomes no report and a reason.
+    """
+    from .evidence.store import EvidenceStore
+
+    source = Path(store_path)
+    if not source.is_file():
+        raise ReportRefused("no engine evidence file at " + str(source))
+    root = source.parent
+    store = EvidenceStore.restore(root, source=source)
+    ok, broken_at = store.verify_chain()
+    if not ok:
+        raise ReportRefused("engine evidence chain broken at entry " + str(broken_at))
+    content_ok, why = store.verify_content()
+    if not content_ok:
+        raise ReportRefused("engine evidence content mismatch: " + str(why))
+    store.check_renderable()
+    return store
+
+
+def _engine_reproduction(exchange_row: dict) -> dict:
+    """The request as the engine actually sent it, with secrets masked, or the honest no."""
+    headers_in = exchange_row.get("headers") or {}
+    body = ""
+    body_ref = str(exchange_row.get("body_ref") or "")
+    if body_ref:
+        try:
+            body = Path(body_ref).read_text(encoding="utf-8", errors="replace")[:4000]
+        except OSError:
+            body = ""
+    try:
+        from scopeproof.httpclient import redact_headers
+        from scopeproof.report import redact_body
+    except Exception:  # noqa: BLE001 - the vendor tree is always beside us, but never assume
+        redact_headers = lambda pairs: pairs  # noqa: E731
+        redact_body = lambda body: body  # noqa: E731
+    headers = [str(name) + ": " + str(value) for name, value in
+               redact_headers([(k, v) for k, v in headers_in.items()])]
+    return {"available": True, "exchange_id": str(exchange_row.get("id") or ""),
+            "method": exchange_row.get("method"), "url": exchange_row.get("url"),
+            "request_line": str(exchange_row.get("method") or "GET") + " " +
+                            str(exchange_row.get("url") or "") + " HTTP/1.1",
+            "headers": headers, "body": redact_body(body),
+            "status": exchange_row.get("status"), "ts": exchange_row.get("ts"),
+            "final_url": ""}
+
+
+def build_engine_store(store_path: str, engagement: str | None = None, lang: str = "en") -> dict:
+    """A client-facing report from the engine's own evidence file.
+
+    Same rules as `build`: a finding prints only when its facts bind stored exchanges, the chain
+    is verified now, not trusted from the flush, and a finding whose evidence does not resolve
+    lands in the unbacked section with its reason. The words come from the finding itself
+    (reason, and the facts bound to it), because the engine store has no check ids.
+    """
+    from .evidence.store import ReportRefused as EngineRefused  # noqa: F401 - re-raised below
+
+    lang = lang if lang in LABELS else "en"
+    store = _load_engine_store(store_path)
+    # the store holds dataclass records; the report reads dicts, and vars() gives the rows
+    # the same shape a flush writes to disk
+    exchange_rows = [vars(row) for row in store.exchanges.values()]
+    finding_rows = [vars(row) for row in store.findings.values()]
+    run_ids = sorted({row["run_id"] for row in exchange_rows} |
+                     {row["run_id"] for row in finding_rows})
+    if engagement:
+        run_ids = [item for item in run_ids if item == engagement]
+    by_id = {row["id"]: row for row in exchange_rows}
+    findings, unbacked, assets = [], [], []
+    exchanges_total = 0
+    for name in run_ids:
+        rows = [row for row in exchange_rows if row["run_id"] == name]
+        exchanges_total += len(rows)
+        urls = {str(row.get("url") or "") for row in rows}
+        for item in rows:
+            assets.append({"url": str(item.get("url") or ""), "method": item.get("method"),
+                           "backed": str(item.get("url") or "") in urls})
+        for finding in (row for row in finding_rows if row["run_id"] == name):
+            facts = [store.facts[fact_id] for fact_id in finding["fact_ids"]
+                     if fact_id in store.facts]
+            bindings = [b for fact in facts for b in store.evidence_for(fact.id)]
+            resolved = [b for b in bindings if b.exchange_id in by_id]
+            evidence = [{"id": b.exchange_id, "url": by_id[b.exchange_id].get("url"),
+                         "status": by_id[b.exchange_id].get("status")} for b in resolved]
+            statement = " ".join(" ".join(str(fact.statement or "").split()) for fact in facts).strip()
+            inference = next((" ".join(str(fact.statement or "").split())
+                              for fact in facts if fact.kind == "inference"), "")
+            quote = resolved[0].quote if resolved else ""
+            if not resolved:
+                entry = {"id": finding["id"], "engagement": name, "check_id": None,
+                         "check_name": None, "cwe": None, "title": finding["title"],
+                         "severity": finding["severity"], "url": None,
+                         "proof_level": (facts[0].proof_level if facts else None),
+                         "quote": quote, "fact": statement, "inference": inference,
+                         "remediation": finding["reason"], "evidence": []}
+                entry["reason"] = finding["reason"] or "no bound evidence recorded"
+                entry["broken"] = bool(finding["fact_ids"]) and not resolved
+                unbacked.append(entry)
+                continue
+            entry = {"id": finding["id"], "engagement": name, "check_id": None,
+                     "check_name": None, "cwe": None, "title": finding["title"],
+                     "severity": finding["severity"], "url": evidence[0].get("url"),
+                     "proof_level": (facts[0].proof_level if facts else None),
+                     "quote": quote, "fact": statement, "inference": inference,
+                     "remediation": finding["reason"], "evidence": evidence}
+            entry["reproduction"] = _engine_reproduction(by_id[resolved[0].exchange_id])
+            entry["quote_text"], entry["quote_withheld"] = _safe_quote_text(entry.get("quote"))
+            entry["meaning_text"] = _meaning(entry, lang)
+            entry["action_text"] = _action(entry, lang)
+            findings.append(entry)
+    rank = {name: index for index, name in enumerate(SEVERITIES)}
+    for item in findings:
+        item["impact"], item["impact_why"] = _impact(item)
+    findings.sort(key=lambda item: (rank.get(str(item.get("severity")), len(SEVERITIES)),
+                                    item["impact"], str(item.get("title") or "")))
+    return {"lang": lang, "labels": LABELS[lang],
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "store": str(store_path),
+            "store_sha256": _digest(store_path) or _content_digest_engine(store),
+            "store_digest_kind": "file" if _digest(store_path) else "content",
+            "engagements": run_ids, "exchanges": exchanges_total,
+            "findings": findings, "unbacked": unbacked, "assets": assets,
+            "tool_runs": [],
+            "targets": sorted({_host(row.get("url")) for row in exchange_rows
+                               if _host(row.get("url"))}),
+            "coverage": {}, "checks": {}, "next_step": _next_step(findings),
+            "counts": {"by_severity": {name: sum(1 for item in findings
+                                                 if item.get("severity") == name)
+                                       for name in SEVERITIES}},
+            "integrity": {"chain_ok": bool(store.verify_chain()[0] and store.verify_content()[0]),
+                          "why": ("the engine evidence chain and its sealed content, "
+                                  "recomputed at export time"),
+                          "broken_links": [],
+                          "ok": bool(store.verify_chain()[0] and store.verify_content()[0])}}
+
+
+def _content_digest_engine(store) -> str:
+    """The store's content hash when the flush was written in memory only."""
+    import json as _json
+
+    blob = _json.dumps(store.to_dict(), sort_keys=True, ensure_ascii=False, default=str)
+    return "sha256:" + hashlib.sha256(blob.encode()).hexdigest()
+
+
+# ---- PDF -----------------------------------------------------------------------------
+
+class _Pdf:
+    """The report as a PDF, built with reportlab, one page flow, no invented numbers."""
+
+    def __init__(self, report: dict) -> None:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+
+        self.report = report
+        self.L = report.get("labels") or LABELS[report.get("lang", "en")]
+        self.pagesize = A4
+        self.margin = 18 * mm
+        self.base = ParagraphStyle("base", fontName="Helvetica", fontSize=9.5, leading=13.5)
+        self.title_style = ParagraphStyle("title", parent=self.base, fontSize=17, leading=22,
+                                          spaceAfter=6)
+        self.h2 = ParagraphStyle("h2", parent=self.base, fontSize=13, leading=17, spaceBefore=12,
+                                 spaceAfter=4)
+        self.h3 = ParagraphStyle("h3", parent=self.base, fontSize=11, leading=15, spaceBefore=8,
+                                 spaceAfter=3)
+        self.mono = ParagraphStyle("mono", parent=self.base, fontName="Courier", fontSize=8,
+                                   leading=11, backColor="#f4f4f4", borderPadding=3)
+        self.small = ParagraphStyle("small", parent=self.base, fontSize=8, leading=11,
+                                    textColor="#444444")
+
+    def story(self) -> list:
+        from reportlab.platypus import Paragraph, Spacer, HRFlowable
+
+        report = self.report
+        out: list = [Paragraph(_esc(_pdf_title(report)), self.title_style),
+                     Paragraph(_esc(_pdf_subtitle(report)), self.small),
+                     HRFlowable(width="100%", thickness=0.6, spaceAfter=8)]
+        counts = report.get("counts", {}).get("by_severity") or {}
+        if counts:
+            line = " · ".join(name + ": " + str(count) for name, count in counts.items() if count)
+            out.append(Paragraph(_esc(line), self.base))
+        integrity = report.get("integrity") or {}
+        if integrity:
+            verdict = "ok" if integrity.get("chain_ok") else ("unknown" if
+                                                             integrity.get("chain_ok") is None
+                                                             else "BROKEN")
+            out.append(Paragraph(_esc(self.L.get("integrity", "Integrity")) + ": " + verdict +
+                                 " — " + _esc(str(integrity.get("why") or "")), self.small))
+        out.append(Spacer(1, 6))
+        findings = report.get("findings") or []
+        if findings:
+            out.append(Paragraph(_esc(self.L.get("findings_title", "Findings")), self.h2))
+            for index, finding in enumerate(findings, start=1):
+                out.extend(_pdf_finding(self, finding, index))
+        unbacked = report.get("unbacked") or []
+        if unbacked:
+            out.append(Paragraph(_esc(self.L.get("unbacked_title", "Leads without traffic")),
+                                 self.h2))
+            for finding in unbacked:
+                out.append(Paragraph(_esc(str(finding.get("title") or "")), self.h3))
+                out.append(Paragraph(_esc(str(finding.get("reason") or "")), self.base))
+        if not findings and not unbacked:
+            out.append(Paragraph(_esc(self.L.get("no_findings", "No findings recorded.")),
+                                 self.base))
+        return out
+
+    def write(self, target) -> str:
+        from reportlab.platypus import SimpleDocTemplate
+
+        doc = SimpleDocTemplate(str(target), pagesize=self.pagesize,
+                                leftMargin=self.margin, rightMargin=self.margin,
+                                topMargin=self.margin, bottomMargin=self.margin,
+                                title=_pdf_title(self.report), author="Saqr AI")
+        doc.build(self.story())
+        return str(target)
+
+
+def _pdf_title(report: dict) -> str:
+    engagements = ", ".join(str(item) for item in report.get("engagements") or []) or "run"
+    return "Saqr AI — Security Report (" + engagements + ")"
+
+
+def _pdf_subtitle(report: dict) -> str:
+    parts = ["generated " + str(report.get("generated_at") or ""),
+             "exchanges: " + str(report.get("exchanges") or 0),
+             "findings: " + str(len(report.get("findings") or [])),
+             "store: " + str(report.get("store") or "")]
+    return " · ".join(parts)
+
+
+def _pdf_finding(pdf, finding: dict, index: int) -> list:
+    from reportlab.platypus import Paragraph, Spacer
+
+    out = [Paragraph(_esc(f"{index}. [{str(finding.get('severity') or 'info').upper()}] "
+                          + str(finding.get("title") or "")), pdf.h3)]
+    if finding.get("url"):
+        out.append(Paragraph(_esc(str(finding["url"])), pdf.small))
+    meaning = str(finding.get("meaning_text") or finding.get("inference")
+                  or finding.get("fact") or "")
+    if meaning:
+        out.append(Paragraph(_esc(meaning), pdf.base))
+    action = str(finding.get("action_text") or finding.get("remediation") or "")
+    if action:
+        out.append(Paragraph(_esc(pdf.L.get("action_title", "Remediation")) + ": " + action,
+                             pdf.base))
+    repro = finding.get("reproduction") or {}
+    if repro.get("available"):
+        out.append(Paragraph(_esc(pdf.L.get("repro", "Reproduction")), pdf.base))
+        lines = [str(repro.get("request_line") or "")] + list(repro.get("headers") or [])
+        if repro.get("body"):
+            lines.extend(["", str(repro["body"])])
+        out.append(Paragraph(_esc("\n".join(lines)).replace("\n", "<br/>"), pdf.mono))
+    quote = str(finding.get("quote_text") or "")
+    if quote:
+        out.append(Paragraph(_esc(pdf.L.get("repro_proof", "Proof")) + " " +
+                             _esc(str(finding.get("evidence") and
+                                       finding["evidence"][0].get("status") or "")) + ":" ,
+                             pdf.small))
+        out.append(Paragraph(_esc(quote), pdf.mono))
+    out.append(Spacer(1, 8))
+    return out
+
+
+def to_pdf(report: dict, target=None) -> str:
+    """The document as PDF. English reports render with the built-in fonts.
+
+    An Arabic PDF needs a shaped Arabic font, which this environment does not carry, and a
+    report that prints disconnected letters is not a report: an Arabic export raises instead,
+    and points at the markdown and HTML documents, which carry Arabic fully.
+    """
+    if report.get("lang") == "ar":
+        raise ReportRefused(
+            "the Arabic PDF export needs a shaped Arabic font this machine does not have; "
+            "export the Arabic report as markdown or HTML, which carry Arabic fully")
+    try:
+        import reportlab  # noqa: F401
+    except ImportError as exc:
+        raise ReportRefused("the PDF export needs reportlab installed (pip install reportlab)") from exc
+    target = Path(target or (Path(report.get("store") or ".") / "report.pdf"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    return _Pdf(report).write(target)
