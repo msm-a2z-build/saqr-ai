@@ -88,3 +88,22 @@ def test_the_console_route_returns_the_same_shape(tmp_path, monkeypatch):
         payload = client.get("/api/console").json()
     assert set(payload) >= {"assets", "leads", "stores", "totals"}
     assert payload["totals"]["stores"] == 1
+
+
+def test_a_finding_backed_by_a_tool_run_is_backed_and_says_which_tool(tmp_path):
+    """nmap and nuclei produce tool runs, not HTTP exchanges; the console says which one backs it."""
+    from scopeproof.audit import AuditLog
+
+    store = Store(str(tmp_path / "evidence.db"))
+    AuditLog(str(tmp_path / "audit.jsonl"))
+    store.add_finding(ENG, {
+        "check_id": "saqr-missing-security-header", "title": "Response is missing a security header",
+        "severity": "info", "proof_level": "recorded_activity", "url": "http://127.0.0.1:8963",
+        "source": "tool_run:nuclei",
+        "no_traffic_reason": "produced by the nuclei tool run recorded in this store",
+    })
+    built = console.build([str(tmp_path / "evidence.db")])
+    lead = built["leads"][0]
+    assert lead["backed"] is True
+    assert lead["why"] == "backed by the nuclei tool run in this store"
+    assert built["totals"]["leads_backed"] == 1

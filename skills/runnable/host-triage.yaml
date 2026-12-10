@@ -1,0 +1,41 @@
+# A network skill that runs: the first three things anyone does to a host in scope.
+#
+# This is the network playbook's opening, written as a skill so it can be run on its own or read as
+# the shape a longer skill takes. Every step goes through the same funnel as everything else: the
+# scope gate is asked before the tool is even looked for, a worker has to be declared to run it, and
+# a person approves each call unless the run was started with --yes.
+#
+# nmap is given the host and the ports the scope names, httpx is given the URL, and nuclei runs only
+# the templates shipped in this repository, so a skill cannot pull a third-party template list.
+
+name: host-triage
+version: 1
+domain: network
+description: >
+  Connect-scan the ports in scope, probe the URL for its status and technologies, and run the shipped
+  header template, recording what each tool returned and proving the port scan from its records.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the URL the scope was signed for, for example http://127.0.0.1:8080
+
+steps:
+  - id: ports
+    tool: nmap
+    args: {}
+  - id: http-probe
+    tool: httpx
+    args: {}
+  - id: headers
+    tool: nuclei
+    args: {templates: ["-t", "{nuclei_templates}"]}
+
+proof: {kind: records, record_kind: port, min: 1}
+allowed_tools: [nmap, httpx, nuclei]
+
+notes: >
+  The proof is the port record: if nmap returns nothing the skill proves nothing, and that is
+  reported as a run that proved nothing rather than as a clean host. A nuclei hit becomes a finding
+  keyed by the template that matched, and the template list is the one in this repository.

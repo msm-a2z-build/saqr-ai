@@ -25,7 +25,7 @@ def _skill(**changes):
 def test_the_shipped_skills_load_and_lint_clean():
     rows = runnable.discover(SKILLS)
     names = [row["skill"].name for row in rows if row["skill"]]
-    assert names == ["access-bypass", "contract-triage"], rows
+    assert names == ["access-bypass", "contract-triage", "host-triage"], rows
     assert all(row["problem"] == "" for row in rows), rows
 
 
@@ -36,7 +36,7 @@ def test_a_skill_that_uses_a_tool_it_did_not_declare_is_refused():
 
 def test_a_skill_that_names_a_tool_the_runner_cannot_execute_is_refused():
     problems = runnable.lint(_skill(
-        steps=[{"id": "s", "tool": "nmap", "args": {"url": "{target}"}}], allowed_tools=["nmap"]))
+        steps=[{"id": "s", "tool": "sqlmap", "args": {"url": "{target}"}}], allowed_tools=["sqlmap"]))
     assert any("not one this runner executes" in problem for problem in problems)
 
 

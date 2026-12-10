@@ -955,8 +955,12 @@ def cmd_skill(args) -> int:
     inputs = {"target": target}
     say = (lambda *parts: None) if args.json else print
 
+    from nawa_core.skills.runnable import NETWORK_TOOLS
+
     fetch = None
-    if "http" in skill.allowed_tools:
+    gate = None
+    needs_scope = "http" in skill.allowed_tools or bool(set(skill.allowed_tools) & set(NETWORK_TOOLS))
+    if needs_scope:
         from scopeproof.httpclient import Blocked, GatedClient
         from scopeproof.scope import ScopeGate
 
@@ -974,7 +978,8 @@ def cmd_skill(args) -> int:
         if args.allow_private:
             _relax_private(scope)
         engagement = engagement_from_scope(scope, "skill-" + uuid.uuid4().hex[:8])
-        client = GatedClient(engagement, ScopeGate(engagement), store, audit)
+        gate = ScopeGate(engagement)
+        client = GatedClient(engagement, gate, store, audit)
 
         def fetch(url: str, headers: dict) -> dict:
             try:
@@ -983,6 +988,35 @@ def cmd_skill(args) -> int:
                 decision = getattr(exc, "decision", None)
                 raise SystemExit("the gate refused " + url + ": " +
                                  str(getattr(decision, "reason", "") or exc))
+
+    tool_dispatch = None
+    if set(skill.allowed_tools) & set(NETWORK_TOOLS):
+        from nawa_core.security import playbook_run, workers
+
+        if args.worker:
+            declared = [name.strip() for name in args.worker.split(",") if name.strip()]
+            workers.register(args.worker_id, declared, str(data_dir),
+                             note="declared on the command line for this skill run")
+
+        def approver(*asked) -> bool:
+            # the module's runner asks with (tool, args); the platform registry asks with a call
+            if len(asked) == 2:
+                tool, tool_args = asked
+            else:
+                call = asked[0]
+                tool, tool_args = call.tool, call.args
+            if args.yes:
+                return True
+            say("    " + str(tool) + " would run " + str(tool_args))
+            try:
+                answer = input("    approve this call? [y/N] ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                return False
+            return answer in ("y", "yes")
+
+        tool_dispatch = playbook_run.make_dispatch(target, data_dir=str(data_dir),
+                                                   approver=approver, gate=gate, store=store,
+                                                   audit=audit, emit=say)
 
     dispatch = None
     if "web3_intel" in skill.allowed_tools:
@@ -1004,7 +1038,8 @@ def cmd_skill(args) -> int:
     say("tools it may use: " + ", ".join(skill.allowed_tools))
     say()
     try:
-        result = runnable.run(skill, inputs, fetch=fetch, dispatch=dispatch, emit=say)
+        result = runnable.run(skill, inputs, fetch=fetch, dispatch=dispatch,
+                              tool_dispatch=tool_dispatch, audit=audit, emit=say)
     finally:
         if dispatch is not None:
             from nawa_core.security import web3 as web3_intel
@@ -1198,6 +1233,10 @@ def build_parser() -> argparse.ArgumentParser:
     sk.add_argument("--scope", default="", help="a signed scope saved as JSON")
     sk.add_argument("--save-scope", default="", help="write the scope this run signs to this file")
     sk.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
+    sk.add_argument("--worker-id", default="local", help="the worker id the tools are declared under")
+    sk.add_argument("--worker", default="nmap,httpx,nuclei,subfinder",
+                    help="comma-separated tools to declare for that worker")
+    sk.add_argument("--yes", action="store_true", help="approve every tool call without prompting")
     sk.add_argument("--json", action="store_true", help="also print every row as JSON")
     sk.set_defaults(func=cmd_skill)
 

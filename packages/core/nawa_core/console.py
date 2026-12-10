@@ -81,7 +81,9 @@ def build(paths=None) -> dict:
                 latest = versions[-1] if versions else {}
                 evidence_ids = finding.get("evidence_ids") or []
                 reason = str(latest.get("no_traffic_reason") or "")
-                backed = bool(evidence_ids)
+                source = str(latest.get("source") or "")
+                tool_backed = source.startswith("tool_run:")
+                backed = bool(evidence_ids) or tool_backed
                 leads.append({
                     "store": path, "engagement": engagement, "id": finding["id"],
                     "check_id": str(finding.get("check_id") or ""),
@@ -93,9 +95,11 @@ def build(paths=None) -> dict:
                     "evidence_count": len(evidence_ids),
                     "quote": str(latest.get("quote") or "")[:240],
                     "why": ("linked to " + str(len(evidence_ids)) + " exchange(s) in this store"
-                            if backed else
-                            ("recorded without traffic: " + reason if reason else
-                             "no evidence and no stated reason")),
+                            if evidence_ids else
+                            ("backed by the " + source.split(":", 1)[1] + " tool run in this store"
+                             if tool_backed else
+                             ("recorded without traffic: " + reason if reason else
+                              "no evidence and no stated reason"))),
                 })
         stores.append({"path": path, "read": True, "why": "",
                        "exchanges": len(_all_exchanges(store)),

@@ -131,7 +131,10 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                      "inference": latest.get("inference"),
                      "evidence": [{"id": item, "url": by_id[item].get("url"),
                                    "status": by_id[item].get("status")} for item in resolved]}
-            if resolved:
+            source = str(latest.get("source") or "")
+            if resolved or source.startswith("tool_run:"):
+                if not resolved:
+                    entry["tool_run"] = source.split(":", 1)[1]
                 findings.append(entry)
             else:
                 if evidence_ids:
@@ -217,9 +220,10 @@ def to_markdown(report: dict) -> str:
         lines.append("| " + L["severity"] + " | " + str(finding["severity"]) + " |")
         lines.append("| " + L["proof"] + " | " + str(finding["proof_level"]) + " |")
         lines.append("| " + L["url"] + " | `" + str(finding["url"]) + "` |")
-        lines.append("| " + L["backed"] + " | " + ", ".join(
+        lines.append("| " + L["backed"] + " | " + (", ".join(
             L["exchange_word"] + " " + str(item["id"]) + " (" + str(item["status"]) + ")"
-            for item in finding["evidence"]) + " |")
+            for item in finding["evidence"]) or
+            ("the " + str(finding.get("tool_run")) + " tool run in this store")) + " |")
         lines.append("")
         if finding.get("quote"):
             lines.append("> " + str(finding["quote"]).replace("\n", " "))

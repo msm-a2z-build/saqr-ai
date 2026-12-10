@@ -22,7 +22,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\{([a-z_][a-z0-9_]*)\}")
-STEP_TOOLS = ("http", "web3_intel")
+#: placeholders the dispatcher fills in for its own steps (the shipped nuclei templates); a skill
+#: may name them, and the runner leaves them for the dispatcher rather than failing the render
+RESERVED = ("nuclei_templates",)
+#: tools that leave the machine and are therefore only reachable through the scope gate
+NETWORK_TOOLS = ("nmap", "httpx", "nuclei", "subfinder")
+STEP_TOOLS = ("http", "web3_intel") + NETWORK_TOOLS
 
 
 class SkillRunError(Exception):
@@ -102,6 +107,8 @@ def lint(skill: RunnableSkill) -> list:
             problems.append(where + ": step uses " + tool + ", which allowed_tools does not declare")
         for value in _strings((step or {}).get("args") or {}):
             for used in PLACEHOLDER.findall(value):
+                if used in RESERVED:
+                    continue
                 if used not in declared:
                     problems.append(where + ": a step reads {" + used + "}, which inputs does not "
                                     "declare")
@@ -127,6 +134,8 @@ def render(value, inputs: dict):
     if isinstance(value, str):
         def replace(match):
             key = match.group(1)
+            if key in RESERVED:
+                return match.group(0)
             if key not in inputs:
                 raise SkillRunError("the step needs {" + key + "}, which this run was not given")
             return str(inputs[key])
@@ -148,11 +157,14 @@ def required_inputs(skill: RunnableSkill, given: dict) -> tuple:
     return missing, []
 
 
-def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=print) -> dict:
+def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=print,
+        tool_dispatch=None, audit=None) -> dict:
     """Run the skill's steps in order, then evaluate its proof.
 
-    `fetch(url, headers)` is the caller's gated fetch: the runner never opens a socket itself, so a
-    step cannot reach a target the gate would have refused.
+    `fetch(url, headers)` is the caller's gated fetch and `tool_dispatch(entry, step)` is the
+    playbook dispatcher, which asks the scope gate before a tool runs. The runner never opens a
+    socket and never starts a process itself, so a step cannot reach a target the gate would refuse,
+    and a refusal is written to the audit chain as a refusal of this skill's step.
     """
     missing, _ = required_inputs(skill, inputs)
     if missing:
@@ -182,6 +194,29 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
                          "why": "HTTP " + str(response.get("status"))})
             emit("  " + label + "  HTTP " + str(response.get("status")) + " " + url)
             continue
+        if tool in NETWORK_TOOLS:
+            if tool_dispatch is None:
+                raise SkillRunError("this skill runs " + tool + ", so it needs the tool dispatcher "
+                                    "and a signed scope")
+            outcome = tool_dispatch(None, {"tool": tool, "args": args}) or {}
+            ok = bool(outcome.get("ok"))
+            why = str(outcome.get("why") or "")
+            records.extend(outcome.get("records") or [])
+            for finding in outcome.get("findings") or []:
+                # a tool's own output is a tool run in this store, not an HTTP exchange, and the
+                # finding says so instead of pointing at a quote that does not exist
+                finding.setdefault("source", "tool_run:" + tool)
+                finding.setdefault("no_traffic_reason",
+                                   "produced by the " + tool + " tool run recorded in this store; "
+                                   "a tool's own output is not an HTTP exchange")
+                findings.append(finding)
+            rows.append({"id": label, "tool": tool, "ok": ok,
+                         "records": len(outcome.get("records") or []),
+                         "findings": outcome.get("findings") or [], "why": why[:300]})
+            _record_step(audit, skill, label, tool, ok, why, outcome)
+            emit("  " + label + "  " + tool + " " + ("ran" if ok else "did not run") + ": " +
+                 (why[:160] or str(len(outcome.get("records") or [])) + " record(s)"))
+            continue
         if tool == "web3_intel":
             if dispatch is None:
                 raise SkillRunError("this skill reads web3 intel, so it needs the web3 dispatcher")
@@ -189,6 +224,7 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
             ok = bool(outcome.get("ok"))
             records.extend(outcome.get("records") or [])
             findings.extend(outcome.get("findings") or [])
+            _record_step(audit, skill, label, tool, ok, str(outcome.get("why") or ""), outcome)
             rows.append({"id": label, "tool": "web3_intel", "ok": ok,
                          "records": len(outcome.get("records") or []),
                          "findings": outcome.get("findings") or [],
@@ -208,6 +244,18 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
               "ran": len([row for row in rows if row["ok"]]), "total_steps": len(rows)}
     emit("  proof " + ("met" if met else "not met") + ": " + why)
     return result
+
+
+def _record_step(audit, skill: RunnableSkill, label: str, tool: str, ok: bool, why: str,
+                 outcome: dict) -> None:
+    """One event per tool step: ran, refused, or did not run, with the reason it gave."""
+    if audit is None:
+        return
+    refused = (not ok) and ("refused" in why.lower() or "ToolRefused" in why)
+    audit.append({"event": "skill_refused" if refused else ("skill_step" if ok else "skill_failed"),
+                  "skill": skill.name, "version": skill.version, "step": label, "tool": tool,
+                  "records": len(outcome.get("records") or []),
+                  "findings": len(outcome.get("findings") or []), "why": why[:300]})
 
 
 def proof_met(skill: RunnableSkill, records: list, findings: list, rows: list) -> tuple:

@@ -124,21 +124,23 @@ def _cpe_step(entry, context, data_dir: str) -> dict:
     return {"ok": True, "records": records, "exit_code": 0}
 
 
-def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=print,
-                 gate=None, store=None, audit=None) -> dict:
-    """Load one playbook file and run it against one target."""
+def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, store=None,
+                  audit=None, emit=print):
+    """One dispatcher for every step kind, shared by playbooks and skills.
+
+    The step meets the tool in exactly one place: the module's registry decides the permission, the
+    worker registry decides where it runs, the scope gate decides whether this target may be touched
+    at all, and a person approves each call. A step that cannot run comes back with the reason, never
+    as a step that found nothing.
+    """
     import sys
 
     root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-    from scopeproof import playbook as engine
     from scopeproof import tools as module_tools
 
     from ..security import installer, workers
-
-    entries = engine.load(path)
-    facts = facts_for(target)
 
     registry = module_tools.Registry(permissions={name: "ask" for name in ("nmap", "httpx",
                                                                           "nuclei", "subfinder")})
@@ -180,6 +182,17 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
             return web3_intel.run_step(step, target, context)
         if name not in ("nmap", "httpx", "nuclei", "subfinder"):
             return {"ok": False, "why": "this dispatcher cannot run " + (name or "an unnamed tool")}
+        # the gate is asked before anything is arranged: a step aimed outside the signed scope is
+        # refused here, so a missing worker, a missing binary or an approval prompt can never be
+        # the thing that decides whether a target outside the scope gets touched
+        if gate is not None:
+            decision = gate.check(target)
+            if not getattr(decision, "allowed", False):
+                reason = str(getattr(decision, "reason", "") or "the gate refused this target")
+                if audit is not None:
+                    audit.append({"event": "step_refused", "tool": name, "target": target,
+                                  "reason": reason})
+                return {"ok": False, "why": "scope refused: " + reason}
         found = installer.probe(name)
         identified, why_not = installer.identity_ok(name, found)
         if found["present"] and not identified:
@@ -214,4 +227,23 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
                 "exit_code": result.get("exit_code"),
                 "elapsed_ms": int((time.time() - started) * 1000)}
 
+
+
+    return dispatch
+
+
+def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=print,
+                 gate=None, store=None, audit=None) -> dict:
+    """Load one playbook file and run it against one target."""
+    import sys
+
+    root = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof import playbook as engine
+
+    entries = engine.load(path)
+    facts = facts_for(target)
+    dispatch = make_dispatch(target, data_dir=data_dir, approver=approver, gate=gate,
+                             store=store, audit=audit, emit=emit)
     return engine.run(entries, facts, dispatch, emit=emit)
