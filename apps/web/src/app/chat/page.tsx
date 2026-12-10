@@ -133,96 +133,118 @@ export default function ChatPage() {
     }
   };
 
+  const messages = open?.messages ?? [];
+
   return (
-    <div className="grid gap-4 md:grid-cols-[220px_1fr]">
-      <aside className="space-y-2">
-        <button
-          onClick={() => void start()}
-          className="w-full rounded border border-line px-3 py-1.5 text-sm"
-        >
-          {t("chat.new")}
-        </button>
-        <ul className="space-y-1 text-sm">
-          {threads.map((thread) => (
-            <li key={thread.id} className="flex items-center gap-1">
-              <button
-                onClick={() => void select(thread.id)}
-                className={
-                  "flex-1 truncate rounded px-2 py-1 text-left " +
-                  (open?.id === thread.id ? "bg-emerald-500/15 text-emerald-400" : "")
-                }
-                title={thread.title || t("chat.untitled")}
-              >
-                {thread.title || t("chat.untitled")}
-              </button>
-              <button
-                onClick={() => void remove(thread.id)}
-                className="rounded px-1 text-xs text-muted"
-                title={t("chat.delete")}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-          {threads.length === 0 ? <li className="px-2 text-xs text-muted">{t("chat.none")}</li> : null}
-        </ul>
-      </aside>
-
-      <section className="flex min-h-[60vh] flex-col rounded border border-line">
-        <header className="flex items-center justify-between border-b border-line px-3 py-2">
-          <h1 className="text-sm font-semibold">{t("chat.title")}</h1>
-          <span className="text-xs text-muted">
-            {model ? `${t("chat.model")}: ${model}` : t("chat.no_model")}
-          </span>
-        </header>
-
-        <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
-          {(open?.messages ?? []).length === 0 ? (
-            <p className="text-muted">{t("chat.empty")}</p>
-          ) : null}
-          {(open?.messages ?? []).map((message) => (
-            <div key={message.id} className={message.role === "user" ? "text-right" : ""}>
-              <div
-                className={
-                  "inline-block max-w-[85%] whitespace-pre-wrap rounded px-3 py-2 " +
-                  (message.role === "user"
-                    ? "bg-emerald-500/10 text-emerald-100"
-                    : "bg-white/5")
-                }
-              >
-                {message.content || "…"}
-              </div>
-            </div>
-          ))}
-          <div ref={bottom} />
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("chat.title")}</h1>
+          <p>{t("page.chat.sub")}</p>
         </div>
+        <div className="actions">
+          <span className={"pill" + (model ? " acc" : "")}>
+            {model ? `${t("chat.model")} · ${model}` : t("chat.no_model")}
+          </span>
+        </div>
+      </div>
 
-        {error ? (
-          <p className="mx-3 mb-2 rounded bg-red-500/10 px-3 py-2 text-xs text-red-400">{error}</p>
-        ) : null}
+      <div className="chatgrid">
+        <section className="panel" style={{ display: "flex", flexDirection: "column" }}>
+          <div className="head">
+            <h2>{t("chat.threads")}</h2>
+            <span className="pill">{threads.length}</span>
+          </div>
+          <div className="chatlist">
+            <button className="btn ghost new" onClick={() => void start()}>
+              + {t("chat.new")}
+            </button>
+            {threads.length === 0 ? (
+              <p className="hint" style={{ padding: "6px 4px" }}>
+                {t("chat.none")}
+              </p>
+            ) : (
+              <div className="threads">
+                {threads.map((thread) => (
+                  <div key={thread.id} className="flex items-center gap-1">
+                    <button
+                      onClick={() => void select(thread.id)}
+                      className={"thread" + (open?.id === thread.id ? " on" : "")}
+                      title={thread.title || t("chat.untitled")}
+                    >
+                      <span className="name">{thread.title || t("chat.untitled")}</span>
+                    </button>
+                    <button
+                      onClick={() => void remove(thread.id)}
+                      className="toggle"
+                      title={t("chat.delete")}
+                      aria-label={t("chat.delete")}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
 
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void send();
-          }}
-          className="flex gap-2 border-t border-line px-3 py-2"
-        >
-          <input
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={t("chat.placeholder_ph")}
-            className="flex-1 rounded border border-line bg-transparent px-3 py-1.5 text-sm"
-          />
-          <button
-            type="submit"
-            disabled={streaming || !draft.trim()}
-            className="rounded border border-line px-3 py-1.5 text-sm disabled:opacity-40"
+        <section className="panel chatmain">
+          <div className="head">
+            <h2>{open?.title || t("chat.untitled")}</h2>
+            <span className="flex items-center gap-1.5">
+              <span className="pill">{open ? open.id.slice(0, 12) : "—"}</span>
+              <span className={"pill" + (streaming ? " acc" : "")}>
+                {streaming ? t("chat.streaming") : t("chat.idle")}
+              </span>
+            </span>
+          </div>
+
+          <div className="bubbles">
+            {messages.length === 0 ? (
+              <p className="hint">{t("chat.empty")}</p>
+            ) : null}
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={"bubble" + (message.role === "user" ? " me" : "")}
+              >
+                <div className="who">
+                  {message.role === "user" ? t("chat.you") : message.model || t("chat.model")}
+                </div>
+                <div className="text" dir="auto">
+                  {message.content || "…"}
+                </div>
+              </div>
+            ))}
+            <div ref={bottom} />
+          </div>
+
+          {error ? (
+            <p className="err" style={{ padding: "0 18px 8px" }}>
+              {error}
+            </p>
+          ) : null}
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send();
+            }}
+            className="composer"
           >
-            {streaming ? t("chat.sending") : t("chat.send")}
-          </button>
-        </form>
-      </section>
+            <input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={t("chat.placeholder_ph")}
+              aria-label={t("chat.placeholder_ph")}
+            />
+            <button className="btn" type="submit" disabled={streaming || !draft.trim()}>
+              {streaming ? t("chat.sending") : t("chat.send")}
+            </button>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

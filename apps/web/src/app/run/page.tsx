@@ -25,8 +25,8 @@ export default function RunPage() {
   return (
     <Suspense
       fallback={
-        <div className="wrap">
-          <p className="lead">…</p>
+        <div className="page narrow">
+          <p className="hint">…</p>
         </div>
       }
     >
@@ -92,71 +92,117 @@ function RunDetail() {
   const summary = audit.find((entry) => typeof entry.chain_ok === "boolean");
 
   return (
-    <div className="wrap">
-      <p className="mb-2">
-        <Link href="/">{t("run.back")}</Link>
-      </p>
-      <h1>{run ? run.goal : "…"}</h1>
-      <p className="lead">
-        {run ? (
-          <>
-            <span className="pill">{run.status}</span>{" "}
-            <span className="pill ltr">{run.id}</span>{" "}
-            <span className="pill ltr">{run.created_at}</span>
-          </>
-        ) : null}
-      </p>
-      {run && run.status !== "running" ? (
-        <p className="mt-2">
-          <button className="btn mini" onClick={queue} disabled={queueing}>
-            {queueing ? "…" : "Run it on a worker"}
-          </button>
-        </p>
-      ) : null}
-      {error ? <p className="err">{error}</p> : null}
-
-      <div className="card">
-        <h2 className="plain">{t("run.items")}</h2>
-        {items.length === 0 ? (
-          <p className="hint">{t("run.items.empty")}</p>
-        ) : (
-          items.map((item) => (
-            <div key={item.id} className="mb-3">
-              <div className="step">
-                <span className="pill on">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind}</span>
-                {typeof item.payload.model === "string" ? (
-                  <span className="pill ltr">{item.payload.model}</span>
-                ) : null}
-                <span className="flex-1" />
-                <span className="pill ltr">{item.ts}</span>
-              </div>
-              <pre className="out">{String(item.payload.text ?? JSON.stringify(item.payload))}</pre>
-            </div>
-          ))
-        )}
-      </div>
-
-      <div className="card">
-        <h2 className="plain">{t("run.audit")}</h2>
-        <p className="hint mt-0">{t("run.audit.lead")}</p>
-        <ul className="list">
-          {audit
-            .filter((entry) => entry.action)
-            .map((entry, index) => (
-              <li key={`${entry.hash ?? index}`}>
-                <span className="ltr font-semibold">{entry.action}</span>
-                <span className="flex-1" />
-                <span className="pill ltr">{(entry.hash ?? "").slice(0, 10)}</span>
-                <span className="pill ltr">{entry.ts}</span>
-              </li>
-            ))}
-        </ul>
-        {summary ? (
-          <p className={summary.chain_ok ? "ok" : "err"}>
-            {summary.chain_ok ? t("run.chain.ok") : t("run.chain.bad")}
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <p className="hint" style={{ margin: "0 0 6px" }}>
+            <Link href="/">{t("run.back")}</Link>
           </p>
-        ) : null}
+          <h1 dir="auto">{run ? run.goal : "…"}</h1>
+          <p>{t("page.run.sub")}</p>
+        </div>
+        <div className="actions">
+          {run ? (
+            <>
+              <span
+                className={
+                  "pill" +
+                  (run.status === "completed" ? " ok" : run.status === "running" ? " acc" : run.status === "failed" ? " bad" : "")
+                }
+              >
+                {run.status}
+              </span>
+              <span className="pill mono" title={run.id}>
+                {run.id.slice(0, 12)}
+              </span>
+              <span className="pill mono">{run.created_at}</span>
+            </>
+          ) : null}
+          {run && run.status !== "running" ? (
+            <button className="btn" onClick={queue} disabled={queueing}>
+              {queueing ? "…" : "Run it on a worker"}
+            </button>
+          ) : null}
+        </div>
       </div>
+
+      {error ? (
+        <div className="callout bad" style={{ marginBottom: 14 }}>
+          {error}
+        </div>
+      ) : null}
+
+      <section className="panel">
+        <div className="head">
+          <h2>{t("run.items")}</h2>
+          <span className="pill">{items.length}</span>
+        </div>
+        <div className="body">
+          {items.length === 0 ? (
+            <p className="hint" style={{ margin: 0 }}>{t("run.items.empty")}</p>
+          ) : (
+            items.map((item) => (
+              <div key={item.id} style={{ marginBottom: 14 }}>
+                <div className="flex items-center gap-2" style={{ marginBottom: 6 }}>
+                  <span className="pill acc">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind}</span>
+                  {typeof item.payload.model === "string" ? (
+                    <span className="pill mono">{item.payload.model}</span>
+                  ) : null}
+                  <span style={{ flex: 1 }} />
+                  <span className="hint mono">{item.ts}</span>
+                </div>
+                <div className="out" style={{ marginTop: 0 }} dir="auto">
+                  {String(item.payload.text ?? JSON.stringify(item.payload))}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="head">
+          <h2>{t("run.audit")}</h2>
+          {summary ? (
+            <span className={"pill" + (summary.chain_ok ? " ok" : " bad")}>
+              {summary.chain_ok ? t("run.chain.ok") : t("run.chain.bad")}
+            </span>
+          ) : null}
+        </div>
+        <div className="body tight">
+          <p className="hint" style={{ padding: "8px 16px", margin: 0, borderBottom: "1px solid var(--line-soft)" }}>
+            {t("run.audit.lead")}
+          </p>
+          {audit.filter((entry) => entry.action).length === 0 ? (
+            <p className="empty">—</p>
+          ) : (
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t("run.audit")}</th>
+                  <th style={{ width: 140 }}>hash</th>
+                  <th style={{ width: 220 }}>{t("ui.time")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit
+                  .filter((entry) => entry.action)
+                  .map((entry, index) => (
+                    <tr key={`${entry.hash ?? index}`}>
+                      <td className="mono">{entry.action}</td>
+                      <td className="mono" style={{ color: "var(--dim)" }}>
+                        {(entry.hash ?? "").slice(0, 12)}
+                      </td>
+                      <td className="mono" style={{ color: "var(--dim)", whiteSpace: "nowrap" }}>
+                        {entry.ts}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

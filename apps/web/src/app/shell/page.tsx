@@ -72,82 +72,141 @@ export default function ShellPage() {
     }
   };
 
-  return (
-    <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold">{t("shell.title")}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-amber-400">{t("shell.warning")}</p>
-        {state ? (
-          <p className="mt-1 max-w-3xl text-xs text-muted">
-            {state.privileges} · {t("shell.bound")}: {state.bind_host || "127.0.0.1"}
-          </p>
-        ) : null}
-      </header>
+  const blocked = !ready && state;
 
-      {!ready && state ? (
-        <p className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
-          {!state.enabled
-            ? t("shell.off").replace("{switch}", state.switch)
-            : !state.loopback
-              ? t("shell.not_loopback").replace("{host}", state.bind_host)
-              : !state.owner
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("shell.title")}</h1>
+          <p>{t("page.shell.sub")}</p>
+        </div>
+        <div className="actions">
+          <span className={"pill" + (ready ? " ok" : " warn")}>
+            {ready ? t("shell.ready") : t("shell.blocked")}
+          </span>
+          {state ? <span className="pill mono">{state.bind_host || "127.0.0.1"}</span> : null}
+        </div>
+      </div>
+
+      <div className="callout warn" style={{ marginBottom: 14 }}>
+        {t("shell.warning")}
+        {state ? (
+          <span className="mono" style={{ display: "block", marginTop: 6, color: "var(--dim)" }}>
+            {state.privileges} · {t("shell.bound")}: {state.bind_host || "127.0.0.1"}
+          </span>
+        ) : null}
+      </div>
+
+      {blocked ? (
+        <div className="callout bad" style={{ marginBottom: 14 }}>
+          {!state!.enabled
+            ? t("shell.off").replace("{switch}", state!.switch)
+            : !state!.loopback
+              ? t("shell.not_loopback").replace("{host}", state!.bind_host)
+              : !state!.owner
                 ? t("shell.not_owner")
                 : t("shell.needs_login")}
-        </p>
+        </div>
       ) : null}
 
       {error ? (
-        <p className="rounded bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>
+        <div className="callout bad" style={{ marginBottom: 14 }}>
+          {error}
+        </div>
       ) : null}
 
-      {ready ? (
-        <section className="rounded border border-line">
-          <div className="h-80 overflow-y-auto bg-black/50 px-3 py-2 font-mono text-xs leading-5">
-            {output.length === 0 ? <p className="text-muted">{t("shell.hint")}</p> : null}
+      <div className="cols">
+        <div className="term">
+          <div className="bar">
+            <span
+              className="lamp"
+              style={{ background: ready ? "var(--ok)" : "var(--warn)" }}
+              aria-hidden
+            />
+            <span className="mono">{cwd || "~"}</span>
+            <span style={{ flex: 1 }} />
+            <span className="mono">
+              {running ? t("shell.running") : ready ? t("shell.ready") : t("shell.blocked")}
+            </span>
+          </div>
+          <div className="screen">
+            {output.length === 0 ? (
+              <p className="hint" style={{ margin: 0 }}>
+                {ready ? t("shell.hint") : t("shell.off").split(".")[0]}
+              </p>
+            ) : null}
             {output.map((row, index) => (
-              <pre key={index} className="whitespace-pre-wrap">
-                {row}
-              </pre>
+              <pre key={index}>{row}</pre>
             ))}
             <div ref={end} />
           </div>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void run();
-            }}
-            className="flex items-center gap-2 border-t border-line px-3 py-2 font-mono text-xs"
-          >
-            <span className="text-emerald-400">{cwd || "~"}</span>
-            <span className="text-muted">$</span>
-            <input
-              value={line}
-              onChange={(event) => setLine(event.target.value)}
-              placeholder={t("shell.placeholder")}
-              className="flex-1 bg-transparent outline-none"
-              autoFocus
-            />
-            <button
-              type="submit"
-              disabled={running || !line.trim()}
-              className="rounded border border-line px-2 py-1 font-sans text-xs disabled:opacity-40"
+          {ready ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void run();
+              }}
+              className="promptline"
             >
-              {running ? t("shell.running") : t("shell.run")}
-            </button>
-          </form>
-        </section>
-      ) : null}
+              <span style={{ color: "var(--acc)" }}>{cwd || "~"}</span>
+              <span style={{ color: "var(--dim)" }}>$</span>
+              <input
+                value={line}
+                onChange={(event) => setLine(event.target.value)}
+                placeholder={t("shell.placeholder")}
+                aria-label={t("shell.placeholder")}
+                autoFocus
+              />
+              <button className="btn mini" type="submit" disabled={running || !line.trim()}>
+                {running ? t("shell.running") : t("shell.run")}
+              </button>
+            </form>
+          ) : (
+            <div className="promptline" style={{ color: "var(--dim)" }}>
+              <span className="mono">{t("shell.off").split(".")[0]}.</span>
+            </div>
+          )}
+        </div>
 
-      <div className="text-xs">
-        <p className="mb-1 font-semibold">{t("shell.history")}</p>
-        <ul className="space-y-0.5 font-mono text-muted">
-          {history.slice(0, 10).map((row) => (
-            <li key={row.id} className="truncate" title={`${row.cwd} · ${row.command}`}>
-              {row.exit_code === 0 ? "✓" : "✗"} {row.cwd} · {row.command}
-            </li>
-          ))}
-          {history.length === 0 ? <li>{t("shell.none")}</li> : null}
-        </ul>
+        <section className="panel">
+          <div className="head">
+            <h2>{t("shell.history")}</h2>
+            <span className="pill">{history.length}</span>
+          </div>
+          <div className="body tight">
+            {history.length === 0 ? (
+              <p className="empty">{t("shell.none")}</p>
+            ) : (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 26 }} />
+                    <th>{t("term.commands")}</th>
+                    <th>{t("shell.cwd")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.slice(0, 14).map((row) => (
+                    <tr key={row.id}>
+                      <td>
+                        <span className={row.exit_code === 0 ? "ok" : "err"}>
+                          {row.exit_code === 0 ? "✓" : "✗"}
+                        </span>
+                      </td>
+                      <td className="mono" title={row.command} style={{ wordBreak: "break-all" }}>
+                        {row.command}
+                      </td>
+                      <td className="mono" style={{ color: "var(--dim)", wordBreak: "break-all" }}>
+                        {row.cwd}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

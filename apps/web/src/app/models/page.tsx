@@ -116,13 +116,20 @@ export default function ModelsPage() {
   };
 
   return (
-    <div className="wrap">
-      <h1>{t("models.title")}</h1>
-      <p className="lead">{t("models.lead")}</p>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("models.title")}</h1>
+          <p>{t("page.models.sub")}</p>
+        </div>
+        <div className="actions">
+          <span className="pill">{state?.providers.length ?? 0} providers</span>
+        </div>
+      </div>
 
       <div className="card">
         <h2 className="plain">{t("models.providers")}</h2>
-        <div className="grid gap-2 md:grid-cols-2 max-h-[340px] overflow-y-auto pe-1 pb-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {(state?.providers ?? []).map((item) => (
             <div
               key={item.name}
@@ -156,7 +163,8 @@ export default function ModelsPage() {
         <div className="card">
           <div className="step">
             <span className="num">2</span>
-            <p className="section-title">{t("models.key")}</p>
+            <p className="section-title">{t("models.key.step")}</p>
+            <span style={{ flex: 1 }} />
           </div>
           {provider.key_env ? (
             <form onSubmit={storeKey}>
@@ -196,7 +204,11 @@ export default function ModelsPage() {
               ))}
             </select>
             {provider.note ? <p className="hint">{provider.note}</p> : null}
-            {provider.error ? <p className="err">{provider.error}</p> : null}
+            {provider.error ? (
+              <div className="callout bad mono" style={{ marginTop: 10, wordBreak: "break-word" }}>
+                {provider.error}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -204,8 +216,9 @@ export default function ModelsPage() {
       <div className="card">
         <h2 className="plain">{t("models.chain")}</h2>
         <p className="hint mt-0">{t("models.chain.lead")}</p>
+        <div className="cols" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
         {ROLES.map((role) => (
-          <div key={role} className="mb-4">
+          <div key={role}>
             <div className="step">
               <span className="pill on">{t(("models.role." + role) as "models.role.work")}</span>
               <span className="flex-1" />
@@ -255,6 +268,7 @@ export default function ModelsPage() {
             )}
           </div>
         ))}
+        </div>
         <button className="btn block" onClick={persist} disabled={busy}>
           {t("models.chain.save")}
         </button>

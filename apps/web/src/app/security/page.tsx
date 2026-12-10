@@ -1,5 +1,11 @@
 "use client";
 
+/* The security screen: the evidence, the verdict on each finding, and the run that produced it.
+
+   Nothing here is summarised away. A finding shows the quote its exchange holds, or the reason the
+   store refused to print one; a finding with no verdict says so instead of borrowing the severity
+   word. The counters are the store's own counts. */
+
 import { useCallback, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
@@ -19,6 +25,14 @@ const verdictRank = (finding: SecurityFinding) => {
   const index = name ? VERDICT_ORDER.indexOf(name) : -1;
   return index === -1 ? VERDICT_ORDER.length : index;
 };
+
+function severityClass(severity: string) {
+  const value = (severity || "").toLowerCase();
+  if (value === "critical" || value === "high") return "pill bad";
+  if (value === "medium") return "pill warn";
+  if (value === "low" || value === "info" || value === "informational") return "pill";
+  return "pill";
+}
 
 export default function SecurityPage() {
   const { t } = useShell();
@@ -87,85 +101,114 @@ export default function SecurityPage() {
       ]
     : [];
 
+  const findings = [...(state?.findings ?? [])].sort((a, b) => verdictRank(a) - verdictRank(b));
+
   return (
-    <div className="wrap">
-      <div className="flex items-center gap-2">
-        <h2 className="plain mb-0">{t("security.title")}</h2>
-        <span className="flex-1" />
-        <button className="btn mini" onClick={() => void load()} disabled={busy}>
-          {t("security.reload")}
-        </button>
-      </div>
-      <p className="lead">{state?.path ?? ""}</p>
-
-      {error ? <p className="err">{error}</p> : null}
-
-      <div className="card">
-        <div className="text-[13px] text-dim mb-2">{t("security.run.title")}</div>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="text-[12.5px] text-dim">
-            {t("security.run.host")}
-            <input
-              className="ltr mt-1 w-[260px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
-              value={host}
-              onChange={(event) => setHost(event.target.value)}
-              placeholder="staging.example.com"
-            />
-          </label>
-          <label className="text-[12.5px] text-dim">
-            {t("security.run.ports")}
-            <input
-              className="ltr mt-1 w-[110px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
-              value={ports}
-              onChange={(event) => setPorts(event.target.value)}
-              placeholder="443, 8443"
-            />
-          </label>
-          <label className="text-[12.5px] text-dim">
-            {t("security.run.minutes")}
-            <input
-              className="ltr mt-1 w-[90px] rounded border border-[var(--line)] bg-transparent px-2 py-1 text-[13px]"
-              value={minutes}
-              onChange={(event) => setMinutes(event.target.value)}
-              placeholder="120"
-            />
-          </label>
-          <button className="btn" onClick={() => void start()} disabled={starting}>
-            {t("security.run.start")}
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("security.title")}</h1>
+          <p>{t("page.security.sub")}</p>
+        </div>
+        <div className="actions">
+          {state?.path ? (
+            <span className="pill mono" title={state.path} style={{ maxWidth: 320, overflow: "hidden" }}>
+              {state.path}
+            </span>
+          ) : null}
+          <button className="btn ghost" onClick={() => void load()} disabled={busy}>
+            {t("security.reload")}
           </button>
         </div>
-        <p className="hint mb-0 mt-2">{t("security.run.hint")}</p>
-        {queued ? <p className="ok mb-0 mt-2 ltr text-[12.5px]">{queued}</p> : null}
       </div>
 
+      {error ? (
+        <div className="callout bad" style={{ marginBottom: 14 }}>
+          {error}
+        </div>
+      ) : null}
+
+      <section className="panel">
+        <div className="head">
+          <h2>{t("security.run.title")}</h2>
+          <span className="pill mono">scope</span>
+        </div>
+        <div className="body">
+          <div className="flex flex-wrap items-end gap-2.5">
+            <div style={{ flex: "1 1 240px" }}>
+              <label htmlFor="host">{t("security.run.host")}</label>
+              <input
+                id="host"
+                className="ltr"
+                value={host}
+                onChange={(event) => setHost(event.target.value)}
+                placeholder="staging.example.com"
+              />
+            </div>
+            <div style={{ width: 110 }}>
+              <label htmlFor="ports">{t("security.run.ports")}</label>
+              <input
+                id="ports"
+                className="ltr"
+                value={ports}
+                onChange={(event) => setPorts(event.target.value)}
+                placeholder="443, 8443"
+              />
+            </div>
+            <div style={{ width: 90 }}>
+              <label htmlFor="minutes">{t("security.run.minutes")}</label>
+              <input
+                id="minutes"
+                className="ltr"
+                value={minutes}
+                onChange={(event) => setMinutes(event.target.value)}
+                placeholder="120"
+              />
+            </div>
+            <button className="btn" onClick={() => void start()} disabled={starting}>
+              {t("security.run.start")}
+            </button>
+          </div>
+          <p className="hint" style={{ marginTop: 10, marginBottom: 0 }}>
+            {t("security.run.hint")}
+          </p>
+          {queued ? (
+            <p className="ok mono" style={{ marginBottom: 0 }}>
+              {queued}
+            </p>
+          ) : null}
+        </div>
+      </section>
+
       {state && !state.available ? (
-        <div className="card">
-          <p className="hint">{state.reason ?? t("security.empty")}</p>
+        <div className="callout warn" style={{ marginTop: 14 }}>
+          {state.reason ?? t("security.empty")}
         </div>
       ) : null}
 
       {state && state.available ? (
         <>
-          <div className="card">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {counters.map((item) => (
-                <div key={item.label}>
-                  <div className="text-[12.5px] text-dim">{item.label}</div>
-                  <div className="text-[22px]">{item.value}</div>
-                </div>
-              ))}
-            </div>
+          <div className="grid-4" style={{ marginTop: 14 }}>
+            {counters.map((item) => (
+              <div className="stat" key={item.label}>
+                <div className="k">{item.label}</div>
+                <div className="v">{item.value}</div>
+              </div>
+            ))}
           </div>
 
-          <div className="card">
+          <div
+            className={"callout" + (state.integrity.ok ? "" : " bad")}
+            style={{ marginTop: 14 }}
+          >
             {state.integrity.ok ? (
-              <p className="ok mt-0">{t("security.integrity.ok")}</p>
+              t("security.integrity.ok")
             ) : (
               <>
-                <p className="err">{t("security.integrity.broken")}</p>
-                <ul className="ltr text-[12.5px]">
+                <strong>{t("security.integrity.broken")}</strong>
+                <ul style={{ margin: "6px 0 0", paddingInlineStart: 18 }}>
                   {state.integrity.broken.map((item) => (
-                    <li key={`${item.finding}-${item.version}-${item.evidence_id}`}>
+                    <li key={`${item.finding}-${item.version}-${item.evidence_id}`} className="mono">
                       {item.finding} v{item.version} → evidence {item.evidence_id}
                     </li>
                   ))}
@@ -174,67 +217,107 @@ export default function SecurityPage() {
             )}
           </div>
 
-          <div className="card">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="text-left text-dim">
-                  <th className="font-normal pb-2 w-[270px]">{t("security.verdict")}</th>
-                  <th className="font-normal pb-2">{t("security.finding")}</th>
-                  <th className="font-normal pb-2 w-[210px]">{t("security.weakness")}</th>
-                  <th className="font-normal pb-2">{t("security.quote")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...state.findings]
-                  .sort((a, b) => verdictRank(a) - verdictRank(b))
-                  .map((finding) => (
-                    <tr key={finding.id} className="align-top">
-                      <td className="py-1.5 pe-3">
-                        {finding.verdict ? (
-                          <>
-                            <div className="flex items-center gap-1.5">
-                              <span className="pill">{finding.verdict.verdict}</span>
-                              <span className="text-[11.5px] text-dim">
-                                {finding.verdict.confidence}
-                              </span>
-                            </div>
-                            {finding.verdict.reason ? (
-                              <div className="text-[11.5px] text-dim">
-                                {t("security.verdict.reason")}: {finding.verdict.reason}
-                              </div>
-                            ) : null}
-                            <div className="text-[11.5px] text-dim">
-                              {finding.verdict.reportable
-                                ? t("security.reportable")
-                                : t("security.notReportable")}
-                            </div>
-                          </>
-                        ) : (
-                          <span className="text-[11.5px] text-dim">{t("security.noVerdict")}</span>
-                        )}
-                      </td>
-                      <td className="py-1.5 pe-3">
-                        <div>{finding.title}</div>
-                        {finding.url ? (
-                          <div className="ltr text-[12px] text-dim">{finding.url}</div>
-                        ) : null}
-                        <div className="text-[11.5px] text-dim">
-                          {t("security.severity")}: {finding.severity}
-                        </div>
-                      </td>
-                      <td className="py-1.5 pe-3 ltr text-[12px]">
-                        {finding.weakness?.cwe
-                          ? `CWE-${finding.weakness.cwe.id} ${finding.weakness.cwe.name}`
-                          : ""}
-                      </td>
-                      <td className="py-1.5 ltr text-[12px]">
-                        {finding.quote ?? finding.no_traffic_reason ?? "—"}
-                      </td>
+          <section className="panel" style={{ marginTop: 14 }}>
+            <div className="head">
+              <h2>{t("security.findings")}</h2>
+              <span className="pill">{findings.length}</span>
+            </div>
+            <div className="body tight">
+              {findings.length === 0 ? (
+                <p className="empty">{t("security.empty")}</p>
+              ) : (
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: 88 }}>{t("security.severity")}</th>
+                      <th>{t("security.finding")}</th>
+                      <th style={{ width: 220 }}>{t("security.verdict")}</th>
+                      <th style={{ width: 200 }}>{t("security.weakness")}</th>
+                      <th>{t("security.quote")}</th>
                     </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody>
+                    {findings.map((finding) => (
+                      <tr key={finding.id}>
+                        <td>
+                          <span className={severityClass(finding.severity)}>{finding.severity}</span>
+                        </td>
+                        <td>
+                          <div dir="auto">{finding.title}</div>
+                          {finding.url ? (
+                            <div className="mono" style={{ color: "var(--dim)", wordBreak: "break-all" }}>
+                              {finding.url}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td>
+                          {finding.verdict ? (
+                            <>
+                              <span className="pill acc">{finding.verdict.verdict}</span>
+                              <div className="hint" style={{ marginTop: 3 }}>
+                                {finding.verdict.confidence} ·{" "}
+                                {finding.verdict.reportable
+                                  ? t("security.reportable")
+                                  : t("security.notReportable")}
+                              </div>
+                              {finding.verdict.reason ? (
+                                <div className="hint">
+                                  {t("security.verdict.reason")}: {finding.verdict.reason}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <span className="hint">{t("security.noVerdict")}</span>
+                          )}
+                        </td>
+                        <td className="mono" style={{ color: "var(--ink-2)" }}>
+                          {finding.weakness?.cwe
+                            ? `CWE-${finding.weakness.cwe.id} ${finding.weakness.cwe.name}`
+                            : "—"}
+                        </td>
+                        <td className="mono" style={{ color: "var(--ink-2)", wordBreak: "break-word" }}>
+                          {finding.quote ?? finding.no_traffic_reason ?? "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+
+          <section className="panel" style={{ marginTop: 14 }}>
+            <div className="head">
+              <h2>{t("security.engagements")}</h2>
+              <span className="pill">{state.engagements.length}</span>
+            </div>
+            <div className="body tight">
+              {state.engagements.length === 0 ? (
+                <p className="empty">{t("security.empty")}</p>
+              ) : (
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>{t("security.engagements")}</th>
+                      <th style={{ width: 120 }}>{t("security.exchanges")}</th>
+                      <th style={{ width: 120 }}>{t("security.findings")}</th>
+                      <th style={{ width: 140 }}>{t("security.pending")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {state.engagements.map((item) => (
+                      <tr key={item.id}>
+                        <td className="mono">{item.id}</td>
+                        <td className="mono">{item.exchanges}</td>
+                        <td className="mono">{item.findings}</td>
+                        <td className="mono">{item.plans_pending}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
         </>
       ) : null}
     </div>

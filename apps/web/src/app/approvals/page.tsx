@@ -1,5 +1,8 @@
 "use client";
 
+/* Approvals: a run that needs permission stops here until a person answers.
+   A decision is recorded with its note, so a later reader sees who allowed what and why. */
+
 import { useCallback, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
@@ -40,79 +43,121 @@ export default function ApprovalsPage() {
     }
   };
 
+  const decided = recent.filter((approval) => approval.status !== "pending");
+
   return (
-    <div className="wrap">
-      <h1>{t("approvals.title")}</h1>
-      <p className="lead">{t("approvals.lead")}</p>
-      {error ? <p className="err">{error}</p> : null}
-
-      <div className="card">
-        <h2 className="plain">{t("approvals.pending")}</h2>
-        {pending.length === 0 ? (
-          <p className="hint">{t("approvals.empty")}</p>
-        ) : (
-          pending.map((approval) => (
-            <div key={approval.id} className="card !mb-2.5">
-              <div className="step">
-                <span className="pill on">{approval.tool}</span>
-                <span className="pill ltr">{approval.capability}</span>
-                <span className="flex-1" />
-                <span className="pill ltr">{approval.created_at}</span>
-              </div>
-              <p className="m-0 mb-2 text-sm">{approval.reason}</p>
-              {approval.target ? <pre className="out !mt-0 !min-h-0">{approval.target}</pre> : null}
-              <div className="mt-3">
-                <label htmlFor={`note-${approval.id}`}>{t("approvals.note_ph")}</label>
-                <input
-                  id={`note-${approval.id}`}
-                  value={notes[approval.id] ?? ""}
-                  onChange={(event) =>
-                    setNotes((current) => ({ ...current, [approval.id]: event.target.value }))
-                  }
-                  placeholder={t("approvals.note_ph")}
-                />
-              </div>
-              <div className="flex gap-2 mt-2.5">
-                <button
-                  className="btn"
-                  disabled={busy === approval.id}
-                  onClick={() => decide(approval, "allow")}
-                >
-                  {t("approvals.allow")}
-                </button>
-                <button
-                  className="btn ghost"
-                  disabled={busy === approval.id}
-                  onClick={() => decide(approval, "deny")}
-                >
-                  {t("approvals.deny")}
-                </button>
-              </div>
-            </div>
-          ))
-        )}
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("approvals.title")}</h1>
+          <p>{t("page.approvals.sub")}</p>
+        </div>
+        <div className="actions">
+          <span className={"pill" + (pending.length ? " warn" : " ok")}>{pending.length}</span>
+        </div>
       </div>
 
-      <div className="card">
-        <h2 className="plain">{t("approvals.recent")}</h2>
-        {recent.length === 0 ? (
-          <p className="hint">{t("approvals.empty")}</p>
-        ) : (
-          <ul className="list">
-            {recent.map((approval) => (
-              <li key={approval.id}>
-                <span className="ltr font-semibold">{approval.tool}</span>
-                <span className="text-dim text-[13px]">{approval.reason}</span>
-                <span className="flex-1" />
-                <span className={"pill " + (approval.status === "allowed" ? "on" : "")}>
-                  {approval.status}
-                </span>
-                <span className="pill ltr">{approval.decided_at ?? approval.created_at}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {error ? (
+        <div className="callout bad" style={{ marginBottom: 14 }}>
+          {error}
+        </div>
+      ) : null}
+
+      <section className="panel">
+        <div className="head">
+          <h2>{t("approvals.pending")}</h2>
+          <span className="pill">{pending.length}</span>
+        </div>
+        <div className="body tight">
+          {pending.length === 0 ? (
+            <p className="empty">{t("approvals.empty")}</p>
+          ) : (
+            pending.map((approval) => (
+              <div
+                key={approval.id}
+                style={{ padding: "14px 16px", borderBottom: "1px solid var(--line-soft)" }}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="pill acc mono">{approval.tool}</span>
+                  <span className="pill mono">{approval.capability}</span>
+                  <span style={{ flex: 1 }} />
+                  <span className="hint mono">{approval.created_at}</span>
+                </div>
+                <p style={{ margin: "8px 0 0" }} dir="auto">
+                  {approval.reason}
+                </p>
+                {approval.target ? (
+                  <pre className="out" style={{ minHeight: 0, marginTop: 8 }}>
+                    {approval.target}
+                  </pre>
+                ) : null}
+                <div className="field" style={{ marginTop: 10 }}>
+                  <label htmlFor={`note-${approval.id}`}>{t("approvals.note_ph")}</label>
+                  <input
+                    id={`note-${approval.id}`}
+                    value={notes[approval.id] ?? ""}
+                    onChange={(event) =>
+                      setNotes((current) => ({ ...current, [approval.id]: event.target.value }))
+                    }
+                    placeholder={t("approvals.note_ph")}
+                  />
+                </div>
+                <div className="flex gap-2" style={{ marginTop: 10 }}>
+                  <button className="btn" disabled={busy === approval.id} onClick={() => decide(approval, "allow")}>
+                    {t("approvals.allow")}
+                  </button>
+                  <button
+                    className="btn ghost"
+                    disabled={busy === approval.id}
+                    onClick={() => decide(approval, "deny")}
+                  >
+                    {t("approvals.deny")}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="head">
+          <h2>{t("approvals.recent")}</h2>
+          <span className="pill">{decided.length}</span>
+        </div>
+        <div className="body tight">
+          {decided.length === 0 ? (
+            <p className="empty">{t("approvals.empty")}</p>
+          ) : (
+            <table className="table">
+              <thead>
+                <tr>
+                  <th style={{ width: 96 }}>{t("ui.status")}</th>
+                  <th style={{ width: 130 }}>{t("approvals.tool")}</th>
+                  <th>{t("approvals.reason")}</th>
+                  <th style={{ width: 190 }}>{t("ui.time")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {decided.map((approval) => (
+                  <tr key={approval.id}>
+                    <td>
+                      <span className={"pill" + (approval.status === "allowed" ? " ok" : " bad")}>
+                        {approval.status}
+                      </span>
+                    </td>
+                    <td className="mono">{approval.tool}</td>
+                    <td dir="auto">{approval.reason}</td>
+                    <td className="mono" style={{ color: "var(--dim)", whiteSpace: "nowrap" }}>
+                      {approval.decided_at ?? approval.created_at}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

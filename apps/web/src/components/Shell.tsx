@@ -1,7 +1,9 @@
 "use client";
 
-/* The shell every page shares: the session, the language, the theme, the header.
-   English is the default, Arabic is one click, dark is the default, light is one click. */
+/* The shell every page shares: the session, the language, the theme, the sidebar.
+   English is the default, Arabic is one click, dark is the default, light is one click.
+   The sidebar is fixed and grouped by what the reader is doing (work, product, machine) so the
+   product reads as one instrument rather than a set of pages that happen to share a header. */
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -99,24 +101,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {onLoginPage ? (
         children
       ) : !ready ? (
-        <div className="wrap">
-          <p className="lead">…</p>
+        <div className="page narrow">
+          <p className="hint">…</p>
         </div>
       ) : !user ? (
-        <div className="wrap">
-          <p className="lead">{t("auth.title")}</p>
+        <div className="page narrow">
+          <p className="hint">{t("auth.title")}</p>
         </div>
       ) : (
-        <>
-          <Header />
-          {children}
-        </>
+        <div className="app">
+          <Sidebar />
+          <div className="main">{children}</div>
+        </div>
       )}
     </ShellContext.Provider>
   );
 }
 
-function Header() {
+function Sidebar() {
   const { lang, theme, setLang, setTheme, t, user } = useShell();
   const pathname = usePathname();
   const router = useRouter();
@@ -124,7 +126,8 @@ function Header() {
   const link = (href: string, key: Key) => {
     const active = href === "/" ? pathname === "/" : pathname?.startsWith(href);
     return (
-      <Link href={href} className={active ? "on" : ""}>
+      <Link href={href} className={`navlink${active ? " on" : ""}`}>
+        <span className="dot" aria-hidden />
         {t(key)}
       </Link>
     );
@@ -140,30 +143,51 @@ function Header() {
   };
 
   return (
-    <header className="top">
-      <span className="brand">{PRODUCT[lang]}</span>
-      <nav className="nav">
+    <aside className="sidebar">
+      <div className="mark">
+        <span className="glyph">S</span>
+        <span className="flex flex-col leading-tight">
+          <span className="name">{PRODUCT[lang]}</span>
+          <span className="ver">scope proof</span>
+        </span>
+      </div>
+
+      <div className="navgroup">
+        <span className="label">{t("nav.group.work")}</span>
         {link("/", "nav.dashboard")}
-        {link("/models", "nav.models")}
         {link("/approvals", "nav.approvals")}
+      </div>
+
+      <div className="navgroup">
+        <span className="label">{t("nav.group.product")}</span>
+        {link("/models", "nav.models")}
         {link("/security", "nav.security")}
         {link("/console", "nav.console")}
+      </div>
+
+      <div className="navgroup">
+        <span className="label">{t("nav.group.machine")}</span>
         {link("/chat", "nav.chat")}
         {link("/terminal", "nav.terminal")}
         {link("/shell", "nav.shell")}
-      </nav>
-      <span className="flex-1" />
-      <div className="flex items-center gap-1.5">
-        <button className="toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-          {theme === "dark" ? t("theme.to.light") : t("theme.to")}
-        </button>
-        <button className="toggle" onClick={() => setLang(lang === "en" ? "ar" : "en")}>
-          {t("lang.to")}
-        </button>
-        <button className="toggle" onClick={leave} title={user?.email ?? ""}>
-          {t("auth.signout")}
-        </button>
       </div>
-    </header>
+
+      <div className="foot">
+        <span className="who" title={user?.email ?? ""}>
+          {t("shell.signed")} · <span className="ltr">{user?.email ?? ""}</span>
+        </span>
+        <div className="toolrow">
+          <button className="toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+            {theme === "dark" ? t("theme.to.light") : t("theme.to")}
+          </button>
+          <button className="toggle" onClick={() => setLang(lang === "en" ? "ar" : "en")}>
+            {t("lang.to")}
+          </button>
+          <button className="toggle" onClick={leave}>
+            {t("auth.signout")}
+          </button>
+        </div>
+      </div>
+    </aside>
   );
 }

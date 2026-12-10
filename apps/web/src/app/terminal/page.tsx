@@ -71,23 +71,37 @@ export default function TerminalPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold">{t("term.title")}</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted">{t("term.lead")}</p>
-      </header>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("term.title")}</h1>
+          <p>{t("page.term.sub")}</p>
+        </div>
+        <div className="actions">
+          <span className={"pill" + (running ? " acc" : " ok")}>
+            {running ? t("term.running") : t("chat.idle")}
+          </span>
+          <button className="btn ghost" onClick={() => void load()}>
+            {t("ui.reload")}
+          </button>
+        </div>
+      </div>
 
-      <div className="grid gap-4 md:grid-cols-[1fr_260px]">
-        <section className="rounded border border-line">
-          <div className="h-80 overflow-y-auto bg-black/40 px-3 py-2 font-mono text-xs leading-5">
+      <div className="cols">
+        <div className="term">
+          <div className="bar">
+            <span className="lamp" aria-hidden />
+            <span className="mono">saqr</span>
+            <span style={{ flex: 1 }} />
+            <span>{commands.length} {t("term.commands")}</span>
+          </div>
+          <div className="screen">
             {output.length === 0 ? (
-              <p className="text-muted">{t("term.hint")}</p>
+              <p className="hint" style={{ margin: 0 }}>
+                {t("term.hint")}
+              </p>
             ) : (
-              output.map((row, index) => (
-                <pre key={index} className="whitespace-pre-wrap">
-                  {row}
-                </pre>
-              ))
+              output.map((row, index) => <pre key={index}>{row}</pre>)
             )}
             <div ref={end} />
           </div>
@@ -96,61 +110,86 @@ export default function TerminalPage() {
               event.preventDefault();
               void run();
             }}
-            className="flex items-center gap-2 border-t border-line px-3 py-2 font-mono text-xs"
+            className="promptline"
           >
-            <span className="text-emerald-400">saqr</span>
+            <span style={{ color: "var(--acc)" }}>saqr</span>
             <input
               value={line}
               onChange={(event) => setLine(event.target.value)}
               placeholder={t("term.placeholder")}
-              className="flex-1 bg-transparent outline-none"
+              aria-label={t("term.placeholder")}
             />
-            <button
-              type="submit"
-              disabled={running || !line.trim()}
-              className="rounded border border-line px-2 py-1 font-sans text-xs disabled:opacity-40"
-            >
+            <button className="btn mini" type="submit" disabled={running || !line.trim()}>
               {running ? t("term.running") : t("term.run")}
             </button>
           </form>
-          {code !== null ? (
-            <p className="border-t border-line px-3 py-1 text-xs text-muted">
-              {t("term.exit")}: {code}
-            </p>
-          ) : null}
-        </section>
+          <div className="statusline">
+            <span>{t("term.lead").split(".")[0]}.</span>
+            <span style={{ flex: 1 }} />
+            {code !== null ? (
+              <span>
+                {t("term.exit")}: <span className={code === 0 ? "ok" : "err"}>{code}</span>
+              </span>
+            ) : null}
+          </div>
+        </div>
 
-        <aside className="space-y-3 text-xs">
+        <div>
           {error ? (
-            <p className="rounded bg-red-500/10 px-3 py-2 text-red-400">{error}</p>
+            <div className="callout bad" style={{ marginBottom: 12 }}>
+              {error}
+            </div>
           ) : null}
-          <div>
-            <p className="mb-1 font-semibold">{t("term.commands")}</p>
-            <ul className="space-y-0.5 font-mono">
-              {commands.map((command) => (
-                <li key={command.name}>
+
+          <section className="panel">
+            <div className="head">
+              <h2>{t("term.commands")}</h2>
+              <span className="pill">{commands.length}</span>
+            </div>
+            <div className="body" style={{ padding: "10px 12px" }}>
+              <div className="flex flex-wrap gap-1.5">
+                {commands.map((command) => (
                   <button
-                    className="rounded px-1 hover:text-emerald-400"
+                    key={command.name}
+                    className="chip mono"
+                    style={{ cursor: "pointer" }}
                     onClick={() => setLine(command.name + " ")}
                   >
                     {command.name}
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="mb-1 font-semibold">{t("term.history")}</p>
-            <ul className="space-y-0.5 font-mono text-muted">
-              {history.slice(0, 12).map((row) => (
-                <li key={row.id} className="truncate" title={row.command}>
-                  {row.exit_code === 0 ? "✓" : "✗"} {row.command}
-                </li>
-              ))}
-              {history.length === 0 ? <li>{t("term.none")}</li> : null}
-            </ul>
-          </div>
-        </aside>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="head">
+              <h2>{t("term.history")}</h2>
+            </div>
+            <div className="body tight">
+              {history.length === 0 ? (
+                <p className="empty">{t("term.none")}</p>
+              ) : (
+                <table className="table">
+                  <tbody>
+                    {history.slice(0, 10).map((row) => (
+                      <tr key={row.id}>
+                        <td style={{ width: 26 }}>
+                          <span className={row.exit_code === 0 ? "ok" : "err"}>
+                            {row.exit_code === 0 ? "✓" : "✗"}
+                          </span>
+                        </td>
+                        <td className="mono" title={row.command} style={{ wordBreak: "break-all" }}>
+                          {row.command}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

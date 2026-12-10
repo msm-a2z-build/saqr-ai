@@ -1,5 +1,9 @@
 "use client";
 
+/* The dashboard: one place to start a run, talk to the engine, and read what it did.
+   The numbers at the top are counted from the run list the server returned, not written by hand,
+   so a screen with no runs says zero rather than showing a sample. */
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -7,12 +11,20 @@ import { useShell } from "@/components/Shell";
 import type { Key } from "@/lib/i18n";
 import { ApiError, createRun, listRuns, streamChat, type Run } from "@/lib/api";
 
+function statusClass(status: string) {
+  if (status === "completed" || status === "done") return "pill ok";
+  if (status === "running" || status === "queued") return "pill acc";
+  if (status === "failed" || status === "error") return "pill bad";
+  return "pill";
+}
+
 export default function DashboardPage() {
   const { t } = useShell();
   const [runs, setRuns] = useState<Run[]>([]);
   const [goal, setGoal] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const goalInput = useRef<HTMLInputElement | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -47,50 +59,119 @@ export default function DashboardPage() {
     }
   };
 
-  return (
-    <div className="wrap">
-      <h1>{t("nav.dashboard")}</h1>
-      <p className="lead">{t("runs.goal")}</p>
+  const running = runs.filter((run) => run.status === "running" || run.status === "queued").length;
+  const done = runs.filter((run) => run.status === "completed").length;
+  const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
 
-      <div className="card">
-        <div className="step">
-          <span className="num">1</span>
-          <p className="section-title">{t("runs.new")}</p>
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>{t("nav.dashboard")}</h1>
+          <p>{t("page.dashboard.sub")}</p>
         </div>
-        <form onSubmit={submit}>
-          <label htmlFor="goal">{t("runs.goal")}</label>
-          <input
-            id="goal"
-            value={goal}
-            onChange={(event) => setGoal(event.target.value)}
-            placeholder={t("runs.goal.ph")}
-          />
-          <button className="btn block" type="submit" disabled={creating}>
-            {creating ? t("runs.creating") : t("runs.create")}
+        <div className="actions">
+          <button className="btn" onClick={() => goalInput.current?.focus()}>
+            {t("dash.new_run")}
           </button>
-        </form>
-        {error ? <p className="err">{error}</p> : null}
+        </div>
       </div>
 
-      <ChatCard onFinished={load} />
+      <div className="grid-4" style={{ marginBottom: 14 }}>
+        <div className="stat">
+          <div className="k">{t("dash.stat.runs")}</div>
+          <div className="v">{runs.length}</div>
+          <div className="sub">{t("dash.sub.runs")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.stat.running")}</div>
+          <div className="v">{running}</div>
+          <div className="sub">{t("dash.sub.running")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.stat.done")}</div>
+          <div className="v">{done}</div>
+          <div className="sub">{t("dash.sub.done")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.stat.failed")}</div>
+          <div className="v">{failed}</div>
+          <div className="sub">{t("dash.sub.failed")}</div>
+        </div>
+      </div>
 
-      <div className="card">
-        <h2 className="plain">{t("runs.mine")}</h2>
-        {runs.length === 0 ? (
-          <p className="hint">{t("runs.empty")}</p>
-        ) : (
-          <ul className="list">
-            {runs.map((run) => (
-              <li key={run.id}>
-                <Link href={`/run/?id=${encodeURIComponent(run.id)}`} dir="auto">
-                  {run.goal}
-                </Link>
-                <span className="pill">{run.status}</span>
-                <span className="pill ltr">{run.id.slice(0, 14)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="cols">
+        <div>
+          <section className="panel">
+            <div className="head">
+              <h2>{t("runs.new")}</h2>
+              <span className="pill">{t("ui.goal")}</span>
+            </div>
+            <div className="body">
+              <form onSubmit={submit}>
+                <label htmlFor="goal">{t("runs.goal")}</label>
+                <div className="flex gap-2">
+                  <input
+                    id="goal"
+                    ref={goalInput}
+                    value={goal}
+                    onChange={(event) => setGoal(event.target.value)}
+                    placeholder={t("runs.goal.ph")}
+                  />
+                  <button className="btn" type="submit" disabled={creating}>
+                    {creating ? t("runs.creating") : t("runs.create")}
+                  </button>
+                </div>
+              </form>
+              {error ? <p className="err" style={{ marginTop: 8 }}>{error}</p> : null}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="head">
+              <h2>{t("dash.recent")}</h2>
+              <Link className="hint" href="/console/">
+                {t("nav.console")} →
+              </Link>
+            </div>
+            <div className="body tight">
+              {runs.length === 0 ? (
+                <p className="empty">{t("dash.none")}</p>
+              ) : (
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>{t("ui.goal")}</th>
+                      <th>{t("ui.status")}</th>
+                      <th>{t("ui.id")}</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {runs.map((run) => (
+                      <tr key={run.id}>
+                        <td dir="auto">{run.goal}</td>
+                        <td>
+                          <span className={statusClass(run.status)}>{run.status}</span>
+                        </td>
+                        <td className="mono" style={{ color: "var(--dim)" }}>
+                          {run.id.slice(0, 12)}
+                        </td>
+                        <td style={{ textAlign: "end" }}>
+                          <Link className="btn mini" href={`/run/?id=${encodeURIComponent(run.id)}`}>
+                            {t("ui.open")}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <ChatCard onFinished={load} />
       </div>
     </div>
   );
@@ -140,36 +221,52 @@ function ChatCard({ onFinished }: { onFinished: () => Promise<void> }) {
   };
 
   return (
-    <div className="card">
-      <div className="step">
-        <span className="num">2</span>
-        <p className="section-title">{t("chat.title")}</p>
-        <span className="flex-1" />
-        <span className="pill">{t(("chat." + state) as Key)}</span>
-        {model ? <span className="pill ltr">{model}</span> : null}
+    <section className="panel">
+      <div className="head">
+        <h2>{t("chat.title")}</h2>
+        <span className="flex items-center gap-1.5">
+          {model ? <span className="pill mono">{model}</span> : null}
+          <span className={"pill" + (state === "streaming" ? " acc" : state === "failed" ? " bad" : "")}>
+            {t(("chat." + state) as Key)}
+          </span>
+        </span>
       </div>
-      <form onSubmit={send}>
-        <label htmlFor="message">{t("chat.placeholder")}</label>
-        <textarea
-          id="message"
-          rows={2}
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          placeholder={t("chat.placeholder")}
-        />
-        <div className="flex gap-2 mt-2.5">
-          <button className="btn" type="submit" disabled={state === "streaming"}>
-            {t("chat.send")}
-          </button>
-          {state === "streaming" ? (
-            <button className="btn ghost" type="button" onClick={stop}>
-              {t("chat.stop")}
+      <div className="body">
+        <form onSubmit={send}>
+          <label htmlFor="message">{t("chat.placeholder")}</label>
+          <textarea
+            id="message"
+            rows={3}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder={t("chat.placeholder")}
+          />
+          <div className="flex gap-2" style={{ marginTop: 8 }}>
+            <button className="btn" type="submit" disabled={state === "streaming"}>
+              {t("chat.send")}
             </button>
-          ) : null}
-        </div>
-      </form>
-      <pre className="out">{answer}</pre>
-      {error ? <p className="err">{error}</p> : null}
-    </div>
+            {state === "streaming" ? (
+              <button className="btn ghost" type="button" onClick={stop}>
+                {t("chat.stop")}
+              </button>
+            ) : null}
+            <span style={{ flex: 1 }} />
+            <Link className="btn ghost" href="/chat/">
+              {t("nav.chat")} →
+            </Link>
+          </div>
+        </form>
+        {answer ? (
+          <div className="out" dir="auto">
+            {answer}
+          </div>
+        ) : (
+          <p className="hint" style={{ marginTop: 10 }}>
+            {t("chat.empty")}
+          </p>
+        )}
+        {error ? <p className="err">{error}</p> : null}
+      </div>
+    </section>
   );
 }
