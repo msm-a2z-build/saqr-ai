@@ -107,6 +107,12 @@ def _cpe_step(entry, context, data_dir: str, store=None) -> dict:
                 "why": ("no port record carried a product and a version, so there is nothing to look "
                         "up; nmap reports them when it can identify the service")}
     skipped = []
+    if store is None:
+        # fail closed: with no store there is no record to resolve a version against, and a lead
+        # built on a version nothing kept is the one row this product must never write
+        return {"ok": False,
+                "why": ("this run has no evidence store, so no version can be backed by a kept "
+                        "record and nothing was looked up")}
     if store is not None:
         from . import tool_records
 

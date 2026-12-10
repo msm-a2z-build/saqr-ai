@@ -17,14 +17,16 @@ entries:
     title: Connect scan the ports the scope names
     technique: >
       Open a TCP connection to each port the run is signed for and record the state nmap reports
-      for it, with the service nmap attributes to the port from its own table.
+      for it, with the service nmap attributes to the port from its own table and the version its
+      probe reads back. The version matters to the entry that comes after this one: a lookup that
+      names a product and a version has nothing to say about a port that carries neither.
     looks_for: listening services on the ports in scope
     proof: {kind: records, record_kind: port, min: 1}
     severity_hint: info
     selector: {target_kind: [url]}
     steps:
       - tool: nmap
-        args: {}
+        args: {flags: ["-sV", "--version-intensity", "2"]}
 
   - id: net-http-001
     domain: network

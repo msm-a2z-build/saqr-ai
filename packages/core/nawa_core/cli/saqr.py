@@ -812,8 +812,18 @@ def cmd_playbook(args) -> int:
             entry.host for entry in engagement.scope) + ", expires " + str(scope.expires_at))
 
     print("saqr playbook " + path.name + " against " + args.target)
+    # the playbook keeps what its steps find: the evidence store holds the exchanges, the tool runs
+    # and the parsed records, which is what lets a later entry ask the store to back a version
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+
+    store = Store(str(data_dir / "evidence.db"))
+    audit = AuditLog(str(data_dir / "audit.jsonl"))
+    if gate is not None:
+        store.engagement_id = engagement.id
     result = playbook_run.run_playbook(path, args.target, data_dir=str(data_dir),
-                                       approver=approver, emit=print, gate=gate)
+                                       approver=approver, emit=print, gate=gate,
+                                       store=store, audit=audit)
     print()
     print("entries " + str(result["entries"]) + ", ran " + str(result["ran"]) + ", not run " +
           str(result["not_run"]) + ", not applicable " + str(result["not_applicable"]))

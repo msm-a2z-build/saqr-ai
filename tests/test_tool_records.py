@@ -104,3 +104,15 @@ def test_a_version_the_store_backs_is_looked_up_and_the_rest_are_skipped(tmp_pat
         assert record["kind"] == "lead"
         assert record["data"]["note"].startswith("retrieved lead") or "found nothing" in \
             record["data"]["note"], record["data"]
+
+def test_a_run_with_no_store_looks_nothing_up(tmp_path):
+    """Fail closed: no store means no record to resolve against, so no lead is written at all."""
+    context = {"produced": {"net-ports-001": [_port("nginx", "1.24.0")]}}
+
+    class Entry:
+        inputs_from = ["net-ports-001"]
+
+    answer = playbook_run._cpe_step(Entry(), context, str(tmp_path), store=None)
+
+    assert answer["ok"] is False, answer
+    assert "no evidence store" in answer["why"], answer["why"]
