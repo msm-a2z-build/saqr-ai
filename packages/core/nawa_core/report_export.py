@@ -1,0 +1,307 @@
+"""Report export: the client-facing document, built from an evidence store and nothing else.
+
+Three rules this module keeps, because a report is the artifact that leaves the building:
+
+  * a finding appears in the findings section only when it links an exchange in the store, and it
+    carries the verbatim quote that was checked when it was stored. A lead recorded without traffic
+    is listed in its own section with its reason, never in the findings;
+  * the coverage line says what was read and what was not. An engagement with three exchanges is not
+    a clean bill of health, and the document says so in its own words;
+  * the integrity block is computed at export time: the audit chain is verified and every finding's
+    evidence link is resolved, so a store that has been edited after the fact cannot be exported as
+    if it were intact.
+
+Arabic is the client-facing language, so the labels and the layout flip; the values are technical and
+stay left to right inside the right-to-left page.
+"""
+from __future__ import annotations
+
+import hashlib
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+LABELS = {
+    "en": {
+        "title": "Security report",
+        "engagement": "Engagement",
+        "generated": "Generated",
+        "store": "Evidence store",
+        "integrity": "Evidence integrity",
+        "integrity_ok": "The audit chain verifies and every finding resolves to a stored exchange.",
+        "integrity_bad": "This store does not verify: ",
+        "summary": "Summary",
+        "exchanges": "Recorded exchanges",
+        "findings": "Findings with evidence",
+        "unbacked": "Recorded without traffic",
+        "assets": "Assets",
+        "coverage": "Coverage",
+        "coverage_line": ("This report covers what the store holds. It is not a statement that the "
+                          "system is secure: anything not listed here was not read."),
+        "none": "None recorded.",
+        "severity": "Severity",
+        "proof": "Proof level",
+        "quote": "Quote",
+        "evidence": "Evidence",
+        "reason": "Reason",
+        "broken": "evidence missing",
+        "check": "Check",
+        "url": "Target",
+        "backed": "Backed by",
+        "exchange_word": "exchange",
+    },
+    "ar": {
+        "title": "تقرير أمني",
+        "engagement": "الارتباط",
+        "generated": "تاريخ الإصدار",
+        "store": "مخزن الأدلة",
+        "integrity": "سلامة الأدلة",
+        "integrity_ok": "سلسلة التدقيق سليمة، وكل نتيجة مرتبطة بتبادل مخزَّن.",
+        "integrity_bad": "هذا المخزن لا يجتاز التحقق: ",
+        "summary": "الملخص",
+        "exchanges": "التبادلات المسجلة",
+        "findings": "نتائج مدعومة بالأدلة",
+        "unbacked": "مسجَّلة بدون حركة شبكة",
+        "assets": "الأصول",
+        "coverage": "التغطية",
+        "coverage_line": ("هذا التقرير يغطي ما يحفظه المخزن فقط. وهو ليس إقرارًا بأن النظام آمن: "
+                          "أي شيء غير مذكور هنا لم يُقرأ."),
+        "none": "لا يوجد.",
+        "severity": "الخطورة",
+        "proof": "مستوى الإثبات",
+        "quote": "الاقتباس",
+        "evidence": "الدليل",
+        "reason": "السبب",
+        "broken": "دليل مفقود",
+        "check": "الفحص",
+        "url": "الهدف",
+        "backed": "مدعومة بـ",
+        "exchange_word": "تبادل",
+    },
+}
+
+
+def _store(path: str):
+    root = Path(__file__).resolve().parents[3] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof.evidence import Store
+
+    return Store(path)
+
+
+def _audit(path: str):
+    root = Path(__file__).resolve().parents[3] / "vendor" / "scopeproof"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scopeproof.audit import AuditLog
+
+    return AuditLog(path)
+
+
+def build(store_path: str, engagement: str | None = None, lang: str = "en") -> dict:
+    """Everything the document needs, read from the store, with its integrity checked now."""
+    lang = lang if lang in LABELS else "en"
+    store = _store(store_path)
+    engagements = sorted({row["engagement_id"] for row in
+                          store._conn.execute("SELECT engagement_id FROM exchanges")} |  # noqa: SLF001
+                         {row["engagement_id"] for row in
+                          store._conn.execute("SELECT engagement_id FROM findings")})  # noqa: SLF001
+    if engagement:
+        engagements = [item for item in engagements if item == engagement]
+    findings, unbacked, assets = [], [], []
+    exchanges_total = 0
+    broken = []
+    for name in engagements:
+        exchanges = store.exchanges(name)
+        exchanges_total += len(exchanges)
+        urls = {str(row.get("url") or "") for row in exchanges}
+        by_id = {int(row["id"]): row for row in exchanges}
+        for row in store.findings(name):
+            versions = store.finding_versions(row["id"])
+            latest = versions[-1] if versions else {}
+            evidence_ids = [int(item) for item in (row.get("evidence_ids") or [])]
+            resolved = [item for item in evidence_ids if item in by_id]
+            if len(resolved) != len(evidence_ids):
+                broken.append(row["id"])
+            entry = {"id": row["id"], "engagement": name, "check_id": row.get("check_id"),
+                     "title": row.get("title"), "severity": row.get("severity"),
+                     "url": row.get("url"), "proof_level": latest.get("proof_level"),
+                     "quote": latest.get("quote"), "fact": latest.get("fact"),
+                     "inference": latest.get("inference"),
+                     "evidence": [{"id": item, "url": by_id[item].get("url"),
+                                   "status": by_id[item].get("status")} for item in resolved]}
+            if resolved:
+                findings.append(entry)
+            else:
+                if evidence_ids:
+                    entry["reason"] = ("its recorded evidence no longer resolves in this store "
+                                       "(it cited " + ", ".join(str(item) for item in evidence_ids) +
+                                       ")")
+                    entry["broken"] = True
+                else:
+                    entry["reason"] = (latest.get("no_traffic_reason") or
+                                       "no evidence and no reason given")
+                    entry["broken"] = False
+                unbacked.append(entry)
+        for item in _inventory(store, name):
+            url = str(item.get("url") or "")
+            assets.append({"url": url, "method": item.get("method"),
+                           "backed": url in urls})
+    audit_path = Path(store_path).with_name("audit.jsonl")
+    integrity = {"chain_ok": None, "why": "no audit chain beside this store",
+                 "broken_links": broken}
+    if audit_path.exists():
+        verdict = _audit(str(audit_path)).verify()
+        integrity["chain_ok"] = bool(verdict[0])
+        integrity["why"] = str(verdict[-1]) if len(verdict) > 1 else ""
+    integrity["ok"] = bool(integrity["chain_ok"]) and not broken
+    return {"lang": lang, "labels": LABELS[lang], "generated_at":
+            datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "store": str(Path(store_path).resolve()),
+            "store_sha256": _digest(store_path),
+            "engagements": engagements, "exchanges": exchanges_total,
+            "findings": findings, "unbacked": unbacked, "assets": assets,
+            "integrity": integrity}
+
+
+def _digest(path: str) -> str:
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return ""
+
+
+def _inventory(store, engagement: str) -> list:
+    try:
+        rows = store._conn.execute(  # noqa: SLF001
+            "SELECT method, url FROM inventory WHERE engagement_id=? ORDER BY id",
+            (engagement,)).fetchall()
+    except Exception:
+        return []
+    return [dict(row) for row in rows]
+
+
+def to_markdown(report: dict) -> str:
+    L = report["labels"]
+    lines = ["# " + L["title"], ""]
+    lines.append("| " + L["engagement"] + " | " + (", ".join(report["engagements"]) or "—") + " |")
+    lines.append("| --- | --- |")
+    lines.append("| " + L["generated"] + " | " + report["generated_at"] + " |")
+    lines.append("| " + L["store"] + " | `" + report["store"] + "` |")
+    lines.append("| sha256 | `" + report["store_sha256"] + "` |")
+    lines.append("")
+    lines.append("**" + L["integrity"] + "**: " +
+                 (L["integrity_ok"] if report["integrity"]["ok"] else
+                  L["integrity_bad"] + str(report["integrity"]["why"]) +
+                  (", links that do not resolve: " + ", ".join(report["integrity"]["broken_links"])
+                   if report["integrity"]["broken_links"] else "")))
+    lines.append("")
+    lines.append("## " + L["summary"])
+    lines.append("")
+    lines.append("- " + L["exchanges"] + ": " + str(report["exchanges"]))
+    lines.append("- " + L["findings"] + ": " + str(len(report["findings"])))
+    lines.append("- " + L["unbacked"] + ": " + str(len(report["unbacked"])))
+    lines.append("- " + L["assets"] + ": " + str(len(report["assets"])))
+    lines.append("")
+    lines.append("## " + L["findings"])
+    lines.append("")
+    if not report["findings"]:
+        lines.append(L["none"])
+    for finding in report["findings"]:
+        lines.append("### " + str(finding["title"]))
+        lines.append("")
+        lines.append("| | |")
+        lines.append("| --- | --- |")
+        lines.append("| " + L["check"] + " | `" + str(finding["check_id"]) + "` |")
+        lines.append("| " + L["severity"] + " | " + str(finding["severity"]) + " |")
+        lines.append("| " + L["proof"] + " | " + str(finding["proof_level"]) + " |")
+        lines.append("| " + L["url"] + " | `" + str(finding["url"]) + "` |")
+        lines.append("| " + L["backed"] + " | " + ", ".join(
+            L["exchange_word"] + " " + str(item["id"]) + " (" + str(item["status"]) + ")"
+            for item in finding["evidence"]) + " |")
+        lines.append("")
+        if finding.get("quote"):
+            lines.append("> " + str(finding["quote"]).replace("\n", " "))
+            lines.append("")
+    lines.append("## " + L["unbacked"])
+    lines.append("")
+    if not report["unbacked"]:
+        lines.append(L["none"])
+    for entry in report["unbacked"]:
+        lines.append("- **" + str(entry["title"]) + "** (`" + str(entry["check_id"]) + "`, " +
+                     str(entry["severity"]) + ") — " + L["reason"] + ": " + str(entry["reason"]))
+    lines.append("")
+    if report["assets"]:
+        lines.append("## " + L["assets"])
+        lines.append("")
+        for asset in report["assets"]:
+            lines.append("- `" + str(asset["method"]) + " " + str(asset["url"]) + "`" +
+                         ("" if asset["backed"] else " — " + L["unbacked"]))
+        lines.append("")
+    lines.append("## " + L["coverage"])
+    lines.append("")
+    lines.append(L["coverage_line"])
+    lines.append("")
+    return "\n".join(lines)
+
+
+def to_html(report: dict) -> str:
+    """The same document as a page. Arabic flips the direction; values stay left to right."""
+    direction = "rtl" if report["lang"] == "ar" else "ltr"
+    L = report["labels"]
+    rows = []
+    for finding in report["findings"]:
+        rows.append(
+            "<section class='finding'><h3>" + _esc(finding["title"]) + "</h3>"
+            "<dl><dt>" + L["check"] + "</dt><dd class='mono'>" + _esc(str(finding["check_id"])) +
+            "</dd><dt>" + L["severity"] + "</dt><dd>" + _esc(str(finding["severity"])) +
+            "</dd><dt>" + L["proof"] + "</dt><dd>" + _esc(str(finding["proof_level"])) +
+            "</dd><dt>" + L["url"] + "</dt><dd class='mono'>" + _esc(str(finding["url"])) +
+            "</dd><dt>" + L["backed"] + "</dt><dd>" + ", ".join(
+                L["exchange_word"] + " " + str(item["id"]) for item in finding["evidence"]) +
+            "</dd></dl>" + ("<blockquote>" + _esc(str(finding["quote"])) + "</blockquote>"
+                            if finding.get("quote") else "") + "</section>")
+    unbacked = "".join("<li><strong>" + _esc(str(entry["title"])) + "</strong> (" +
+                       _esc(str(entry["check_id"])) + ", " + _esc(str(entry["severity"])) +
+                       ") — " + L["reason"] + ": " + _esc(str(entry["reason"])) + "</li>"
+                       for entry in report["unbacked"])
+    integrity = (L["integrity_ok"] if report["integrity"]["ok"] else
+                 L["integrity_bad"] + _esc(str(report["integrity"]["why"])))
+    return f"""<!doctype html>
+<html lang="{report['lang']}" dir="{direction}">
+<head><meta charset="utf-8"><title>{_esc(L['title'])}</title>
+<style>
+ body{{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.55}}
+ .mono,code{{font-family:ui-monospace,monospace;font-size:.9em}}
+ table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccc;padding:.4rem;text-align:start}}
+ dl{{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem}}
+ dt{{font-weight:600}}dd{{margin:0}}
+ blockquote{{border-inline-start:3px solid #999;margin:.6rem 0;padding-inline-start:.8rem;color:#333}}
+ .bad{{color:#a00}} .ok{{color:#060}}
+</style></head>
+<body>
+<h1>{_esc(L['title'])}</h1>
+<p><strong>{_esc(L['engagement'])}</strong>: {_esc(', '.join(report['engagements']) or '—')}<br>
+<strong>{_esc(L['generated'])}</strong>: {_esc(report['generated_at'])}<br>
+<strong>{_esc(L['store'])}</strong>: <span class="mono">{_esc(report['store'])}</span><br>
+<strong>sha256</strong>: <span class="mono">{_esc(report['store_sha256'])}</span></p>
+<p class="{'ok' if report['integrity']['ok'] else 'bad'}"><strong>{_esc(L['integrity'])}</strong>: {integrity}</p>
+<h2>{_esc(L['summary'])}</h2>
+<ul><li>{_esc(L['exchanges'])}: {report['exchanges']}</li>
+<li>{_esc(L['findings'])}: {len(report['findings'])}</li>
+<li>{_esc(L['unbacked'])}: {len(report['unbacked'])}</li>
+<li>{_esc(L['assets'])}: {len(report['assets'])}</li></ul>
+<h2>{_esc(L['findings'])}</h2>
+{''.join(rows) or '<p>' + _esc(L['none']) + '</p>'}
+<h2>{_esc(L['unbacked'])}</h2>
+<ul>{unbacked or '<li>' + _esc(L['none']) + '</li>'}</ul>
+<h2>{_esc(L['coverage'])}</h2>
+<p>{_esc(L['coverage_line'])}</p>
+</body></html>
+"""
+
+
+def _esc(text: str) -> str:
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))

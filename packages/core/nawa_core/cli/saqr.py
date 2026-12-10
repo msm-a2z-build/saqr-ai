@@ -865,6 +865,44 @@ def _store_findings(store, engagement_id: str, findings: list) -> list:
     return stored
 
 
+def cmd_export(args) -> int:
+    """Export the client-facing report from an evidence store, in English or Arabic."""
+    _module_path()
+    from nawa_core import report_export
+
+    store_path = Path(args.store).expanduser()
+    if not store_path.exists():
+        print("no evidence store at " + str(store_path))
+        return 2
+    report = report_export.build(str(store_path), engagement=args.engagement or None,
+                                 lang=args.lang)
+    body = (report_export.to_html(report) if args.format == "html"
+            else report_export.to_markdown(report))
+    if args.out:
+        out = Path(args.out).expanduser()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body, encoding="utf-8")
+        print("written " + str(out) + " (" + str(len(body)) + " characters, " + args.lang +
+              ", " + args.format + ")")
+    else:
+        print(body)
+    integrity = report["integrity"]
+    if integrity["ok"]:
+        print("integrity ok")
+    else:
+        detail = []
+        if not integrity["chain_ok"]:
+            detail.append("audit chain: " + str(integrity["why"]))
+        if integrity["broken_links"]:
+            detail.append("findings whose evidence does not resolve: " +
+                          ", ".join(str(item) for item in integrity["broken_links"]))
+        print("integrity NOT ok: " + "; ".join(detail))
+    print("findings with evidence " + str(len(report["findings"])) +
+          ", recorded without traffic " + str(len(report["unbacked"])) +
+          ", exchanges " + str(report["exchanges"]))
+    return 0 if report["integrity"]["ok"] else 1
+
+
 def cmd_skill(args) -> int:
     """Run a runnable skill, or list the ones this build can run."""
     _module_path()
@@ -1139,6 +1177,14 @@ def build_parser() -> argparse.ArgumentParser:
     pay.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
     pay.add_argument("--json", action="store_true", help="also print every row as JSON")
     pay.set_defaults(func=cmd_payload)
+
+    ex = sub.add_parser("export", help="export the client-facing report from an evidence store")
+    ex.add_argument("store", help="the evidence database, for example ~/.nawa/web3/evidence.db")
+    ex.add_argument("--engagement", default="", help="only this engagement")
+    ex.add_argument("--lang", choices=["en", "ar"], default="en", help="report language")
+    ex.add_argument("--format", choices=["md", "html"], default="md", help="markdown or a page")
+    ex.add_argument("--out", default="", help="write here instead of printing")
+    ex.set_defaults(func=cmd_export)
 
     sk = sub.add_parser("skill", help="list or run a runnable skill")
     sk.add_argument("action", choices=["list", "run"], help="list the skills, or run one")
