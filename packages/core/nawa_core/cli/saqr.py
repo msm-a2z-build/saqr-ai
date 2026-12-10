@@ -83,7 +83,7 @@ def _save_scope(scope, path: str) -> None:
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _scope_for(url: str, ports: tuple[int, ...], minutes: int):
+def _scope_for(url: str, ports: tuple[int, ...], minutes: int, methods: tuple[str, ...] = ("GET", "HEAD")):
     _module_path()
     from nawa_core.scope import Scope, ScopeTarget
 
@@ -96,7 +96,7 @@ def _scope_for(url: str, ports: tuple[int, ...], minutes: int):
     scope = Scope(id="scope-" + uuid.uuid4().hex[:12],
                   name="terminal run for " + host, kind="security_engagement",
                   targets=[ScopeTarget(kind="host", pattern=host, ports=ports,
-                                       methods=("GET", "HEAD"))])
+                                       methods=tuple(methods))])
     who = os.environ.get("USER") or getpass.getuser()
     scope.sign(who, datetime.now(timezone.utc) + timedelta(minutes=minutes))
     return scope, host
@@ -554,6 +554,16 @@ def cmd_run(args) -> int:
     return 0
 
 
+def _skill_methods(args) -> tuple:
+    """The methods the run authorises: GET and HEAD always, plus whatever the operator names."""
+    methods = ["GET", "HEAD"]
+    for name in str(getattr(args, "method", "") or "").split(","):
+        name = name.strip().upper()
+        if name and name not in methods:
+            methods.append(name)
+    return tuple(methods)
+
+
 def _relax_private(scope) -> None:
     """Record the relaxation on the scope itself so the engagement built from it carries it."""
     scope.allow_private = True
@@ -970,24 +980,29 @@ def cmd_skill(args) -> int:
             scope = _load_scope(args.scope)
             say("scope " + scope.id + " loaded from " + args.scope)
         else:
-            scope, _host = _scope_for(target, (args.port,), args.minutes)
+            scope, _host = _scope_for(target, (args.port,), args.minutes, _skill_methods(args))
             say("scope " + scope.id + " signed for " + target + " by this run")
+            say("methods this run authorises: " + ", ".join(scope.targets[0].methods))
         if args.save_scope:
             _save_scope(scope, args.save_scope)
             say("scope written to " + args.save_scope)
         if args.allow_private:
             _relax_private(scope)
         engagement = engagement_from_scope(scope, "skill-" + uuid.uuid4().hex[:8])
+        # the gate writes its exchanges under the engagement it was built with, so the findings of
+        # this run have to be stored under the same id, or every evidence link points at an exchange
+        # in another engagement and the report cannot resolve it
+        engagement_id = engagement.id
         gate = ScopeGate(engagement)
         client = GatedClient(engagement, gate, store, audit)
 
-        def fetch(url: str, headers: dict) -> dict:
+        def fetch(url: str, headers: dict, method: str = "GET") -> dict:
             try:
-                return client.fetch(url, "GET", extra_headers=headers or None)
+                return client.fetch(url, method, extra_headers=headers or None)
             except Blocked as exc:
                 decision = getattr(exc, "decision", None)
-                raise SystemExit("the gate refused " + url + ": " +
-                                 str(getattr(decision, "reason", "") or exc))
+                raise runnable.Refused("the gate refused " + method + " " + url + ": " +
+                                       str(getattr(decision, "reason", "") or exc))
 
     tool_dispatch = None
     if set(skill.allowed_tools) & set(NETWORK_TOOLS):
@@ -1049,6 +1064,7 @@ def cmd_skill(args) -> int:
     say()
     say("steps " + str(result["ran"]) + " of " + str(result["total_steps"]) + " ran")
     say("proof " + ("met" if result["proof_met"] else "not met") + ": " + result["proof_why"])
+    say("comparison: " + str(result.get("compare_why") or ""))
     for finding in result["findings"]:
         say("  finding " + str(finding.get("check_id")) + " (" + str(finding.get("severity")) +
             "): " + str(finding.get("title")))
@@ -1237,6 +1253,9 @@ def build_parser() -> argparse.ArgumentParser:
     sk.add_argument("--worker", default="nmap,httpx,nuclei,subfinder",
                     help="comma-separated tools to declare for that worker")
     sk.add_argument("--yes", action="store_true", help="approve every tool call without prompting")
+    sk.add_argument("--method", default="",
+                    help="extra HTTP methods this run authorises beyond GET and HEAD, comma "
+                         "separated; a step using a method the scope does not authorise is refused")
     sk.add_argument("--json", action="store_true", help="also print every row as JSON")
     sk.set_defaults(func=cmd_skill)
 

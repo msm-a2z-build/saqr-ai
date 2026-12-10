@@ -25,7 +25,9 @@ def _skill(**changes):
 def test_the_shipped_skills_load_and_lint_clean():
     rows = runnable.discover(SKILLS)
     names = [row["skill"].name for row in rows if row["skill"]]
-    assert names == ["access-bypass", "contract-triage", "host-triage"], rows
+    assert names == ["access-bypass", "contract-triage", "cors-reflect", "exposed-paths",
+                     "host-header-reflect", "host-triage", "http-methods", "open-redirect",
+                     "security-headers"], rows
     assert all(row["problem"] == "" for row in rows), rows
 
 
@@ -61,8 +63,8 @@ def test_render_fills_the_placeholders_and_refuses_an_unfilled_one():
 def _fetcher(statuses):
     calls = []
 
-    def fetch(url, headers):
-        calls.append((url, headers))
+    def fetch(url, headers, method="GET"):
+        calls.append((url, headers, method))
         status = statuses.get(url, 404)
         return {"status": status, "resp_body": "<html>" + str(status) + "</html>",
                 "body_bytes": 20, "evidence_id": len(calls), "body_sha256": "hash"}

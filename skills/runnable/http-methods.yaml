@@ -1,0 +1,46 @@
+# A skill that runs: the verbs a server admits, read from its own answer.
+#
+# The imported 401/403 material treats a permissive verb list as a way in. The check is one OPTIONS
+# request: the server states which methods it accepts, and the skill raises the write and debug verbs
+# when it lists them. Nothing here sends a write method, so a run cannot change anything on the host.
+#
+# OPTIONS is not in the default scope, so a run authorises it on the command line with --method
+# OPTIONS. Without that the step is refused by the gate and recorded as refused, which is the
+# correct outcome and the reason this skill exists as a procedure rather than a prompt.
+
+name: http-methods
+version: 1
+domain: web
+description: >
+  Send one OPTIONS request and raise the method list when it advertises write or debug verbs
+  (PUT, DELETE, TRACE, PATCH).
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the URL to ask, for example https://host/
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+  - id: options
+    tool: http
+    args: {url: "{target}", method: OPTIONS}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: header_check
+  step: options
+  mode: contains
+  header: allow
+  check_id: web-http-methods
+  severity: medium
+  values: [PUT, DELETE, TRACE, PATCH]
+
+notes: >
+  An advertised verb is not an authorised one: the finding says the server lists it and stops there.
+  Probing what a write verb actually does is a separate decision, and this skill does not take it.

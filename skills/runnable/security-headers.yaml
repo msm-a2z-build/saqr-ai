@@ -1,0 +1,47 @@
+# A skill that runs: the security-headers audit the imported corpus describes as prose.
+#
+# Prose says "check that the usual headers are present". This is the same check as a procedure: one
+# GET inside the signed scope, then read the headers it answered with and raise each one the skill
+# names that did not come back. The finding carries the header name, the recorded exchange, and the
+# fact that the response did not carry it.
+#
+# HSTS is checked only over https, because a plain-http response cannot set it and a skill that
+# reported it missing there would be inventing a problem. This is why the rule names schemes.
+
+name: security-headers
+version: 1
+domain: web
+description: >
+  Read one response and raise each of the named security headers that did not come back: content
+  security policy, content type options, frame options, and transport security over https.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the URL to read, for example https://host/
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-security-headers
+  severity: low
+  headers:
+    - {name: content-security-policy, severity: medium}
+    - {name: x-content-type-options}
+    - {name: x-frame-options}
+    - {name: strict-transport-security, schemes: [https]}
+
+notes: >
+  A missing header is a real observation, not a break: severity stays low except for a missing
+  content security policy. Whether a header is missing on purpose is a question for the owner, so
+  the finding states what was not there and stops.

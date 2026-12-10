@@ -1,0 +1,47 @@
+# A skill that runs: a host header the server believed, shown by its own page.
+#
+# Host header injection is prose in the imported corpus: "try a different host and look for it in the
+# page". This is the same attempt as a procedure: one request with the normal host, one with a host
+# the target does not own, and a finding only when the page that came back contains that host.
+
+name: host-header-reflect
+version: 1
+domain: web
+description: >
+  Request the same page with the host it expects and with a host the target does not own, and raise
+  the finding when the page echoes the injected host.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the page to ask, for example https://host/
+  - name: probe_host
+    kind: host
+    required: false
+    default: saqr-probe.example
+    help: the host to inject, which must be one the target does not own
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+  - id: variant
+    tool: http
+    args: {url: "{target}", headers: {Host: "{probe_host}"}}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: "{probe_host}"
+  check_id: web-host-header-reflection
+  severity: medium
+  title: The page echoed a host header the client supplied
+
+notes: >
+  The page reflecting the host is what the finding states. Whether anything acts on that link, such
+  as a password reset that mails it, is a separate test and needs the owner's mail flow.

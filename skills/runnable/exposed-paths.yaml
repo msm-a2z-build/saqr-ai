@@ -1,0 +1,53 @@
+# A skill that runs: the sensitive-file exposure check, as a comparison instead of a word list.
+#
+# The imported corpus lists the paths worth asking for. Asking for them proves nothing on its own,
+# because plenty of servers answer everything with a friendly page. So the skill asks for a path that
+# cannot exist first, keeps that answer as the control, and raises a path only when it answered 200
+# while the control did not. A 403 or a redirect is not exposure and is not raised.
+
+name: exposed-paths
+version: 1
+domain: web
+description: >
+  Ask for the configuration and metadata paths that are usually a mistake to publish, and raise only
+  those that answered 200 where a control path answered 404.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: env
+    tool: http
+    args: {url: "{target}/.env"}
+  - id: git-config
+    tool: http
+    args: {url: "{target}/.git/config"}
+  - id: actuator-env
+    tool: http
+    args: {url: "{target}/actuator/env"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: status_bypass
+  baseline: control
+  statuses: [200]
+  check_id: web-exposed-path
+  severity: high
+
+notes: >
+  Only a 200 counts, so a refused path and a redirect are both left alone. The first bytes of the
+  response are kept as the finding's quote, so the store holds whatever the file contains: treat this
+  evidence store as sensitive when a path turns out to be real.

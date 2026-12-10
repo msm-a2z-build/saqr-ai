@@ -46,7 +46,7 @@ def engagement_from_scope(scope, run_id: str, allow_private: bool = False):
     scope that names one host on 443 cannot produce an engagement that reaches anything else.
     """
     _module()
-    from scopeproof.config import Engagement, ScopeEntry
+    from scopeproof.config import PASSIVE_METHODS, Engagement, ScopeEntry
 
     allow_private = bool(allow_private or getattr(scope, "allow_private", False))
     entries = []
@@ -60,13 +60,28 @@ def engagement_from_scope(scope, run_id: str, allow_private: bool = False):
     if not entries:
         raise ValueError("the scope names no host, so there is no engagement to build")
 
-    return Engagement.new(
+    engagement = Engagement.new(
         client="platform run",
         name="run " + run_id,
         authorized_by=str(getattr(scope, "signed_by", "") or "platform"),
         authorization_ref="scope " + str(getattr(scope, "id", "")),
         scope=entries,
     )
+    # The module starts an engagement on its passive default, which includes OPTIONS. A scope signed
+    # for GET and HEAD must not come out of here with a wider method list, so the engagement takes
+    # the methods the targets name and nothing else.
+    methods = []
+    for target in scope.targets:
+        if getattr(target, "kind", "") != "host":
+            continue
+        for method in (getattr(target, "methods", None) or ("GET", "HEAD")):
+            name = str(method).upper()
+            if name not in methods:
+                methods.append(name)
+    engagement.allow_methods = methods or ["GET", "HEAD"]
+    if set(engagement.allow_methods) - set(PASSIVE_METHODS):
+        engagement.mode = "agent"
+    return engagement
 
 
 def urls_from_scope(scope) -> list[str]:

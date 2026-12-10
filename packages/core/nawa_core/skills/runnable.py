@@ -18,6 +18,7 @@ Two things this module will not do:
 from __future__ import annotations
 
 import re
+import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -28,6 +29,12 @@ RESERVED = ("nuclei_templates",)
 #: tools that leave the machine and are therefore only reachable through the scope gate
 NETWORK_TOOLS = ("nmap", "httpx", "nuclei", "subfinder")
 STEP_TOOLS = ("http", "web3_intel") + NETWORK_TOOLS
+#: the methods an http step may name; the scope gate decides whether the engagement permits it
+HTTP_METHODS = ("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE", "TRACE")
+
+
+class Refused(Exception):
+    """The gate refused a step. It is a refusal of this skill's step, recorded, not a crash."""
 
 
 class SkillRunError(Exception):
@@ -45,6 +52,7 @@ class RunnableSkill:
     allowed_tools: list
     domain: str = ""
     notes: str = ""
+    rule: dict = field(default_factory=dict)
     eval: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -67,7 +75,7 @@ def load(path) -> RunnableSkill:
         inputs=list(data.get("inputs") or []), steps=list(data.get("steps") or []),
         proof=data.get("proof") or {}, allowed_tools=list(data.get("allowed_tools") or []),
         domain=str(data.get("domain") or ""), notes=str(data.get("notes") or ""),
-        eval=data.get("eval") or {})
+        rule=data.get("rule") or {}, eval=data.get("eval") or {})
     problems = lint(skill)
     if problems:
         raise SkillRunError(str(path) + ": " + "; ".join(problems))
@@ -105,6 +113,15 @@ def lint(skill: RunnableSkill) -> list:
                             ", ".join(STEP_TOOLS) + ")")
         if tool not in allowed:
             problems.append(where + ": step uses " + tool + ", which allowed_tools does not declare")
+        if tool == "http":
+            args = (step or {}).get("args") or {}
+            unknown = sorted(set(args) - {"url", "headers", "method"})
+            if unknown:
+                problems.append(where + ": an http step names " + ", ".join(unknown) +
+                                ", and this runner sends url, headers and method only")
+            method = str(args.get("method") or "GET").upper()
+            if method not in HTTP_METHODS:
+                problems.append(where + ": method " + repr(method) + " is not one this runner sends")
         for value in _strings((step or {}).get("args") or {}):
             for used in PLACEHOLDER.findall(value):
                 if used in RESERVED:
@@ -114,6 +131,24 @@ def lint(skill: RunnableSkill) -> list:
                                     "declare")
     if not skill.allowed_tools:
         problems.append(where + ": allowed_tools is empty, so the skill declares no capability")
+    rule = skill.rule or {}
+    if rule:
+        steps = {str((step or {}).get("id") or "") for step in skill.steps}
+        for key in ("baseline", "variant"):
+            named = str(rule.get(key) or "")
+            if named and named not in steps:
+                problems.append(where + ": the rule's " + key + " step " + repr(named) +
+                                " is not a step of this skill")
+        if str(rule.get("kind") or "") in ("header_reflect", "body_reflect") and not rule.get("marker"):
+            problems.append(where + ": a reflection rule needs the marker it looks for")
+        if str(rule.get("kind") or "") == "header_reflect" and not rule.get("header"):
+            problems.append(where + ": a header reflection rule needs the header it reads")
+        if str(rule.get("kind") or "") == "header_check":
+            if not rule.get("headers") and not rule.get("header"):
+                problems.append(where + ": a header check rule names no header")
+            if str(rule.get("mode") or "absent") == "contains" and not rule.get("values") and not any(
+                    isinstance(item, dict) and item.get("values") for item in rule.get("headers") or []):
+                problems.append(where + ": a contains rule names no value to look for")
     return problems
 
 
@@ -152,7 +187,12 @@ def required_inputs(skill: RunnableSkill, given: dict) -> tuple:
     missing = []
     for item in skill.inputs:
         name = str(item.get("name") or "")
-        if item.get("required", True) and not str(given.get(name) or "").strip():
+        if str(given.get(name) or "").strip():
+            continue
+        if item.get("default") not in (None, ""):
+            given[name] = item.get("default")
+            continue
+        if item.get("required", True):
             missing.append(name)
     return missing, []
 
@@ -179,20 +219,43 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
             if fetch is None:
                 raise SkillRunError("this skill sends requests, so it needs a gated fetch")
             url = str(args.get("url") or "")
+            method = str(args.get("method") or "GET").upper()
             headers = {str(k): str(v) for k, v in (args.get("headers") or {}).items()}
-            response = fetch(url, headers)
+            try:
+                response = fetch(url, headers, method)
+            except Refused as exc:
+                why = str(exc)
+                rows.append({"id": label, "tool": "http", "ok": False, "records": 0,
+                             "findings": [], "why": why[:300]})
+                _record_step(audit, skill, label, "http", False, why, {})
+                emit("  " + label + "  refused: " + why[:160])
+                continue
+            if not response.get("status"):
+                # a transport error, a timeout or a refused connection: the server said nothing, so
+                # the step did not happen and there is nothing to compare
+                why = "no response: " + str(response.get("note") or "the request did not answer")
+                rows.append({"id": label, "tool": "http", "ok": False, "records": 0,
+                             "findings": [], "why": why[:300]})
+                _record_step(audit, skill, label, "http", False, why, {})
+                emit("  " + label + "  did not answer: " + why[:160])
+                continue
             record = {"kind": "http", "data": {
-                "step": label, "url": url, "method": "GET", "headers": headers,
+                "step": label, "url": url, "method": method, "headers": headers,
                 "status": response.get("status"), "bytes": response.get("body_bytes"),
+                "resp_headers": {str(name).lower(): str(value)
+                                 for name, value in (response.get("resp_headers") or [])},
                 "exchange_id": response.get("evidence_id"),
                 "response_sha256": response.get("body_sha256"),
                 "body_head": str(response.get("resp_body") or "")[:400],
-                "note": "one GET sent inside the signed scope, recorded as an exchange",
+                "final_url": response.get("final_url"),
+                "redirect_blocked": response.get("redirect_blocked"),
+                "note": ("one " + method + " sent inside the signed scope, recorded as an "
+                         "exchange"),
             }}
             records.append(record)
             rows.append({"id": label, "tool": "http", "ok": True, "records": 1, "findings": [],
                          "why": "HTTP " + str(response.get("status"))})
-            emit("  " + label + "  HTTP " + str(response.get("status")) + " " + url)
+            emit("  " + label + "  " + method + " " + str(response.get("status")) + " " + url)
             continue
         if tool in NETWORK_TOOLS:
             if tool_dispatch is None:
@@ -235,12 +298,12 @@ def run(skill: RunnableSkill, inputs: dict, fetch=None, dispatch=None, emit=prin
         raise SkillRunError("step " + label + " names tool " + repr(tool) +
                             ", which this runner does not execute")
 
-    comparison = compare(skill, records)
+    comparison = compare(skill, records, inputs)
     findings.extend(comparison["findings"])
     met, why = proof_met(skill, records, findings, rows)
     result = {"skill": skill.name, "version": skill.version, "inputs": inputs,
               "steps": rows, "records": records, "findings": findings,
-              "proof_met": met, "proof_why": why,
+              "proof_met": met, "proof_why": why, "compare_why": comparison["why"],
               "ran": len([row for row in rows if row["ok"]]), "total_steps": len(rows)}
     emit("  proof " + ("met" if met else "not met") + ": " + why)
     return result
@@ -270,36 +333,58 @@ def proof_met(skill: RunnableSkill, records: list, findings: list, rows: list) -
     return count >= floor, str(count) + " " + wanted + " record(s), floor " + str(floor)
 
 
-#: what a bypass comparison needs: a baseline the server refused and a variant it did not
+#: what a status comparison needs: a baseline the server refused and a variant it did not
 BASELINE_STATUS = 400
 BYPASS_STATUS = 400
+DEFAULT_RULE = {"kind": "status_bypass", "baseline": "baseline"}
 
 
-def compare(skill: RunnableSkill, records: list) -> dict:
-    """The comparison behind a bypass finding: a variant answered below 400 where the baseline did not.
+def _http_records(records: list) -> list:
+    return [record["data"] for record in records if record.get("kind") == "http"]
 
-    Nothing is raised when either side is missing, because "the baseline was never taken" is not a
-    bypass and a skill that guesses one would be inventing a finding.
-    """
-    http = [record["data"] for record in records if record.get("kind") == "http"]
-    baseline = next((row for row in http if str(row.get("step")) == "baseline"), None)
+
+def _by_step(records: list, step: str):
+    return next((row for row in _http_records(records) if str(row.get("step")) == step), None)
+
+
+def compare(skill: RunnableSkill, records: list, inputs: dict = None) -> dict:
+    """The comparison behind a finding, decided by the rule the skill declares."""
+    rule = dict(DEFAULT_RULE)
+    rule.update(render(skill.rule or {}, inputs or {}))
+    kind = str(rule.get("kind") or "status_bypass")
+    baseline = _by_step(records, str(rule.get("baseline") or "baseline"))
     if not baseline:
         return {"findings": [], "why": "no baseline request, so no comparison is possible"}
+    if not baseline.get("status"):
+        return {"findings": [], "why": "the baseline request never answered, so there is nothing to "
+                                       "compare against"}
+    if kind == "status_bypass":
+        return _compare_status(rule, baseline, records)
+    if kind in ("header_reflect", "body_reflect"):
+        return _compare_reflection(rule, baseline, records, kind)
+    if kind == "header_check":
+        return _compare_header(rule, records)
+    return {"findings": [], "why": "the rule " + repr(kind) + " is not one this runner evaluates"}
+
+
+def _compare_status(rule: dict, baseline: dict, records: list) -> dict:
     base_status = int(baseline.get("status") or 0)
     if base_status < BASELINE_STATUS:
         return {"findings": [], "why": "the baseline answered " + str(base_status) +
                                        ", so there is no refusal to bypass"}
+    wanted = [int(value) for value in (rule.get("statuses") or [])]
     findings = []
-    for row in http:
-        if str(row.get("step")) == "baseline":
+    for row in _http_records(records):
+        if row is baseline or not row.get("status"):
             continue
         status = int(row.get("status") or 0)
-        if 0 < status < BYPASS_STATUS:
+        if (status in wanted) if wanted else (0 < status < BYPASS_STATUS):
+            path = urllib.parse.urlsplit(str(row.get("url") or "")).path or str(row.get("url"))
             findings.append({
-                "check_id": "web-access-bypass",
-                "title": ("A request variant answered " + str(status) + " where the baseline "
-                          "answered " + str(base_status)),
-                "severity": "high", "matched_at": row.get("url"),
+                "check_id": str(rule.get("check_id") or "web-access-bypass"),
+                "title": (str(row.get("method") or "GET") + " " + path + " answered " + str(status) +
+                          " where the baseline answered " + str(base_status)),
+                "severity": str(rule.get("severity") or "high"), "matched_at": row.get("url"),
                 "evidence": {"step": row.get("step"), "variant_url": row.get("url"),
                              "variant_headers": row.get("headers"),
                              "variant_status": status, "baseline_status": base_status,
@@ -311,9 +396,114 @@ def compare(skill: RunnableSkill, records: list) -> dict:
                          "variant, and the same path answered " + str(base_status) +
                          " without it"),
             })
+    counted = ("status " + ", ".join(str(value) for value in wanted)) if wanted else (
+        "a status below " + str(BYPASS_STATUS))
     return {"findings": findings,
-            "why": str(len(findings)) + " variant(s) answered below " + str(BYPASS_STATUS) +
+            "why": str(len(findings)) + " variant(s) answered with " + counted +
                    " where the baseline answered " + str(base_status)}
+
+
+def _compare_header(rule: dict, records: list) -> dict:
+    """Read the headers one recorded response answered with, and raise what the rule names.
+
+    `mode: absent` raises each header the rule names that did not come back. `mode: contains`
+    raises each header whose value lists one of the rule's values. A header that only means
+    something over TLS says so with `schemes`, so an http target is not reported for missing HSTS.
+    """
+    step = str(rule.get("step") or rule.get("baseline") or "baseline")
+    row = _by_step(records, step)
+    if not row or not row.get("status"):
+        return {"findings": [], "why": "no " + step + " response, so there are no headers to read"}
+    mode = str(rule.get("mode") or "absent")
+    scheme = str(urllib.parse.urlsplit(str(row.get("url") or "")).scheme).lower()
+    answered = {str(name).lower(): str(value)
+                for name, value in (row.get("resp_headers") or {}).items()}
+    named = rule.get("headers") or ([{"name": rule.get("header")}] if rule.get("header") else [])
+    findings, skipped = [], []
+    for item in named:
+        item = {"name": item} if isinstance(item, str) else dict(item or {})
+        name = str(item.get("name") or "").lower()
+        if not name:
+            continue
+        only = [str(value).lower() for value in (item.get("schemes") or [])]
+        if only and scheme not in only:
+            skipped.append(name + " only counts over " + "/".join(only) + " and this was " +
+                           (scheme or "no scheme"))
+            continue
+        seen = str(answered.get(name) or "")
+        values = [str(value) for value in (item.get("values") or rule.get("values") or [])]
+        if mode == "contains":
+            matched = [value for value in values if seen and value.lower() in seen.lower()]
+            if not matched:
+                continue
+            title = "The " + name + " header lists " + ", ".join(matched)
+            fact = ("the " + step + " response answered " + name + ": " + seen[:160] +
+                    ", which lists " + ", ".join(matched))
+        else:
+            if seen.strip():
+                continue
+            title = "No " + name + " header in the response"
+            fact = "the " + step + " response answered no " + name + " header at all"
+        # A quote has to be something the record actually holds. A header that is missing cannot be
+        # quoted, so the quote is the response's own request line: the exchange that carried no such
+        # header. A header that is present is quoted by its value.
+        request_line = (str(row.get("method") or "GET") + " " + str(row.get("url")) +
+                        " HTTP " + str(row.get("status")))
+        findings.append({
+            "check_id": str(rule.get("check_id") or "web-header-check"),
+            "title": title, "severity": str(item.get("severity") or rule.get("severity") or "low"),
+            "matched_at": row.get("url"),
+            "evidence": {"step": row.get("step"), "url": row.get("url"),
+                         "header": name, "value": seen[:400], "mode": mode,
+                         "request_line": request_line,
+                         "exchange_id": row.get("exchange_id")},
+            "evidence_ids": [int(row["exchange_id"])] if row.get("exchange_id") else [],
+            "quote": (seen[:80] if seen else request_line), "fact": fact,
+        })
+    why = str(len(findings)) + " header finding(s) from " + str(len(answered)) + " answered header(s)"
+    if skipped:
+        why += "; not checked: " + "; ".join(skipped)
+    return {"findings": findings, "why": why}
+
+
+def _compare_reflection(rule: dict, baseline: dict, records: list, kind: str) -> dict:
+    """A marker the client sent coming back: in a named header, or in the body."""
+    marker = str(rule.get("marker") or "")
+    if not marker:
+        return {"findings": [], "why": "the rule names no marker to look for"}
+    header = str(rule.get("header") or "").lower()
+    variant = _by_step(records, str(rule.get("variant") or "variant"))
+    if not variant or not variant.get("status"):
+        return {"findings": [], "why": "the rule names variant " + repr(rule.get("variant")) +
+                                       ", which did not answer"}
+    if kind == "header_reflect":
+        seen = str((variant.get("resp_headers") or {}).get(header) or "")
+        seen_before = str((baseline.get("resp_headers") or {}).get(header) or "")
+        hit = marker.lower() in seen.lower()
+        where = "the " + header + " header answered " + repr(seen[:120])
+    else:
+        seen = str(variant.get("body_head") or "")
+        seen_before = str(baseline.get("body_head") or "")
+        hit = marker.lower() in seen.lower()
+        where = "the body carried " + repr(marker)
+    if not hit:
+        return {"findings": [], "why": marker + " did not come back in the variant's " +
+                                       ("header " + header if kind == "header_reflect" else "body")}
+    if marker.lower() in seen_before.lower():
+        return {"findings": [], "why": marker + " was already there in the baseline, so this is "
+                                                "not the request's doing"}
+    finding = {
+        "check_id": str(rule.get("check_id") or "web-reflection"),
+        "title": str(rule.get("title") or ("The value the client sent came back: " + where)),
+        "severity": str(rule.get("severity") or "medium"), "matched_at": variant.get("url"),
+        "evidence": {"step": variant.get("step"), "variant_url": variant.get("url"),
+                     "variant_headers": variant.get("headers"), "marker": marker,
+                     "header": header, "exchange_id": variant.get("exchange_id")},
+        "evidence_ids": [int(variant["exchange_id"])] if variant.get("exchange_id") else [],
+        "quote": str(seen)[:80],
+        "fact": ("the request sent " + repr(marker) + " and " + where),
+    }
+    return {"findings": [finding], "why": "1 reflection: " + where}
 
 
 def discover(directory) -> list:

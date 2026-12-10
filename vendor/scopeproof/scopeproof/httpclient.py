@@ -175,10 +175,10 @@ class GatedClient:
                 # that answered, not only the last one in the chain.
                 rec["hop"] = True
                 rec["final_url"] = current
-                self._persist(rec)
                 nxt = urllib.parse.urljoin(current, location)
                 if redirects >= self.max_redirects:
-                    rec["final_url"] = current
+                    # one exchange per hop: the same record persisted twice would put the same
+                    # request in the store as two events
                     return self._persist(rec)
                 nxt_decision = self.gate.check(nxt, "GET" if rec["status"] == 303 else method)
                 self.audit.append(
@@ -193,6 +193,7 @@ class GatedClient:
                     rec["final_url"] = current
                     rec["redirect_blocked"] = {"to": nxt, "reason": nxt_decision.reason}
                     return self._persist(rec)
+                self._persist(rec)
                 redirects += 1
                 method = "GET" if rec["status"] == 303 else method
                 current = nxt

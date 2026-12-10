@@ -1,0 +1,57 @@
+# A skill that runs: a redirect parameter that will send a browser anywhere.
+#
+# The imported corpus describes forcing a navigation through a redirect parameter. The check is two
+# requests: the endpoint as it is, and the endpoint with the parameter pointed at a host the target
+# does not own. A finding needs the server's own Location header carrying that host, which is a
+# recorded response and not an inference from the parameter name.
+#
+# The gate refuses to follow the redirect to that host, and the record says so: the client proves the
+# redirect and stops at the scope boundary, which is exactly what it should do.
+
+name: open-redirect
+version: 1
+domain: web
+description: >
+  Ask a redirect endpoint twice, once with its own parameter pointed at a host the target does not
+  own, and raise the finding when the Location header carries that host.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the redirect endpoint without a query string, for example https://host/go
+  - name: param
+    kind: name
+    required: false
+    default: next
+    help: the query parameter the endpoint redirects by
+  - name: probe
+    kind: url
+    required: false
+    default: https://saqr-probe.example/redirected
+    help: the destination to inject, which must be one the target does not own
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+  - id: variant
+    tool: http
+    args: {url: "{target}?{param}={probe}"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: header_reflect
+  baseline: baseline
+  variant: variant
+  header: location
+  marker: "{probe}"
+  check_id: web-open-redirect
+  severity: medium
+  title: The redirect sent the browser to a host the target does not own
+
+notes: >
+  The target must be the endpoint without a query string, because the variant appends the parameter.
+  The finding quotes the Location header the server sent and notes that the client did not follow it.

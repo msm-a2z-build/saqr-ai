@@ -1,0 +1,49 @@
+# A skill that runs: cross-origin trust, checked by what comes back rather than by reading a config.
+#
+# A reflected origin is the precondition for a cross-origin read. The skill asks once without an
+# Origin header and once with one the target does not own, and raises only when the server echoes
+# that origin back in access-control-allow-origin. A wildcard is not a reflection and is not raised.
+
+name: cors-reflect
+version: 1
+domain: web
+description: >
+  Ask for the same resource with and without an Origin header the target does not own, and raise the
+  finding when the server echoes that origin back.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the resource to ask, for example https://host/api/data
+  - name: origin
+    kind: url
+    required: false
+    default: https://saqr-probe.example
+    help: the origin to send, which must be one the target does not own
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+  - id: variant
+    tool: http
+    args: {url: "{target}", headers: {Origin: "{origin}"}}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: header_reflect
+  baseline: baseline
+  variant: variant
+  header: access-control-allow-origin
+  marker: "{origin}"
+  check_id: web-cors-reflected-origin
+  severity: medium
+  title: The server echoed an origin it does not own in access-control-allow-origin
+
+notes: >
+  Whether a page can read the answer also depends on credentials, which this skill does not send. The
+  finding says the origin was echoed and leaves the impact question open, because it is a second
+  request and a different decision.

@@ -171,3 +171,8 @@ must not be lost if this directory is ever refreshed from an archive:
   payload aimed outside the signed scope is refused here and written to the audit chain as
   `payload_refused`, not only refused later by the transport. A destructive entry does not load. A
   request that never reached the target is recorded as `payload_failed`, never as sent.
+- `httpclient.py`: a redirect hop is persisted once. `fetch()` used to persist the hop record before
+  asking the gate about the next hop and then persist the same record again with `redirect_blocked`
+  set, so one request landed in the evidence store as two exchanges with the same url, status and
+  body hash. The hop is now written after the decision, exactly once, and the refusal travels in the
+  same record (`redirect_blocked`) instead of in a duplicate.

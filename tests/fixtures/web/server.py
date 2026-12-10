@@ -1,0 +1,107 @@
+"""A small web server that answers the way a real one does, so a skill can be run for real.
+
+Every route here exists to make one skill either raise something or stay quiet. It is used by the
+tests and by the demo runs that produce the logs, so a skill that passes here is passing against the
+same traffic a person would see.
+
+Nothing in this file is a target: it binds 127.0.0.1 on a port the caller chose, and the skills only
+reach it through a signed scope that names that port.
+"""
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit, parse_qs
+
+#: the header the host-reflection route puts in the page when a request names another host
+HOST_MARKER_ROUTE = "/"
+#: the path a scope never contains, so a 404 from it is the control for an exposed-path check
+CONTROL_PATH = "/saqr-not-here-9c1f"
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):  # keep the demo log readable
+        return
+
+    def _send(self, status, body=b"", headers=None):
+        self.send_response(status)
+        for name, value in (headers or []):
+            self.send_header(name, value)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self._send(200, b"", [("Allow", "GET, HEAD, OPTIONS, PUT, DELETE, TRACE")])
+
+    def do_GET(self):
+        parts = urlsplit(self.path)
+        path = parts.path
+        host = str(self.headers.get("Host") or "")
+        origin = str(self.headers.get("Origin") or "")
+
+        if path == "/":
+            # one security header is present and three are not, and this server is plain http so a
+            # missing HSTS is not a finding
+            link = ""
+            if "saqr-probe" in host:
+                link = '<a href="http://' + host + '/login">sign in</a>'
+            body = ("<html><body><h1>fixture</h1>" + link + "</body></html>").encode()
+            self._send(200, body, [("Content-Type", "text/html"),
+                                   ("X-Frame-Options", "SAMEORIGIN")])
+            return
+
+        if path == "/hardened":
+            self._send(200, b"<html>ok</html>", [
+                ("Content-Type", "text/html"),
+                ("Content-Security-Policy", "default-src 'self'"),
+                ("X-Content-Type-Options", "nosniff"),
+                ("X-Frame-Options", "DENY"),
+            ])
+            return
+
+        if path == CONTROL_PATH:
+            self._send(404, b"not found")
+            return
+
+        if path == "/.env":
+            self._send(200, b"DB_PASSWORD=fixture-not-a-real-secret\n", [("Content-Type", "text/plain")])
+            return
+        if path == "/.git/config":
+            self._send(200, b"[core]\n\trepositoryformatversion = 0\n", [("Content-Type", "text/plain")])
+            return
+        if path == "/actuator/env":
+            # refused, which is not exposure: a 403 must not be reported as an exposed path
+            self._send(403, b"forbidden")
+            return
+
+        if path == "/api/data":
+            body = json.dumps({"ok": True}).encode()
+            headers = [("Content-Type", "application/json")]
+            if origin:
+                headers.append(("Access-Control-Allow-Origin", origin))
+            self._send(200, body, headers)
+            return
+
+        if path == "/api/wild":
+            # a wildcard origin is not a reflection of what the client sent
+            self._send(200, b'{"ok": true}', [("Content-Type", "application/json"),
+                                              ("Access-Control-Allow-Origin", "*")])
+            return
+
+        if path == "/go":
+            target = (parse_qs(parts.query).get("next") or [""])[0]
+            self._send(302, b"", [("Location", target)])
+            return
+
+        self._send(404, b"not found")
+
+
+def serve(port=0):
+    """Start the server on a thread and return (server, base_url). Call server.shutdown() to stop."""
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, "http://127.0.0.1:" + str(server.server_address[1])
