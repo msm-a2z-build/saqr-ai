@@ -299,7 +299,7 @@ entries:
     steps:
       - tool: skill
         skill: access-bypass
-        args: {target: "{target}", path: "/actuator/env"}
+        args: {target: "{target}", path: "/admin"}
 
   - id: net-cve-001
     domain: network

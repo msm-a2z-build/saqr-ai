@@ -72,6 +72,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/.git/config":
             self._send(200, b"[core]\n\trepositoryformatversion = 0\n", [("Content-Type", "text/plain")])
             return
+        if path == "/admin":
+            # a path that refuses, which is the baseline a bypass is measured against
+            self._send(403, b"forbidden")
+            return
+
+        if path == "/admin/":
+            # the trailing-slash variant that answers where the baseline refused: the classic bypass,
+            # here so the bypass skill is proved by a run rather than by a test that mocks the fetch
+            self._send(200, b"<html>admin</html>", [("Content-Type", "text/html")])
+            return
+
         if path == "/actuator/env":
             # refused, which is not exposure: a 403 must not be reported as an exposed path
             self._send(403, b"forbidden")
