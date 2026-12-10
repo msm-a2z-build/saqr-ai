@@ -44,3 +44,78 @@ def scope():
 @pytest.fixture
 def ctx(scope, tmp_path):
     return CallContext(run_id="r1", scope=scope, workdir=tmp_path)
+
+
+# ---- the engine guard ---------------------------------------------------------------------
+# The connection layer between SQLite and PostgreSQL is a translation, and a translation breaks
+# quietly. So the suite runs a second time with SAQR_DB_URL set, on a real server: a call site that
+# only ever runs on SQLite is where the next silent break lives. scripts/test_both_engines.sh runs
+# both passes in one command.
+#
+# Each test gets a database of its own, the way each test gets a tmp_path of its own. Sharing one
+# database made every "the registry has one row" assertion read the previous test's rows, which is
+# a property of the harness, not of the store.
+GUARD_URL = os.environ.get("SAQR_DB_URL", "").strip()
+_GUARD = {"dsn": ""}
+
+
+def _database_url(base: str, name: str) -> str:
+    """The same server and credentials, a different database."""
+    from urllib.parse import urlsplit, urlunsplit
+
+    parts = urlsplit(base.replace("postgresql+psycopg2://", "postgresql://", 1))
+    return urlunsplit((parts.scheme, parts.netloc, "/" + name, parts.query, parts.fragment))
+
+
+def _admin(base: str):
+    import psycopg2
+
+    connection = psycopg2.connect(base)
+    connection.autocommit = True
+    return connection
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _engine_guard():
+    """Install the configured engine for the whole run, once."""
+    if not GUARD_URL:
+        yield {"engine": "sqlite"}
+        return
+    from nawa_core.db import wiring
+
+    _GUARD["base"] = GUARD_URL.replace("postgresql+psycopg2://", "postgresql://", 1)
+    _GUARD["dsn"] = _GUARD["base"]
+    described = wiring.apply()
+    yield described
+
+
+@pytest.fixture(autouse=True)
+def _fresh_database_per_test(_process_environment_is_a_test_fixture, _engine_guard):
+    """On the Postgres pass, every test starts on an empty database."""
+    if not GUARD_URL:
+        yield
+        return
+    import uuid
+
+    name = "saqr_t_" + uuid.uuid4().hex[:12]
+    admin = _admin(_GUARD["base"])
+    admin.cursor().execute("CREATE DATABASE " + name)
+    admin.close()
+    _GUARD["dsn"] = _database_url(_GUARD["base"], name)
+    os.environ["SAQR_DB_URL"] = _GUARD["dsn"]
+    os.environ["SAQR_RUNS_DB"] = _GUARD["dsn"]
+
+    from nawa_core import runs as run_registry
+
+    original_connect = run_registry._connect
+    # A test that hands the registry a tmp path means "a registry of my own"; on this pass that
+    # registry is this test's database, because the point of the pass is the engine.
+    run_registry._connect = lambda path=None: original_connect(_GUARD["dsn"])
+    try:
+        yield
+    finally:
+        run_registry._connect = original_connect
+        admin = _admin(_GUARD["base"])
+        admin.cursor().execute('DROP DATABASE IF EXISTS "' + name + '" WITH (FORCE)')
+        admin.close()
+        _GUARD["dsn"] = _GUARD["base"]

@@ -49,6 +49,9 @@ def default_path():
         return override
     if override:
         return Path(override).expanduser()
+    platform_url = os.environ.get("SAQR_DB_URL", "").strip()
+    if platform_url.startswith(POSTGRES_SCHEMES):
+        return platform_url
     return Path("~/.nawa/runs.db").expanduser()
 
 

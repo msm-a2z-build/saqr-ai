@@ -93,8 +93,14 @@ class Database(_Base):
 
 
 def open_database(path: str | None = None):
-    """SQLite by default; a postgres:// DSN gets the Postgres backend, same schema and queries."""
-    target = path or os.environ.get("NAWA_DB", str(Path.home() / "nawa" / "nawa.db"))
+    """SQLite by default; a postgres:// DSN gets the Postgres backend, same schema and queries.
+
+    With no explicit target, `SAQR_DB_URL` decides, so one setting moves every store together.
+    """
+    from nawa_core import settings
+
+    target = path or os.environ.get("NAWA_DB") or settings.database_url() \
+        or str(Path.home() / "nawa" / "nawa.db")
     if str(target).startswith(("postgres://", "postgresql://")):
         from .postgres import PostgresDatabase
 

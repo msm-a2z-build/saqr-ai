@@ -143,6 +143,11 @@ def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+#: Set by the platform when every store should run on one PostgreSQL database. A callable that
+#: returns a connection speaking the sqlite3 surface; None keeps the store on SQLite.
+CONNECTION_FACTORY = None
+
+
 class Store:
     def __init__(self, path: str, connection=None):
         """A store on `path`, or on `connection` when one is passed in.
@@ -152,6 +157,8 @@ class Store:
         """
         self.path = path
         self._lock = threading.Lock()
+        if connection is None and CONNECTION_FACTORY is not None:
+            connection = CONNECTION_FACTORY(path)
         if connection is None:
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
             self._conn = sqlite3.connect(path, check_same_thread=False)

@@ -225,3 +225,20 @@ def test_run_registry_default_path_accepts_a_postgres_url(monkeypatch, registry_
     monkeypatch.setenv("SAQR_RUNS_DB", registry_dsn)
     run_id = run_registry.start("scan", "from env", "http://127.0.0.1:8099")
     assert run_registry.get(run_id)["name"] == "from env"
+
+
+def test_parsed_tool_records_land_in_the_postgres_store(evidence_store):
+    """The records a later step resolves a version from: same table, now on Postgres."""
+    from nawa_core.security import tool_records
+
+    run_id = evidence_store.add_tool_run("eng-pg", {
+        "tool": "httpx", "command": "httpx -u http://127.0.0.1:8099", "exit_code": 0,
+        "stdout_sha256": "0" * 64, "records": 1})
+    tool_records.ensure(evidence_store)
+    tool_records.record_run(evidence_store, "eng-pg", "httpx",
+                            [{"kind": "service",
+                              "data": {"host": "127.0.0.1", "port": 8099,
+                                       "version": "nginx/1.25.3"}}], tool_run_id=run_id)
+    kept = tool_records.for_run(evidence_store, run_id)
+    assert [row["kind"] for row in kept] == ["service"]
+    assert kept[0]["data"]["version"] == "nginx/1.25.3"

@@ -124,7 +124,9 @@ class _Connection:
         statement = translate(sql)
         if wants_id:
             statement = statement.rstrip().rstrip(";") + " RETURNING *"
-        cursor = self._connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        # DictCursor rows answer both `row["name"]` and `row[0]`, the way sqlite3.Row does, so a
+        # store that reads a row by position does not have to change to run here.
+        cursor = self._connection.cursor(cursor_factory=psycopg2.extras.DictCursor)
         cursor.execute(statement, params)
         if wants_id:
             row = cursor.fetchone() if cursor.rowcount else None

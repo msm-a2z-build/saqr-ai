@@ -209,3 +209,7 @@ must not be lost if this directory is ever refreshed from an archive:
   `BIGSERIAL`, `INSERT OR REPLACE` to `ON CONFLICT ... DO UPDATE`, `PRAGMA table_info` to a read of
   `information_schema.columns`, and `lastrowid` to a `RETURNING` read. Proved against a live
   PostgreSQL 16 server: the store's own tests now run there, including the quote guard.
+- `evidence.py`: a module-level `CONNECTION_FACTORY` lets the platform say where the store keeps its
+  rows. When it is None the store opens SQLite on `path`, exactly as before; when it is a callable
+  the store asks it for a connection instead, so one setting (`SAQR_DB_URL`) moves every store onto
+  PostgreSQL together. The schema and the guards are untouched; only the connection's origin changes.

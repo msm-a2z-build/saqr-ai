@@ -14,8 +14,14 @@ must never raise.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 
 TABLE = "tool_records"
+
+
+def _stamp() -> str:
+    """The timestamp is written here, not by the engine: SQLite and Postgres spell it differently."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tool_records (
@@ -74,9 +80,9 @@ def record_run(store, engagement_id: str, tool: str, records: list, tool_run_id:
     for position, record in enumerate(records):
         connection.execute(
             "INSERT INTO tool_records (engagement_id, tool_run_id, tool, kind, position, data, "
-            "created_at) VALUES (?,?,?,?,?,?,datetime('now'))",
+            "created_at) VALUES (?,?,?,?,?,?,?)",
             (engagement_id, int(run["id"]), tool, str((record or {}).get("kind") or ""), position,
-             json.dumps((record or {}).get("data") or {}, sort_keys=True)))
+             json.dumps((record or {}).get("data") or {}, sort_keys=True), _stamp()))
         kept += 1
     connection.commit()
     return {"tool_run_id": int(run["id"]), "kept": kept, "why": ""}
