@@ -5,10 +5,10 @@ Last run: 11 December 2026.
 
 ```
 $ python3 -m pytest
-543 passed, 3 skipped in 80.67s        # SQLite
+591 passed, 3 skipped                  # SQLite (594 collected)
 
 $ bash scripts/test_engine.sh postgres
-543 passed, 3 skipped in 99.37s        # the same suite against a live PostgreSQL server
+594 passed, 3 skipped in 123.99s       # the same suite against a live PostgreSQL server
 ```
 
 The three skips are honest environment gaps, not code failures:
@@ -17,7 +17,7 @@ The three skips are honest environment gaps, not code failures:
 - `tests/test_ui.py`: needs a Chrome/Chromium binary. The test now tries chrome, /usr/bin/google-chrome
   and /usr/bin/chromium, and skips with the reason when none exists, instead of failing the suite.
 
-New in this suite since the last report: `tests/test_kill_switch.py` (12), `tests/test_agents.py` (13),
+New in this suite since the last report: `tests/test_phase2_security.py` (21: gemini header auth, redaction, dual-consent private space, the rate limiter, the report route with a tampered store refused), `tests/test_orchestrator.py` (14: the matcher's determinism, the loop's stopping rules, the worker end-to-end), `tests/test_knowledge.py` (17: the store, the cve/cwe tools, the kb routes), `tests/test_kill_switch.py` (12), `tests/test_agents.py` (13),
 `tests/test_persistence.py` (6) - the Phase 1 workstreams below.
 
 ## Suites (Phase 1 additions in bold)
