@@ -28,11 +28,13 @@ def default_registry():
 
     The recon probes (header_audit, exposure_probe) and the mobile audit are registered here
     too, so the agents that declare them (recon, mobile-research) declare tools that exist.
-    Every one of them still passes the policy funnel and the egress boundary like the rest.
+    The knowledge tools read the local CVE/CWE store; they carry no net capability. Every one
+    of them still passes the policy funnel and the egress boundary like the rest.
     """
     from ..tools.evidence_tool import RecordFactTool, RecordFindingTool, RememberTool
     from ..tools.fs_tool import FsReadTool, FsWriteTool
     from ..tools.http_tool import HttpGetTool, HttpSendTool
+    from ..tools.kb_tool import CveLookupTool, CveSearchTool
     from ..tools.mobile_tool import MobileAuditTool
     from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool
     from ..tools.registry import ToolRegistry
@@ -41,7 +43,8 @@ def default_registry():
 
     return ToolRegistry([HttpGetTool(), HttpSendTool(), FsReadTool(), FsWriteTool(),
                          RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool(),
-                         HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool()])
+                         HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool(),
+                         CveSearchTool(), CveLookupTool()])
 
 
 def approval_callback(db: Database, user: User, run_id: str, timeout: float = 300.0):
@@ -68,7 +71,8 @@ def approval_callback(db: Database, user: User, run_id: str, timeout: float = 30
 def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan | None = None,
                workdir: Path | None = None, approval_timeout: float = 300.0,
                on_event=None, brain: bool = False, max_rounds: int = 3,
-               granted: list[str] | None = None, agent_id: str = "") -> dict:
+               granted: list[str] | None = None, agent_id: str = "",
+               orchestrator: bool = False) -> dict:
     """Execute a run on the engine and write the outcome into the run's items.
 
     The person's switches are wired here, where the engine is built: the kill switch and the
@@ -141,6 +145,9 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     if brain and given_plan is None:
         return _brain_run(db, user, run_id, runs, engine, audit, router, scope, run,
                           max_rounds=max_rounds, on_event=on_event, granted=granted)
+    if orchestrator and given_plan is None:
+        return _orchestrator_run(db, user, run_id, runs, engine, audit, router, scope, run,
+                                 max_rounds=max_rounds, on_event=on_event, granted=granted)
 
     try:
         result = engine.execute(run_id, run["goal"], plan, scope)
@@ -224,3 +231,65 @@ def _brain_run(db: Database, user: User, run_id: str, runs: RunStore, engine, au
              {"state": status, "brain": True, "stopped_because": outcome.stopped_because,
               "rounds": len(outcome.rounds), "critical": outcome.critical}, user_id=user.id)
     return {"run_id": run_id, "status": status, "brain": outcome.summary()}
+
+
+def _orchestrator_run(db: Database, user: User, run_id: str, runs: RunStore, engine, audit,
+                      router, scope, run: dict, max_rounds: int = 3, on_event=None,
+                      granted: list[str] | None = None) -> dict:
+    """The orchestrator on a real run: plan, assign agents, act, verify, go again.
+
+    Every round carries the assignments with their reasoning, so the record shows not only
+    what ran but who ran it and why that agent was chosen. The model the router holds plans;
+    the registry's data assigns; nothing else decides.
+    """
+    from ..orchestrator.loop import OrchestratorLoop
+    from .plan import ModelPlanner
+
+    def on_round(payload: dict) -> None:
+        runs.add_item(user, run_id, "orchestrator.round", payload)
+        if on_event is not None:
+            on_event({"kind": "orchestrator.round", **payload})
+
+    loop = OrchestratorLoop(engine, ModelPlanner(router), max_rounds=max_rounds,
+                            budget_cents=engine.budget_cents, on_round=on_round,
+                            granted=granted)
+    try:
+        outcome = loop.run(run_id, run["goal"], scope)
+    except Exception as exc:  # noqa: BLE001 - a failed run is recorded, not raised at the caller
+        error = str(exc)[:300]
+        runs.add_item(user, run_id, "engine.error", {"error": error})
+        runs.set_status(user, run_id, "failed")
+        db.audit("run.engine", run_id,
+                 {"state": "failed", "orchestrator": True, "error": error}, user_id=user.id)
+        return {"run_id": run_id, "status": "failed", "error": error}
+
+    for result in outcome.results:
+        items = result if isinstance(result, list) else [result]
+        for single in items:
+            for task in getattr(single, "tasks", []):
+                for record in task.records:
+                    runs.add_item(user, run_id, "tool.call",
+                                  {"tool": record.tool, "decision": record.decision,
+                                   "rule": record.rule, "status": record.status,
+                                   "error": record.error})
+    runs.add_item(user, run_id, "orchestrator.summary", outcome.summary())
+    runs.add_item(user, run_id, "engine.audit", {"entries": audit.dump()})
+
+    if outcome.stopped_because == "needs_account":
+        status = "waiting"
+        approval = ApprovalStore(db).request(
+            user, "account", "account:session",
+            "this run needs a signed-in session it does not have: " + outcome.needs,
+            target=outcome.needs, run_id=run_id)
+        runs.add_item(user, run_id, "orchestrator.needs",
+                      {"needs": outcome.needs, "approval": approval["id"]})
+        db.audit("orchestrator.needs", run_id,
+                 {"needs": outcome.needs, "approval": approval["id"]}, user_id=user.id)
+    else:
+        status = "done" if outcome.ok else "failed"
+    runs.set_status(user, run_id, status)
+    db.audit("run.engine", run_id,
+             {"state": status, "orchestrator": True,
+              "stopped_because": outcome.stopped_because,
+              "rounds": len(outcome.rounds), "critical": outcome.critical}, user_id=user.id)
+    return {"run_id": run_id, "status": status, "orchestrator": outcome.summary()}

@@ -510,3 +510,131 @@ export type ScopesState = { scopes: ScopeRow[]; count: number };
 export const scopesState = () => get<ScopesState>("/api/scopes");
 export const saveScope = (document: Partial<ScopeDocument>) =>
   post<{ scope: ScopeRow }>("/api/scopes", { document });
+
+/* ---- the knowledge base ------------------------------------------------
+   CVEs and CWEs mirrored from NVD into the local store by scripts/kb_refresh.py.
+   The status answers "what is mirrored so far", the search answers "what can the
+   engine cite", and the two detail reads answer "what exactly does this record say". */
+
+export type KbStatus = {
+  path: string;
+  cwe_count: number;
+  cve_count: number;
+  by_severity: Record<string, number>;
+  nvd_total: number;
+  fetched_pages: number;
+  last_page_at: string | null;
+  last_window: string | null;
+  complete: boolean;
+};
+
+export type KbCve = {
+  id: string;
+  published: string;
+  description: string;
+  cvss_score: number | null;
+  severity: string;
+  cwe_ids: string[];
+};
+
+export type KbCveDetail = KbCve & {
+  modified: string | null;
+  cvss_vector: string | null;
+  references: string[];
+};
+
+export type KbCwe = {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  status: string | null;
+  cve_count: number;
+};
+
+export const kbStatus = () => get<KbStatus>("/api/kb/status");
+
+export const kbSearch = (params: { q?: string; severity?: string; cwe?: string; limit?: number }) => {
+  const query = new URLSearchParams();
+  if (params.q && params.q.trim()) query.set("q", params.q.trim());
+  if (params.severity) query.set("severity", params.severity);
+  if (params.cwe && params.cwe.trim()) query.set("cwe", params.cwe.trim());
+  if (params.limit) query.set("limit", String(params.limit));
+  const suffix = query.toString();
+  return get<KbCve[]>(`/api/kb/cve/search${suffix ? `?${suffix}` : ""}`);
+};
+
+export const kbCve = (id: string) =>
+  get<KbCveDetail>(`/api/kb/cve/${encodeURIComponent(id)}`);
+
+export const kbCwe = (id: string) =>
+  get<KbCwe>(`/api/kb/cwe/${encodeURIComponent(id)}`);
+
+/* ---- skills ------------------------------------------------------------
+   The runnable skills directory: what is installed, what each skill needs, and
+   what the linter says about it before anything runs. */
+
+export type Skill = {
+  id: string;
+  name: string;
+  description: string;
+  tools: (string | Record<string, unknown>)[];
+  inputs: (string | Record<string, unknown>)[];
+  status: string;
+  lint: (string | Record<string, unknown>)[];
+};
+
+export const listSkills = () => get<{ skills: Skill[] }>("/api/skills");
+
+/* ---- agents ------------------------------------------------------------
+   The agent registry: who can run, on what tools, under what limits. A registry
+   that cannot explain itself publishes its problems alongside the agents. */
+
+export type Agent = {
+  id: string;
+  name: string;
+  role: string;
+  description: string;
+  tools: (string | Record<string, unknown>)[];
+  status: string;
+  limits: string | (string | Record<string, unknown>)[];
+};
+
+export const listAgents = () => get<{ agents: Agent[]; problems?: (string | Record<string, unknown>)[] }>(
+  "/api/agents",
+);
+
+/* ---- run reports -------------------------------------------------------
+   The report endpoint answers with a document, not JSON: markdown or html as
+   text, pdf as bytes. Errors (404 unknown run, 409 refused export) carry their
+   reason in `{"error": ...}` and that reason is shown to the reader verbatim. */
+
+export type ReportFormat = "md" | "html" | "pdf";
+export type ReportLang = "en" | "ar";
+
+export const reportUrl = (runId: string, format: ReportFormat, lang: ReportLang) => {
+  const query = new URLSearchParams({ format, lang });
+  return `/api/runs/${encodeURIComponent(runId)}/report?${query.toString()}`;
+};
+
+export const runReportText = async (
+  runId: string,
+  format: "md" | "html",
+  lang: ReportLang,
+): Promise<string> => {
+  const response = await fetch(BASE + reportUrl(runId, format, lang), {
+    credentials: "same-origin",
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = `report failed (${response.status})`;
+    try {
+      const payload = JSON.parse(text) as { error?: string };
+      if (payload && typeof payload.error === "string" && payload.error) message = payload.error;
+    } catch {
+      /* the body was not the error shape, so the status line is the message */
+    }
+    throw new ApiError(response.status, message);
+  }
+  return text;
+};

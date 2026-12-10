@@ -164,6 +164,10 @@ function Sidebar() {
         {link("/security", "nav.security")}
         {link("/scopes", "nav.scopes")}
         {link("/console", "nav.console")}
+        {link("/knowledge", "nav.knowledge")}
+        {link("/reports", "nav.reports")}
+        {link("/skills", "nav.skills")}
+        {link("/agents", "nav.agents")}
         {link("/users", "nav.users")}
       </nav>
 

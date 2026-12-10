@@ -133,7 +133,7 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
             " store, and that refusal is the system working, not an obstacle.\n"
             "Severity is the store's word (critical/high/medium/low/info); state the observed"
             " behaviour and let the verifier decide the word."),
-        tools=("security_scan", "http_get") + _EVIDENCE,
+        tools=("security_scan", "http_get", "cve_search", "cve_lookup") + _EVIDENCE,
     ),
     "evidence": AgentProfile(
         id="evidence", name="Evidence", role="work",
@@ -216,9 +216,10 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
             " it, cite the tool run, and let the CVE work happen elsewhere.\n"
             "Say plainly when a tool was not installed and was skipped: coverage honesty is part of"
             " the result, not a footnote."),
-        tools=("security_scan",) + _EVIDENCE,
+        tools=("security_scan", "cve_search", "cve_lookup") + _EVIDENCE,
         status="partial",
-        limits="nmap/httpx/subfinder/nuclei run through the worker and are recorded as skipped when absent",
+        limits="nmap/httpx/subfinder/nuclei run through the worker and are recorded as skipped when absent; "
+               "CVE knowledge comes from the local corpus the operator refreshes",
     ),
     "exploitability": AgentProfile(
         id="exploitability", name="Exploitability Assessment", role="work",

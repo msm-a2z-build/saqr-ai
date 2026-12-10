@@ -20,3 +20,6 @@ apps/web/node_modules/
 # run outputs belong to their machine, not the repo; the curated demo fixtures stay
 runs/*.sqlite
 runs/**/*.sqlite
+data/knowledge/*.sqlite
+data/knowledge/*.sqlite-
+data/knowledge/*.tmp

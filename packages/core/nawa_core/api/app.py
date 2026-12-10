@@ -66,8 +66,11 @@ class ExecuteBody(BaseModel):
     `answer` is the plain model reply. `engine` runs the real engine and therefore needs a signed,
     unexpired scope in the same request; the API refuses engine mode without one. `agent` names a
     profile from the agent registry, which bounds the run's tools and joins its instructions.
+    `brain` runs the plan-act-verify loop; `orchestrator` runs the multi-agent loop, where the
+    planner is whatever model the gateway holds and the registry's matcher assigns each task to a
+    profile, with its reasoning recorded.
     """
-    mode: Literal["answer", "engine", "security"] = "answer"
+    mode: Literal["answer", "engine", "security", "brain", "orchestrator"] = "answer"
     scope: dict | None = None
     urls: list[str] | None = None
     agent: str = Field(default="", max_length=64)
@@ -440,6 +443,101 @@ def create_app(db: Database, router=None) -> FastAPI:
     @app.get("/api/agents")
     def agents_state(user: User = Depends(session)) -> dict:
         return api.agents_list(user)[1]
+
+    # ---- the knowledge base: the operator's corpus, read-only here
+    @app.get("/api/kb/status")
+    def kb_status(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..knowledge.store import KnowledgeStore
+
+        path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                    (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if not path.is_file():
+            return {"path": str(path), "exists": False, "cve_count": 0, "cwe_count": 0,
+                    "by_severity": {}, "complete": False,
+                    "note": "no knowledge base yet; the operator runs scripts/kb_refresh.py"}
+        store = KnowledgeStore(path)
+        try:
+            payload = store.status()
+        finally:
+            store.close()
+        payload["exists"] = True
+        return payload
+
+    @app.get("/api/kb/cve/search")
+    def kb_cve_search(q: str = "", severity: str = "", cwe: str = "", limit: int = 20,
+                      user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..knowledge.store import KnowledgeStore
+
+        path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                    (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="no knowledge base is built yet")
+        store = KnowledgeStore(path)
+        try:
+            rows = store.search_cve(q, severity=severity, cwe_id=cwe, limit=limit)
+            counts = store.status()
+        finally:
+            store.close()
+        return {"query": q, "results": rows,
+                "coverage": {"cve_count": counts["cve_count"],
+                             "last_page_at": counts["last_page_at"],
+                             "complete": counts["complete"]}}
+
+    @app.get("/api/kb/cve/{cve_id}")
+    def kb_cve(cve_id: str, user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..knowledge.store import KnowledgeStore
+
+        path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                    (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="no knowledge base is built yet")
+        store = KnowledgeStore(path)
+        try:
+            record = store.get_cve(cve_id)
+        finally:
+            store.close()
+        if record is None:
+            raise HTTPException(status_code=404, detail=cve_id + " is not in the local corpus")
+        return record
+
+    @app.get("/api/kb/cwe/{cwe_id}")
+    def kb_cwe(cwe_id: str, user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..knowledge.store import KnowledgeStore
+
+        path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                    (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="no knowledge base is built yet")
+        store = KnowledgeStore(path)
+        try:
+            record = store.get_cwe(cwe_id)
+            related = store.cves_for_cwe(cwe_id, limit=10) if record else []
+        finally:
+            store.close()
+        if record is None:
+            raise HTTPException(status_code=404, detail=cwe_id + " is not in the catalog")
+        record["related_cves"] = related
+        return record
+
+    # ---- the runnable skills, as the directory holds them
+    @app.get("/api/skills")
+    def skills_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..skills.runnable import discover
+
+        directory = Path(os.environ.get("SAQR_SKILLS_DIR", "") or (REPO / "skills" / "runnable"))
+        skills, broken = [], []
+        if directory.is_dir():
+            for item in discover(directory):
+                if item.get("skill") is None:
+                    broken.append({"path": item.get("path"), "problem": item.get("problem")})
+                    continue
+                skill = item["skill"]
+                skills.append({"id": str(skill.name), "name": str(skill.name),
+                               "version": str(skill.version), "description": str(skill.description),
+                               "domain": str(skill.domain), "tools": list(skill.allowed_tools),
+                               "inputs": list(skill.inputs), "steps": len(skill.steps),
+                               "status": "runnable", "lint": []})
+        return {"directory": str(directory), "skills": skills, "broken": broken}
 
     # ---- the person's switches
     @app.get("/api/system/kill")

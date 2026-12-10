@@ -76,9 +76,9 @@ class Api:
             return status, payload
         body = body or {}
         mode = str(body.get("mode") or "answer")
-        if mode not in ("answer", "engine", "security", "brain"):
+        if mode not in ("answer", "engine", "security", "brain", "orchestrator"):
             return 400, {"error": f"unknown mode: {mode}",
-                         "modes": ["answer", "engine", "security", "brain"]}
+                         "modes": ["answer", "engine", "security", "brain", "orchestrator"]}
 
         scope_payload = None
         scope_id = None
@@ -87,7 +87,7 @@ class Api:
             urls = body.get("urls")
             if urls is not None and not isinstance(urls, list):
                 return 400, {"error": "urls must be a list of URLs"}
-        if mode in ("engine", "security", "brain"):
+        if mode in ("engine", "security", "brain", "orchestrator"):
             raw = body.get("scope")
             if not isinstance(raw, dict):
                 return 400, {"error": f"{mode} mode needs a signed scope",

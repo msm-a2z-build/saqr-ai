@@ -53,6 +53,9 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
         if mode == "brain":
             return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, brain=True,
                                 granted=granted, agent=agent)
+        if mode == "orchestrator":
+            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id,
+                                orchestrator=True, granted=granted, agent=agent)
         if mode == "security":
             return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
@@ -154,7 +157,8 @@ def _live_scope(db, user, run_id: str, scope, task_id: str | None = None):
 
 
 def _engine_mode(db, user, run_id: str, router, scope: dict | str | None, task_id: str | None = None,
-                 brain: bool = False, granted: list | None = None, agent: str = "") -> dict:
+                 brain: bool = False, granted: list | None = None, agent: str = "",
+                 orchestrator: bool = False) -> dict:
     """The run as a real engine execution. The scope is checked here too, not only at the API."""
     import os
 
@@ -169,10 +173,11 @@ def _engine_mode(db, user, run_id: str, router, scope: dict | str | None, task_i
              {"task_id": task_id, "state": "engine", "scope": live_scope.id, "agent": agent or None},
              user_id=user.id)
     result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout, brain=brain,
-                        granted=granted, agent_id=agent)
+                        granted=granted, agent_id=agent, orchestrator=orchestrator)
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": result.get("status"),
-              "mode": "brain" if brain else "engine", "scope": live_scope.id}, user_id=user.id)
+              "mode": "orchestrator" if orchestrator else ("brain" if brain else "engine"),
+              "scope": live_scope.id}, user_id=user.id)
     return result
 
 

@@ -20,6 +20,9 @@ class Task:
     # what this task needs from a person before it can run. "account" is the one the brain loop
     # understands: a signed-in state the run does not have, which it asks for instead of guessing.
     needs: str = ""
+    # which agent profile should run this task. Empty means the orchestrator picks one from the
+    # registry with its matcher; a name the registry does not know runs the generic worker.
+    agent: str = ""
 
 
 @dataclass
@@ -74,7 +77,8 @@ class Plan:
             Task(id=str(t["id"]), title=str(t.get("title", t["id"])), acceptance=str(t.get("acceptance", "")),
                  depends_on=list(t.get("depends_on", [])), role=str(t.get("role", "work")),
                  max_steps=(int(t["max_steps"]) if t.get("max_steps") else None),
-                 needs=str(t.get("needs", "") or ""))
+                 needs=str(t.get("needs", "") or ""),
+                 agent=str(t.get("agent", "") or ""))
             for t in data.get("tasks", [])
         ]
         return cls(goal=str(data.get("goal", "")), tasks=tasks)
@@ -83,7 +87,7 @@ class Plan:
         return json.dumps({"goal": self.goal,
                            "tasks": [{"id": t.id, "title": t.title, "acceptance": t.acceptance,
                                       "depends_on": t.depends_on, "role": t.role,
-                                      "needs": t.needs} for t in self.tasks]},
+                                      "needs": t.needs, "agent": t.agent} for t in self.tasks]},
                           ensure_ascii=False, indent=2)
 
 
