@@ -161,7 +161,16 @@ def _brain_run(db: Database, user: User, run_id: str, runs: RunStore, engine, au
 
     if outcome.stopped_because == "needs_account":
         status = "waiting"
-        runs.add_item(user, run_id, "brain.needs", {"needs": outcome.needs})
+        # the stop is only useful if a person can answer it: the request lands on the approvals
+        # screen with the run id, so the run can be picked up from the same place it stopped
+        approval = ApprovalStore(db).request(
+            user, "account", "account:session",
+            "this run needs a signed-in session it does not have: " + outcome.needs,
+            target=outcome.needs, run_id=run_id)
+        runs.add_item(user, run_id, "brain.needs",
+                      {"needs": outcome.needs, "approval": approval["id"]})
+        db.audit("brain.needs", run_id,
+                 {"needs": outcome.needs, "approval": approval["id"]}, user_id=user.id)
     else:
         status = "done" if outcome.ok else "failed"
     runs.set_status(user, run_id, status)

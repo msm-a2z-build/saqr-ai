@@ -187,3 +187,45 @@ def test_brain_mode_runs_through_the_worker_and_records_the_round(tmp_path, monk
     kinds = [item["kind"] for item in RunStore(db).items(user, run["id"])]
     assert "brain.round" in kinds and "brain.summary" in kinds, kinds
     assert RunStore(db).get(user, run["id"])["status"] == "done"
+
+
+def test_a_run_that_needs_an_account_asks_a_person_and_waits(tmp_path, monkeypatch):
+    """The stop is actionable: a request with the run id reaches the approvals screen."""
+    pytest.importorskip("celery")
+    from nawa_core.db.accounts import Accounts
+    from nawa_core.db.approvals import ApprovalStore
+    from nawa_core.db.runs import RunStore
+    from nawa_core.db.store import open_database
+    from nawa_core.engine import executor
+    from nawa_core.gateway.failover import FailoverRouter
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    scope = _scope()
+    scope_dict = {"id": scope.id, "name": scope.name, "kind": scope.kind,
+                  "targets": [{"kind": t.kind, "pattern": t.pattern} for t in scope.targets],
+                  "status": "signed", "signed_by": scope.signed_by,
+                  "signed_at": scope.signed_at.isoformat(), "expires_at": scope.expires_at.isoformat()}
+    plan = {"goal": "read the customer portal",
+            "tasks": [{"id": "t1", "title": "sign in to the customer portal as the auditor",
+                       "acceptance": "the audit log is read", "needs": "account"}]}
+    brain = ScriptedBrain([{"final": __import__("json").dumps(plan)}])
+    monkeypatch.setattr(jobs_tasks, "_router", lambda config=None: FailoverRouter({"work": [("scripted", brain)]}))
+    monkeypatch.setattr(executor, "default_registry", lambda: ToolRegistry([Quiet()]))
+
+    db_path = tmp_path / "needs.sqlite"
+    db = open_database(str(db_path))
+    owner = Accounts(db).create_user("owner@example.com", "owner password 1", "owner")
+    run = RunStore(db).create(owner, "read the customer portal")
+    db.close()
+
+    result = jobs_tasks.answer_run.apply(args=[str(db_path), run["id"], owner.id, "brain", scope_dict]).get()
+
+    assert result["status"] == "waiting", result
+    assert result["brain"]["needs"] == "sign in to the customer portal as the auditor"
+    db = open_database(str(db_path))
+    user = Accounts(db).get(owner.id)
+    pending = ApprovalStore(db).pending(user)
+    assert len(pending) == 1 and pending[0]["tool"] == "account"
+    assert pending[0]["run_id"] == run["id"]
+    assert "customer portal" in pending[0]["reason"]
+    assert RunStore(db).get(user, run["id"])["status"] == "waiting"

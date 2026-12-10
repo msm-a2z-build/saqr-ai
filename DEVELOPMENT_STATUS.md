@@ -58,7 +58,7 @@ when the owner asks for it, because renaming the package touches every import.
 - Every round is a `brain.round` item on the run and a row in the audit chain, with the decision,
   the reason, the spend and the critical findings.
 - Reached through `mode: "brain"` on the run API, which needs a signed scope exactly like `engine`.
-- Measured: `tests/test_brain_loop.py`, 6 tests on a real engine, real evidence store and real tool
+- Measured: `tests/test_brain_loop.py`, 7 tests on a real engine, real evidence store and real tool
   dispatch, one of them through the queued worker in `brain` mode end to end (plan, tool, critical
   finding, stop, items and audit rows). The planner and the model are scripted, and that is what
   they prove: the loop's decisions, not a model's plan.
@@ -68,8 +68,8 @@ when the owner asks for it, because renaming the package touches every import.
   real model plans from a real goal is untested.
 - The loop runs end to end through the queued worker (`mode: "brain"`) and the test does exactly
   that, but the API request that queues it has not been driven over HTTP by a test.
-- Asking for an account stops the run and names it. It does not yet open a request the person can
-  answer from the approvals screen, and it does not resume the run from that answer.
+- Asking for an account now writes a request to the approvals screen carrying the run id, and the
+  run stays `waiting`. It does not resume from the person's answer yet: that is the next step.
 
 ### Workstream 3, what is missing
 - No real provider's quota has ever been hit here. The 429s are real HTTP from a local server that
@@ -187,8 +187,9 @@ no admin, no evaluation engine, no observability, no deployment.
   calls go to the provider the user configured. That is a deliberate split and it is documented.
 
 ## Next
-1. The brain loop's account stop, closed end to end: the run creates a request a person can answer
-   from the approvals screen, and the run resumes from that answer instead of stopping at `waiting`.
+1. The brain loop's account stop, closed end to end: the request already reaches the approvals
+   screen with the run id; what is missing is resuming the run from the person's answer instead of
+   leaving it at `waiting`.
 2. Workstream 4 finish: run detail, approvals, agent screens, user administration.
 2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
    the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
@@ -270,7 +271,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 494 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 495 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 
