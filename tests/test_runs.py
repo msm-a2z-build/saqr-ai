@@ -110,7 +110,7 @@ def test_the_console_shows_the_history_and_says_when_evidence_is_gone(registry, 
     # connection, so the same test means the same thing on either engine
     connection = runs._connect()
     try:
-        connection.execute("UPDATE runs SET store=?", (_unreachable_evidence(tmp_path),))
+        connection.execute("UPDATE run_history SET store=?", (_unreachable_evidence(tmp_path),))
         connection.commit()
     finally:
         connection.close()
@@ -173,17 +173,17 @@ def test_the_registry_gains_the_sensitivity_columns_on_an_older_database(tmp_pat
         conn = psycopg2.connect(url)
         conn.autocommit = True
         cursor = conn.cursor()
-        cursor.execute("DROP TABLE IF EXISTS runs")
-        cursor.execute("CREATE TABLE runs (" + old_columns + ")")
-        cursor.execute("INSERT INTO runs (id, status) VALUES ('run-old', 'completed')")
+        cursor.execute("DROP TABLE IF EXISTS run_history")
+        cursor.execute("CREATE TABLE run_history (" + old_columns + ")")
+        cursor.execute("INSERT INTO run_history (id, status) VALUES ('run-old', 'completed')")
         cursor.close()
         conn.close()
         where = url
     else:
         path = tmp_path / "old.db"
         conn = sqlite3.connect(str(path))
-        conn.execute("CREATE TABLE runs (" + old_columns + ")")
-        conn.execute("INSERT INTO runs (id, status) VALUES ('run-old', 'completed')")
+        conn.execute("CREATE TABLE run_history (" + old_columns + ")")
+        conn.execute("INSERT INTO run_history (id, status) VALUES ('run-old', 'completed')")
         conn.commit()
         conn.close()
         where = str(path)

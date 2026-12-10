@@ -16,7 +16,11 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
+#: The machine's run history. The API keeps its own `runs` table with a different lifecycle; the
+#: two answer different questions, so they do not share a name.
+TABLE = "run_history"
+
+SCHEMA = """CREATE TABLE IF NOT EXISTS run_history (
     id TEXT PRIMARY KEY,
     kind TEXT,
     name TEXT,
@@ -76,17 +80,32 @@ def _connect(path=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(target))
         conn.row_factory = sqlite3.Row
+    _move_old_table(conn)
     conn.execute(SCHEMA)
     if not isinstance(conn, sqlite3.Connection):
         # Postgres has no rowid, so the registry gets an insertion-order column of its own, the
         # same way the audit log does.
-        conn.execute("ALTER TABLE runs ADD COLUMN IF NOT EXISTS seq BIGSERIAL")
-    have = {row["name"] for row in conn.execute("PRAGMA table_info(runs)").fetchall()}
+        conn.execute("ALTER TABLE run_history ADD COLUMN IF NOT EXISTS seq BIGSERIAL")
+    have = {row["name"] for row in conn.execute("PRAGMA table_info(run_history)").fetchall()}
     for name, kind in LATER_COLUMNS:
         if name not in have:
-            conn.execute("ALTER TABLE runs ADD COLUMN " + name + " " + kind)
+            conn.execute("ALTER TABLE run_history ADD COLUMN " + name + " " + kind)
     conn.commit()
     return conn
+
+
+def _move_old_table(conn) -> None:
+    """An older build wrote its history to `runs`; move those rows rather than start empty."""
+    def tables() -> set:
+        rows = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'" if isinstance(conn, sqlite3.Connection)
+            else "SELECT table_name AS name FROM information_schema.tables").fetchall()
+        return {row["name"] for row in rows}
+
+    present = tables()
+    if TABLE not in present and "runs" in present:
+        conn.execute("ALTER TABLE runs RENAME TO " + TABLE)
+        conn.commit()
 
 
 def _now() -> str:
@@ -100,7 +119,7 @@ def start(kind: str, name: str, target: str, data_dir: str = "", engagement_id: 
     conn = _connect(path)
     try:
         conn.execute(
-            "INSERT INTO runs (id, kind, name, target, status, started_at, steps, steps_ran,"
+            "INSERT INTO run_history (id, kind, name, target, status, started_at, steps, steps_ran,"
             " findings, proof_met, engagement_id, scope_id, data_dir, store, audit, note)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (run_id, kind, name, target, "running", _now(), 0, 0, 0, None, engagement_id,
@@ -119,7 +138,7 @@ def finish(run_id: str, status: str, steps: int = 0, steps_ran: int = 0, finding
     conn = _connect(path)
     try:
         conn.execute(
-            "UPDATE runs SET status=?, finished_at=?, steps=?, steps_ran=?, findings=?,"
+            "UPDATE run_history SET status=?, finished_at=?, steps=?, steps_ran=?, findings=?,"
             " proof_met=?, note=?, sensitive=?, sensitive_why=? WHERE id=?",
             (status, _now(), int(steps), int(steps_ran), int(findings),
              None if proof_met is None else int(bool(proof_met)), str(note)[:400],
@@ -133,7 +152,7 @@ def finish(run_id: str, status: str, steps: int = 0, steps_ran: int = 0, finding
 def get(run_id: str, path=None):
     conn = _connect(path)
     try:
-        row = conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+        row = conn.execute("SELECT * FROM run_history WHERE id=?", (run_id,)).fetchone()
         return dict(row) if row else None
     finally:
         conn.close()
@@ -145,7 +164,7 @@ def recent(limit: int = 50, path=None) -> list:
     order = "rowid" if isinstance(conn, sqlite3.Connection) else "seq"
     try:
         rows = conn.execute(
-            "SELECT * FROM runs ORDER BY started_at DESC, " + order + " DESC LIMIT ?",
+            "SELECT * FROM run_history ORDER BY started_at DESC, " + order + " DESC LIMIT ?",
             (int(limit),)).fetchall()
         return [dict(row) for row in rows]
     finally:
