@@ -123,6 +123,11 @@
     font-family: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, monospace;
     font-size: 12.5px;
     font-variant-ligatures: none;
+    /* a machine value keeps its own direction whatever the page direction is: a path, a URL or a
+       header read right to left puts its leading slash at the end, which makes it a different value */
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
   }
 
   /* ---- the application shell ---- */
@@ -588,6 +593,10 @@
     background: var(--ok);
   }
   .term > .screen {
+    /* program output is left to right at any page direction, the same way the program printed it */
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
     height: 360px;
     overflow-y: auto;
     padding: 12px 14px;
@@ -619,6 +628,8 @@
     font-size: 12px;
   }
   .term > .promptline input {
+    direction: ltr;
+    text-align: left;
     background: transparent;
     border: 0;
     padding: 0;
@@ -808,6 +819,11 @@
     text-align: start;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     color: var(--ink-2);
+  }
+  /* an arrow means "forward", so it turns with the page */
+  [dir="rtl"] .arrow {
+    display: inline-block;
+    transform: scaleX(-1);
   }
   .chip {
     display: inline-flex;

@@ -93,7 +93,7 @@ export default function ShellPage() {
       <div className="callout warn" style={{ marginBottom: 14 }}>
         {t("shell.warning")}
         {state ? (
-          <span className="mono" style={{ display: "block", marginTop: 6, color: "var(--dim)" }}>
+          <span className="mono" dir="auto" style={{ display: "block", marginTop: 6, color: "var(--dim)" }}>
             {state.privileges} · {t("shell.bound")}: {state.bind_host || "127.0.0.1"}
           </span>
         ) : null}

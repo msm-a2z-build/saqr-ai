@@ -130,7 +130,7 @@ export default function DashboardPage() {
             <div className="head">
               <h2>{t("dash.recent")}</h2>
               <Link className="hint" href="/console/">
-                {t("nav.console")} →
+                {t("nav.console")} <span className="arrow">→</span>
               </Link>
             </div>
             <div className="body tight">
@@ -238,6 +238,7 @@ function ChatCard({ onFinished }: { onFinished: () => Promise<void> }) {
           <textarea
             id="message"
             rows={3}
+            dir="auto"
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             placeholder={t("chat.placeholder")}
@@ -253,7 +254,7 @@ function ChatCard({ onFinished }: { onFinished: () => Promise<void> }) {
             ) : null}
             <span style={{ flex: 1 }} />
             <Link className="btn ghost" href="/chat/">
-              {t("nav.chat")} →
+              {t("nav.chat")} <span className="arrow">→</span>
             </Link>
           </div>
         </form>

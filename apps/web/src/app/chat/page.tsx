@@ -174,7 +174,7 @@ export default function ChatPage() {
                       className={"thread" + (open?.id === thread.id ? " on" : "")}
                       title={thread.title || t("chat.untitled")}
                     >
-                      <span className="name">{thread.title || t("chat.untitled")}</span>
+                      <span className="name" dir="auto">{thread.title || t("chat.untitled")}</span>
                     </button>
                     <button
                       onClick={() => void remove(thread.id)}
@@ -193,7 +193,7 @@ export default function ChatPage() {
 
         <section className="panel chatmain">
           <div className="head">
-            <h2>{open?.title || t("chat.untitled")}</h2>
+            <h2 dir="auto">{open?.title || t("chat.untitled")}</h2>
             <span className="flex items-center gap-1.5">
               <span className="pill">{open ? open.id.slice(0, 12) : "—"}</span>
               <Status tone={streaming ? "acc" : "neutral"}>
@@ -205,7 +205,7 @@ export default function ChatPage() {
           {!model || model.startsWith("scripted") ? (
             <div className="callout warn" style={{ margin: "12px 18px 0" }}>
               {t("chat.no_model.banner")}{" "}
-              <Link href="/models/">{t("nav.models")} →</Link>
+              <Link href="/models/">{t("nav.models")} <span className="arrow">→</span></Link>
             </div>
           ) : null}
 
