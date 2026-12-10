@@ -1,7 +1,7 @@
 [project]
 name = "saqr-ai"
-version = "0.1.0"
-description = "Saqr AI: autonomous work platform core."
+version = "0.2.0"
+description = "Saqr AI: autonomous offensive intelligence & security research platform core."
 requires-python = ">=3.10"
 dependencies = [
     "httpx>=0.27",
@@ -11,16 +11,56 @@ dependencies = [
     "pydantic>=2.7",
     "celery>=5.4",
     "redis>=5.0",
+    # runtime imports that were missing from this list before Phase 1 (they crashed at
+    # first use, not at install time, which is the worst kind of missing dependency)
+    "PyYAML>=6.0",          # playbooks and runnable skills are YAML; load() is unguarded
+    "pypdf>=4.0",           # tools/docs_tool.py ingests PDFs
+    "python-docx>=1.1",     # tools/docs_tool.py ingests DOCX
 ]
 
 [project.scripts]
 saqr = "nawa_core.cli.saqr:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
 pg = ["psycopg2-binary>=2.9", "pgserver>=0.1.4"]
+docs = ["reportlab>=4.0", "pypdf>=4.0"]          # scripts/make_docs.py and the document demos
+ui = ["playwright>=1.45"]                        # the browser test; needs a Chrome/Chromium binary
+broker = ["redislite>=6.2"]                      # the live-broker tests (real redis + real worker)
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-dir]
+"" = "packages/core"
+
+[tool.setuptools.packages.find]
+where = ["packages/core"]
+include = ["nawa_core*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/core"]
+pythonpath = ["packages/core", "vendor/scopeproof"]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["vendor", "apps/web", "runs", "demo-docs"]
+
+[tool.ruff.lint]
+# the project's own rules: unused variables, shadowed builtins, debugger leftovers, bare
+# excepts. Format-only complaints stay off: the codebase predates ruff, and a mass reformat
+# is not what Phase 1 is for. F401 (unused imports) is deliberately off: lazy imports are
+# this codebase's design, and they are noqa'd where they are deliberate.
+select = ["E9", "F63", "F7", "F82", "F811", "F841", "B006", "B008", "B011", "B015"]
+ignore = [
+    "B008",   # Depends() in parameter defaults is the FastAPI idiom, not a bug
+]
+
+[tool.ruff.lint.per-file-ignores]
+# the tests shadow a few stdlib names inside test bodies on purpose, and some locals exist
+# only as guards; they are read like a script, not linted like a library
+"tests/*" = ["F811", "F841"]
+"scripts/*" = ["F841"]

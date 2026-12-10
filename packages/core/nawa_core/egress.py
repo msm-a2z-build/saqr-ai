@@ -81,6 +81,7 @@ class EgressGuard:
         timeout: float = 10.0,
         max_hops: int = 3,
         user_agent: str = "SaqrAI/0.1 (+policy-enforced)",
+        live_checks: list | None = None,
     ) -> None:
         self.scope = scope
         self.resolver = resolver or default_resolver
@@ -88,6 +89,9 @@ class EgressGuard:
         self.timeout = timeout
         self.max_hops = max_hops
         self.user_agent = user_agent
+        #: zero-arg callables returning (rule, reason) or None, run before every check so a
+        #: kill switch thrown mid-fetch stops the next hop, not the next run
+        self.live_checks = list(live_checks or [])
         self.log: list[dict] = []
 
     # ------------------------------------------------------------------
@@ -96,6 +100,15 @@ class EgressGuard:
         host = (parts.hostname or "").lower()
         port = parts.port or (443 if parts.scheme == "https" else 80)
         method = method.upper()
+
+        # the person's switches come first: an engaged kill switch outranks everything here,
+        # including the metadata refusal, because the reason a call is stopped should name
+        # the switch that stopped it
+        for check in self.live_checks:
+            verdict = check()
+            if verdict is not None:
+                rule, reason = verdict
+                return self._refuse(host, port, f"{rule}: {reason}")
 
         if not host:
             return self._refuse(host, port, "no host in url")

@@ -828,8 +828,6 @@ def to_markdown(report: dict) -> str:
     lines.append("- " + L["unbacked"] + ": " + str(len(report["unbacked"])))
     if report["assets"]:
         lines.append("- " + L["assets"] + ": " + str(len(report["assets"])))
-    assets_line = ("<li>" + _esc(L["assets"]) + ": " + str(len(report["assets"])) + "</li>"
-                   if report["assets"] else "")
     by_severity = report.get("counts", {}).get("by_severity") or {}
     if by_severity:
         lines.append("- " + L["by_severity"] + ": " + ", ".join(

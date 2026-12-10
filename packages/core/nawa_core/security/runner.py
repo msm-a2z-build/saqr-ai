@@ -449,7 +449,7 @@ def recon_pass(scope, urls, run_id: str, workdir=None, emit=print) -> list:
                       egress=EgressGuard(scope, allow_private=bool(getattr(scope, "allow_private", False))))
     rows = []
     for tool_name, arg in ((name, {"url": url}) for name in PLATFORM_RECON for url in urls):
-        tool = registry.get(tool_name)
+        registry.get(tool_name)   # the name must resolve before the dispatch that follows
         try:
             result = registry.dispatch(ToolCall(tool=tool_name, args=arg), ctx, policy)
         except (PolicyDenied, ApprovalRequired) as exc:

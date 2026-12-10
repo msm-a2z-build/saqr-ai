@@ -2,17 +2,22 @@
 # The Next.js front end is already built and committed at apps/web/out, so the image needs no Node.
 FROM python:3.12-slim
 
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/packages/core
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/packages/core:/app/vendor/scopeproof
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml ./
-RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn[standard]>=0.30" "pydantic>=2.7" \
-    "celery>=5.4" "redis>=5.0" "httpx>=0.27" "numpy>=1.26" "psycopg2-binary>=2.9"
-
+# the project itself is the dependency list: pyproject carries the runtime deps (including the
+# YAML/PDF/DOCX loaders the skills and the document tools crash without at first use). A pinned
+# duplicate list here drifted once already; it does not get a second life.
+COPY pyproject.toml README.md ./
 COPY packages ./packages
+RUN pip install --no-cache-dir .
+
+# the security engine is part of the runtime: thirteen platform modules import scopeproof, and an
+# image without it boots to a dashboard that cannot run the one job the platform exists for.
+COPY vendor ./vendor
 COPY apps/web/out ./apps/web/out
 COPY config ./config
 
@@ -25,5 +30,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
     CMD curl -fsS http://127.0.0.1:8000/api/openapi.json >/dev/null || exit 1
 
-# default role: the API. The worker overrides the command (see docker-compose.yml).
+# default role: the API. The worker overrides the command (see docker-compose.yml). Both roles read
+# SAQR_DB_URL / SAQR_RUNS_DB from the compose file, so every store lands on Postgres together
+# instead of a run registry waking up on a SQLite file inside this container's own filesystem.
 CMD ["python3", "-m", "nawa_core.api.server", "--host", "0.0.0.0", "--port", "8000", "--db", "postgresql://saqr:saqr@postgres:5432/saqr"]

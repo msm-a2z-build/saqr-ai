@@ -108,15 +108,27 @@ class Api:
             scope_payload = stored["id"]
             scope_id = stored["id"]
 
+        agent = str(body.get("agent") or "").strip()
+        if agent:
+            from ..agents.registry import UnknownAgent, get_agent
+
+            try:
+                get_agent(agent)
+            except UnknownAgent as exc:
+                return 400, {"error": str(exc)[:300]}
+
         try:
             from ..jobs.tasks import answer_run
 
-            task = answer_run.delay(self.db.dsn, run_id, user.id, mode, scope_payload, urls)
+            task = answer_run.delay(self.db.dsn, run_id, user.id, mode, scope_payload, urls, None,
+                                    agent)
         except Exception as exc:  # noqa: BLE001 - a broker that is down is a 503, not a 500
             return 503, {"error": "the job queue is not reachable: " + str(exc)[:160]}
         self.db.audit("run.enqueue", run_id,
-                      {"task_id": task.id, "mode": mode, "scope": scope_id}, user_id=user.id)
-        return 202, {"run_id": run_id, "task_id": task.id, "status": "queued", "mode": mode}
+                      {"task_id": task.id, "mode": mode, "scope": scope_id, "agent": agent or None},
+                      user_id=user.id)
+        return 202, {"run_id": run_id, "task_id": task.id, "status": "queued", "mode": mode,
+                     "agent": agent or None}
 
     def list_approvals(self, user: User) -> tuple[int, dict]:
         return 200, {"pending": self.approvals.pending(user), "recent": self.approvals.recent(user)}
@@ -339,6 +351,81 @@ class Api:
         row = next((item for item in ScopeStore(self.db).registry(user)
                     if item["id"] == written["id"]), None)
         return 201, {"scope": row}
+
+    def revoke_scope(self, user: User, scope_id: str, body: dict) -> tuple[int, dict]:
+        """Revoke a stored authorization. The owner or the account that recorded it.
+
+        A revocation reaches a run that is already in the air: the worker reloads the row
+        and refuses it, and the policy's live checks refuse every call it had already opened.
+        """
+        from ..db.scopes import ScopeNotFound, ScopeRefused, ScopeStore
+
+        store = ScopeStore(self.db)
+        try:
+            row = store.get(user, scope_id)
+        except ScopeNotFound as exc:
+            return 404, {"error": str(exc)}
+        if user.id != row["user_id"] and not user.can("user:manage"):
+            return 403, {"error": user.role + " may not revoke a scope they did not record"}
+        try:
+            revoked = store.revoke(user, scope_id, str(body.get("reason") or ""))
+        except ScopeRefused as exc:
+            return 409, {"error": str(exc)}
+        return 200, {"scope": revoked}
+
+    def cancel_run(self, user: User, run_id: str) -> tuple[int, dict]:
+        """Cancel one run. The owner or the run's own account.
+
+        The flag is what the engine reads: between tasks, and on every tool call through the
+        policy's live checks. The run row moves to `canceled` when the engine sees it, or now
+        if the run has not started yet.
+        """
+        from ..killswitch import cancel
+
+        try:
+            run = self.runs.get(user, run_id)
+        except NotFound as exc:
+            return 404, {"error": str(exc)}
+        if run["user_id"] != user.id and not user.can("user:manage"):
+            return 403, {"error": user.role + " may not cancel a run they do not own"}
+        if run["status"] in ("done", "failed", "canceled"):
+            return 409, {"error": "the run is already " + run["status"]}
+        payload = cancel(self.db, run_id, user_id=user.id)
+        if run["status"] == "queued":
+            self.runs.set_status(user, run_id, "canceled")
+            payload["status"] = "canceled"
+        else:
+            payload["status"] = "canceling"
+        return 200, payload
+
+    def agents_list(self, user: User) -> tuple[int, dict]:  # noqa: ARG002 - session is the gate
+        """The agent registry, for the screens and for a caller choosing who runs."""
+        from ..agents.registry import list_agents, validate_registry
+        from ..engine.executor import default_registry
+
+        problems = validate_registry(set(default_registry().names()))
+        agents = list_agents()
+        return 200, {"agents": agents, "count": len(agents), "problems": problems}
+
+    def kill_status(self, user: User) -> tuple[int, dict]:  # noqa: ARG002 - session is the gate
+        from ..killswitch import status
+
+        return 200, status(self.db)
+
+    def kill_engage(self, user: User, body: dict) -> tuple[int, dict]:
+        """Throw the kill switch. Owner only: every run on this installation stops."""
+        if not user.can("user:manage"):
+            return 403, {"error": user.role + " may not engage the kill switch"}
+        from ..killswitch import engage
+
+        return 200, engage(self.db, str(body.get("reason") or ""), user_id=user.id)
+
+    def kill_clear(self, user: User) -> tuple[int, dict]:
+        if not user.can("user:manage"):
+            return 403, {"error": user.role + " may not clear the kill switch"}
+        from ..killswitch import clear
+
+        return 200, clear(self.db, user_id=user.id)
 
     def list_users(self, user: User) -> tuple[int, dict]:
         """Every account, for the screen that manages them. Needs user:manage, not just a session."""

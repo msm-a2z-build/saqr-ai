@@ -61,11 +61,13 @@ class ExecuteBody(BaseModel):
     """How a queued run should run.
 
     `answer` is the plain model reply. `engine` runs the real engine and therefore needs a signed,
-    unexpired scope in the same request; the API refuses engine mode without one.
+    unexpired scope in the same request; the API refuses engine mode without one. `agent` names a
+    profile from the agent registry, which bounds the run's tools and joins its instructions.
     """
     mode: Literal["answer", "engine", "security"] = "answer"
     scope: dict | None = None
     urls: list[str] | None = None
+    agent: str = Field(default="", max_length=64)
 
 
 class SecurityScopeBody(BaseModel):
@@ -188,6 +190,14 @@ class ShellBody(BaseModel):
     command: str = Field(min_length=1, max_length=8000)
 
 
+class KillBody(BaseModel):
+    reason: str = Field(default="", max_length=500)
+
+
+class RevokeBody(BaseModel):
+    reason: str = Field(default="", max_length=500)
+
+
 # ---- the application -------------------------------------------------------------
 
 def create_app(db: Database, router=None) -> FastAPI:
@@ -286,6 +296,38 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    @app.post("/api/runs/{run_id}/cancel")
+    def cancel_run(run_id: str, user: User = Depends(session)) -> dict:
+        """Cancel a run. The flag reaches the engine between tasks and on every tool call."""
+        status, payload = api.cancel_run(user, run_id)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    # ---- the agent registry
+    @app.get("/api/agents")
+    def agents_state(user: User = Depends(session)) -> dict:
+        return api.agents_list(user)[1]
+
+    # ---- the person's switches
+    @app.get("/api/system/kill")
+    def kill_state(user: User = Depends(session)) -> dict:
+        return api.kill_status(user)[1]
+
+    @app.post("/api/system/kill")
+    def kill_engage(body: KillBody, user: User = Depends(session)) -> dict:
+        status, payload = api.kill_engage(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.post("/api/system/kill/clear")
+    def kill_clear(user: User = Depends(session)) -> dict:
+        status, payload = api.kill_clear(user)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
     # ---- approvals
     @app.get("/api/approvals", response_model=ApprovalsOut)
     def list_approvals(user: User = Depends(session)) -> dict:
@@ -329,6 +371,15 @@ def create_app(db: Database, router=None) -> FastAPI:
     def save_scope(body: dict, user: User = Depends(session)) -> dict:
         """Record a signed authorization. The document is validated by the scope itself, not here."""
         status, payload = api.save_scope(user, body)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.post("/api/scopes/{scope_id}/revoke")
+    def revoke_scope(scope_id: str, body: RevokeBody | None = None,
+                     user: User = Depends(session)) -> dict:
+        """Revoke a stored authorization. Reaches runs that are already in the air."""
+        status, payload = api.revoke_scope(user, scope_id, body.model_dump() if body else {})
         if status >= 400:
             fail(status, payload)
         return payload
@@ -396,26 +447,27 @@ def create_app(db: Database, router=None) -> FastAPI:
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )
 
-    # ---- conversations: kept, so a reload finds them and a restart does not lose them
-    def chat() -> "Chat":
+    # ---- conversations: kept, so a reload finds them and a restart does not lose them.
+    # Renamed: this helper used to shadow the /api/chat route handler of the same name above it.
+    def _chat_service():
         from ..chat import Chat
 
         return Chat(db, router=router)
 
     @app.get("/api/chat/threads")
     def list_threads(user: User = Depends(session)) -> dict:
-        return {"threads": chat().threads(user)}
+        return {"threads": _chat_service().threads(user)}
 
     @app.post("/api/chat/threads", status_code=201)
     def create_thread(body: ThreadBody, user: User = Depends(session)) -> dict:
-        return chat().create(user, body.title)
+        return _chat_service().create(user, body.title)
 
     @app.get("/api/chat/threads/{thread_id}")
     def read_thread(thread_id: str, user: User = Depends(session)) -> dict:
         from ..chat import ChatError
 
         try:
-            return chat().thread(user, thread_id)
+            return _chat_service().thread(user, thread_id)
         except ChatError as exc:
             fail(exc.status, {"error": str(exc)})
 
@@ -424,7 +476,7 @@ def create_app(db: Database, router=None) -> FastAPI:
         from ..chat import ChatError
 
         try:
-            return chat().delete(user, thread_id)
+            return _chat_service().delete(user, thread_id)
         except ChatError as exc:
             fail(exc.status, {"error": str(exc)})
 
@@ -433,7 +485,7 @@ def create_app(db: Database, router=None) -> FastAPI:
                      user: User = Depends(session)) -> StreamingResponse:
         from ..chat import ChatError
 
-        service = chat()
+        service = _chat_service()
         try:
             service.thread(user, thread_id)          # 404 before the stream opens
             if service.router is None:

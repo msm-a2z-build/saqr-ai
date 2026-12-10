@@ -95,10 +95,22 @@ def test_the_console_works_in_a_browser(live):
 
     base, _db, run_id = live
     with sync_playwright() as play:
-        try:
-            browser = play.chromium.launch(channel="chrome", args=["--no-sandbox"])
-        except Exception:  # noqa: BLE001 - a Chrome on a different path is still a real browser
-            browser = play.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        browser = None
+        for attempt in (
+            lambda: play.chromium.launch(channel="chrome", args=["--no-sandbox"]),
+            lambda: play.chromium.launch(executable_path="/usr/bin/google-chrome",
+                                         args=["--no-sandbox"]),
+            lambda: play.chromium.launch(executable_path="/usr/bin/chromium",
+                                         args=["--no-sandbox"]),
+        ):
+            try:
+                browser = attempt()
+                break
+            except Exception:  # noqa: BLE001 - the next path, or a skip, is the honest answer
+                browser = None
+        if browser is None:
+            pytest.skip("no Chrome/Chromium binary on this machine; the browser test is an "
+                        "environment failure, not a code failure")
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         try:
             page.goto(base + "/", wait_until="networkidle")

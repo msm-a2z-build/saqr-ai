@@ -114,8 +114,8 @@ def test_a_signed_scope_is_queued_and_the_scope_id_is_audited(seeded):
     status, payload = Api(db).execute_run(owner, run_id, {"mode": "engine", "scope": scope_dict()})
     assert status == 202, payload
     assert payload["mode"] == "engine"
-    dsn, queued_run, user_id, mode, scope, urls = fake.calls[0]
-    assert urls is None
+    dsn, queued_run, user_id, mode, scope, urls, granted, agent = fake.calls[0]
+    assert urls is None and granted is None and agent == ""   # no agent was named for this run
     # the worker is handed a reference to the scope row, not a copy of the document: the authorization
     # is re-read and re-checked at execution instead of travelling through the queue
     assert queued_run == run_id and mode == "engine" and scope.startswith("scp_")

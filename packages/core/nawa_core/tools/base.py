@@ -72,6 +72,9 @@ class CallContext:
     egress: Any = None              # EgressGuard
     memory: Any = None
     evidence: Any = None
+    #: zero-arg callables that return (rule, reason) to refuse a call, or None to pass. The
+    #: kill switch and the run cancel flag live here: a person's stop outranks every rule.
+    live_checks: list = field(default_factory=list)
     on_record: Callable[[CallRecord], None] | None = None
 
 

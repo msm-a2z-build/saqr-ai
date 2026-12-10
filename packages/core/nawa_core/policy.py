@@ -58,6 +58,15 @@ class Policy:
         self.capability_rules = {**CAPABILITY_RULES, **(capability_rules or {})}
 
     def evaluate(self, call, ctx, spec) -> PolicyDecision:
+        # 0. the person's switches: the kill switch and the run cancel flag outrank every
+        #    rule below, because a stop that arrives while a run is in the air must not be
+        #    argued with by a capability baseline.
+        for check in getattr(ctx, "live_checks", ()) or ():
+            verdict = check()
+            if verdict is not None:
+                rule, reason = verdict
+                return PolicyDecision("deny", rule, reason)
+
         # 1. unknown tool
         if spec is None:
             return PolicyDecision("deny", "R-TOOL-UNKNOWN", f"no such tool: {call.tool}")

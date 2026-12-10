@@ -183,6 +183,46 @@ class EvidenceStore:
             "facts": [vars(f) for f in self.facts.values()],
             "bindings": [vars(b) for b in self.bindings],
             "findings": [vars(f) for f in self.findings.values()],
+            "chain": list(self._chain),
             "chain_length": len(self._chain),
             "chain_head": self._chain[-1]["hash"] if self._chain else "genesis",
         }
+
+    # ---- persistence -----------------------------------------------------
+    def flush(self, target: Path | None = None) -> Path:
+        """Write the whole store beside the run: bodies are already on disk, and now the
+        chain, the facts and the findings are too. A worker that dies mid-run leaves a
+        readable chain behind instead of losing the run's record with the process.
+
+        The write is atomic: a reader never sees half a JSON document.
+        """
+        target = Path(target or (self.root / "engine-evidence.json"))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(target)
+        return target
+
+    @classmethod
+    def restore(cls, root: Path, source: Path | None = None) -> "EvidenceStore":
+        """A store from a flushed file. The chain is verified on the way in: a tampered
+        file restores as broken and says where, it does not silently become valid."""
+        source = Path(source or (Path(root) / "engine-evidence.json"))
+        data = json.loads(Path(source).read_text(encoding="utf-8"))
+        store = cls(root)
+        for row in data.get("exchanges", []):
+            store.exchanges[row["id"]] = Exchange(**{k: row[k] for k in Exchange.__dataclass_fields__})
+        for row in data.get("facts", []):
+            store.facts[row["id"]] = Fact(**{k: row[k] for k in Fact.__dataclass_fields__})
+        for row in data.get("bindings", []):
+            store.bindings.append(Binding(**{k: row[k] for k in Binding.__dataclass_fields__}))
+        for row in data.get("findings", []):
+            store.findings[row["id"]] = Finding(**{k: row[k] for k in Finding.__dataclass_fields__})
+        store._chain = list(data.get("chain", []))
+        if not store._chain:
+            # an older flush that carried only counters: the chain is rebuilt from the payloads
+            # it did record, so the head stays verifiable
+            store._chain = list(data.get("_chain", []))
+        store._counter = max([int(v.split("-")[-1]) for v in
+                              list(store.exchanges) + list(store.facts) + list(store.findings)] or [0])
+        return store

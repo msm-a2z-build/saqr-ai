@@ -24,16 +24,24 @@ from .run import RunEngine
 
 
 def default_registry():
-    """The tools a run may use. A tool nobody registers is a tool the model cannot call."""
+    """The tools a run may use. A tool nobody registers is a tool the model cannot call.
+
+    The recon probes (header_audit, exposure_probe) and the mobile audit are registered here
+    too, so the agents that declare them (recon, mobile-research) declare tools that exist.
+    Every one of them still passes the policy funnel and the egress boundary like the rest.
+    """
     from ..tools.evidence_tool import RecordFactTool, RecordFindingTool, RememberTool
     from ..tools.fs_tool import FsReadTool, FsWriteTool
     from ..tools.http_tool import HttpGetTool, HttpSendTool
+    from ..tools.mobile_tool import MobileAuditTool
+    from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool
     from ..tools.registry import ToolRegistry
 
     from ..security.tool import SecurityScanTool
 
     return ToolRegistry([HttpGetTool(), HttpSendTool(), FsReadTool(), FsWriteTool(),
-                         RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool()])
+                         RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool(),
+                         HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool()])
 
 
 def approval_callback(db: Database, user: User, run_id: str, timeout: float = 300.0):
@@ -60,10 +68,17 @@ def approval_callback(db: Database, user: User, run_id: str, timeout: float = 30
 def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan | None = None,
                workdir: Path | None = None, approval_timeout: float = 300.0,
                on_event=None, brain: bool = False, max_rounds: int = 3,
-               granted: list[str] | None = None) -> dict:
-    """Execute a run on the engine and write the outcome into the run's items."""
+               granted: list[str] | None = None, agent_id: str = "") -> dict:
+    """Execute a run on the engine and write the outcome into the run's items.
+
+    The person's switches are wired here, where the engine is built: the kill switch and the
+    run cancel flag become live checks on the policy funnel and the egress boundary, so a
+    stop thrown in the API reaches this process within the flag store's cache window.
+    """
     from ..audit import AuditChain
+    from ..db.scopes import revocation_check
     from ..evidence.store import EvidenceStore
+    from ..killswitch import cancel_check, live_checks
     from ..memory.store import LocalMemoryStore
     from ..policy import Policy
 
@@ -72,22 +87,51 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     workdir = Path(workdir or (Path.home() / ".nawa" / "runs" / run_id))
     workdir.mkdir(parents=True, exist_ok=True)
 
+    profile = None
+    if agent_id:
+        from ..agents.registry import UnknownAgent, agent_summary, get_agent
+
+        try:
+            profile = get_agent(agent_id)
+        except UnknownAgent as exc:
+            runs.add_item(user, run_id, "engine.error", {"error": str(exc)[:300]})
+            runs.set_status(user, run_id, "failed")
+            db.audit("run.engine", run_id, {"state": "failed", "error": "unknown agent",
+                                            "agent": agent_id}, user_id=user.id)
+            return {"run_id": run_id, "status": "failed", "error": str(exc)[:300]}
+        runs.add_item(user, run_id, "agent.selected", agent_summary(profile))
+        db.audit("agent.selected", run_id,
+                 {"agent": profile.id, "status": profile.status, "tools": list(profile.tools)},
+                 user_id=user.id)
+
     given_plan = plan
     plan = plan or Plan(goal=run["goal"],
                         tasks=[Task(id="t1", title=run["goal"],
                                     acceptance="the goal is answered with evidence", max_steps=8)])
+    # the person's switches, plus the stored scope's own revocation, checked on every call
+    checks = live_checks(db, run_id)
+    scope_id = getattr(scope, "id", None)
+    if scope_id:
+        checks.append(revocation_check(db, scope_id))
     evidence = EvidenceStore(workdir / "evidence")
     audit = AuditChain()
     engine = RunEngine(
         router=router,
         registry=default_registry(),
-        policy=Policy(max_approvals=10),
+        # an agent's tool list bounds the run twice: the spec the model sees is filtered, and
+        # the policy refuses any call outside the list
+        policy=Policy(max_approvals=10,
+                      allowed_tools=(set(profile.tools) if profile and profile.tools else None)),
         evidence=evidence,
         audit=audit,
-        memory=LocalMemoryStore(),   # ttl_days, not a path: the store keeps memories in memory
+        # the store is persisted beside the run: memories survive the process now
+        memory=LocalMemoryStore(path=workdir / "memory.json"),
         approval=approval_callback(db, user, run_id, timeout=approval_timeout),
         workdir=workdir / "work",
         on_event=on_event,
+        agent=profile,
+        live_checks=checks,
+        cancel_check=cancel_check(db, run_id),
     )
 
     runs.set_status(user, run_id, "running")

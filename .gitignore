@@ -11,3 +11,12 @@ __pycache__/
 secrets.env
 .env
 .env.local
+
+# the front end's lockfile for a package manager this repo does not pin (package-lock.json is)
+apps/web/bun.lock
+apps/web/.next/
+apps/web/node_modules/
+
+# run outputs belong to their machine, not the repo; the curated demo fixtures stay
+runs/*.sqlite
+runs/**/*.sqlite

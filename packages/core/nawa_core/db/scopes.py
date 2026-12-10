@@ -66,6 +66,26 @@ class ScopeStore:
                       user_id=user.id)
         return self.get(user, scope_id)
 
+    # ---- revocation -----------------------------------------------------
+    def revoke(self, user: User, scope_id: str, reason: str) -> dict:
+        """Revoke a stored authorization.
+
+        The gate reads this column on every execution and refuses a revoked scope, so a
+        revocation takes effect on a run that is already in the air, not only on the next
+        one. The document itself is never edited: the row's status is what changed, and the
+        audit chain names who changed it and why.
+        """
+        row = self.get(user, scope_id)
+        if row.get("status") == "revoked":
+            raise ScopeRefused("this scope is already revoked")
+        self.db.conn.execute(
+            "UPDATE scopes SET status = 'revoked', revoked_at = ?, revoked_by = ?,"
+            " revoked_reason = ? WHERE id = ?",
+            (now(), user.id, str(reason or "")[:500], scope_id))
+        self.db.conn.commit()
+        self.db.audit("scope.revoke", scope_id, {"reason": str(reason)[:200]}, user_id=user.id)
+        return self.get(user, scope_id)
+
     # ---- reads ----------------------------------------------------------
     def get(self, user: User, scope_id: str) -> dict:
         row = self.db.conn.execute("SELECT * FROM scopes WHERE id = ?", (scope_id,)).fetchone()
@@ -101,6 +121,9 @@ class ScopeStore:
                 "id": row["id"], "name": row["name"], "kind": row["kind"],
                 "content_hash": row["content_hash"],
                 "hash_matches": content_hash(row["document"]) == row["content_hash"],
+                "status": row.get("status") or "signed",
+                "revoked_at": row.get("revoked_at"),
+                "revoked_reason": row.get("revoked_reason"),
                 "signed_by": row["signed_by"], "signed_at": row["signed_at"],
                 "recorded_by": row.get("recorded_by") or row["user_id"],
                 "expires_at": row["expires_at"], "created_at": row["created_at"],
@@ -109,14 +132,19 @@ class ScopeStore:
         return out
 
     def load(self, user: User, scope_id: str):
-        """The scope object, after the two checks that make a reference safe to trust again.
+        """The scope object, after the checks that make a reference safe to trust again.
 
         The hash catches a document that was edited after it was signed. The expiry catches a window
-        that closed while the run was waiting for a person. Either one blocks, and says which.
+        that closed while the run was waiting for a person. The row's own status catches a
+        revocation that happened after the run was queued. Any of the three blocks, and says which.
         """
         from ..scope import Scope
 
         row = self.get(user, scope_id)
+        if row.get("status") == "revoked":
+            self.db.audit("scope.refused", scope_id, {"reason": "revoked"}, user_id=user.id)
+            raise ScopeRefused("the scope was revoked"
+                               + (" at " + str(row["revoked_at"]) if row.get("revoked_at") else ""))
         expected = content_hash(row["document"])
         if expected != row["content_hash"]:
             self.db.audit("scope.refused", scope_id, {"reason": "content hash changed"},
@@ -141,3 +169,23 @@ class ScopeStore:
                 raise ScopeRefused("the scope expired at " + expires.isoformat())
         scope.require_active()
         return scope
+
+
+def revocation_check(db: Database, scope_id: str):
+    """A live check for the policy funnel and the egress boundary.
+
+    A run holds its scope as an in-memory object; a revocation is a row. This check reads the
+    row, so a scope revoked while the run is in the air refuses the very next call, and the
+    refusal carries the rule R-SCOPE-REVOKED. A scope with no row (a test scope, or one built
+    in memory) has nothing to revoke and passes.
+    """
+    def check() -> tuple[str, str] | None:
+        try:
+            row = db.conn.execute("SELECT status FROM scopes WHERE id = ?", (scope_id,)).fetchone()
+        except Exception:  # noqa: BLE001 - a table that does not exist yet is not a revocation
+            return None
+        if row is not None and row["status"] == "revoked":
+            return ("R-SCOPE-REVOKED", "the stored scope was revoked")
+        return None
+
+    return check

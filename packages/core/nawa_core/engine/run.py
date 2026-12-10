@@ -132,6 +132,9 @@ class RunEngine:
         allow_private: bool = False,
         resolver=None,
         on_event: Callable[[dict], None] | None = None,
+        agent=None,
+        live_checks: list | None = None,
+        cancel_check: Callable[[], tuple[str, str] | None] | None = None,
     ) -> None:
         self.router = router
         self.registry = registry
@@ -148,6 +151,9 @@ class RunEngine:
         self.allow_private = allow_private
         self.resolver = resolver
         self.on_event = on_event
+        self.agent = agent                      # an AgentProfile, or None for the generic worker
+        self.live_checks = list(live_checks or [])
+        self.cancel_check = cancel_check
         self._egress: EgressGuard | None = None
         # a failover router reports every move; it becomes an audit event and an event on the wire
         if hasattr(self.router, "on_move"):
@@ -170,53 +176,101 @@ class RunEngine:
         self._emit("model.failover", **move)
 
     def _tools_spec(self) -> list[dict]:
-        return self.registry.specs()
+        specs = self.registry.specs()
+        # an agent sees its own tools and nobody else's: the policy refuses what the spec
+        # hides, so a fabricated tool name cannot widen the agent
+        if self.agent is not None and self.agent.tools:
+            allowed = set(self.agent.tools)
+            specs = [s for s in specs if s["name"] in allowed]
+        return specs
+
+    def _system_prompt(self) -> str:
+        if self.agent is None:
+            return SYSTEM_PROMPT
+        return SYSTEM_PROMPT + "\n\n" + self.agent.identity_block()
 
     def execute(self, run_id: str, goal: str, plan: Plan, scope: Scope) -> RunResult:
         scope.require_active()
-        self._egress = EgressGuard(scope, resolver=self.resolver, allow_private=self.allow_private)
+        self._egress = EgressGuard(scope, resolver=self.resolver, allow_private=self.allow_private,
+                                   live_checks=self.live_checks)
         self.audit.append("run.start", "run", run_id,
                           {"goal": goal, "scope": scope.id, "policy": self.policy.version,
-                           "budget_cents": self.budget_cents})
-        self._emit("run.start", run_id=run_id, goal=goal, scope=scope.id)
+                           "budget_cents": self.budget_cents,
+                           "agent": getattr(self.agent, "id", None)})
+        self._emit("run.start", run_id=run_id, goal=goal, scope=scope.id,
+                   agent=getattr(self.agent, "id", None))
 
         results: list[TaskResult] = []
         spend = 0.0
         status: RunStatus = "running"
 
-        for task in plan.order():
-            ctx = CallContext(
-                run_id=run_id, scope=scope, workdir=self.workdir, approval=self.approval,
-                budget_cents=self.budget_cents, spent_cents=spend, evidence=self.evidence,
-                memory=self.memory, egress=self._egress,
-                on_record=lambda rec: self.audit.append(
-                    "tool.call", "run", run_id,
-                    {"seq": rec.seq, "tool": rec.tool, "decision": rec.decision, "rule": rec.rule,
-                     "status": rec.status, "args_hash": rec.args_hash},
-                ),
-            )
-            result = self._run_task(task, ctx, scope)
-            spend = self.router.spent_cents
-            results.append(result)
-            self.audit.append("task.end", "task", task.id,
-                              {"status": result.status, "steps": result.steps, "refusals": result.refusal_count})
-            self._emit("task.end", task=task.id, status=result.status, steps=result.steps,
-                       refusals=result.refusal_count)
-            if result.status == "failed":
-                status = "failed"
-                break
-        if status == "running":
-            status = "done"
+        try:
+            for task in plan.order():
+                # a person's stop lands between tasks as well as on every tool call: the run
+                # cancel flag and every live check (kill switch, revoked scope) are consulted
+                # here, so a stop thrown mid-task takes effect at the task boundary too
+                stop = self._person_stop()
+                if stop is not None:
+                    status = "canceled"
+                    self.audit.append("run.canceled", "run", run_id,
+                                      {"rule": stop[0], "reason": str(stop[1])[:200]})
+                    self._emit("run.canceled", rule=stop[0], reason=str(stop[1])[:200])
+                    break
+                ctx = CallContext(
+                    run_id=run_id, scope=scope, workdir=self.workdir, approval=self.approval,
+                    budget_cents=self.budget_cents, spent_cents=spend, evidence=self.evidence,
+                    memory=self.memory, egress=self._egress, live_checks=self.live_checks,
+                    on_record=lambda rec: self.audit.append(
+                        "tool.call", "run", run_id,
+                        {"seq": rec.seq, "tool": rec.tool, "decision": rec.decision, "rule": rec.rule,
+                         "status": rec.status, "args_hash": rec.args_hash},
+                    ),
+                )
+                result = self._run_task(task, ctx, scope)
+                spend = self.router.spent_cents
+                results.append(result)
+                self.audit.append("task.end", "task", task.id,
+                                  {"status": result.status, "steps": result.steps,
+                                   "refusals": result.refusal_count})
+                self._emit("task.end", task=task.id, status=result.status, steps=result.steps,
+                           refusals=result.refusal_count)
+                if result.status == "failed":
+                    status = "failed"
+                    break
+            if status == "running":
+                status = "done"
+        finally:
+            # the chain does not die with the process: whatever happened, the whole evidence
+            # store is written beside the run before the engine lets go of it
+            self._flush_evidence()
         self.audit.append("run.end", "run", run_id, {"status": status, "spend_cents": round(spend, 4)})
         self._emit("run.end", status=status, spend_cents=round(spend, 4))
         return RunResult(run_id=run_id, goal=goal, status=status, tasks=results, spend_cents=spend,
                          evidence=self.evidence, audit=self.audit,
                          egress_log=list(self._egress.log if self._egress else []), plan=plan)
 
+    def _person_stop(self) -> tuple[str, str] | None:
+        """The person's switches, consulted between tasks. The first one to speak wins."""
+        if self.cancel_check is not None:
+            verdict = self.cancel_check()
+            if verdict is not None:
+                return verdict
+        for check in self.live_checks:
+            verdict = check()
+            if verdict is not None:
+                return verdict
+        return None
+
+    def _flush_evidence(self) -> None:
+        try:
+            self.evidence.flush(Path(self.evidence.root) / "engine-evidence.json")
+        except Exception:  # noqa: BLE001 - a flush failure is not allowed to erase the run's result
+            self._emit("evidence.flush.error")
+
     # ------------------------------------------------------------------
     def _run_task(self, task: Task, ctx: CallContext, scope: Scope) -> TaskResult:
         messages = [
-            Message(role="system", content=SYSTEM_PROMPT),
+            Message(role="system", content=self._system_prompt()),
             Message(role="user", content="Task: " + task.title + "\nAcceptance: " + task.acceptance +
                                          "\nScope: " + ", ".join(t.pattern for t in scope.targets)),
         ]

@@ -22,7 +22,7 @@ from .app import celery_app
 @celery_app.task(name="saqr.answer_run", bind=True, max_retries=0)
 def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer",
                scope: dict | str | None = None, urls: list | None = None,
-               granted: list | None = None) -> dict:
+               granted: list | None = None, agent: str = "") -> dict:
     """Run the goal: a plain model answer, or the tool-using engine inside a signed scope."""
     from ..db.accounts import Accounts
     from ..db.runs import NotFound, RunStore
@@ -49,10 +49,10 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
             return {"run_id": run_id, "status": "failed", "error": "no model router configured"}
 
         if mode == "engine":
-            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id)
+            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, agent=agent)
         if mode == "brain":
             return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, brain=True,
-                                granted=granted)
+                                granted=granted, agent=agent)
         if mode == "security":
             return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
@@ -154,23 +154,22 @@ def _live_scope(db, user, run_id: str, scope, task_id: str | None = None):
 
 
 def _engine_mode(db, user, run_id: str, router, scope: dict | str | None, task_id: str | None = None,
-                 brain: bool = False, granted: list | None = None) -> dict:
+                 brain: bool = False, granted: list | None = None, agent: str = "") -> dict:
     """The run as a real engine execution. The scope is checked here too, not only at the API."""
     import os
 
-    from ..db.runs import RunStore
     from ..engine.executor import run_engine
 
-    runs = RunStore(db)
     live_scope, refused = _live_scope(db, user, run_id, scope, task_id=task_id)
     if refused is not None:
         return refused
 
     timeout = float(os.environ.get("NAWA_APPROVAL_TIMEOUT", "300"))
     db.audit("run.worker", run_id,
-             {"task_id": task_id, "state": "engine", "scope": live_scope.id}, user_id=user.id)
+             {"task_id": task_id, "state": "engine", "scope": live_scope.id, "agent": agent or None},
+             user_id=user.id)
     result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout, brain=brain,
-                        granted=granted)
+                        granted=granted, agent_id=agent)
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": result.get("status"),
               "mode": "brain" if brain else "engine", "scope": live_scope.id}, user_id=user.id)

@@ -7,7 +7,7 @@ the older condensed record, kept but not the authority.
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 9 December 2026, 22:50 EET. Test suite: **140 passed** (`python3 -m pytest`, 17.93 s).
+Last updated: 11 December 2026 (Phase 1 foundations). Test suite: **543 passed, 3 skipped** on SQLite and the same on live PostgreSQL (`python3 -m pytest`, ~81 s; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on the audit machine).
 
 Product defaults, decided by the owner: **English is the default language, Arabic is the option**
 (Arabic stays for client-facing reports), **dark is the default theme, light is the alternate**,
@@ -332,3 +332,32 @@ tree, copied at source commit `580b887` with its history left where it was and t
 | The module's verification engine and report gate, reachable from a platform run | not started | - | Vendored and tested (166 tests), not wired to a run. |
 | Burp integration verified against a real Burp | not started | - | The provider exists and reports `verified_against_real_burp: false` about itself. |
 | The repository is renamed to `saqr-ai` | done | - | The new URL is https://github.com/msm-a2z-build/saqr-ai; the old API URL answers 301 to the new one, and a push to the new URL succeeds. |
+
+
+---
+
+## Phase 1 - Foundations (the audit's priorities, implemented 11 December 2026)
+
+The audit lives in `SAQR_AI_PROJECT_AUDIT.md`; the workstreams below answer its top priorities.
+Every state here is proved by a test that runs in the suite, not by prose.
+
+| # | Workstream | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | **Kill switch + cancellation + scope revocation** | **Done, tested** | `nawa_core/killswitch.py` (`system_flags` table, migration 9); the checks run at the top of the policy funnel (`policy.py`, rules `R-KILL-SWITCH` / `R-RUN-CANCELED`) and at the top of the egress boundary (`egress.py`), and between tasks in `engine/run.py::_person_stop`. `ScopeStore.revoke()` writes a revocation the gate reads per call (`db/scopes.py::revocation_check`, rule `R-SCOPE-REVOKED`). API: `POST /api/system/kill`, `POST /api/system/kill/clear`, `GET /api/system/kill`, `POST /api/scopes/{id}/revoke`, `POST /api/runs/{id}/cancel`. 12 tests in `tests/test_kill_switch.py`. |
+| 2 | **Agent registry (PART 6)** | **Done as profiles with real bounds; capabilities stated honestly** | `nawa_core/agents/registry.py`: 20 profiles (8 active, 7 partial, 5 planned, each with a `limits` line that names what is not real yet). An agent's tool list bounds the run twice: the model sees only those tools (`engine/run.py::_tools_spec`) and the policy refuses the rest (`R-TOOL-NOT-ENABLED`). Wired through `execute_run` (`agent` field) to `run_engine(agent_id=...)`, recorded as an `agent.selected` run item and audit row. `GET /api/agents` lists the registry and validates it against the live tool registry. 13 tests in `tests/test_agents.py`. |
+| 3 | **Evidence persistence** | **Done, tested** | `EvidenceStore.flush()` writes the chain, facts, bindings and findings atomically to `evidence/engine-evidence.json`; the engine flushes in a `finally`, so a failed or crashed run leaves its chain behind. `EvidenceStore.restore()` reloads and re-verifies; a tampered file fails `verify_chain` at its index. Tests in `tests/test_persistence.py`. |
+| 4 | **Memory persistence** | **Done, tested** | `LocalMemoryStore(path=...)` persists contents, conflicts and provenance beside the run; embeddings are recomputed on load, never trusted from the file; the id counter continues after a restore. The false `PgMemoryStore` docstring claim is gone. Tests in `tests/test_persistence.py`. |
+| 5 | **Missing runtime dependencies** | **Done** | `PyYAML`, `pypdf`, `python-docx` moved into `pyproject` `dependencies` (they were runtime imports missing from the list). Extras added: `docs` (reportlab), `ui` (playwright), `broker` (redislite). |
+| 6 | **Dockerfile repaired** | **Done (written honestly; still not built on a machine with Docker)** | `vendor/` is copied (13 platform modules import scopeproof); deps install from `pyproject` via `pip install .` instead of a drifting hardcoded list; `SAQR_DB_URL`/`SAQR_RUNS_DB` set for api and worker in compose so nothing lands on a SQLite file inside the container. |
+| 7 | **CI** | **Written, landing pending** | `.github/workflows/ci.yml` is written in the tree (ruff + the suite on SQLite, the suite on live PostgreSQL, frontend type-check + build with a staleness check). GitHub rejected the push that carried it: the owner's fine-grained token has no `workflows` permission, so the file waits for either that permission or a manual copy into the repo. |
+| 8 | **Lint exists** | **Done** | ruff configured in `pyproject` (the project's own rule set; `vendor` excluded). Three genuinely dead locals removed in core, and the `chat()` helper that shadowed the `/api/chat` route handler renamed to `_chat_service()`. |
+| 9 | **Browser test skips honestly without a browser** | **Done** | `tests/test_ui.py` tries chrome, /usr/bin/google-chrome, /usr/bin/chromium, then skips with the reason instead of failing the suite on a machine that has no browser binary. |
+
+### What Phase 1 does not claim
+
+- The agent registry bounds tools and instructions; it does not give the 5 `planned` agents engines
+  that do not exist (code audit, variant analysis, cloud, binary, fuzzing), and it says so in the
+  profile's own `limits` line and on the API.
+- The Docker image has not been built here: this machine has no Docker. The logical faults the audit
+  found are fixed in the file; the build itself remains untested, and compose still says so.
+- The frontend gained no new screen; the 20 missing screens from the audit remain future work.

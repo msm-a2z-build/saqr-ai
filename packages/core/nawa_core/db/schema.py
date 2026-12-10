@@ -173,4 +173,16 @@ MIGRATIONS: list[tuple[int, str]] = [
     CREATE INDEX scopes_user ON scopes(user_id);
     ALTER TABLE runs ADD COLUMN scope_id TEXT;
     """),
+
+    (9, """
+    CREATE TABLE system_flags (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    ALTER TABLE scopes ADD COLUMN status TEXT NOT NULL DEFAULT 'signed';
+    ALTER TABLE scopes ADD COLUMN revoked_at TEXT;
+    ALTER TABLE scopes ADD COLUMN revoked_by TEXT;
+    ALTER TABLE scopes ADD COLUMN revoked_reason TEXT;
+    """),
 ]
