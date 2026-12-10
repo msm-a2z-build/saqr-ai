@@ -22,6 +22,8 @@ from scopeproof.audit import AuditLog  # noqa: E402
 from scopeproof.evidence import Store  # noqa: E402
 from scopeproof.scope import ScopeGate  # noqa: E402
 
+SKILLS = ROOT / "skills" / "runnable"
+
 
 def _signed(host="127.0.0.1", ports=(80,)):
     scope = Scope(id="scope-skill-test", name="skill test", kind="security_engagement",
@@ -91,3 +93,25 @@ def test_the_network_tools_a_skill_may_name_are_the_ones_the_dispatcher_runs():
     for tool in runnable.NETWORK_TOOLS:
         skill = _net_skill(step_tool=tool)
         assert runnable.lint(skill) == [], (tool, runnable.lint(skill))
+
+
+def test_the_nuclei_skill_runs_the_safe_profile_the_corpus_describes():
+    """The corpus entry lists the safe profile as prose. In a runnable skill it is the procedure.
+
+    Shipped templates only, a severity floor, a request rate, and nothing that fetches or updates a
+    template set: a scan that can reach out for templates is a scan whose coverage changes between
+    two runs of the same engagement.
+    """
+    skill = next(row["skill"] for row in runnable.discover(SKILLS)
+                 if row["skill"] and row["skill"].name == "nuclei-safe-scan")
+    assert runnable.lint(skill) == [], runnable.lint(skill)
+    step = skill.steps[0]
+    assert step["tool"] == "nuclei"
+    args = step["args"]
+    assert args["templates"] == ["-t", "{nuclei_templates}"], args["templates"]
+    assert args["severity"] == ["-severity", "medium,high,critical"], args["severity"]
+    assert "-rl" in args["flags"], args["flags"]
+    flat = " ".join(str(part) for value in args.values() for part in value)
+    for forbidden in ("-update-templates", "-ut", "-headless", "-dast", "-oast"):
+        assert forbidden not in flat, forbidden + " is in the skill's arguments"
+    assert skill.proof["record_kind"] == "vulnerability", skill.proof

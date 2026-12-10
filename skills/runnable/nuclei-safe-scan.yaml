@@ -1,0 +1,42 @@
+# A network skill that runs: the nuclei safe profile the imported corpus describes in prose.
+#
+# The corpus entry (skills/imported/nuclei-scan) says: use a safe profile, medium severity and up,
+# exclude the dangerous tags, no out-of-band callbacks, rate-limited, templates baked rather than
+# fetched, and never update templates during a scan. In prose those are instructions a reader may
+# skip. Here they are the procedure: the step names the template directory that ships with this
+# repository, sets the severity floor, and rate-limits the run. The module adds
+# -disable-update-check to every nuclei call, so a scan cannot reach out for a template list.
+#
+# What it proves: the scan itself. A template that matched is a lead with its template id and the
+# URL it matched, not a confirmed vulnerability, and the finding says which template fired.
+
+name: nuclei-safe-scan
+version: 1
+domain: network
+description: >
+  Run the shipped nuclei templates against the target in scope, medium severity and above, at a
+  bounded request rate, and record each match with the template that produced it.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the URL the scope was signed for, for example https://host
+
+steps:
+  - id: scan
+    tool: nuclei
+    args:
+      templates: ["-t", "{nuclei_templates}"]
+      severity: ["-severity", "medium,high,critical"]
+      flags: ["-rl", "10", "-timeout", "10"]
+
+proof: {kind: records, record_kind: vulnerability, min: 1}
+allowed_tools: [nuclei]
+
+notes: >
+  The proof is a match record, so a scan that matched nothing proves nothing and is reported that
+  way rather than as a clean host. Two limits are worth stating in the report: only the templates in
+  this repository run, so this is our coverage and not the community set, and a match is a lead.
+  Templates are never fetched or updated by a run, so the scan works with no internet access beyond
+  the target itself.
