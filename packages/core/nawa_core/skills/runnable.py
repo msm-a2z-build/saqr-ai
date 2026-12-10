@@ -199,7 +199,9 @@ def required_inputs(skill: RunnableSkill, given: dict) -> tuple:
         name = str(item.get("name") or "")
         if str(given.get(name) or "").strip():
             continue
-        if item.get("default") not in (None, ""):
+        if "default" in item:
+            # an input whose default is the empty string is still an input the steps can render:
+            # a path that defaults to "" is how a skill takes the site root when nothing else is given
             given[name] = item.get("default")
             continue
         if item.get("required", True):
