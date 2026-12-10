@@ -301,6 +301,23 @@ entries:
         skill: access-bypass
         args: {target: "{target}", path: "/admin"}
 
+  - id: net-transport-001
+    domain: network
+    title: Say whether the site serves its pages in clear
+    technique: >
+      Request the site root over http and read what came back. If the answer is served over http
+      and was not moved to https, that is the finding: anyone on the path can read the page and
+      change what the visitor receives. If the request was redirected to https, there is nothing to
+      report and the step says so.
+    looks_for: a page served over plain http with no redirect to https
+    proof: {kind: finding, check_id: web-plain-http}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: transport
+        args: {target: "{target}", path: "/"}
+
   - id: net-cve-001
     domain: network
     title: Look the service up in the CVE index and attach what names it

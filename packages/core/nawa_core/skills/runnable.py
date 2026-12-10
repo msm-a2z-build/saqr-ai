@@ -383,7 +383,41 @@ def compare(skill: RunnableSkill, records: list, inputs: dict = None) -> dict:
         return _compare_body_marker(rule, baseline, records)
     if kind == "cookie_flags":
         return _compare_cookies(rule, records)
+    if kind == "plain_http":
+        return _compare_plain_http(rule, baseline, records)
     return {"findings": [], "why": "the rule " + repr(kind) + " is not one this runner evaluates"}
+
+
+def _compare_plain_http(rule: dict, baseline: dict, records: list) -> dict:
+    """A site that answers on plain HTTP and does not move the visitor to HTTPS.
+
+    The quote is the URL the exchange recorded, which is in the record verbatim. What a network
+    observer could read or change is stated in the inference, and the finding stops there: this is
+    a transport observation, not a claim that a specific credential leaked.
+    """
+    url = str(baseline.get("url") or "")
+    final = str(baseline.get("final_url") or url)
+    if not url.lower().startswith("http://"):
+        return {"findings": [], "why": "the target answered over TLS, so nothing is served in clear"}
+    if final.lower().startswith("https://"):
+        return {"findings": [], "why": "the plain request was moved to https at " + final}
+    if int(baseline.get("status") or 0) >= 400:
+        return {"findings": [], "why": "the plain request answered " + str(baseline.get("status")) +
+                                       ", so nothing was served in clear"}
+    return {"findings": [{
+        "check_id": rule.get("check_id") or "web-plain-http",
+        "title": "The site answers on plain HTTP and stays there",
+        "severity": rule.get("severity") or "medium",
+        "fact": "the recorded request to " + url + " was answered " + str(baseline.get("status"))
+                + " over http and was not redirected to https",
+        "inference": "anyone on the path between the visitor and this host can read the page and "
+                     "the credentials typed into it, and can change what the visitor receives",
+        "remediation": "serve the site over TLS only and redirect http to https with HSTS",
+        "url": url,
+        "quote": url,
+        "evidence": {"step": baseline.get("step"), "url": url},
+        "evidence_ids": [int(baseline["exchange_id"])] if baseline.get("exchange_id") else [],
+    }], "why": ""}
 
 
 def _compare_status(rule: dict, baseline: dict, records: list) -> dict:

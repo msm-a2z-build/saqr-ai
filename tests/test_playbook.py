@@ -22,7 +22,7 @@ PLAYBOOKS = ROOT / "playbooks"
 def test_both_playbooks_load_and_every_entry_is_a_technique():
     network = playbook.load(PLAYBOOKS / "network.yaml")
     mobile = playbook.load(PLAYBOOKS / "mobile.yaml")
-    assert len(network) == 20 and len(mobile) == 6
+    assert len(network) == 21 and len(mobile) == 6
     assert playbook.lint(network + mobile) == []
     for entry in network + mobile:
         assert entry.technique.strip() and entry.looks_for.strip()

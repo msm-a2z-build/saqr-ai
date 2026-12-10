@@ -1,0 +1,46 @@
+# A skill that runs: whether the site serves its pages in clear.
+#
+# The imported corpus says to check transport and name the checks: tls-expiring, tls-self-signed,
+# plain-http-served. This is the one of the three the record can answer without a certificate: the
+# baseline request is made over http, and if the answer comes back over http without a redirect to
+# https, the site is serving the page to anyone on the path.
+#
+# The other two need certificate facts recorded with the exchange (subject, issuer, days to expiry).
+# When an exchange carries no certificate there is nothing to read, and a missing fact is a gap in
+# the record, not a finding: this skill says so instead of raising one.
+
+name: transport
+version: 1
+domain: web
+description: >
+  Say whether the site answers on plain HTTP and stays there, from the recorded request and answer.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example http://host
+  - name: path
+    kind: path
+    required: false
+    default: /
+    help: the path to request, for example /
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}{path}"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: plain_http
+  step: baseline
+  check_id: web-plain-http
+  severity: medium
+
+notes: >
+  Over TLS the same skill answers nothing, and says why: a target that answered over https has no
+  page in clear to report. Certificate expiry and self-signing are named in the corpus and are not
+  evaluated here, because this run records no certificate facts to read.
