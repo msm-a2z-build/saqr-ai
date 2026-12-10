@@ -173,3 +173,21 @@ def test_a_run_that_stored_no_secret_keeps_its_quotes(registry, site, tmp_path):
     assert state["leads"]
     assert all(lead["quote_hidden"] is False for lead in state["leads"])
     assert all(lead["quote"] for lead in state["leads"])
+
+
+def test_the_main_run_command_records_itself(registry, site, tmp_path):
+    """The whole engagement, not only the skill runner, has to leave a row on the console."""
+    code = saqr.main(["run", site + "/", "--yes", "--allow-private",
+                      "--data-dir", str(tmp_path / "run"), "--minutes", "5"])
+    assert code == 0
+    rows = runs.recent()
+    assert len(rows) == 1, rows
+    row = rows[0]
+    assert row["kind"] == "run"
+    assert row["name"].startswith("engagement ")
+    assert row["target"] == site + "/"
+    assert row["status"] in ("completed", "unproven"), row["status"]
+    assert row["engagement_id"]
+    assert Path(row["store"]).exists()
+    assert row["steps"] >= row["steps_ran"] >= 1
+    assert row["note"], "the row carries the coverage record's own sentence"

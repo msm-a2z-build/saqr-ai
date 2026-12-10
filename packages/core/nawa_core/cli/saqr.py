@@ -326,7 +326,7 @@ def _check_program(profile: dict, target: str, emit=print) -> bool:
 def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", quiet: bool = False,
                     emit=print, session_headers: dict | None = None, accounts: list | None = None,
                     tool_pass_enabled: bool = False, account_headers: list | None = None,
-                    object_paths=()) -> dict:
+                    object_paths=(), run_ref: dict | None = None) -> dict:
     """Plan, approve, run, verify and record coverage for one signed scope."""
     _module_path()
     from scopeproof import plans
@@ -355,10 +355,24 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     emit(f"evidence {path}")
     emit(f"engagement {engagement.id}, scope entries {', '.join(e.host for e in engagement.scope)}")
 
+    from nawa_core import runs as run_registry
+
+    if run_ref is not None:
+        # the row goes in before the first request, so a run that dies still shows on the console
+        run_ref["id"] = run_registry.start(
+            kind="run", name="engagement " + host, target=url, data_dir=str(path.parent),
+            engagement_id=engagement.id, scope_id=scope.id, store=str(path),
+            audit=str(path.parent / "audit.jsonl"))
+        emit("run " + run_ref["id"])
+
     try:
         built = plans.build(engagement, store, audit, client, urls=[url])
     except Blocked as exc:
         emit("the scope gate refused the starting URL: " + str(exc)[:300])
+        if run_ref is not None and run_ref.get("id"):
+            run_registry.finish(run_ref["id"], "refused",
+                                note=("the scope gate refused the starting URL: " +
+                                      str(exc)[:180]))
         return {"target": url, "host": host, "scope": scope.id, "error": str(exc)[:300],
                 "exit": "refused", "complete": False, "nothing_found": True,
                 "tested": [], "skipped": [{"what": url, "why": str(exc)[:300]}],
@@ -475,6 +489,18 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
     if coverage["note"]:
         emit("  " + coverage["note"])
 
+    if run_ref is not None and run_ref.get("id"):
+        sensitive, sensitive_why = _sensitivity(store, engagement.id)
+        run_status = ("refused" if str(coverage["exit"]) == "refused" else
+                      ("completed" if coverage["complete"] else "unproven"))
+        run_registry.finish(run_ref["id"], run_status,
+                            steps=len(coverage["tested"]) + len(coverage["skipped"]),
+                            steps_ran=len(coverage["tested"]),
+                            findings=len(verification["report_set"]),
+                            proof_met=bool(coverage["complete"]),
+                            note=str(coverage.get("plain") or "")[:200],
+                            sensitive=sensitive, sensitive_why=sensitive_why)
+        emit("run " + run_ref["id"] + " recorded as " + run_status)
     return {"target": url, "host": host, "scope": scope.id, "engagement": engagement.id,
             "evidence": str(path), "exit": coverage["exit"], "complete": coverage["complete"],
             "nothing_found": coverage["nothing_found"], "tested": coverage["tested"],
@@ -539,11 +565,19 @@ def cmd_run(args) -> int:
               file=sys.stderr)
         _drop_sessions(opened)
         return 2
+    run_ref = {}
     try:
         result = _execute_target(scope, host, target, approver, data_dir=args.data_dir,
                                  session_headers=session_headers, accounts=accounts,
                                  tool_pass_enabled=args.tool_pass, account_headers=account_headers,
-                                 object_paths=args.object_path)
+                                 object_paths=args.object_path, run_ref=run_ref)
+    except BaseException as exc:
+        if run_ref.get("id"):
+            from nawa_core import runs as run_registry
+
+            run_registry.finish(run_ref["id"], "failed",
+                                note=type(exc).__name__ + ": " + str(exc)[:200])
+        raise
     finally:
         for request_id in opened:
             sessions.drop(request_id)
