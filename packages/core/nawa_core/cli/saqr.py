@@ -849,6 +849,148 @@ def cmd_payload(args) -> int:
     return 3 if rows and len(refused) == len(rows) else 0
 
 
+def _store_findings(store, engagement_id: str, findings: list) -> list:
+    """Every finding into the evidence store, or the reason the store refused it."""
+    stored = []
+    for finding in findings or []:
+        row = {key: value for key, value in finding.items() if key != "evidence"}
+        row["evidence_detail"] = finding.get("evidence") or {}
+        row.setdefault("url", str(finding.get("matched_at") or ""))
+        row.setdefault("proof_level", "recorded_activity")
+        row.setdefault("description", str(finding.get("title") or ""))
+        try:
+            stored.append(store.add_finding(engagement_id, row))
+        except Exception as exc:  # a refused finding is reported, never dropped quietly
+            stored.append("refused: " + type(exc).__name__ + ": " + str(exc)[:160])
+    return stored
+
+
+def cmd_skill(args) -> int:
+    """Run a runnable skill, or list the ones this build can run."""
+    _module_path()
+    from nawa_core.skills import runnable
+
+    directory = Path(args.directory)
+    if not directory.is_absolute():
+        directory = Path.cwd() / directory
+    if args.action == "list":
+        rows = runnable.discover(directory)
+        if not rows:
+            print("no runnable skills in " + str(directory))
+            return 1
+        for row in rows:
+            if row["skill"] is None:
+                print("  " + Path(row["path"]).name + "  refuses to load: " + row["problem"])
+                continue
+            skill = row["skill"]
+            print("  " + skill.name + "  v" + skill.version + "  tools: " +
+                  ", ".join(skill.allowed_tools) + "  inputs: " +
+                  ", ".join(str(item.get("name")) for item in skill.inputs))
+            print("      " + skill.description.strip().splitlines()[0][:150])
+        return 0
+
+    target = args.target
+    path = Path(args.skill)
+    if not path.exists():
+        path = directory / (args.skill if args.skill.endswith(".yaml") else args.skill + ".yaml")
+    if not path.exists():
+        print("no skill at " + str(path))
+        return 2
+    try:
+        skill = runnable.load(path)
+    except runnable.SkillRunError as exc:
+        print("this skill cannot run: " + str(exc))
+        return 2
+    if not target:
+        print("this skill needs a target: " + skill.name + " takes " +
+              ", ".join(str(item.get("name")) for item in skill.inputs))
+        return 2
+
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+
+    data_dir = Path(args.data_dir or (Path.home() / ".nawa" / "skills"))
+    data_dir.mkdir(parents=True, exist_ok=True)
+    store = Store(str(data_dir / "evidence.db"))
+    audit = AuditLog(str(data_dir / "audit.jsonl"))
+    engagement_id = "eng-skill-" + uuid.uuid4().hex[:8]
+    inputs = {"target": target}
+    say = (lambda *parts: None) if args.json else print
+
+    fetch = None
+    if "http" in skill.allowed_tools:
+        from scopeproof.httpclient import Blocked, GatedClient
+        from scopeproof.scope import ScopeGate
+
+        from nawa_core.security.runner import engagement_from_scope
+
+        if args.scope:
+            scope = _load_scope(args.scope)
+            say("scope " + scope.id + " loaded from " + args.scope)
+        else:
+            scope, _host = _scope_for(target, (args.port,), args.minutes)
+            say("scope " + scope.id + " signed for " + target + " by this run")
+        if args.save_scope:
+            _save_scope(scope, args.save_scope)
+            say("scope written to " + args.save_scope)
+        if args.allow_private:
+            _relax_private(scope)
+        engagement = engagement_from_scope(scope, "skill-" + uuid.uuid4().hex[:8])
+        client = GatedClient(engagement, ScopeGate(engagement), store, audit)
+
+        def fetch(url: str, headers: dict) -> dict:
+            try:
+                return client.fetch(url, "GET", extra_headers=headers or None)
+            except Blocked as exc:
+                decision = getattr(exc, "decision", None)
+                raise SystemExit("the gate refused " + url + ": " +
+                                 str(getattr(decision, "reason", "") or exc))
+
+    dispatch = None
+    if "web3_intel" in skill.allowed_tools:
+        from nawa_core.security import web3 as web3_intel
+
+        def record(rec: dict) -> int:
+            exchange_id = store.add_exchange(engagement_id, rec)
+            audit.append({"event": "web3_read", "url": rec.get("url"),
+                          "method": rec.get("method"), "status": rec.get("status"),
+                          "exchange": exchange_id, "engagement": engagement_id})
+            return exchange_id
+
+        web3_intel.RECORDER = record
+
+        def dispatch(step: dict, target_text: str) -> dict:
+            return web3_intel.run_step(step, target_text)
+
+    say("skill " + skill.name + " v" + skill.version + " against " + target)
+    say("tools it may use: " + ", ".join(skill.allowed_tools))
+    say()
+    try:
+        result = runnable.run(skill, inputs, fetch=fetch, dispatch=dispatch, emit=say)
+    finally:
+        if dispatch is not None:
+            from nawa_core.security import web3 as web3_intel
+
+            web3_intel.RECORDER = None
+    stored = _store_findings(store, engagement_id, result["findings"])
+    say()
+    say("steps " + str(result["ran"]) + " of " + str(result["total_steps"]) + " ran")
+    say("proof " + ("met" if result["proof_met"] else "not met") + ": " + result["proof_why"])
+    for finding in result["findings"]:
+        say("  finding " + str(finding.get("check_id")) + " (" + str(finding.get("severity")) +
+            "): " + str(finding.get("title")))
+    say("stored " + str(len([row for row in stored if not str(row).startswith("refused")])) +
+        " finding(s) with their evidence")
+    for row in stored:
+        if str(row).startswith("refused"):
+            say("  " + str(row))
+    say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
+    if args.json:
+        print(json.dumps({"skill": skill.to_dict(), "result": result, "stored": stored},
+                         ensure_ascii=False, indent=2, default=str))
+    return 0 if result["proof_met"] else 1
+
+
 def cmd_web3(args) -> int:
     """Run the web3 playbook against one contract address: what the chain and the source say."""
     _module_path()
@@ -997,6 +1139,21 @@ def build_parser() -> argparse.ArgumentParser:
     pay.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
     pay.add_argument("--json", action="store_true", help="also print every row as JSON")
     pay.set_defaults(func=cmd_payload)
+
+    sk = sub.add_parser("skill", help="list or run a runnable skill")
+    sk.add_argument("action", choices=["list", "run"], help="list the skills, or run one")
+    sk.add_argument("skill", nargs="?", default="", help="the skill name or its file")
+    sk.add_argument("target", nargs="?", default="", help="the target the skill runs against")
+    sk.add_argument("--directory", default="skills/runnable", help="where runnable skills live")
+    sk.add_argument("--port", type=int, default=443, help="the port the scope is signed for")
+    sk.add_argument("--minutes", type=int, default=30, help="how long the authorisation lasts")
+    sk.add_argument("--allow-private", action="store_true",
+                    help="allow a loopback or private address, which the module refuses by default")
+    sk.add_argument("--scope", default="", help="a signed scope saved as JSON")
+    sk.add_argument("--save-scope", default="", help="write the scope this run signs to this file")
+    sk.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
+    sk.add_argument("--json", action="store_true", help="also print every row as JSON")
+    sk.set_defaults(func=cmd_skill)
 
     w3 = sub.add_parser("web3", help="read a contract: chain facts and verified source, no API key")
     w3.add_argument("target", help="the address, as 1:0x…, base:0x… or a bare 0x… for chain 1")

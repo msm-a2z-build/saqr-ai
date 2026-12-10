@@ -1,0 +1,49 @@
+# A skill that runs: the 401/403 bypass technique, as steps a machine takes and a proof it can fail.
+#
+# The imported corpus has a 401/403 bypass skill as prose. Prose cannot be checked, so this is the
+# same technique written as procedure: take the baseline, then ask for the same path in the shapes a
+# proxy and a backend disagree about. A variant that answers below 400 where the baseline answered
+# 400 or above is a bypass, and the finding quotes both responses.
+#
+# Every request goes through the signed scope gate, so a skill cannot reach a target the run was not
+# authorised for. A target whose baseline already answers below 400 raises nothing: there is no
+# refusal to bypass, and a skill that called that a bypass would be inventing a finding.
+
+name: access-bypass
+version: 1
+domain: web
+description: >
+  Take a path the server refuses and ask for it in the shapes a proxy and a backend normalise
+  differently: a trailing slash, a trailing dot, an X-Original-URL header, and a method-override
+  header with a loopback X-Forwarded-For. Compare each answer with the baseline.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the path the server refuses, for example https://host/admin
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+  - id: trailing-slash
+    tool: http
+    args: {url: "{target}/"}
+  - id: trailing-dot
+    tool: http
+    args: {url: "{target}/."}
+  - id: x-original-url
+    tool: http
+    args: {url: "{target}", headers: {X-Original-URL: "{target}"}}
+  - id: method-override
+    tool: http
+    args: {url: "{target}", headers: {X-HTTP-Method-Override: "GET", X-Forwarded-For: "127.0.0.1"}}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+notes: >
+  A bypass is raised only from a recorded comparison: baseline status at or above 400 and a variant
+  below 400, both in the evidence store. The variants here are the ones a request can express
+  without changing the method or the body, so nothing in this skill writes anything.

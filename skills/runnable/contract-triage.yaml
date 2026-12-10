@@ -1,0 +1,40 @@
+# A web3 skill that runs: the first pass a reviewer makes on a contract, as steps with a proof.
+#
+# It reads public data only, so it needs no scope: the chain and Sourcify are not the customer's
+# systems. Findings it produces are named for the pattern observed and carry a verbatim quote of the
+# response they were read from.
+
+name: contract-triage
+version: 1
+domain: web3
+description: >
+  Read a contract's verified source, its proxy resolution, who owner() answers, the EIP-1967 admin
+  slot, and the patterns in its source, and record what each reading shows.
+
+inputs:
+  - name: target
+    kind: chain_address
+    required: true
+    help: the address, as 1:0x… or base:0x… or a bare 0x… for chain 1
+
+steps:
+  - id: verified-source
+    tool: web3_intel
+    args: {check: verified}
+  - id: owner
+    tool: web3_intel
+    args: {check: owner}
+  - id: admin-slot
+    tool: web3_intel
+    args: {check: admin}
+  - id: source-patterns
+    tool: web3_intel
+    args: {check: source_patterns}
+
+proof: {kind: records, record_kind: contract, min: 1}
+allowed_tools: [web3_intel]
+
+notes: >
+  owner() is one ownership pattern. AccessControl roles, a multisig owner and a proxy admin kept
+  outside EIP-1967 are not covered here, so a clean run is not a statement that nobody holds
+  privileged control.
