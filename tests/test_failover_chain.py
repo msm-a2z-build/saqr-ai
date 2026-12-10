@@ -27,6 +27,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from nawa_core.api.app import create_app  # noqa: E402
 from nawa_core.db.accounts import Accounts  # noqa: E402
 from nawa_core.db.store import open_database  # noqa: E402
+from nawa_core.gateway.factory import build_failover_router  # noqa: E402
 from nawa_core.gateway.failover import FailoverRouter  # noqa: E402
 from nawa_core.gateway.fake import ScriptedBrain  # noqa: E402
 from nawa_core.gateway.messages import Brain, Completion  # noqa: E402
@@ -262,3 +263,69 @@ def test_a_second_message_does_not_pay_the_failed_model_again(tmp_path):
             "".join(response.iter_text())
 
     assert dead.calls == 1, "the exhausted model was asked again on the next message"
+
+
+# ---------------------------------------------------------------- two models of one provider
+class ByModelProvider(Provider):
+    """One provider, two models: the first is out of quota, the second answers.
+
+    The user's words were "if a model's limit is done it moves to the one after it", so the chain
+    has to be able to hold two models of the same provider, not one entry per provider.
+    """
+
+    def __init__(self, plan: dict) -> None:
+        self.plan = plan
+        self.models: list[str] = []
+        self.hits = 0
+        provider = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:  # noqa: N802 - the stdlib name
+                provider.hits += 1
+                length = int(self.headers.get("content-length") or 0)
+                body = json.loads(self.rfile.read(length) or b"{}")
+                provider.models.append(body.get("model"))
+                status, payload = provider.plan.get(body.get("model"), (400, {"error": {"message": "no"}}))
+                raw = json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *args) -> None:
+                return
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.base_url = "http://127.0.0.1:%d/v1" % self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+
+def test_two_models_of_one_provider_fail_over_to_each_other(tmp_path):
+    provider = ByModelProvider({"m-1": (429, QUOTA),
+                                "m-2": (200, {"choices": [{"message": {"content": "answered by m-2"}}]})})
+    try:
+        config = tmp_path / "models.json"
+        config.write_text(json.dumps({
+            "providers": {"pair": {"base_url": provider.base_url, "default_model": "m-1"}},
+            "chains": {"work": ["pair:m-1", "pair:m-2"]},
+        }), encoding="utf-8")
+
+        router = build_failover_router(str(config))
+        completion = router.complete("work", [], [])
+
+        assert completion.error is None
+        assert completion.text == "answered by m-2"
+        assert provider.models == ["m-1", "m-2"], provider.models
+        assert router.moves[0].from_label == "pair:m-1" and router.moves[0].to_label == "pair:m-2"
+        assert router.moves[0].reason == "quota_exhausted"
+    finally:
+        provider.close()
+
+
+def test_saving_a_chain_keeps_a_model_level_entry(tmp_path, monkeypatch):
+    from nawa_core.gateway import catalog
+
+    monkeypatch.setenv("NAWA_CHAINS", str(tmp_path / "chains.json"))
+    saved = catalog.save_chains({"work": ["gemini:gemini-2.5-flash", "nonsense:m-1", "gemini"]})
+    assert saved["work"] == ["gemini:gemini-2.5-flash", "gemini"]

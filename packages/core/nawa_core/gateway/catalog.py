@@ -209,7 +209,11 @@ def save_chains(chains: dict[str, list[str]]) -> dict[str, list[str]]:
     for role, names in chains.items():
         if role.startswith("_"):
             continue
-        kept = [n for n in names if n in specs]
+        # "provider:model" is a model-level entry: kept when the provider is known, because
+        # dropping it here would quietly shorten the user's chain to what the screen understands
+        kept = [n for n in names
+                if n in specs or (isinstance(n, str) and n.partition(":")[0] in specs
+                                  and n.partition(":")[2])]
         if kept:
             cleaned[role] = kept
     file = chain_path()

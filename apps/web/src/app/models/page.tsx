@@ -234,6 +234,19 @@ export default function ModelsPage() {
                     {item.name}
                   </option>
                 ))}
+                {/* a second model of the same provider is its own entry, so "the next model" can
+                    mean a model and not only the next provider */}
+                {(state?.providers ?? [])
+                  .filter((item) => item.models.length > 0)
+                  .map((item) => (
+                    <optgroup key={item.name} label={item.name + " · " + t("models.chain.models")}>
+                      {item.models.slice(0, 60).map((model) => (
+                        <option key={item.name + ":" + model} value={item.name + ":" + model}>
+                          {model}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
               </select>
             </div>
             {chains[role].length === 0 ? (

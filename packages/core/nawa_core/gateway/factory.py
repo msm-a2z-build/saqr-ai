@@ -104,6 +104,18 @@ def build_failover_router(config_path: str | None = None, budget_cents: float = 
     source = Path(config_path) if config_path else (saved if saved.exists() else shipped)
     if source.exists():
         raw = json.loads(source.read_text(encoding="utf-8"))
+    # a chain entry may name a model, not just a provider: "gemini:gemini-2.5-flash" is a second
+    # entry of the same provider, so two models of one provider fail over to each other the same way
+    # two providers do. Without this, "the next model" could only ever mean "the next provider".
+    for names in (raw.get("chains") or {}).values():
+        for name in names or []:
+            if not isinstance(name, str) or ":" not in name or name in brains:
+                continue
+            provider, _, model = name.partition(":")
+            spec = specs.get(provider)
+            if spec is not None and model and spec.usable():
+                brains[name] = build_brain(spec, model)
+
     chains = chains_from_config(raw, brains)
     if not chains:
         chains = {"default": [("rules", brains["rules"])]}
