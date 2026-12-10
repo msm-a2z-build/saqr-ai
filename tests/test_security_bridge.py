@@ -46,7 +46,9 @@ def make_security_db(path: Path) -> Path:
 def test_with_no_database_the_answer_says_so(tmp_path):
     result = bridge.summary(tmp_path / "nothing.sqlite")
     assert result["available"] is False
-    assert "no security database yet" in result["reason"]
+    # A file that is not there and a database with no store in it are the same absence, said in the
+    # words that fit the engine the evidence would be in.
+    assert "no security database yet" in result["reason"] or "no evidence store" in result["reason"]
     assert result["counts"]["findings"] == 0
 
 
@@ -68,11 +70,14 @@ def test_a_real_engagement_is_read_back_with_its_finding_and_quote(tmp_path):
 
 def test_a_broken_evidence_link_is_reported_not_hidden(tmp_path):
     path = make_security_db(tmp_path / "evidence.sqlite")
-    conn = sqlite3.connect(str(path))
-    conn.execute("INSERT INTO finding_evidence (finding_id, version, evidence_id, role) "
-                 "VALUES ('fnd-1', 1, 9999, 'proof')")
-    conn.commit()
-    conn.close()
+    # Written through the store's own connection, so the test corrupts the store it made rather
+    # than reaching past it into whichever engine holds the rows.
+    from scopeproof.evidence import Store
+
+    store = Store(str(path))
+    store._conn.execute("INSERT INTO finding_evidence (finding_id, version, evidence_id, role) "
+                        "VALUES ('fnd-1', 1, 9999, 'proof')")
+    store._conn.commit()
 
     result = bridge.summary(path)
     assert result["integrity"]["ok"] is False
@@ -83,7 +88,7 @@ def test_the_reader_cannot_write_to_the_evidence_database(tmp_path):
     path = make_security_db(tmp_path / "evidence.sqlite")
     conn = bridge._connect(path)
     try:
-        with pytest.raises(sqlite3.OperationalError):
+        with pytest.raises(bridge.READ_ERRORS):
             conn.execute("DELETE FROM findings")
     finally:
         conn.close()
