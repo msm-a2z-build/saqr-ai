@@ -36,6 +36,15 @@ CREATE TABLE IF NOT EXISTS exchanges (
   body_sha256 TEXT, body_bytes INTEGER, elapsed_ms INTEGER,
   tls TEXT, final_url TEXT, redirect_chain TEXT
 );
+CREATE TABLE IF NOT EXISTS coverage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  engagement_id TEXT NOT NULL,
+  check_id TEXT NOT NULL,
+  title TEXT DEFAULT '',
+  status TEXT NOT NULL,          -- ran, not_applicable, not_run
+  reason TEXT DEFAULT '',
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS findings (
   id TEXT PRIMARY KEY,
   engagement_id TEXT NOT NULL,
@@ -275,6 +284,34 @@ class Store:
             if (int(evidence_id), "proof") not in links:
                 links.append((int(evidence_id), "proof"))
         return links
+
+    def add_coverage(self, engagement_id: str, rows: list) -> int:
+        """One row per playbook entry: what it was asked to do and what it did.
+
+        A run that covers 19 of 21 entries and a run that covers 4 are not the same report, and
+        without this the report can only count requests, which says nothing about what was checked.
+        """
+        now = utcnow()
+        written = 0
+        with self._lock:
+            self._conn.execute("DELETE FROM coverage WHERE engagement_id=?", (engagement_id,))
+            for row in rows:
+                self._conn.execute(
+                    "INSERT INTO coverage (engagement_id, check_id, title, status, reason, at)"
+                    " VALUES (?,?,?,?,?,?)",
+                    (engagement_id, str(row.get("check_id") or row.get("id") or ""),
+                     str(row.get("title") or ""), str(row.get("status") or ""),
+                     str(row.get("reason") or row.get("why") or ""), now))
+                written += 1
+            self._conn.commit()
+        return written
+
+    def coverage(self, engagement_id: str) -> list:
+        """Every entry the run recorded, in the order it was written."""
+        rows = self._conn.execute(
+            "SELECT check_id, title, status, reason FROM coverage WHERE engagement_id=?"
+            " ORDER BY id", (engagement_id,)).fetchall()
+        return [dict(row) for row in rows]
 
     def add_finding(self, engagement_id: str, finding: dict) -> str:
         links = self._links(finding)

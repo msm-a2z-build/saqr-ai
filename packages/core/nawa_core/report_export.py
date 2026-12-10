@@ -70,10 +70,21 @@ LABELS = {
         "next_step": "What to do next",
         "coverage_requests": "Requests made",
         "coverage_refused": "Refused by the scope gate",
+        "checks_attempted": "Checks attempted",
+        "checks_ran": "Checks that ran",
+        "checks_na": "Not applicable to this target",
+        "checks_not_run": "Not run",
+        "checks_none": "This run did not record its checks one by one; the counts above are the "
+                       "requests it made.",
         "check_name": "Check",
         "weakness": "Weakness",
         "severity": "Severity",
         "proof": "Proof level",
+        "impact": "Impact",
+        "impact_credential_in_response": "The response carried a credential",
+        "impact_content_served": "The response served content (200)",
+        "impact_no_content_served": "The response refused or redirected",
+        "impact_tool_record_only": "A tool record, no response cited",
         "quote": "Quote",
         "evidence": "Evidence",
         "reason": "Reason",
@@ -108,10 +119,20 @@ LABELS = {
         "next_step": "ما يجب عمله بعد ذلك",
         "coverage_requests": "الطلبات المنفَّذة",
         "coverage_refused": "ما رفضه حدّ النطاق",
+        "checks_attempted": "الفحوص التي جُرِّبت",
+        "checks_ran": "الفحوص التي جرت",
+        "checks_na": "لا تنطبق على هذا الهدف",
+        "checks_not_run": "لم تجرِ",
+        "checks_none": "هذا التشغيل لم يسجّل فحوصه واحداً واحداً؛ الأرقام أعلاه هي الطلبات التي نفّذها.",
         "check_name": "الفحص",
         "weakness": "نوع الضعف",
         "severity": "الخطورة",
         "proof": "مستوى الإثبات",
+        "impact": "الأثر",
+        "impact_credential_in_response": "الاستجابة حملت بيان دخول",
+        "impact_content_served": "الاستجابة أعادت محتوى (200)",
+        "impact_no_content_served": "الاستجابة رفضت أو حوّلت",
+        "impact_tool_record_only": "سجل أداة، دون استجابة مسندة",
         "quote": "الاقتباس",
         "evidence": "الدليل",
         "reason": "السبب",
@@ -154,7 +175,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                           store._conn.execute("SELECT engagement_id FROM tool_runs")})  # noqa: SLF001
     if engagement:
         engagements = [item for item in engagements if item == engagement]
-    findings, unbacked, assets = [], [], []
+    findings, unbacked, assets, entries = [], [], [], []
     tool_runs = []
     exchanges_total = 0
     broken = []
@@ -196,11 +217,21 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                                        "no evidence and no reason given")
                     entry["broken"] = False
                 unbacked.append(entry)
+        try:
+            entries.extend(store.coverage(name))
+        except Exception:  # noqa: BLE001 - a store written before coverage existed has none
+            pass
         for item in _inventory(store, name):
             url = str(item.get("url") or "")
             assets.append({"url": url, "method": item.get("method"),
                            "backed": url in urls})
         tool_runs.extend(_tool_runs(store, name))
+    # a reader opens a report at the top of the list: the worst finding first, then the rest
+    rank = {name: index for index, name in enumerate(SEVERITIES)}
+    for item in findings:
+        item["impact"], item["impact_why"] = _impact(item)
+    findings.sort(key=lambda item: (rank.get(str(item.get("severity")), len(SEVERITIES)),
+                                    item["impact"], str(item.get("title") or "")))
     coverage = _coverage(Path(store_path).with_name("audit.jsonl"))
     audit_path = Path(store_path).with_name("audit.jsonl")
     integrity = {"chain_ok": None, "why": "no audit chain beside this store",
@@ -222,6 +253,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                                sum((store.exchanges(name) for name in engagements), [])
                                if _host(item.get("url"))}),
             "coverage": coverage,
+            "checks": _check_summary(entries),
             "next_step": _next_step(findings),
             "counts": {"by_severity": {name: sum(1 for item in findings
                                                  if item.get("severity") == name)
@@ -261,6 +293,52 @@ def _tool_runs(store, engagement: str) -> list:
                     "command": command, "reason": reason, "services": services,
                     "backed": bool(kept) if record_count else True})
     return out
+
+
+def _check_summary(entries: list) -> dict:
+    """How many checks the run attempted and what happened to each, from the store."""
+    if not entries:
+        return {"recorded": False, "ran": 0, "not_applicable": 0, "not_run": 0, "entries": []}
+    counts = {"ran": 0, "not_applicable": 0, "not_run": 0}
+    for entry in entries:
+        status = str(entry.get("status") or "not_run")
+        counts[status] = counts.get(status, 0) + 1
+    return {"recorded": True, "total": len(entries), "ran": counts.get("ran", 0),
+            "not_applicable": counts.get("not_applicable", 0),
+            "not_run": counts.get("not_run", 0),
+            "entries": [{"check_id": entry.get("check_id"), "title": entry.get("title"),
+                         "status": entry.get("status"), "reason": entry.get("reason")}
+                        for entry in entries]}
+
+
+def _engagement_label(report: dict) -> str:
+    """What the reader sees where the engagement is named.
+
+    A client is shown the hosts that were read. The internal id only appears when there is no
+    host to name, so the row is never empty, and it is never printed beside the hosts.
+    """
+    hosts = ", ".join(report.get("targets") or [])
+    ids = ", ".join(report.get("engagements") or [])
+    return hosts or ids or "—"
+
+
+def _impact(finding: dict) -> tuple:
+    """How much the evidence says was actually handed over, from the exchanges the finding cites.
+
+    Severity says how bad the weakness is. Impact says what the response really contained, which is
+    what a reader needs to choose between two findings of the same severity: a page that returned a
+    credential outranks a page that answered 200 with nothing in it, and both outrank a finding whose
+    traffic was a redirect or a refusal.
+    """
+    quote = str(finding.get("quote") or "")
+    if "withheld" in quote or "looks like a credential" in quote:
+        return 0, "credential_in_response"
+    statuses = [int(item.get("status") or 0) for item in finding.get("evidence") or []]
+    if any(status == 200 for status in statuses):
+        return 1, "content_served"
+    if statuses:
+        return 2, "no_content_served"
+    return 3, "tool_record_only"
 
 
 def _next_step(findings: list) -> dict:
@@ -362,7 +440,7 @@ def _inventory(store, engagement: str) -> list:
 def to_markdown(report: dict) -> str:
     L = report["labels"]
     lines = ["# " + L["title"], ""]
-    lines.append("| " + L["engagement"] + " | " + (", ".join(report["engagements"]) or "—") + " |")
+    lines.append("| " + L["engagement"] + " | " + _engagement_label(report) + " |")
     lines.append("| --- | --- |")
     lines.append("| " + L["targets"] + " | " + (", ".join(report.get("targets") or []) or "—") + " |")
     lines.append("| " + L["generated"] + " | " + report["generated_at"] + " |")
@@ -410,6 +488,9 @@ def to_markdown(report: dict) -> str:
             lines.append("| " + L["check"] + " | `" + str(finding["check_id"]) + "` |")
         lines.append("| " + L["severity"] + " | " + str(finding["severity"]) + " |")
         lines.append("| " + L["proof"] + " | " + str(finding["proof_level"]) + " |")
+        if finding.get("impact_why"):
+            lines.append("| " + L["impact"] + " | " +
+                         str(L.get("impact_" + str(finding["impact_why"]), "")) + " |")
         lines.append("| " + L["url"] + " | `" + str(finding["url"]) + "` |")
         lines.append("| " + L["backed"] + " | " + (", ".join(
             L["exchange_word"] + " " + str(item["id"]) + " (" + str(item["status"]) + ")"
@@ -446,9 +527,23 @@ def to_markdown(report: dict) -> str:
     lines.append("## " + L["coverage"])
     lines.append("")
     coverage = report.get("coverage") or {}
+    checks = report.get("checks") or {}
+    if checks.get("recorded"):
+        lines.append("- " + L["checks_attempted"] + ": " + str(checks.get("total", 0)))
+        lines.append("- " + L["checks_ran"] + ": " + str(checks.get("ran", 0)))
+        if checks.get("not_applicable"):
+            lines.append("- " + L["checks_na"] + ": " + str(checks["not_applicable"]))
+        if checks.get("not_run"):
+            lines.append("- " + L["checks_not_run"] + ": " + str(checks["not_run"]))
     if coverage.get("requests") is not None:
         lines.append("- " + L["coverage_requests"] + ": " + str(coverage.get("requests", 0)))
         lines.append("- " + L["coverage_refused"] + ": " + str(coverage.get("refused", 0)))
+        lines.append("")
+    if checks.get("recorded"):
+        for entry in checks.get("entries") or []:
+            if str(entry.get("status")) in ("not_run", "not_applicable"):
+                lines.append("- `" + str(entry.get("check_id")) + "` — " + str(entry.get("title")) +
+                             ": " + str(entry.get("reason") or entry.get("status")))
         lines.append("")
     lines.append(L["coverage_line"])
     lines.append("")
@@ -486,6 +581,8 @@ def to_html(report: dict) -> str:
             + "<dt>" + L["severity"] + "</dt><dd><span class='sev sev-" +
             _esc(str(finding["severity"])) + "'>" + _esc(str(finding["severity"])) + "</span>" +
             "</dd><dt>" + L["proof"] + "</dt><dd>" + _esc(str(finding["proof_level"])) +
+            "</dd><dt>" + L["impact"] + "</dt><dd>" +
+            _esc(str(L.get("impact_" + str(finding.get("impact_why")), ""))) +
             "</dd><dt>" + L["url"] + "</dt><dd class='mono'>" + _esc(str(finding["url"])) +
             "</dd><dt>" + L["backed"] + "</dt><dd>" + ", ".join(
                 L["exchange_word"] + " " + str(item["id"]) for item in finding["evidence"]) +
@@ -505,6 +602,22 @@ def to_html(report: dict) -> str:
                        for entry in report["unbacked"])
     integrity = (L["integrity_ok"] if report["integrity"]["ok"] else
                  L["integrity_bad"] + _esc(str(report["integrity"]["why"])))
+    checks = report.get("checks") or {}
+    checks_list = ""
+    if checks.get("recorded"):
+        parts = ["<li>" + _esc(L["checks_attempted"]) + ": " + str(checks.get("total", 0)) + "</li>",
+                 "<li>" + _esc(L["checks_ran"]) + ": " + str(checks.get("ran", 0)) + "</li>"]
+        if checks.get("not_applicable"):
+            parts.append("<li>" + _esc(L["checks_na"]) + ": " + str(checks["not_applicable"]) + "</li>")
+        if checks.get("not_run"):
+            parts.append("<li>" + _esc(L["checks_not_run"]) + ": " + str(checks["not_run"]) + "</li>")
+        parts.append("</ul><ul>")
+        for entry in checks.get("entries") or []:
+            if str(entry.get("status")) in ("not_run", "not_applicable"):
+                parts.append("<li><span class='mono'>" + _esc(str(entry.get("check_id"))) + "</span> — "
+                             + _esc(str(entry.get("title"))) + ": "
+                             + _esc(str(entry.get("reason") or entry.get("status"))) + "</li>")
+        checks_list = "<ul>" + "".join(parts[:-1]) + parts[-1] + "</ul>"
     assets_line = ("<li>" + _esc(L["assets"]) + ": " + str(len(report["assets"])) + "</li>"
                    if report["assets"] else "")
     by_severity = report.get("counts", {}).get("by_severity") or {}
@@ -536,7 +649,7 @@ def to_html(report: dict) -> str:
 <body>
 <h1>{_esc(L['title'])}</h1>
 <p class="next"><strong>{_esc(L['next_step'])}</strong>: {_esc(str((report.get('next_step') or {}).get('line') or ''))}</p>
-<p><strong>{_esc(L['engagement'])}</strong>: {_esc(', '.join(report['engagements']) or '—')}<br>
+<p><strong>{_esc(L['engagement'])}</strong>: {_esc(_engagement_label(report))}<br>
 <strong>{_esc(L['targets'])}</strong>: {_esc(', '.join(report.get('targets') or []) or '—')}<br>
 <strong>{_esc(L['generated'])}</strong>: {_esc(report['generated_at'])}<br>
 <strong>{_esc(L['store'])}</strong>: <span class="mono">{_esc(report['store'])}</span><br>
@@ -552,6 +665,7 @@ def to_html(report: dict) -> str:
 <h2>{_esc(L['unbacked'])}</h2>
 <ul>{unbacked or '<li>' + _esc(L['none']) + '</li>'}</ul>
 <h2>{_esc(L['coverage'])}</h2>
+{checks_list}
 <ul><li>{_esc(L['coverage_requests'])}: {(report.get('coverage') or {}).get('requests', 0)}</li>
 <li>{_esc(L['coverage_refused'])}: {(report.get('coverage') or {}).get('refused', 0)}</li></ul>
 <p>{_esc(L['coverage_line'])}</p>

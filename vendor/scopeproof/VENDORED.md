@@ -184,6 +184,10 @@ must not be lost if this directory is ever refreshed from an archive:
   is what makes the link a link, which is what the CVE lead guard needs before it may look anything
   up.
 - `evidence.py`: `add_finding` accepts a finding sourced from a tool run (`source: tool_run:<id>`)
+- `evidence.py`: new table `coverage` and `add_coverage` / `coverage` methods. One row per playbook
+  entry per engagement: check id, title, state (`ran` / `not_applicable` / `not_run`) and the reason.
+  Upstream has no coverage record at all, so a report could count requests but never say how many of
+  its checks ran; the table is additive and touches no existing query.
   when that run is in the store, instead of refusing everything without an exchange link. The
   scanner's own traffic is the evidence, and the run row carries the command, the exit code and the
   hash of what the tool printed. Before this, every finding a nuclei or nmap step produced was

@@ -404,6 +404,17 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
         # entry recorded, and a finding the store refuses is reported rather than dropped
         result["stored"] = store_findings(store, str(getattr(store, "engagement_id", "") or ""),
                                           result.get("rows") or [])
+        # what each entry did, kept beside the findings: a report that lists three findings and
+        # cannot say how many checks were attempted is a list of results, not a coverage record
+        try:
+            result["coverage_rows"] = store.add_coverage(
+                str(getattr(store, "engagement_id", "") or ""),
+                [{"check_id": row.get("id"), "title": row.get("title"),
+                  "status": row.get("status"), "reason": row.get("why")}
+                 for row in result.get("rows") or []])
+        except Exception as exc:  # noqa: BLE001 - an older store without the table says so
+            result["coverage_rows"] = 0
+            result["coverage_why"] = type(exc).__name__ + ": " + str(exc)[:200]
     return result
 
 
