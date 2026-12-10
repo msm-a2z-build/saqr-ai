@@ -849,6 +849,89 @@ def cmd_payload(args) -> int:
     return 3 if rows and len(refused) == len(rows) else 0
 
 
+def cmd_web3(args) -> int:
+    """Run the web3 playbook against one contract address: what the chain and the source say."""
+    _module_path()
+    from nawa_core.security import web3 as web3_intel
+    from nawa_core.security.playbook_run import run_playbook
+
+    try:
+        chain, address = web3_intel.parse_target(args.target)
+    except web3_intel.Web3Error as exc:
+        print(str(exc))
+        return 2
+    path = Path(args.playbook)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    if not path.exists():
+        print("no web3 playbook at " + str(path))
+        return 2
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+
+    say = (lambda *parts: None) if args.json else print
+    data_dir = Path(args.data_dir or (Path.home() / ".nawa" / "web3"))
+    data_dir.mkdir(parents=True, exist_ok=True)
+    store = Store(str(data_dir / "evidence.db"))
+    audit = AuditLog(str(data_dir / "audit.jsonl"))
+    engagement_id = "eng-web3-" + uuid.uuid4().hex[:8]
+
+    def record(rec: dict) -> int:
+        """Every read this run makes goes into the evidence store, and its hash into the chain."""
+        exchange_id = store.add_exchange(engagement_id, rec)
+        audit.append({"event": "web3_read", "url": rec.get("url"), "method": rec.get("method"),
+                      "status": rec.get("status"), "exchange": exchange_id,
+                      "engagement": engagement_id})
+        return exchange_id
+
+    say("chain " + str(chain) + ", address " + address)
+    say("reads: public JSON-RPC " + str(web3_intel.RPC.get(chain, "none configured for this chain")))
+    say("       Sourcify " + web3_intel.SOURCIFY.format(chain=chain, address=address))
+    say()
+    web3_intel.RECORDER = record
+    try:
+        result = run_playbook(path, args.target, data_dir=args.data_dir, approver=None, emit=say)
+    finally:
+        web3_intel.RECORDER = None
+    stored = []
+    for row in result["rows"]:
+        for finding in row.get("findings") or []:
+            # the store reads `evidence` as a list of links; this module's `evidence` is the
+            # detail of what was read, so it travels beside the ids rather than in their place
+            row_finding = {key: value for key, value in finding.items() if key != "evidence"}
+            row_finding["evidence_detail"] = finding.get("evidence") or {}
+            row_finding.setdefault("url", str(finding.get("matched_at") or ""))
+            row_finding.setdefault("proof_level", "recorded_activity")
+            row_finding.setdefault("description", str(finding.get("title") or ""))
+            try:
+                stored.append(store.add_finding(engagement_id, row_finding))
+            except Exception as exc:  # a finding the store refuses is reported, never dropped quietly
+                stored.append("refused: " + type(exc).__name__ + ": " + str(exc)[:120])
+    findings = []
+    for row in result["rows"]:
+        for finding in row.get("findings") or []:
+            findings.append(dict(finding, entry=row["id"]))
+    say()
+    say("entries " + str(result["entries"]) + ": ran " + str(result["ran"]) +
+        ", not run " + str(result["not_run"]) +
+        ", not applicable " + str(result["not_applicable"]))
+    proved = [row for row in result["rows"] if row.get("proof_met")]
+    say("proved " + str(len(proved)) + " of " + str(result["ran"]) + " that ran")
+    for finding in findings:
+        say("  finding " + str(finding.get("check_id")) + " (" +
+            str(finding.get("severity")) + "): " + str(finding.get("title")))
+    say("stored " + str(len([row for row in stored if not str(row).startswith("refused")])) +
+        " finding(s) with their evidence, " + str(len(stored)) + " total")
+    for row in stored:
+        if str(row).startswith("refused"):
+            say("  " + str(row))
+    say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
+    if args.json:
+        print(json.dumps({"result": result, "findings": findings}, ensure_ascii=False,
+                         indent=2, default=str))
+    return 0 if result["not_run"] == 0 else 1
+
+
 def cmd_chat(args) -> int:
     from nawa_core.cli.chat import cmd_chat as run_chat
 
@@ -914,6 +997,13 @@ def build_parser() -> argparse.ArgumentParser:
     pay.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
     pay.add_argument("--json", action="store_true", help="also print every row as JSON")
     pay.set_defaults(func=cmd_payload)
+
+    w3 = sub.add_parser("web3", help="read a contract: chain facts and verified source, no API key")
+    w3.add_argument("target", help="the address, as 1:0x…, base:0x… or a bare 0x… for chain 1")
+    w3.add_argument("--playbook", default="playbooks/web3.yaml", help="the web3 playbook file")
+    w3.add_argument("--data-dir", default="", help="where the run keeps its worker registry")
+    w3.add_argument("--json", action="store_true", help="also print every row as JSON")
+    w3.set_defaults(func=cmd_web3)
 
     book = sub.add_parser("playbook", help="run a playbook against one target, one row per entry")
     book.add_argument("playbook", help="the playbook file, for example playbooks/network.yaml")

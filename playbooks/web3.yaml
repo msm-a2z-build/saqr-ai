@@ -1,0 +1,109 @@
+# Web3 playbook: what the chain and the verified source say about one contract.
+#
+# The target is an address, written `1:0x…` or `base:0x…` or a bare `0x…` for chain 1. Every entry
+# reads public data: a public JSON-RPC endpoint for the chain's own answers, and Sourcify for the
+# verified source and the proxy resolution it recorded. Neither needs a key, which is the constraint
+# the product runs under.
+#
+# No entry here says a contract is safe or unsafe. An entry records what was read, with the URL it
+# was read from and the hash of the response, and a finding is named for the pattern that was seen.
+
+domain: web3
+version: 1
+source: "Saqr AI web3 playbook, written here; Sourcify and public JSON-RPC, no API key"
+
+entries:
+  - id: web3-verify-001
+    domain: web3
+    title: Ask whether verified source exists, and whether Sourcify reads it as a proxy
+    technique: >
+      Ask Sourcify for this address on this chain and record the match it reports, the compiler it
+      was built with, and its proxy resolution. A 404 is recorded as one registry having no record,
+      which is not proof that no source is published anywhere.
+    looks_for: verified source for the address, or the absence of it in this registry
+    proof: {kind: records, record_kind: contract, min: 1}
+    severity_hint: info
+    selector: {target_kind: [address]}
+    steps:
+      - tool: web3_intel
+        args: {check: verified}
+
+  - id: web3-proxy-001
+    domain: web3
+    title: Resolve the implementation a proxy delegates to, and verify that too
+    technique: >
+      Take the implementation addresses Sourcify resolved for this proxy and ask the same registry
+      about each one. A proxy whose implementation has no verified source cannot be reviewed from
+      source at all, because the code that actually runs is not the code that was verified.
+    looks_for: an implementation address that has no verified source behind the proxy
+    proof: {kind: records, record_kind: implementation, min: 1}
+    severity_hint: medium
+    selector: {target_kind: [address]}
+    steps:
+      - tool: web3_intel
+        args: {check: proxy}
+
+  - id: web3-owner-001
+    domain: web3
+    title: Read owner() and say whether a key or a contract answers to it
+    technique: >
+      Call owner() and read the address it answers, then ask the chain whether that address holds
+      any code. No code means a single key controls the contract; code means a contract does. A
+      revert, an empty return or the zero address are each recorded as their own state, because
+      "renounced" and "has no owner function" are different facts from "an EOA owns it".
+    looks_for: an owner that is an externally owned account
+    proof: {kind: records, record_kind: owner, min: 1}
+    severity_hint: medium
+    selector: {target_kind: [address]}
+    steps:
+      - tool: web3_intel
+        args: {check: owner}
+
+  - id: web3-admin-001
+    domain: web3
+    title: Read the EIP-1967 admin slot and check what holds it
+    technique: >
+      Read the EIP-1967 admin storage slot and ask whether the address in it holds code. An admin
+      that is a key can upgrade the contract's logic at will, so the answer decides how the upgrade
+      path has to be described.
+    looks_for: a proxy whose upgrade authority is a single key
+    proof: {kind: records, record_kind: admin, min: 1}
+    severity_hint: medium
+    selector: {target_kind: [address]}
+    steps:
+      - tool: web3_intel
+        args: {check: admin}
+
+  - id: web3-source-001
+    domain: web3
+    title: Search the verified source for the patterns a reviewer reads first
+    technique: >
+      Take every file Sourcify holds for this address and search them for selfdestruct, delegatecall,
+      tx.origin and a low-level call, send or transfer. Each hit is recorded with what seeing it
+      means, and stays a pattern present in the source until a reader confirms it is reachable. The
+      low-level call hit is deliberately not called unchecked: a pattern cannot tell
+      `if (!addr.send(x))` from `addr.send(x)`, so the record says a call is there and leaves the
+      verdict to a reader.
+    looks_for: selfdestruct, delegatecall, tx.origin or a low-level call in the verified source
+    proof: {kind: records, record_kind: source_scan, min: 1}
+    severity_hint: info
+    selector: {target_kind: [address]}
+    inputs_from: [web3-verify-001]
+    steps:
+      - tool: web3_intel
+        args: {check: source_patterns}
+
+  - id: web3-bytecode-001
+    domain: web3
+    title: Count the opcodes that matter in the runtime bytecode
+    technique: >
+      Read the runtime bytecode and walk it, skipping PUSH data, counting SELFDESTRUCT,
+      DELEGATECALL, CALLCODE, ORIGIN, SSTORE and CALL. Skipping the data matters: a 0xff inside a
+      constant is not a SELFDESTRUCT, and a counter that does not skip it invents them.
+    looks_for: a SELFDESTRUCT in code that no verified source was read for
+    proof: {kind: records, record_kind: bytecode, min: 1}
+    severity_hint: info
+    selector: {target_kind: [address]}
+    steps:
+      - tool: web3_intel
+        args: {check: bytecode}

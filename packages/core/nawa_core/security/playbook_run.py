@@ -19,6 +19,13 @@ PLAYBOOKS = Path(__file__).resolve().parents[4] / "playbooks"
 def facts_for(target: str, extra: dict | None = None) -> dict:
     """What the selectors are matched against: what kind of thing this target is."""
     facts = dict(extra or {})
+    from . import web3 as web3_intel
+
+    if web3_intel.is_address_target(target):
+        chain, _address = web3_intel.parse_target(target)
+        facts["target_kind"] = ["address"]
+        facts["chain"] = [str(chain)]
+        return facts
     if target.lower().endswith(".apk"):
         facts.setdefault("target_kind", ["apk"])
         return facts
@@ -167,6 +174,10 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
                     "findings": report.get("findings") or []}
         if name == "intel_cpe":
             return _cpe_step(entry, context, data_dir)
+        if name == "web3_intel":
+            from . import web3 as web3_intel
+
+            return web3_intel.run_step(step, target, context)
         if name not in ("nmap", "httpx", "nuclei", "subfinder"):
             return {"ok": False, "why": "this dispatcher cannot run " + (name or "an unnamed tool")}
         found = installer.probe(name)
