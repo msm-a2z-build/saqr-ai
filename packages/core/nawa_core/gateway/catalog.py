@@ -98,6 +98,14 @@ def _live_list(provider: str, spec: dict, key: str | None, timeout: float = 20.0
     base = (spec.get("base_url") or "").rstrip("/")
     if how == "none" or not base:
         return []
+    if not key and spec.get("key_env"):
+        # a refresh arrives with no key of its own: the key is the one already stored on this
+        # machine. Without this the request went out with an empty key, and Google answers that
+        # with 403 PERMISSION_DENIED, which reads as a key that is not allowed instead of a key
+        # that was never sent.
+        from . import keystore
+
+        key = keystore.load_one(spec.get("key_env"))
     headers = {"content-type": "application/json"}
     url = base + "/models"
     params = {}

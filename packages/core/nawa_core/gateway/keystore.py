@@ -78,6 +78,19 @@ def describe(env_name: str | None) -> dict:
     return {"configured": True, "last4": value[-4:]}
 
 
+def load_one(env_name: str | None) -> str:
+    """The value of one saved key, for the gateway's own outbound call.
+
+    This never reaches an API response: an endpoint reports describe(), which carries the last four
+    characters and nothing else. It exists because a refresh that sent no key asked the provider a
+    question the provider answers with 403, and the screen showed that as a permission error from a
+    key that was stored and working.
+    """
+    if not env_name:
+        return ""
+    return _read().get(env_name) or os.environ.get(env_name, "")
+
+
 def file_mode() -> str:
     file = path()
     if not file.exists():

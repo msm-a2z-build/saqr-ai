@@ -511,6 +511,13 @@ def _tool_args(name: str, target: str) -> dict:
         if parts.port and str(parts.port) not in ports:
             ports.append(str(parts.port))
         args["ports"] = ["-p", ",".join(ports)]
+        # a build that keeps its scripts beside an unpacked tree cannot find them on its own, and
+        # then -sV dies before it scans anything. Naming the directory is what lets the entry run.
+        from . import installer
+
+        datadir = installer.nmap_datadir()
+        if datadir:
+            args["flags"] = ["--datadir", datadir]
     elif name == "subfinder":
         args["target"] = host
     elif name == "nuclei" and NUCLEI_TEMPLATES.is_dir():

@@ -131,3 +131,69 @@ def test_the_catalog_probe_covers_every_tool_the_engine_knows():
     for row in rows:
         assert row["permission"] in {"allow", "ask", "deny"}
         assert isinstance(row["sends_traffic"], bool)
+
+
+# ---- nmap's own data directory ------------------------------------------------------
+#
+# A build that keeps its scripts beside an unpacked tree cannot find them, and -sV then dies with
+# "could not locate nse_main.lua" before it scans a single port: the run records a failed tool
+# where it could have recorded a scan. The resolver is proved on a real tree, not on a name.
+
+
+def test_nmap_datadir_is_found_beside_an_unpacked_build(tmp_path, monkeypatch):
+    tree = tmp_path / "dl" / "nmap-7.95"
+    tree.mkdir(parents=True)
+    (tree / "nse_main.lua").write_text("-- nmap's script engine\n", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv(installer.NMAP_DATA_ENV, raising=False)
+    assert installer.nmap_datadir("") == str(tree)
+
+
+def test_nmap_datadir_named_by_the_operator_wins_and_is_checked_first(tmp_path, monkeypatch):
+    named = tmp_path / "nmap-data"
+    named.mkdir()
+    (named / "nse_main.lua").write_text("-- named\n", encoding="utf-8")
+    elsewhere = tmp_path / "dl" / "nmap-9.99"
+    elsewhere.mkdir(parents=True)
+    (elsewhere / "nse_main.lua").write_text("-- other\n", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv(installer.NMAP_DATA_ENV, str(named))
+    assert installer.nmap_datadir("") == str(named)
+
+
+def test_a_directory_without_nmaps_files_is_not_named_as_nmaps_data_directory(tmp_path, monkeypatch):
+    # a directory is only the answer when it holds the file nmap reads: nmap trusts the directory it
+    # is given for its service table, so a wrong one changes what the scan says a port is
+    empty = tmp_path / "looks-like-nmap"
+    empty.mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv(installer.NMAP_DATA_ENV, str(empty))
+    assert installer.nmap_datadir("") == ""
+
+
+def test_the_nmap_arguments_carry_the_data_directory_only_when_one_is_found(monkeypatch):
+    from nawa_core.security import runner
+
+    monkeypatch.setattr(installer, "nmap_datadir", lambda binary="": "/tmp/nmap-data")
+    args = runner._tool_args("nmap", "http://127.0.0.1:8934/")
+    assert args["flags"] == ["--datadir", "/tmp/nmap-data"]
+    assert args["ports"] == ["-p", "80,443,8080,8443,22,8934"]
+
+    monkeypatch.setattr(installer, "nmap_datadir", lambda binary="": "")
+    assert "flags" not in runner._tool_args("nmap", "http://127.0.0.1:8934/")
+
+
+def test_a_step_flag_is_added_to_the_run_flags_and_does_not_replace_them():
+    # the step asks for -sV; the run needs --datadir for nmap to start at all. A merge that replaced
+    # one with the other would drop the flag the tool needs and the entry would fail for no reason
+    # a reader could see in the playbook.
+    from nawa_core.security.playbook_run import merge_step_args
+
+    run_args = {"target": "127.0.0.1", "ports": ["-p", "80"],
+                "flags": ["--datadir", "/tmp/nmap-data"]}
+    step = {"args": {"flags": ["-sV", "--version-intensity", "2"]}}
+    merged = merge_step_args(run_args, step)
+    assert merged["flags"] == ["--datadir", "/tmp/nmap-data", "-sV", "--version-intensity", "2"]
+    assert merged["ports"] == ["-p", "80"]
+    # the caller's own dict is left as it was: a second step must not inherit the first one's flags
+    assert run_args["flags"] == ["--datadir", "/tmp/nmap-data"]

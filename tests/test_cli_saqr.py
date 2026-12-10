@@ -258,3 +258,46 @@ def vault_path(tmp_path, monkeypatch):
     path = tmp_path / "secrets.env"
     monkeypatch.setenv("NAWA_SECRETS", str(path))
     return path
+
+
+# ---- the dashboard prints its link through a pipe -----------------------------------
+#
+# The link is the one thing a person needs from this command, and it is printed while the server
+# keeps running, so a caller that reads the command through a pipe has to receive it before the
+# command ends. This runs the real command and reads the line the way a pipe does.
+
+
+def test_the_dashboard_prints_its_link_before_the_server_is_stopped(tmp_path):
+    import os
+    import subprocess
+    import threading
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "packages" / "core")
+    env["NAWA_SECRETS"] = str(tmp_path / "secrets.env")
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "nawa_core.cli.saqr", "dashboard",
+         "--port", "8791", "--db", str(tmp_path / "dash.db")],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+        cwd=str(ROOT), env=env,
+    )
+    got: dict[str, str] = {}
+
+    def read_link():
+        for line in proc.stdout:
+            if "Saqr AI dashboard: " in line:
+                got["link"] = line.strip()
+                return
+
+    reader = threading.Thread(target=read_link, daemon=True)
+    reader.start()
+    reader.join(25)
+    running = proc.poll() is None
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    assert "link" in got, "the link never reached the pipe"
+    assert got["link"].startswith("Saqr AI dashboard: http://127.0.0.1:8791/api/login/link?token=")
+    assert running, "the command exited instead of serving the dashboard it just printed"

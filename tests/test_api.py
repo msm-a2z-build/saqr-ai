@@ -376,3 +376,35 @@ def test_the_chain_is_saved_to_a_file_and_unknown_names_are_dropped(models_serve
                       headers={"authorization": "Bearer " + token}).json()
     assert body["chains"]["work"] == ["testprovider", "rules"]
     assert json.loads((tmp / "chains.json").read_text())["work"] == ["testprovider", "rules"]
+
+
+def test_refreshing_the_list_uses_the_key_that_is_already_stored(models_server):
+    """A refresh has no key of its own: the key is the one on this machine.
+
+    Without it the request went out with an empty key. Google answers an empty key with 403
+    PERMISSION_DENIED, so the Models screen showed a permission error for a key that was stored and
+    working, and the honest-looking note underneath said the bundled list was being shown. This asks
+    the provider's own stand-in, which refuses a request that carries no key at all.
+    """
+    base, _ = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    stored = httpx.post(base + "/api/models/key",
+                        json={"provider": "testprovider", "key": "sk-test-123456789"},
+                        headers={"authorization": "Bearer " + token})
+    assert stored.status_code == 200 and stored.json()["source"] == "live"
+    refreshed = httpx.post(base + "/api/models/refresh", json={"provider": "testprovider"},
+                           headers={"authorization": "Bearer " + token})
+    assert refreshed.status_code == 200
+    body = refreshed.json()
+    assert body["source"] == "live", body
+    assert body["models"] == ["test-large-001", "test-small-002"]
+    assert not body.get("error")
+
+
+def test_a_refresh_with_no_key_stored_asks_nobody_and_says_so(models_server):
+    base, _ = models_server
+    token = login(base, "owner@example.com", "owner password 1")
+    body = httpx.post(base + "/api/models/refresh", json={"provider": "testprovider"},
+                      headers={"authorization": "Bearer " + token}).json()
+    assert body["source"] == "bundled"
+    assert body["note"] == "no key stored for this provider yet, so the bundled list is shown"

@@ -1390,8 +1390,11 @@ def cmd_dashboard(args) -> int:
     token = accounts.login_link(owner, ttl_seconds=args.link_minutes * 60)
     url = "http://" + ("127.0.0.1" if host == "localhost" else host) + ":" + str(port)
     print("")
-    print("Saqr AI dashboard: " + url + "/api/login/link?token=" + token)
-    print("  the link opens the dashboard once and then stops working; the owner login is below it")
+    # flushed as it is printed, so the link is readable at the moment it exists: this line is the one
+    # thing a person needs from the command, and it is printed while the server keeps running
+    print("Saqr AI dashboard: " + url + "/api/login/link?token=" + token, flush=True)
+    print("  the link opens the dashboard once and then stops working; the owner login is below it",
+          flush=True)
     if created_password:
         print("  owner login: " + owner.email + " / " + created_password)
         print("  (the shell needs this login on top of the link; it is shown once and not stored)")

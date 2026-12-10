@@ -49,6 +49,50 @@ def tool_dirs() -> list:
     return dirs
 
 
+#: the environment variable that names nmap's data directory when the binary cannot find its own
+NMAP_DATA_ENV = "SAQR_NMAP_DATADIR"
+
+
+def nmap_datadir(binary: str = "") -> str:
+    """Where nmap's own data files are, for a build that cannot find them by itself.
+
+    A tarball build keeps its scripts and service table beside the unpacked tree, not in the path
+    compiled into the binary. There `-sV` dies with "could not locate nse_main.lua" and the port
+    entry records a failed tool instead of a scan: the run then reports a gap it could have closed.
+    The directories are searched in a stated order - the one the operator names, then beside the
+    binary, then the paths a package install uses, then an unpacked build tree - and the answer is
+    the first one that actually holds nmap's own files. An empty string means nmap was left alone,
+    because a wrong directory is worse than none: nmap reads its service table from there.
+    """
+    import shutil
+
+    candidates = []
+    named = (os.environ.get(NMAP_DATA_ENV) or "").strip()
+    if named:
+        candidates.append(named)
+    exe = binary or shutil.which("nmap") or ""
+    if exe:
+        here = os.path.dirname(os.path.abspath(exe))
+        candidates.extend([here, os.path.dirname(here)])
+    candidates.extend(["/usr/share/nmap", "/usr/local/share/nmap", os.path.expanduser("~/nmap")])
+    for path in candidates:
+        if path and os.path.isfile(os.path.join(path, "nse_main.lua")):
+            return path
+    # an unpacked build tree keeps its data one level down: <root>/nmap-7.95/nse_main.lua
+    for root in (os.path.expanduser("~/dl"), "/opt", "/usr/local/src", os.path.expanduser("~")):
+        if not os.path.isdir(root):
+            continue
+        try:
+            names = sorted(os.listdir(root))
+        except OSError:
+            continue
+        for name in names:
+            candidate = os.path.join(root, name)
+            if os.path.isfile(os.path.join(candidate, "nse_main.lua")):
+                return candidate
+    return ""
+
+
 def ensure_path() -> list:
     """Put the tool directories on PATH for this process, and return the ones that were added.
 

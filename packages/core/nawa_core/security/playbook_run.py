@@ -203,6 +203,26 @@ def _skill_step(skill_name: str, step: dict, target: str, gate=None, store=None,
             "why": str(result.get("proof_why") or "")[:200]}
 
 
+def merge_step_args(args: dict, step: dict) -> dict:
+    """The arguments the run needs for a tool to work, with the step's own added to them.
+
+    A list argument is appended, never replaced: the step asks for what it wants to learn, while the
+    run adds what the tool needs to start at all (nmap's own data directory, for a build that cannot
+    find it). Replacing one with the other drops a flag silently, and the entry then fails for a
+    reason a reader cannot see in the playbook.
+    """
+    merged = dict(args)
+    for key, value in (step.get("args") or {}).items():
+        if isinstance(value, list):
+            parts = [str(part).replace("{nuclei_templates}",
+                                       str(Path(__file__).resolve().parent / "nuclei_templates"))
+                     for part in value]
+            merged[key] = list(merged.get(key) or []) + parts
+        else:
+            merged[key] = value
+    return merged
+
+
 def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, store=None,
                   audit=None, emit=print):
     """One dispatcher for every step kind, shared by playbooks and skills.
@@ -288,14 +308,7 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
         skipped = _skip_reason(name, target)
         if skipped:
             return {"ok": False, "why": skipped}
-        args = _tool_args(name, target)
-        for key, value in (step.get("args") or {}).items():
-            if isinstance(value, list):
-                args[key] = [str(part).replace("{nuclei_templates}",
-                                               str(Path(__file__).resolve().parent /
-                                                   "nuclei_templates")) for part in value]
-            else:
-                args[key] = value
+        args = merge_step_args(_tool_args(name, target), step)
         try:
             picked = workers.pick(name, data_dir)
         except workers.NoWorker as exc:
