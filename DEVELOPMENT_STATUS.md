@@ -58,15 +58,16 @@ when the owner asks for it, because renaming the package touches every import.
 - Every round is a `brain.round` item on the run and a row in the audit chain, with the decision,
   the reason, the spend and the critical findings.
 - Reached through `mode: "brain"` on the run API, which needs a signed scope exactly like `engine`.
-- Measured: `tests/test_brain_loop.py`, 5 tests on a real engine, real evidence store and real tool
-  dispatch. The planner and the model are scripted, and that is what they prove: the loop's
-  decisions, not a model's plan.
+- Measured: `tests/test_brain_loop.py`, 6 tests on a real engine, real evidence store and real tool
+  dispatch, one of them through the queued worker in `brain` mode end to end (plan, tool, critical
+  finding, stop, items and audit rows). The planner and the model are scripted, and that is what
+  they prove: the loop's decisions, not a model's plan.
 
 ### The brain loop, what is missing
 - The planner has not been driven by a real provider here: no completion has been spent, so what a
   real model plans from a real goal is untested.
-- The loop has not been run end to end through the queued worker and the API; it is wired there and
-  the engine-level path is what the tests exercise.
+- The loop runs end to end through the queued worker (`mode: "brain"`) and the test does exactly
+  that, but the API request that queues it has not been driven over HTTP by a test.
 - Asking for an account stops the run and names it. It does not yet open a request the person can
   answer from the approvals screen, and it does not resume the run from that answer.
 
@@ -267,7 +268,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 493 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 494 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

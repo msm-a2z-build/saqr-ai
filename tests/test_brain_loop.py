@@ -146,3 +146,44 @@ def test_a_planner_that_cannot_answer_stops_honestly(tmp_path):
     assert outcome.stopped_because == "planner_failed"
     assert "invalid JSON" in outcome.rounds[0].reason
     assert [event["action"] for event in audit.dump()] == ["brain.round"]
+
+
+# ---------------------------------------------------------------- through the queue, end to end
+def test_brain_mode_runs_through_the_worker_and_records_the_round(tmp_path, monkeypatch):
+    """The mode the API offers is the mode the worker runs: not a flag nothing reads."""
+    pytest.importorskip("celery")
+    from nawa_core.db.accounts import Accounts
+    from nawa_core.db.runs import RunStore
+    from nawa_core.db.store import open_database
+    from nawa_core.engine import executor
+    from nawa_core.gateway.failover import FailoverRouter
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    scope = _scope()
+    scope_dict = {"id": scope.id, "name": scope.name, "kind": scope.kind,
+                  "targets": [{"kind": t.kind, "pattern": t.pattern} for t in scope.targets],
+                  "status": "signed", "signed_by": scope.signed_by,
+                  "signed_at": scope.signed_at.isoformat(), "expires_at": scope.expires_at.isoformat()}
+    plan = {"goal": "prove what the staging host exposes",
+            "tasks": [{"id": "t1", "title": "check the staging host",
+                       "acceptance": "a finding cites a fact"}]}
+    brain = ScriptedBrain([{"final": __import__("json").dumps(plan)},
+                           {"tool": "flag"}, {"final": "recorded"}])
+    monkeypatch.setattr(jobs_tasks, "_router", lambda config=None: FailoverRouter({"work": [("scripted", brain)]}))
+    monkeypatch.setattr(executor, "default_registry", lambda: ToolRegistry([Flag()]))
+
+    db_path = tmp_path / "brain.sqlite"
+    db = open_database(str(db_path))
+    owner = Accounts(db).create_user("owner@example.com", "owner password 1", "owner")
+    run = RunStore(db).create(owner, "prove what the staging host exposes")
+    db.close()
+
+    result = jobs_tasks.answer_run.apply(args=[str(db_path), run["id"], owner.id, "brain", scope_dict]).get()
+
+    assert result["status"] == "done", result
+    assert result["brain"]["stopped_because"] == "critical_finding_proven"
+    db = open_database(str(db_path))
+    user = Accounts(db).get(owner.id)
+    kinds = [item["kind"] for item in RunStore(db).items(user, run["id"])]
+    assert "brain.round" in kinds and "brain.summary" in kinds, kinds
+    assert RunStore(db).get(user, run["id"])["status"] == "done"

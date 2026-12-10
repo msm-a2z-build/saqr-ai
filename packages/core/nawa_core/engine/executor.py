@@ -71,6 +71,7 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     workdir = Path(workdir or (Path.home() / ".nawa" / "runs" / run_id))
     workdir.mkdir(parents=True, exist_ok=True)
 
+    given_plan = plan
     plan = plan or Plan(goal=run["goal"],
                         tasks=[Task(id="t1", title=run["goal"],
                                     acceptance="the goal is answered with evidence", max_steps=8)])
@@ -92,7 +93,7 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     db.audit("run.engine", run_id, {"state": "started", "scope": getattr(scope, "id", None),
                                     "brain": bool(brain)}, user_id=user.id)
 
-    if brain and plan is None:
+    if brain and given_plan is None:
         return _brain_run(db, user, run_id, runs, engine, audit, router, scope, run,
                           max_rounds=max_rounds, on_event=on_event)
 
