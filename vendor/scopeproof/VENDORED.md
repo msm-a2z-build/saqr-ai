@@ -201,3 +201,11 @@ must not be lost if this directory is ever refreshed from an archive:
   specifically. Two checks reporting one fact at two severities make a reader choose which to
   believe, which is the ambiguity this product exists to remove, so the general entry does not
   report beside the specific one. The field is data only; the rule lives in the platform's runner.
+- `evidence.py`: `Store(path, connection=None)` takes an optional connection, so the store can run
+  on an engine other than SQLite without changing its schema or its guards. The schema text, the
+  quote check, the evidence-link rules and every refusal are untouched; the platform passes a
+  Postgres connection that speaks the sqlite3 connection surface (see
+  `packages/core/nawa_core/db/postgres.py`), which translates `?` to `%s`, `AUTOINCREMENT` to
+  `BIGSERIAL`, `INSERT OR REPLACE` to `ON CONFLICT ... DO UPDATE`, `PRAGMA table_info` to a read of
+  `information_schema.columns`, and `lastrowid` to a `RETURNING` read. Proved against a live
+  PostgreSQL 16 server: the store's own tests now run there, including the quote guard.

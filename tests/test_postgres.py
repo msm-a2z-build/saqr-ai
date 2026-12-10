@@ -94,3 +94,88 @@ def test_approvals_work_on_postgres(db):
     decided = store.decide(user, approval["id"], True, "go ahead")
     assert decided["status"] == "allowed"
     assert store.pending(user) == []
+
+
+# ---- the evidence store, the same store the report reads from ------------------------------
+sys.path.insert(0, str(ROOT / "vendor" / "scopeproof"))
+
+from nawa_core.db.postgres import _Connection                  # noqa: E402
+from scopeproof.evidence import EvidenceError, Store           # noqa: E402
+
+
+def test_placeholders_and_literals_translate_without_touching_quoted_text():
+    from nawa_core.db.postgres import translate
+
+    assert translate("SELECT * FROM t WHERE a=? AND b=?") == "SELECT * FROM t WHERE a=%s AND b=%s"
+    assert translate("SELECT 'a?b' AS x, c=?") == "SELECT 'a?b' AS x, c=%s"
+    assert translate("SELECT '50%' , d=?") == "SELECT '50%%' , d=%s"
+
+
+def test_sqlite_constructions_translate():
+    from nawa_core.db.postgres import translate_autoincrement, translate_pragma
+
+    assert translate_autoincrement("id INTEGER PRIMARY KEY AUTOINCREMENT,") == \
+        "id BIGSERIAL PRIMARY KEY,"
+    assert "information_schema.columns" in translate_pragma("PRAGMA table_info(exchanges)")
+    assert translate_pragma("SELECT 1") is None
+
+
+@pytest.fixture()
+def evidence_store(dsn):
+    import psycopg2
+
+    connection = _Connection(psycopg2.connect(dsn))
+    connection.execute("DROP TABLE IF EXISTS exchanges, findings, finding_versions,"
+                       " finding_evidence, proposals, plans, verifications, tool_runs,"
+                       " program_profiles, program_changes, inventory_snapshots, inventory, proof"
+                       " CASCADE")
+    connection.commit()
+    store = Store("postgres:" + dsn, connection=connection)
+    yield store
+    connection.close()
+
+
+def test_evidence_store_runs_on_postgres_with_its_schema(evidence_store):
+    tables = {row["table_name"] for row in evidence_store._conn.execute(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema='public'").fetchall()}
+    for table in ("exchanges", "findings", "finding_versions", "finding_evidence", "tool_runs"):
+        assert table in tables
+
+
+def test_evidence_store_writes_and_reads_back_a_finding(evidence_store):
+    exchange_id = evidence_store.add_exchange("eng-pg", {
+        "method": "GET", "url": "http://127.0.0.1:8099/.env", "status": 200,
+        "resp_body": "DB_PASSWORD=fixture-only"})
+    assert exchange_id == 1
+    finding_id = evidence_store.add_finding("eng-pg", {
+        "check_id": "web-exposed-path", "title": "GET /.env answered 200", "severity": "high",
+        "fact": "the server returned a dotenv file",
+        "inference": "credentials are readable by anyone who can reach the host",
+        "url": "http://127.0.0.1:8099/.env", "quote": "DB_PASSWORD=fixture-only",
+        "evidence": [{"id": exchange_id, "role": "proof"}]})
+    stored = evidence_store.findings("eng-pg")
+    assert [row["check_id"] for row in stored] == ["web-exposed-path"]
+    assert stored[0]["severity"] == "high"
+    assert evidence_store.finding_versions(finding_id)[0]["quote"] == "DB_PASSWORD=fixture-only"
+    assert evidence_store.integrity("eng-pg") == []
+
+
+def test_evidence_store_keeps_its_quote_guard_on_postgres(evidence_store):
+    exchange_id = evidence_store.add_exchange("eng-pg", {
+        "method": "GET", "url": "http://127.0.0.1:8099/.env", "status": 200,
+        "resp_body": "DB_PASSWORD=fixture-only"})
+    with pytest.raises(EvidenceError):
+        evidence_store.add_finding("eng-pg", {
+            "check_id": "web-exposed-path", "title": "t", "severity": "high",
+            "inference": "i", "quote": "not-in-the-response",
+            "evidence": [{"id": exchange_id, "role": "proof"}]})
+
+
+def test_evidence_store_upsert_path_updates_instead_of_duplicating(evidence_store):
+    evidence_store.add_proposal("eng-pg", {"id": "prop-pg-1", "url": "http://x/.env",
+                                           "title": "first", "rationale": "a"})
+    evidence_store.add_proposal("eng-pg", {"id": "prop-pg-1", "url": "http://x/.env",
+                                           "title": "second", "rationale": "b"})
+    proposals = evidence_store.proposals("eng-pg")
+    assert len(proposals) == 1
+    assert proposals[0]["title"] == "second"

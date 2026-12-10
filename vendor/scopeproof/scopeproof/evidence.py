@@ -144,12 +144,20 @@ def utcnow() -> str:
 
 
 class Store:
-    def __init__(self, path: str):
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    def __init__(self, path: str, connection=None):
+        """A store on `path`, or on `connection` when one is passed in.
+
+        The schema and every guard below are unchanged. `connection` exists so the same store can
+        run on another engine that speaks the sqlite3 connection surface (see VENDORED.md).
+        """
         self.path = path
         self._lock = threading.Lock()
-        self._conn = sqlite3.connect(path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        if connection is None:
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+            self._conn = sqlite3.connect(path, check_same_thread=False)
+            self._conn.row_factory = sqlite3.Row
+        else:
+            self._conn = connection
         self._conn.executescript(SCHEMA)
         self._migrate()
         self._conn.commit()
