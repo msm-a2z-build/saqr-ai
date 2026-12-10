@@ -18,12 +18,17 @@ inputs:
   - name: target
     kind: url
     required: true
-    help: a URL that sets a session cookie, for example https://host/account
+    help: the site root, for example https://host
+  - name: path
+    kind: path
+    required: false
+    default: ""
+    help: the path that sets the cookie, for example /account
 
 steps:
   - id: baseline
     tool: http
-    args: {url: "{target}"}
+    args: {url: "{target}{path}"}
 
 proof: {kind: records, record_kind: http, min: 1}
 allowed_tools: [http]

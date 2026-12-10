@@ -254,6 +254,53 @@ entries:
         skill: host-header-reflect
         args: {target: "{target}"}
 
+  - id: net-cookie-001
+    domain: network
+    title: Read the flags on the cookies the site sets
+    technique: >
+      Request the path that starts a session and read every Set-Cookie it sent, raising each flag
+      that is not on the cookie. The quote is the header and the attributes, never the value.
+    looks_for: a session cookie without HttpOnly or SameSite, or without Secure over https
+    proof: {kind: finding, check_id: web-cookie-flags}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: cookie-flags
+        args: {target: "{target}", path: "/account"}
+
+  - id: net-redirect-001
+    domain: network
+    title: Ask whether a redirect endpoint will send the browser anywhere
+    technique: >
+      Compare the endpoint's own answer with the answer to the same endpoint carrying a destination
+      the site does not own, and raise it only if the response's Location header carried that
+      destination back. The client never follows the redirect.
+    looks_for: a Location header pointing at a host the site does not own
+    proof: {kind: finding, check_id: web-open-redirect}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: open-redirect
+        args: {target: "{target}", path: "/go"}
+
+  - id: net-bypass-001
+    domain: network
+    title: Try the variants that get around a refused path
+    technique: >
+      Ask for a path the server refuses, then ask the same path with a trailing slash, a trailing
+      dot, an original-url header and a method override, and raise a variant only where the baseline
+      was refused and the variant answered below 400. Nothing here changes the method or writes.
+    looks_for: a variant that answered where the baseline refused
+    proof: {kind: finding, check_id: web-access-bypass}
+    severity_hint: high
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: access-bypass
+        args: {target: "{target}", path: "/actuator/env"}
+
   - id: net-cve-001
     domain: network
     title: Look the service up in the CVE index and attach what names it

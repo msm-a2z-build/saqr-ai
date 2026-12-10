@@ -19,7 +19,12 @@ inputs:
   - name: target
     kind: url
     required: true
-    help: the redirect endpoint without a query string, for example https://host/go
+    help: the site root, for example https://host
+  - name: path
+    kind: path
+    required: false
+    default: ""
+    help: the redirect endpoint without a query string, for example /go
   - name: param
     kind: name
     required: false
@@ -34,10 +39,10 @@ inputs:
 steps:
   - id: baseline
     tool: http
-    args: {url: "{target}"}
+    args: {url: "{target}{path}"}
   - id: variant
     tool: http
-    args: {url: "{target}?{param}={probe}"}
+    args: {url: "{target}{path}?{param}={probe}"}
 
 proof: {kind: records, record_kind: http, min: 2}
 allowed_tools: [http]

@@ -21,24 +21,29 @@ inputs:
   - name: target
     kind: url
     required: true
-    help: the path the server refuses, for example https://host/admin
+    help: the site root, for example https://host
+  - name: path
+    kind: path
+    required: false
+    default: ""
+    help: the path the server refuses, for example /admin
 
 steps:
   - id: baseline
     tool: http
-    args: {url: "{target}"}
+    args: {url: "{target}{path}"}
   - id: trailing-slash
     tool: http
-    args: {url: "{target}/"}
+    args: {url: "{target}{path}/"}
   - id: trailing-dot
     tool: http
-    args: {url: "{target}/."}
+    args: {url: "{target}{path}/."}
   - id: x-original-url
     tool: http
-    args: {url: "{target}", headers: {X-Original-URL: "{target}"}}
+    args: {url: "{target}{path}", headers: {X-Original-URL: "{target}{path}"}}
   - id: method-override
     tool: http
-    args: {url: "{target}", headers: {X-HTTP-Method-Override: "GET", X-Forwarded-For: "127.0.0.1"}}
+    args: {url: "{target}{path}", headers: {X-HTTP-Method-Override: "GET", X-Forwarded-For: "127.0.0.1"}}
 
 proof: {kind: records, record_kind: http, min: 2}
 allowed_tools: [http]
