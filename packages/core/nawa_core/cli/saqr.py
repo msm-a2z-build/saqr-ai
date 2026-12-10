@@ -361,8 +361,8 @@ def _execute_target(scope, host: str, url: str, approver, data_dir: str = "", qu
         # the row goes in before the first request, so a run that dies still shows on the console
         run_ref["id"] = run_registry.start(
             kind="run", name="engagement " + host, target=url, data_dir=str(path.parent),
-            engagement_id=engagement.id, scope_id=scope.id, store=str(path),
-            audit=str(path.parent / "audit.jsonl"))
+            engagement_id=engagement.id, scope_id=scope.id,
+            store=_recorded_store(path), audit=str(path.parent / "audit.jsonl"))
         emit("run " + run_ref["id"])
 
     try:
@@ -830,7 +830,7 @@ def cmd_playbook(args) -> int:
                                 data_dir=str(data_dir),
                                 engagement_id=str(getattr(engagement, "id", "")) if gate else "",
                                 scope_id=str(getattr(scope, "id", "")) if gate else "",
-                                store=str(data_dir / "evidence.db"),
+                                store=_recorded_store(data_dir / "evidence.db"),
                                 audit=str(data_dir / "audit.jsonl"))
     print("run " + run_id)
     try:
@@ -959,7 +959,7 @@ def cmd_payload(args) -> int:
 
     run_id = run_registry.start(kind="payload", name=path.stem, target=args.target,
                                 data_dir=str(data_dir), engagement_id=engagement.id,
-                                scope_id=scope.id, store=str(data_dir / "evidence.db"),
+                                scope_id=scope.id, store=_recorded_store(data_dir / "evidence.db"),
                                 audit=str(data_dir / "audit.jsonl"))
     print("library " + path.name + ", " + str(len(entries)) + " entr(y/ies) against " + args.target)
     print("run " + run_id)
@@ -1200,7 +1200,8 @@ def cmd_skill(args) -> int:
     run_id = run_registry.start(
         kind="skill", name=skill.name, target=target, data_dir=str(data_dir),
         engagement_id=engagement_id, scope_id=str(getattr(scope, "id", "") or "") if gate else "",
-        store=str(data_dir / "evidence.db"), audit=str(data_dir / "audit.jsonl"))
+        store=_recorded_store(data_dir / "evidence.db"),
+        audit=str(data_dir / "audit.jsonl"))
 
     say("skill " + skill.name + " v" + skill.version + " against " + target)
     say("tools it may use: " + ", ".join(skill.allowed_tools))
@@ -1289,7 +1290,7 @@ def cmd_web3(args) -> int:
 
     run_id = run_registry.start(kind="web3", name=path.stem, target=args.target,
                                 data_dir=str(data_dir), engagement_id=engagement_id,
-                                store=str(data_dir / "evidence.db"),
+                                store=_recorded_store(data_dir / "evidence.db"),
                                 audit=str(data_dir / "audit.jsonl"))
     say("chain " + str(chain) + ", address " + address)
     say("reads: public JSON-RPC " + str(web3_intel.RPC.get(chain, "none configured for this chain")))
@@ -1491,6 +1492,13 @@ def build_parser() -> argparse.ArgumentParser:
         child.add_argument("rest", nargs=argparse.REMAINDER)
         child.set_defaults(func=cmd_passthrough)
     return parser
+
+
+def _recorded_store(path) -> str:
+    """Where this run's evidence actually went, which is not a file when a database is configured."""
+    from nawa_core.security.bridge import evidence_target_for_row
+
+    return evidence_target_for_row(str(path))
 
 
 def main(argv=None) -> int:

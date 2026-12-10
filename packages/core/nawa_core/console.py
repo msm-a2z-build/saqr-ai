@@ -129,13 +129,20 @@ def build(paths=None, run_limit: int = 50) -> dict:
             "stores": stores, "totals": totals, "paths": paths}
 
 
+def _evidence_present(store_path: str) -> bool:
+    """Whether a run's evidence can still be read, asked of the layer that holds it."""
+    from nawa_core.security.bridge import evidence_present
+
+    return evidence_present(store_path)
+
+
 def _kept_records(store_path: str, engagement: str) -> int:
     """How many tool records this run kept, read from the store the run named.
 
     A run row that says what it found but not what it kept leaves a reader to trust the count. The
     console shows the kept records beside the run, read from the same store the report is built from.
     """
-    if not store_path or not engagement or not Path(store_path).exists():
+    if not store_path or not engagement or not _evidence_present(store_path):
         return 0
     try:
         import sys
@@ -178,7 +185,7 @@ def _runs(limit: int) -> tuple:
             "proof_met": bool(row.get("proof_met")) if row.get("proof_met") is not None else None,
             "sensitive": bool(row.get("sensitive")),
             "sensitive_why": str(row.get("sensitive_why") or ""),
-            "store": store, "store_present": bool(store) and Path(store).exists(),
+            "store": store, "store_present": _evidence_present(store),
             "records": _kept_records(store, str(row.get("engagement_id") or "")),
             "engagement": str(row.get("engagement_id") or ""),
             "note": str(row.get("note") or ""),

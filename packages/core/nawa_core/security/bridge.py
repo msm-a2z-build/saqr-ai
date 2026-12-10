@@ -112,6 +112,28 @@ def summary(path: Path | None = None) -> dict:
         conn.close()
 
 
+def evidence_present(target: str) -> bool:
+    """Whether the evidence a run row names can be read right now.
+
+    A file is present when it is there. A configured database is present when it opens and holds an
+    evidence store: on Postgres there is no file to look for, so asking the filesystem would call
+    every run's evidence missing.
+    """
+    from nawa_core import settings
+
+    url = settings.database_url()
+    if url:
+        return _summary_from_database(url).get("available", False)
+    return bool(target) and Path(target).exists()
+
+
+def evidence_target_for_row(path: str) -> str:
+    """What a run row should record as the place its evidence went."""
+    from nawa_core import settings
+
+    return settings.database_url() or str(path)
+
+
 def _empty(target: str, reason: str, ok: bool = True) -> dict:
     """The shape a reader gets when there is no evidence to read, with the reason stated."""
     return {
