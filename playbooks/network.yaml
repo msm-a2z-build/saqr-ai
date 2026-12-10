@@ -179,6 +179,81 @@ entries:
         skill: api-spec-exposure
         args: {target: "{target}"}
 
+  - id: net-phpinfo-001
+    domain: network
+    title: Ask for the pages that print a host's configuration
+    technique: >
+      Request the pages a debug build leaves behind against a control path that cannot exist, and
+      raise one only where it answered 200 and the control did not.
+    looks_for: a page that prints the server's configuration to anyone who asks
+    proof: {kind: finding, check_id: web-phpinfo-exposed}
+    severity_hint: high
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: phpinfo-exposure
+        args: {target: "{target}"}
+
+  - id: net-status-001
+    domain: network
+    title: Ask for the server's own status pages
+    technique: >
+      Request the status pages a server exposes when its status handler is left on, against a control
+      path that cannot exist, and raise one only where it answered 200 and the control did not.
+    looks_for: a server status page served to anyone who asks
+    proof: {kind: finding, check_id: web-server-status-exposed}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: server-status-exposure
+        args: {target: "{target}"}
+
+  - id: net-crossdomain-001
+    domain: network
+    title: Ask whether a cross-domain policy trusts every origin
+    technique: >
+      Request the cross-domain policy files against a control path that cannot exist, then read
+      whether the policy names a wildcard domain.
+    looks_for: a cross-domain policy that allows any origin
+    proof: {kind: finding, check_id: web-crossdomain-wildcard}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: crossdomain-policy
+        args: {target: "{target}"}
+
+  - id: net-methods-001
+    domain: network
+    title: Ask which request methods the server answers
+    technique: >
+      Compare a plain GET with an OPTIONS request and read the methods the server advertises, so a
+      method a browser never sends is named rather than assumed.
+    looks_for: a method advertised beyond the ones a page needs
+    proof: {kind: finding, check_id: web-http-methods}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: http-methods
+        args: {target: "{target}"}
+
+  - id: net-hostreflect-001
+    domain: network
+    title: Ask whether a host header the site does not own reaches the page
+    technique: >
+      Send one request with the real host and one with a host the site does not own, then raise the
+      second only if the response echoed that host into the page it returned.
+    looks_for: a response that carries a host the site does not own
+    proof: {kind: finding, check_id: web-host-header-reflection}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: host-header-reflect
+        args: {target: "{target}"}
+
   - id: net-cve-001
     domain: network
     title: Look the service up in the CVE index and attach what names it
