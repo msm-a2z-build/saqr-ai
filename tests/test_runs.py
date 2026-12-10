@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tests" / "fixtures" / "web"))
 
 from nawa_core import console, runs  # noqa: E402
 from nawa_core.cli import saqr  # noqa: E402
+from nawa_core.security.bridge import evidence_present  # noqa: E402
 import server as web_fixture  # noqa: E402
 
 
@@ -67,7 +68,7 @@ def test_a_completed_skill_run_is_recorded_with_its_findings(registry, site, tmp
     assert row["status"] == "completed", row["status"]
     assert row["findings"] == 2, row["findings"]
     assert row["proof_met"] == 1
-    assert Path(row["store"]).exists()
+    assert evidence_present(row["store"]), row["store"]
     assert row["engagement_id"] and row["engagement_id"] != ""
 
 
@@ -188,6 +189,6 @@ def test_the_main_run_command_records_itself(registry, site, tmp_path):
     assert row["target"] == site + "/"
     assert row["status"] in ("completed", "unproven"), row["status"]
     assert row["engagement_id"]
-    assert Path(row["store"]).exists()
+    assert evidence_present(row["store"]), row["store"]
     assert row["steps"] >= row["steps_ran"] >= 1
     assert row["note"], "the row carries the coverage record's own sentence"

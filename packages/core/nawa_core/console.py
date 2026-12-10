@@ -51,7 +51,7 @@ def build(paths=None, run_limit: int = 50) -> dict:
     sensitive = {(row["store"], row["engagement"]) for row in runs if row.get("sensitive")}
     assets, leads, stores = [], [], []
     for path in paths:
-        if not Path(path).exists():
+        if not _evidence_present(path):
             stores.append({"path": path, "read": False, "why": "no store at this path",
                            "exchanges": 0, "findings": 0, "assets": 0})
             continue
