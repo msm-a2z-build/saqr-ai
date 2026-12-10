@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
-# Run the whole suite on both engines, in one command, and fail if either is not green.
+# Both engines, each as its own command with its own exit status.
 #
-# The Postgres side starts a real server (pgserver bundles the binaries, no system install), gives
-# the run a database of its own, and then runs the same tests with SAQR_DB_URL pointed at it. The
-# connection layer between the two dialects is only allowed to exist while this guard is loud: a
-# call site that only ever runs on SQLite is exactly where the next silent break lives.
-set -euo pipefail
+# This is the guard the connection layer lives under: the suite has to be green on SQLite and on a
+# real PostgreSQL server, and this command fails if either pass fails. Run the passes one at a time
+# with scripts/test_engine.sh when the whole thing does not fit in one terminal window.
+set -uo pipefail
 cd "$(dirname "$0")/.."
 
-echo "== sqlite =="
-SAQR_DB_URL= python3 -m pytest "$@" 2>&1 | tail -6
-sqlite_status=${PIPESTATUS[0]}
-
-echo "== postgres =="
-dsn=$(python3 - <<'PY'
-import pgserver
-print(pgserver.get_server("/tmp/pgdata-suite", cleanup_mode=None).get_uri())
-PY
-)
-echo "server: $dsn"
-SAQR_DB_URL="$dsn" python3 -m pytest "$@" 2>&1 | tail -6
-pg_status=${PIPESTATUS[0]}
+bash scripts/test_engine.sh sqlite "$@"
+sqlite_status=$?
+bash scripts/test_engine.sh postgres "$@"
+pg_status=$?
 
 echo
 echo "sqlite exit $sqlite_status / postgres exit $pg_status"
