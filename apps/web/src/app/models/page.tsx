@@ -144,7 +144,7 @@ export default function ModelsPage() {
                   </span>
                 ) : null}
                 {item.free ? <span className="pill">free</span> : null}
-                <span className={"pill " + (item.has_key ? "on" : "")}>
+                <span className={"pill " + (item.has_key ? "strong" : "")}>
                   {item.has_key ? `key …${item.last4 ?? ""}` : item.key_env ? t("models.nokey") : t("models.nokeyneeded")}
                 </span>
               </span>
@@ -220,7 +220,7 @@ export default function ModelsPage() {
         {ROLES.map((role) => (
           <div key={role}>
             <div className="step">
-              <span className="pill on">{t(("models.role." + role) as "models.role.work")}</span>
+              <span className="pill strong">{t(("models.role." + role) as "models.role.work")}</span>
               <span className="flex-1" />
               <select
                 className="max-w-[190px]"
@@ -269,7 +269,7 @@ export default function ModelsPage() {
           </div>
         ))}
         </div>
-        <button className="btn block" onClick={persist} disabled={busy}>
+        <button className="btn ghost block" onClick={persist} disabled={busy}>
           {t("models.chain.save")}
         </button>
         {note ? <p className="ok">{note}</p> : null}

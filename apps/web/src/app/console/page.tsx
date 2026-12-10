@@ -120,12 +120,12 @@ export default function ConsolePage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th style={{ width: 96 }}>{t("ui.status")}</th>
-                  <th style={{ width: 90 }}>{t("console.run_kind")}</th>
-                  <th>{t("console.run_target")}</th>
+                  <th style={{ width: 108 }}>{t("ui.status")}</th>
+                  <th style={{ width: 84 }}>{t("console.run_kind")}</th>
+                  <th style={{ width: 250 }}>{t("console.run_target")}</th>
                   <th style={{ width: 96 }}>{t("console.run_findings")}</th>
-                  <th style={{ width: 88 }}>{t("console.run_proof")}</th>
-                  <th>{t("console.run_evidence")}</th>
+                  <th style={{ width: 96 }}>{t("console.run_proof")}</th>
+                  <th style={{ minWidth: 300 }}>{t("console.run_evidence")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -164,7 +164,17 @@ export default function ConsolePage() {
                         {run.steps_ran}/{run.steps} {t("console.run_entries")}
                       </div>
                     </td>
-                    <td className="mono" style={{ color: "var(--dim)", wordBreak: "break-all" }}>
+                    <td
+                      className="mono"
+                      title={run.store || ""}
+                      style={{
+                        color: "var(--dim)",
+                        maxWidth: 340,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
                       {run.store || "—"}
                       {run.store && !run.store_present ? (
                         <div style={{ color: "var(--warn)" }}>({t("console.run_gone")})</div>

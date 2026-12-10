@@ -12,48 +12,53 @@
 
    Logical properties throughout: the Arabic build mirrors without a second stylesheet. */
 
+/* Slate and gold. Chosen by the owner: a warm slate ground, one gold accent, green for success and
+   red for failure, and nothing else carrying colour. Gold appears in three places only: the primary
+   action on a screen, the active navigation item, and a run that is in flight. */
 :root {
-  --bg: #f6f7f9;
+  --bg: #f7f6f3;
   --panel: #ffffff;
-  --raise: #fbfcfd;
-  --sunk: #f2f4f7;
-  --line: #e3e7ed;
-  --line-soft: #eef1f5;
-  --ink: #0f1319;
-  --ink-2: #33404f;
-  --dim: #66748a;
-  --acc: #1f6feb;
+  --raise: #fbfaf7;
+  --sunk: #f2f0eb;
+  --line: #e2ded4;
+  --line-soft: #ece9e1;
+  --ink: #14181d;
+  --ink-2: #333b45;
+  --dim: #6b7480;
+  --acc: #8a6a0f;
   --acc-ink: #ffffff;
-  --acc-soft: rgba(31, 111, 235, 0.09);
-  --ok: #157f4d;
-  --ok-soft: rgba(21, 127, 77, 0.1);
-  --warn: #9a6700;
-  --warn-soft: rgba(154, 103, 0, 0.1);
-  --bad: #b42318;
-  --bad-soft: rgba(180, 35, 24, 0.09);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --acc-soft: rgba(138, 106, 15, 0.1);
+  --ok: #2e6e52;
+  --ok-soft: rgba(46, 110, 82, 0.1);
+  --warn: #6b7480;
+  --warn-soft: rgba(107, 116, 128, 0.1);
+  --bad: #a33f31;
+  --bad-soft: rgba(163, 63, 49, 0.09);
+  --active: #efece4;
+  --shadow: 0 1px 2px rgba(20, 24, 29, 0.05);
   --radius: 10px;
 }
 
 [data-theme="dark"] {
-  --bg: #0a0d11;
-  --panel: #10151b;
-  --raise: #151b23;
-  --sunk: #0c1016;
-  --line: #1f2732;
-  --line-soft: #18202a;
-  --ink: #e8edf4;
-  --ink-2: #c2cbd8;
-  --dim: #8b98ab;
-  --acc: #6ea8fe;
-  --acc-ink: #08111f;
-  --acc-soft: rgba(110, 168, 254, 0.12);
-  --ok: #46c08a;
-  --ok-soft: rgba(70, 192, 138, 0.12);
-  --warn: #e3b341;
-  --warn-soft: rgba(227, 179, 65, 0.12);
-  --bad: #f2726f;
-  --bad-soft: rgba(242, 114, 111, 0.12);
+  --bg: #10151a;
+  --panel: #171e25;
+  --raise: #1b232b;
+  --sunk: #131a20;
+  --line: #242e38;
+  --line-soft: #1e262f;
+  --ink: #ede7dc;
+  --ink-2: #c9c3b7;
+  --dim: #8a97a3;
+  --acc: #d9a521;
+  --acc-ink: #10151a;
+  --acc-soft: rgba(217, 165, 33, 0.13);
+  --ok: #3e8e6e;
+  --ok-soft: rgba(62, 142, 110, 0.14);
+  --warn: #8a97a3;
+  --warn-soft: rgba(138, 151, 163, 0.12);
+  --bad: #c0503f;
+  --bad-soft: rgba(192, 80, 63, 0.14);
+  --active: #2c3843;
   --shadow: none;
 }
 
@@ -71,12 +76,13 @@
     -webkit-font-smoothing: antialiased;
   }
   a {
-    color: var(--acc);
-    text-decoration: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 2px;
   }
   a:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: var(--ink);
   }
   h1,
   h2,
@@ -86,12 +92,18 @@
     letter-spacing: -0.01em;
   }
   ::selection {
-    background: var(--acc-soft);
+    background: var(--active);
   }
   :focus-visible {
-    outline: 2px solid var(--acc);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
     border-radius: 6px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    accent-color: var(--ink);
   }
   * {
     scrollbar-width: thin;
@@ -140,8 +152,8 @@
     width: 26px;
     height: 26px;
     border-radius: 7px;
-    background: var(--acc);
-    color: var(--acc-ink);
+    background: var(--active);
+    color: var(--ink);
     display: grid;
     place-items: center;
     font-weight: 700;
@@ -186,7 +198,7 @@
     text-decoration: none;
   }
   .navlink.on {
-    background: var(--acc-soft);
+    background: var(--active);
     color: var(--acc);
     font-weight: 600;
   }
@@ -440,7 +452,7 @@
   input:focus,
   select:focus,
   textarea:focus {
-    border-color: var(--acc);
+    border-color: var(--ink);
     outline: none;
   }
   select {
@@ -474,9 +486,14 @@
     border-color: transparent;
   }
   .pill.warn {
-    color: var(--warn);
-    background: var(--warn-soft);
-    border-color: transparent;
+    color: var(--ink-2);
+    background: transparent;
+    border-color: var(--line);
+  }
+  .pill.strong {
+    color: var(--ink);
+    border-color: var(--ink-2);
+    font-weight: 700;
   }
   .pill.bad {
     color: var(--bad);
@@ -485,8 +502,8 @@
   }
   .pill.acc {
     color: var(--acc);
-    background: var(--acc-soft);
-    border-color: transparent;
+    background: transparent;
+    border-color: var(--acc);
   }
   .hint {
     font-size: 12px;
@@ -502,7 +519,7 @@
   }
   .callout {
     border: 1px solid var(--line);
-    border-inline-start: 3px solid var(--acc);
+    border-inline-start: 3px solid var(--ink-2);
     background: var(--raise);
     border-radius: 8px;
     padding: 11px 14px;
@@ -510,7 +527,7 @@
     color: var(--ink-2);
   }
   .callout.warn {
-    border-inline-start-color: var(--warn);
+    border-inline-start-color: var(--ink-2);
   }
   .callout.bad {
     border-inline-start-color: var(--bad);
@@ -642,8 +659,8 @@
     background: var(--raise);
   }
   .thread.on {
-    background: var(--acc-soft);
-    color: var(--acc);
+    background: var(--active);
+    color: var(--ink);
     font-weight: 600;
   }
   .thread .name {
@@ -685,7 +702,7 @@
     text-align: start;
   }
   .bubble.me .text {
-    background: var(--acc-soft);
+    background: var(--active);
     border-color: transparent;
   }
   .composer {
@@ -747,8 +764,8 @@
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    background: var(--acc-soft);
-    color: var(--acc);
+    background: var(--active);
+    color: var(--ink);
     font-size: 10.5px;
     font-weight: 700;
     display: grid;
@@ -773,8 +790,8 @@
     border-color: var(--dim);
   }
   .row-item.on {
-    border-color: var(--acc);
-    background: var(--acc-soft);
+    border-color: var(--ink-2);
+    background: var(--active);
   }
   .out {
     background: var(--sunk);
@@ -855,8 +872,9 @@
   /* a row's own name is the way into it: the link keeps the text colour of the row, not the accent */
   .table a {
     color: var(--ink);
+    text-decoration-color: var(--line);
   }
   .table a:hover {
-    color: var(--acc);
+    text-decoration-color: var(--ink);
   }
 }

@@ -144,7 +144,7 @@ function RunDetail() {
             items.map((item) => (
               <div key={item.id} style={{ marginBottom: 14 }}>
                 <div className="flex items-center gap-2" style={{ marginBottom: 6 }}>
-                  <span className="pill acc">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind}</span>
+                  <span className="pill strong">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind}</span>
                   {typeof item.payload.model === "string" ? (
                     <span className="pill mono">{item.payload.model}</span>
                   ) : null}

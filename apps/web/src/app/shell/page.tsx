@@ -82,7 +82,7 @@ export default function ShellPage() {
           <p>{t("page.shell.sub")}</p>
         </div>
         <div className="actions">
-          <span className={"pill" + (ready ? " ok" : " warn")}>
+          <span className={"pill" + (ready ? " ok" : "")}>
             {ready ? t("shell.ready") : t("shell.blocked")}
           </span>
           {state ? <span className="pill mono">{state.bind_host || "127.0.0.1"}</span> : null}
@@ -149,7 +149,7 @@ export default function ShellPage() {
               }}
               className="promptline"
             >
-              <span style={{ color: "var(--acc)" }}>{cwd || "~"}</span>
+              <span style={{ color: "var(--ink)" }}>{cwd || "~"}</span>
               <span style={{ color: "var(--dim)" }}>$</span>
               <input
                 value={line}

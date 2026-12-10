@@ -78,7 +78,7 @@ export default function TerminalPage() {
           <p>{t("page.term.sub")}</p>
         </div>
         <div className="actions">
-          <span className={"pill" + (running ? " acc" : " ok")}>
+          <span className={"pill" + (running ? " acc" : "")}>
             {running ? t("term.running") : t("chat.idle")}
           </span>
           <button className="btn ghost" onClick={() => void load()}>
@@ -112,7 +112,7 @@ export default function TerminalPage() {
             }}
             className="promptline"
           >
-            <span style={{ color: "var(--acc)" }}>saqr</span>
+            <span style={{ color: "var(--ink)" }}>saqr</span>
             <input
               value={line}
               onChange={(event) => setLine(event.target.value)}

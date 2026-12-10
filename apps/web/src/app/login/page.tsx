@@ -46,8 +46,8 @@ export default function LoginPage() {
             width: 30,
             height: 30,
             borderRadius: 8,
-            background: "var(--acc)",
-            color: "var(--acc-ink)",
+            background: "var(--active)",
+            color: "var(--ink)",
             fontWeight: 700,
           }}
         >

@@ -71,9 +71,7 @@ export default function DashboardPage() {
           <p>{t("page.dashboard.sub")}</p>
         </div>
         <div className="actions">
-          <button className="btn" onClick={() => goalInput.current?.focus()}>
-            {t("dash.new_run")}
-          </button>
+          <span className="pill mono">{runs.length} {t("dash.stat.runs")}</span>
         </div>
       </div>
 
@@ -244,7 +242,7 @@ function ChatCard({ onFinished }: { onFinished: () => Promise<void> }) {
             placeholder={t("chat.placeholder")}
           />
           <div className="flex gap-2" style={{ marginTop: 8 }}>
-            <button className="btn" type="submit" disabled={state === "streaming"}>
+            <button className="btn ghost" type="submit" disabled={state === "streaming"}>
               {t("chat.send")}
             </button>
             {state === "streaming" ? (

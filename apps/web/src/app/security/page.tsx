@@ -28,9 +28,7 @@ const verdictRank = (finding: SecurityFinding) => {
 
 function severityClass(severity: string) {
   const value = (severity || "").toLowerCase();
-  if (value === "critical" || value === "high") return "pill bad";
-  if (value === "medium") return "pill warn";
-  if (value === "low" || value === "info" || value === "informational") return "pill";
+  if (value === "critical" || value === "high") return "pill strong";
   return "pill";
 }
 
@@ -229,11 +227,10 @@ export default function SecurityPage() {
                 <table className="table">
                   <thead>
                     <tr>
-                      <th style={{ width: 88 }}>{t("security.severity")}</th>
-                      <th>{t("security.finding")}</th>
-                      <th style={{ width: 220 }}>{t("security.verdict")}</th>
-                      <th style={{ width: 200 }}>{t("security.weakness")}</th>
-                      <th>{t("security.quote")}</th>
+                      <th style={{ width: 86 }}>{t("security.severity")}</th>
+                      <th style={{ minWidth: 260 }}>{t("security.finding")}</th>
+                      <th style={{ width: 240 }}>{t("security.verdict")}</th>
+                      <th style={{ minWidth: 320 }}>{t("security.quote")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -249,11 +246,16 @@ export default function SecurityPage() {
                               {finding.url}
                             </div>
                           ) : null}
+                          {finding.weakness?.cwe ? (
+                            <div className="mono" style={{ color: "var(--ink-2)", marginTop: 2 }}>
+                              {`CWE-${finding.weakness.cwe.id} ${finding.weakness.cwe.name}`}
+                            </div>
+                          ) : null}
                         </td>
                         <td>
                           {finding.verdict ? (
                             <>
-                              <span className="pill acc">{finding.verdict.verdict}</span>
+                              <span className="pill strong">{finding.verdict.verdict}</span>
                               <div className="hint" style={{ marginTop: 3 }}>
                                 {finding.verdict.confidence} ·{" "}
                                 {finding.verdict.reportable
@@ -261,7 +263,16 @@ export default function SecurityPage() {
                                   : t("security.notReportable")}
                               </div>
                               {finding.verdict.reason ? (
-                                <div className="hint">
+                                <div
+                                  className="hint"
+                                  title={finding.verdict.reason}
+                                  style={{
+                                    display: "-webkit-box",
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: "vertical",
+                                    overflow: "hidden",
+                                  }}
+                                >
                                   {t("security.verdict.reason")}: {finding.verdict.reason}
                                 </div>
                               ) : null}
@@ -269,11 +280,6 @@ export default function SecurityPage() {
                           ) : (
                             <span className="hint">{t("security.noVerdict")}</span>
                           )}
-                        </td>
-                        <td className="mono" style={{ color: "var(--ink-2)" }}>
-                          {finding.weakness?.cwe
-                            ? `CWE-${finding.weakness.cwe.id} ${finding.weakness.cwe.name}`
-                            : "—"}
                         </td>
                         <td className="mono" style={{ color: "var(--ink-2)", wordBreak: "break-word" }}>
                           {finding.quote ?? finding.no_traffic_reason ?? "—"}

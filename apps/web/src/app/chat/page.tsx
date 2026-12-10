@@ -144,7 +144,7 @@ export default function ChatPage() {
           <p>{t("page.chat.sub")}</p>
         </div>
         <div className="actions">
-          <span className={"pill" + (model ? " acc" : "")}>
+          <span className="pill mono">
             {model ? `${t("chat.model")} · ${model}` : t("chat.no_model")}
           </span>
         </div>

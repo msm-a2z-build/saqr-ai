@@ -78,7 +78,7 @@ export default function ApprovalsPage() {
                 style={{ padding: "14px 16px", borderBottom: "1px solid var(--line-soft)" }}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="pill acc mono">{approval.tool}</span>
+                  <span className="pill strong mono">{approval.tool}</span>
                   <span className="pill mono">{approval.capability}</span>
                   <span style={{ flex: 1 }} />
                   <span className="hint mono">{approval.created_at}</span>
