@@ -49,8 +49,10 @@ class ScopeStore:
 
         scope = Scope.from_dict(document)
         scope.require_active()                       # a scope that is not signed is not authority
-        text = json.dumps(document, sort_keys=True, ensure_ascii=False)
+        # the row's id is the store's own, never one a caller picked: a document arrives from a caller
+        # and its own id is kept inside the document, but the row identity is generated here
         scope_id = new_id("scp")
+        text = json.dumps(document, sort_keys=True, ensure_ascii=False)
         ts = now()
         self.db.conn.execute(
             "INSERT INTO scopes (id, user_id, name, kind, document, content_hash, signed_by,"
@@ -76,6 +78,32 @@ class ScopeStore:
         if row is None or not row["scope_id"]:
             raise ScopeNotFound("this run has no recorded scope")
         return self.get(user, row["scope_id"])
+
+    def list_all(self, user: User) -> list[dict]:
+        """Every row this person may read. The screen shows this list and nothing else."""
+        rows = self.db.conn.execute("SELECT * FROM scopes ORDER BY created_at DESC").fetchall()
+        return [dict(row) for row in rows
+                if row["user_id"] == user.id or user.can("run:read:any")]
+
+    def registry(self, user: User) -> list[dict]:
+        """The rows as the registry screen reads them: the row's own facts, the document, and whether
+        the hash stored with the row still matches the document stored with it.
+
+        That last check is the point of keeping the hash: if a row's document were edited in place, the
+        screen says so instead of showing a signed authorization that is no longer the signed one.
+        """
+        out = []
+        for row in self.list_all(user):
+            document = json.loads(row["document"])
+            out.append({
+                "id": row["id"], "name": row["name"], "kind": row["kind"],
+                "content_hash": row["content_hash"],
+                "hash_matches": content_hash(row["document"]) == row["content_hash"],
+                "signed_by": row["signed_by"], "signed_at": row["signed_at"],
+                "expires_at": row["expires_at"], "created_at": row["created_at"],
+                "document": document,
+            })
+        return out
 
     def load(self, user: User, scope_id: str):
         """The scope object, after the two checks that make a reference safe to trust again.

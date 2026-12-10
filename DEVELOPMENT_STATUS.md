@@ -62,6 +62,24 @@ when the owner asks for it, because renaming the package touches every import.
   end a run early, it can never extend a window past what was signed). A failure blocks and says
   which of the two it was.
 - The engine still re-checks the scope before every task, not only at start.
+- The registry screen is a real page (`/scopes`, `apps/web/src/app/scopes/page.tsx`) reading
+  `GET /api/scopes`, which reads the table. It shows, per row: project, who it was authorised under,
+  the signer, the signed-to-expiry window, allowed domains, allowed IP ranges, allowed methods, ports,
+  excluded assets, restricted methods, rate limits, time restrictions, approval requirement, the
+  headers every request must carry, the data handling rules, and the stored hash with whether it still
+  matches the document stored beside it. A field the record does not carry says "not recorded" rather
+  than showing a default that looks like a decision.
+- The rest of PART 9's list is in the gate, not only on the screen: excluded assets are refused before
+  a target is consulted, restricted methods are refused on an allowed host, the per-second rate is
+  enforced beside the per-minute and total ones, a time restriction refuses outside its days and
+  hours, a scope with `approval_required` turns an allow into an ask, and the scope's required headers
+  are attached to every request by the egress client, so the programme receives them. Data handling
+  rules and the authorization reference are records the report carries; nothing checks them, and the
+  screen does not imply that it does.
+- Measured: `tests/test_scope_part9.py`, 10 tests. Six of them fail on the tree before this change and
+  pass after it (excluded asset, restricted method, per-second rate, out-of-window, approval required,
+  and the header arriving at a real HTTP server on the loopback). The other four write a row through
+  the API and read it back through the same call the screen makes.
 - Measured: `tests/test_scope_registry.py`, 7 tests: the row and the reference, an edited document
   refused, an expired window refused, an unsigned scope refused as authority, the full resume with a
   real approval and a real worker run, a resume blocked because the window closed while the run
@@ -211,10 +229,7 @@ no admin, no evaluation engine, no observability, no deployment.
   calls go to the provider the user configured. That is a deliberate split and it is documented.
 
 ## Next
-1. The scope registry's own screen: the table, the reference and the revalidation exist, but there is
-   no page that lists a project's authorization, its allowed domains, excluded assets and rate limits
-   as PART 9 describes. That is the next piece of the registry, not a fix.
-2. Workstream 4 finish: run detail, approvals, agent screens, user administration.
+1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
 2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
    the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
    automation the engine drives.
@@ -295,7 +310,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 503 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 514 tests pass on SQLite (measured 10 Dec 2026: 513 + the browser test); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

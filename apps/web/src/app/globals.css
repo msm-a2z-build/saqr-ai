@@ -958,3 +958,42 @@
     font-weight: 500;
   }
 }
+
+@layer components {
+  .reggrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 20px;
+  }
+  .regfield {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .regfield > .k {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+  }
+  .regfield > .v {
+    font-size: 13px;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .regform {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px 16px;
+  }
+  .regform .wide {
+    grid-column: 1 / -1;
+  }
+  .scopehead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}

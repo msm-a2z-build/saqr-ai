@@ -8,6 +8,28 @@ Local model, measured on this box:
 
 Limits: every cap we invented is gone. Policy max_approvals defaults to None, Task.max_steps to None, scope rate and total limits to None. The loop runs until the brain says finish or a person cancels. tests/test_limits.py proves a 10-step task runs past the old six-step default, 25 approvals in a row are all asked, and an out-of-scope host is still denied. 59 tests pass.
 
+## 2026-12-10 18:25 EET - the scope registry screen, and the rest of PART 9 in the gate
+
+The registry had a table, a reference from the run, and a re-check before every execution, but no
+screen, and four of PART 9's fields did not exist at all. Both are closed:
+
+- `/scopes` reads `GET /api/scopes` (the scopes table) and shows, per authorization: project, who it
+  was authorised under, signer, signed-to-expiry window, allowed domains, allowed IP ranges, allowed
+  methods, ports, excluded assets, restricted methods, rate limits, time restrictions, approval
+  requirement, required headers, data handling rules, and the stored hash with whether it still
+  matches the document. A field the record does not carry says "not recorded".
+- `POST /api/scopes` writes a row. The signer is the signed-in account, the store generates the row
+  id, and the hash is taken at storage.
+- In the gate now, not only on the screen: excluded assets (refused before a target is consulted),
+  restricted methods, per-second rate, time window (days + hours + zone), `approval_required` turning
+  an allow into an ask, and the scope's required headers attached by the egress client so the
+  programme receives them on every hop.
+- Data handling rules and the authorization reference are records, not checks. The screen does not
+  pretend otherwise.
+- Measured: 514 tests on SQLite (513 + the browser test), 10 new in `tests/test_scope_part9.py`, six
+  of which fail on the previous tree. Screenshots: `scripts/shot_scopes.py` writes the dark English
+  and light Arabic views of a real Neon staging row written through the API.
+
 # Saqr AI build log
 
 Newest at the top. Read this first at a checkpoint: it says what runs, what does

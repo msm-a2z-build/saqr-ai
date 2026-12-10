@@ -288,6 +288,54 @@ class Api:
         return 200, {"providers": items, "chains": catalog.load_chains(),
                      "secrets": {"path": str(keystore.path()), "mode": keystore.file_mode()}}
 
+    # ---- scope registry ------------------------------------------------
+    def scopes_state(self, user: User) -> tuple[int, dict]:
+        """The registry, read from the scopes table. Every row here was written by `save_scope`."""
+        from ..db.scopes import ScopeStore
+        from ..scope import Scope
+
+        rows = ScopeStore(self.db).registry(user)
+        for row in rows:
+            try:
+                scope = Scope.from_dict(row["document"])
+                row["live"] = "active" if scope.is_active() else "expired"
+            except Exception as exc:  # a row that cannot be read is shown as such, not hidden
+                row["live"] = "unreadable"
+                row["why"] = str(exc)
+        return 200, {"scopes": rows, "count": len(rows)}
+
+    def save_scope(self, user: User, body: dict) -> tuple[int, dict]:
+        """Record a signed authorization as a row.
+
+        The registry writes here and nowhere else, so what the screen shows afterwards is the row this
+        call wrote: the same document, the same hash, the same expiry the gate will check. The signer is
+        the signed-in account, never a name typed into the form.
+        """
+        import uuid
+        from datetime import datetime, timezone
+
+        from ..db.scopes import ScopeStore
+        from ..errors import ScopeError
+
+        document = dict(body.get("document") or body)
+        document.setdefault("id", "scope-" + uuid.uuid4().hex[:12])
+        document["status"] = "signed"
+        document["signed_by"] = user.email
+        document["signed_at"] = datetime.now(timezone.utc).isoformat()
+        if not document.get("targets"):
+            return 400, {"error": "a scope needs at least one allowed target"}
+        from ..db.scopes import ScopeRefused
+
+        try:
+            written = ScopeStore(self.db).save(user, document)
+        except (ScopeError, ScopeRefused) as exc:
+            return 400, {"error": str(exc)}
+        except (TypeError, ValueError) as exc:
+            return 400, {"error": f"that is not a scope document: {exc}"}
+        row = next((item for item in ScopeStore(self.db).registry(user)
+                    if item["id"] == written["id"]), None)
+        return 201, {"scope": row}
+
     def list_users(self, user: User) -> tuple[int, dict]:
         """Every account, for the screen that manages them. Needs user:manage, not just a session."""
         if not user.can("user:manage"):

@@ -162,6 +162,7 @@ function Sidebar() {
         <span className="label">{t("nav.group.product")}</span>
         {link("/models", "nav.models")}
         {link("/security", "nav.security")}
+        {link("/scopes", "nav.scopes")}
         {link("/console", "nav.console")}
         {link("/users", "nav.users")}
       </nav>

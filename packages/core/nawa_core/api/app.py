@@ -318,6 +318,21 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    # ---- scope registry
+
+    @app.get("/api/scopes")
+    def scopes_state(user: User = Depends(session)) -> dict:
+        """Every recorded authorization, read from the scopes table."""
+        return api.scopes_state(user)[1]
+
+    @app.post("/api/scopes", status_code=201)
+    def save_scope(body: dict, user: User = Depends(session)) -> dict:
+        """Record a signed authorization. The document is validated by the scope itself, not here."""
+        status, payload = api.save_scope(user, body)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
     # ---- accounts
 
     @app.get("/api/users")

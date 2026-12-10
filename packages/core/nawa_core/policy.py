@@ -66,6 +66,7 @@ class Policy:
 
         scope: Scope | None = ctx.scope
         net_caps = {c for c in spec.capabilities if c.startswith("net.")}
+        scope_ask = False
 
         # 2. scope lifecycle, checked before anything network-bound
         if net_caps:
@@ -104,6 +105,10 @@ class Policy:
             if not ok:
                 return PolicyDecision("deny", "R-SCOPE-RATE", why)
 
+            # 6b. the signed scope can require a person for every request it authorises. The scope
+            #     says so; the gate asks, so a field on the registry is not decoration.
+            scope_ask = bool(getattr(scope, "approval_required", False))
+
         # 7. run budget
         if ctx.budget_cents > 0 and ctx.spent_cents >= ctx.budget_cents:
             return PolicyDecision("deny", "R-BUDGET", "run budget exhausted")
@@ -130,5 +135,8 @@ class Policy:
                 f"needs approval: {[c for c in caps if self.capability_rules.get(c) == 'ask']}",
             )
 
-        # 9. explicit allow by capability
+        # 9. explicit allow by capability, unless the signed scope demands a person first
+        if scope_ask:
+            return PolicyDecision("ask", "R-SCOPE-APPROVAL",
+                                  "the signed scope requires a person to approve each request")
         return PolicyDecision("allow", "R-CAPABILITY-ALLOW", f"allowed by capability: {caps}")

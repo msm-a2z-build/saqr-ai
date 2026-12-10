@@ -451,3 +451,61 @@ export type ShellCommand = {
 
 export const shellState = () => get<ShellState>("/api/shell");
 export const shellHistory = () => get<{ commands: ShellCommand[] }>("/api/shell/history");
+
+/* ---- the scope registry ------------------------------------------------ */
+
+export type ScopeTarget = {
+  kind: string;
+  pattern: string;
+  ports: number[];
+  methods: string[];
+};
+
+export type ScopeDocument = {
+  id: string;
+  name: string;
+  kind: string;
+  targets: ScopeTarget[];
+  status?: string;
+  signed_by?: string | null;
+  signed_at?: string | null;
+  expires_at?: string | null;
+  max_requests_per_second?: number | null;
+  max_requests_per_minute?: number | null;
+  max_requests_total?: number | null;
+  notes?: string;
+  project_id?: string | null;
+  authorization?: string;
+  excluded_assets?: string[];
+  restricted_methods?: string[];
+  time_restrictions?: {
+    days?: string[];
+    start?: string;
+    end?: string;
+    timezone?: string;
+  } | null;
+  data_handling_rules?: string[];
+  approval_required?: boolean;
+  required_headers?: Record<string, string>;
+};
+
+export type ScopeRow = {
+  id: string;
+  name: string;
+  kind: string;
+  content_hash: string;
+  hash_matches: boolean;
+  signed_by: string | null;
+  signed_at: string | null;
+  expires_at: string;
+  created_at: string;
+  document: ScopeDocument;
+  live: "active" | "expired" | "unreadable";
+  why?: string;
+};
+
+export type ScopesState = { scopes: ScopeRow[]; count: number };
+
+export const scopesState = () => get<ScopesState>("/api/scopes");
+export const saveScope = (document: Partial<ScopeDocument>) =>
+  post<{ scope: ScopeRow }>("/api/scopes", { document });

@@ -165,7 +165,10 @@ class EgressGuard:
             if not decision.allowed:
                 return EgressResponse(ok=False, refused_reason=decision.reason, final_url=current, hops=hops)
             pinned = {decision.host: decision.resolved[0]}
-            req_headers = {"user-agent": self.user_agent, **(headers or {})}
+            # the scope's own headers go on every request and win over anything a tool passes: a
+            # programme that identifies traffic by a header is identified on every hop of this fetch
+            required = dict(getattr(self.scope, "required_headers", None) or {})
+            req_headers = {"user-agent": self.user_agent, **(headers or {}), **required}
             try:
                 with httpx.Client(
                     transport=PinnedTransport(pinned, verify=True),

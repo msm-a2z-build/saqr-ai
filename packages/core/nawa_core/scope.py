@@ -137,6 +137,20 @@ class Scope:
     max_requests_total: int | None = None
     notes: str = ""
     version: int = 1
+    # ---- the rest of the PART 9 registry ---------------------------------
+    # Every field here that the engine can check is checked in `permits()` or `note_request()`, so a
+    # value on the registry screen is a value in the gate, not a label beside it. The two that are
+    # records rather than checks say so where they are declared: `authorization` is the reference to
+    # who authorised this, and `data_handling_rules` is text the report carries.
+    project_id: str | None = None
+    authorization: str = ""
+    excluded_assets: tuple[str, ...] = ()
+    restricted_methods: tuple[str, ...] = ()
+    max_requests_per_second: int | None = None
+    time_restrictions: dict | None = None
+    data_handling_rules: tuple[str, ...] = ()
+    approval_required: bool = False
+    required_headers: dict = field(default_factory=dict)
     _requests: list[datetime] = field(default_factory=list, repr=False)
 
     # ---- lifecycle -------------------------------------------------------
@@ -165,8 +179,65 @@ class Scope:
         if not self.is_active(now):
             raise ScopeError("scope expired")
 
+    # ---- the registry's own checks ---------------------------------------
+    def is_excluded(self, *, host: str, url: str = "") -> str | None:
+        """The excluded asset this request touches, or None.
+
+        An exclusion beats every target: an asset the programme took out of scope stays out even if a
+        host pattern also covers it. A bare name excludes the host and everything under it, `*.name`
+        excludes exactly one extra label, and an entry that starts with http excludes by URL prefix.
+        """
+        host = (host or "").lower()
+        for item in self.excluded_assets:
+            pattern = str(item or "").strip().lower()
+            if not pattern:
+                continue
+            if pattern.startswith(("http://", "https://")):
+                if url.lower().startswith(pattern):
+                    return pattern
+                continue
+            if pattern.startswith("*."):
+                suffix = pattern[1:]
+                if host.endswith(suffix) and host.count(".") == suffix.count("."):
+                    return pattern
+                continue
+            if host == pattern or host.endswith("." + pattern):
+                return pattern
+        return None
+
+    def in_window(self, now: datetime | None = None) -> tuple[bool, str]:
+        """The time restriction: which days, and which hours inside them, traffic is allowed in."""
+        rules = self.time_restrictions or {}
+        if not rules:
+            return True, "no time restriction recorded"
+        moment = (now or datetime.now(timezone.utc)).astimezone(_zone(rules.get("timezone")))
+        days = [str(day).lower()[:3] for day in (rules.get("days") or [])]
+        if days:
+            allowed = {name for name in _DAY_NAMES if name in days}
+            if _DAY_NAMES[moment.weekday()] not in allowed:
+                return False, f"{_DAY_NAMES[moment.weekday()]} is outside the allowed days {sorted(allowed)}"
+        start, end = rules.get("start"), rules.get("end")
+        if start and end:
+            minute = moment.hour * 60 + moment.minute
+            first, last = _clock_minutes(start), _clock_minutes(end)
+            inside = (first <= minute < last) if first <= last else (minute >= first or minute < last)
+            if not inside:
+                zone = moment.tzname() or ""
+                return False, (f"{moment.strftime('%H:%M')} {zone} is outside the allowed window "
+                               f"{start}-{end}").replace("  ", " ")
+        return True, "inside the allowed window"
+
     # ---- matching --------------------------------------------------------
     def permits(self, *, host: str, port: int, method: str, url: str, ip: str | None = None) -> tuple[bool, str]:
+        method = method.upper()
+        excluded = self.is_excluded(host=host, url=url)
+        if excluded is not None:
+            return False, f"excluded asset: {excluded}"
+        if method in {item.upper() for item in self.restricted_methods}:
+            return False, f"method {method} is restricted by this scope"
+        inside, why = self.in_window()
+        if not inside:
+            return False, why
         for target in self.targets:
             if target.matches(host=host, port=port, method=method, url=url):
                 return True, f"target:{target.kind}:{target.pattern}"
@@ -191,6 +262,11 @@ class Scope:
     def note_request(self, now: datetime | None = None) -> tuple[bool, str]:
         now = now or datetime.now(timezone.utc)
         self._requests = [t for t in self._requests if (now - t).total_seconds() < 60]
+        if self.max_requests_per_second is not None:
+            last_second = [t for t in self._requests if (now - t).total_seconds() < 1]
+            if len(last_second) >= self.max_requests_per_second:
+                return False, ("scope rate limit reached (configured limit of "
+                               f"{self.max_requests_per_second} requests per second)")
         if self.max_requests_per_minute is not None and len(self._requests) >= self.max_requests_per_minute:
             return False, "scope rate limit reached (configured limit)"
         if self.max_requests_total is not None and self.request_count >= self.max_requests_total:
@@ -224,7 +300,16 @@ class Scope:
             targets=targets,
             max_requests_per_minute=data.get("max_requests_per_minute"),
             max_requests_total=data.get("max_requests_total"),
+            max_requests_per_second=data.get("max_requests_per_second"),
             notes=data.get("notes", ""),
+            project_id=data.get("project_id"),
+            authorization=data.get("authorization", ""),
+            excluded_assets=tuple(data.get("excluded_assets") or ()),
+            restricted_methods=tuple(data.get("restricted_methods") or ()),
+            time_restrictions=data.get("time_restrictions") or None,
+            data_handling_rules=tuple(data.get("data_handling_rules") or ()),
+            approval_required=bool(data.get("approval_required") or False),
+            required_headers=dict(data.get("required_headers") or {}),
         )
         exp = data.get("expires_at")
         if data.get("status") == "signed" and exp:
@@ -233,6 +318,44 @@ class Scope:
             scope.signed_at = data.get("signed_at")
             scope.expires_at = exp if isinstance(exp, datetime) else datetime.fromisoformat(exp)
         return scope
+
+
+_DAY_NAMES = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def _zone(name: str | None):
+    """A zone for the time restriction. An unknown name falls back to UTC rather than guessing."""
+    from datetime import timedelta, timezone as _tz
+
+    text = str(name or "UTC").strip()
+    if text.upper() == "UTC" or text.upper() == "Z":
+        return _tz.utc
+    if text[:1] in ("+", "-") and len(text) >= 3:  # an explicit offset, +02:00
+        try:
+            sign = 1 if text[0] == "+" else -1
+            hours, _, minutes = text[1:].partition(":")
+            return _tz(sign * timedelta(hours=int(hours), minutes=int(minutes or 0)))
+        except (TypeError, ValueError):
+            return _tz.utc
+    try:
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo(text)
+    except Exception:  # no tzdata on this machine, or not a zone name
+        return _tz.utc
+
+
+def _clock_minutes(value) -> int:
+    """A clock time HH:MM as minutes since midnight, refusing anything that is not one."""
+    text = str(value).strip()
+    hours, _, minutes = text.partition(":")
+    try:
+        hour, minute = int(hours), int(minutes or 0)
+    except ValueError as exc:
+        raise ScopeError(f"time restriction is not a clock time: {value!r}") from exc
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ScopeError(f"time restriction is not a clock time: {value!r}")
+    return hour * 60 + minute
 
 
 def validate_scope_targets(targets: Iterable[ScopeTarget]) -> None:
