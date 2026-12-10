@@ -694,8 +694,8 @@ def to_html(report: dict) -> str:
                + ("<p class='withheld'>" + _esc(L["withheld"]) + "</p>"
                   if str(finding["quote"]).rstrip().endswith("=") else "")
                + "</blockquote>" if finding.get("quote") else "")
-            + ("" if not _meaning(finding) else "<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
-               + _esc(str(finding["inference"])) + "</p>" if finding.get("inference") else "")
+            + ("<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
+               + _esc(_meaning(finding)) + "</p>" if _meaning(finding) else "")
             + ("<p class='action'><strong>" + _esc(L["action"]) + "</strong>: "
                + _esc(str(finding["remediation"])) + "</p>" if finding.get("remediation") else "")
             + "</section>")

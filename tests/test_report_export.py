@@ -113,6 +113,7 @@ def test_the_meaning_line_never_repeats_the_title(store_dir):
     assert meaning and meaning != title
     assert "environment file" in meaning.lower()
     assert meaning in report_export.to_markdown(report)
+    assert meaning in report_export.to_html(report)  # the page prints the same sentence
 
 
 def test_a_coverage_reason_is_a_sentence_not_tool_output(store_dir):
