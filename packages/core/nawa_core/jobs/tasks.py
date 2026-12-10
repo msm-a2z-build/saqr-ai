@@ -49,6 +49,8 @@ def answer_run(self, db_dsn: str, run_id: str, user_id: str, mode: str = "answer
 
         if mode == "engine":
             return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id)
+        if mode == "brain":
+            return _engine_mode(db, user, run_id, router, scope, task_id=self.request.id, brain=True)
         if mode == "security":
             return _security_mode(db, user, run_id, scope, urls, task_id=self.request.id)
 
@@ -113,7 +115,8 @@ def _label(router) -> str:
     return "default"
 
 
-def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str | None = None) -> dict:
+def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str | None = None,
+                 brain: bool = False) -> dict:
     """The run as a real engine execution. The scope is checked here too, not only at the API."""
     import os
 
@@ -140,10 +143,10 @@ def _engine_mode(db, user, run_id: str, router, scope: dict | None, task_id: str
     timeout = float(os.environ.get("NAWA_APPROVAL_TIMEOUT", "300"))
     db.audit("run.worker", run_id,
              {"task_id": task_id, "state": "engine", "scope": live_scope.id}, user_id=user.id)
-    result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout)
+    result = run_engine(db, user, run_id, router, live_scope, approval_timeout=timeout, brain=brain)
     db.audit("run.worker", run_id,
-             {"task_id": task_id, "state": result.get("status"), "mode": "engine",
-              "scope": live_scope.id}, user_id=user.id)
+             {"task_id": task_id, "state": result.get("status"),
+              "mode": "brain" if brain else "engine", "scope": live_scope.id}, user_id=user.id)
     return result
 
 

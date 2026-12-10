@@ -49,6 +49,27 @@ when the owner asks for it, because renaming the package touches every import.
   request path; the second step is proved not to call the failed provider again (its hit count
   stays 1).
 
+### The brain loop, what is real
+- `engine/brain.py`: a target in, a plan from the model, action on the engine, verification by the
+  engine's own verifier, and a stated reason to stop. It stops on a critical finding that cites a
+  fact, on a plan that needs an account the run does not have (stored as `waiting` and naming what
+  it needs, not failed), on the round budget, on the spend budget, or on a planner that cannot
+  answer. A critical title with no fact behind it is a claim and does not stop the loop.
+- Every round is a `brain.round` item on the run and a row in the audit chain, with the decision,
+  the reason, the spend and the critical findings.
+- Reached through `mode: "brain"` on the run API, which needs a signed scope exactly like `engine`.
+- Measured: `tests/test_brain_loop.py`, 5 tests on a real engine, real evidence store and real tool
+  dispatch. The planner and the model are scripted, and that is what they prove: the loop's
+  decisions, not a model's plan.
+
+### The brain loop, what is missing
+- The planner has not been driven by a real provider here: no completion has been spent, so what a
+  real model plans from a real goal is untested.
+- The loop has not been run end to end through the queued worker and the API; it is wired there and
+  the engine-level path is what the tests exercise.
+- Asking for an account stops the run and names it. It does not yet open a request the person can
+  answer from the approvals screen, and it does not resume the run from that answer.
+
 ### Workstream 3, what is missing
 - No real provider's quota has ever been hit here. The 429s are real HTTP from a local server that
   speaks the protocol; a provider's own 429 is the same shape over the same path, but it has not
@@ -246,7 +267,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 488 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 493 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

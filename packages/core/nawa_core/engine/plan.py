@@ -17,6 +17,9 @@ class Task:
     depends_on: list[str] = field(default_factory=list)
     role: str = "work"
     max_steps: int | None = None
+    # what this task needs from a person before it can run. "account" is the one the brain loop
+    # understands: a signed-in state the run does not have, which it asks for instead of guessing.
+    needs: str = ""
 
 
 @dataclass
@@ -70,7 +73,8 @@ class Plan:
         tasks = [
             Task(id=str(t["id"]), title=str(t.get("title", t["id"])), acceptance=str(t.get("acceptance", "")),
                  depends_on=list(t.get("depends_on", [])), role=str(t.get("role", "work")),
-                 max_steps=(int(t["max_steps"]) if t.get("max_steps") else None))
+                 max_steps=(int(t["max_steps"]) if t.get("max_steps") else None),
+                 needs=str(t.get("needs", "") or ""))
             for t in data.get("tasks", [])
         ]
         return cls(goal=str(data.get("goal", "")), tasks=tasks)
@@ -78,7 +82,8 @@ class Plan:
     def to_json(self) -> str:
         return json.dumps({"goal": self.goal,
                            "tasks": [{"id": t.id, "title": t.title, "acceptance": t.acceptance,
-                                      "depends_on": t.depends_on, "role": t.role} for t in self.tasks]},
+                                      "depends_on": t.depends_on, "role": t.role,
+                                      "needs": t.needs} for t in self.tasks]},
                           ensure_ascii=False, indent=2)
 
 
@@ -94,9 +99,12 @@ class StaticPlanner:
 
 PLANNER_PROMPT = (
     "You are the planner. Return JSON only, shaped like: "
-    '{"goal": "...", "tasks": [{"id": "t1", "title": "...", "acceptance": "...", "depends_on": []}]}. '
+    '{"goal": "...", "tasks": [{"id": "t1", "title": "...", "acceptance": "...", "depends_on": [], '
+    '"needs": ""}]}. '
     "Every task needs an acceptance check a verifier can test against stored evidence. "
-    "Never plan work on a target outside the scope. Maximum 6 tasks."
+    "Never plan work on a target outside the scope. Maximum 6 tasks. "
+    'Set needs to "account" when the task cannot be done without a signed-in session you do not have, '
+    "and say which account in the title; never guess a credential and never plan around it."
 )
 
 

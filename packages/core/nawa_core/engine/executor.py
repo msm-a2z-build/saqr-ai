@@ -59,7 +59,7 @@ def approval_callback(db: Database, user: User, run_id: str, timeout: float = 30
 
 def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan | None = None,
                workdir: Path | None = None, approval_timeout: float = 300.0,
-               on_event=None) -> dict:
+               on_event=None, brain: bool = False, max_rounds: int = 3) -> dict:
     """Execute a run on the engine and write the outcome into the run's items."""
     from ..audit import AuditChain
     from ..evidence.store import EvidenceStore
@@ -89,7 +89,13 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     )
 
     runs.set_status(user, run_id, "running")
-    db.audit("run.engine", run_id, {"state": "started", "scope": getattr(scope, "id", None)}, user_id=user.id)
+    db.audit("run.engine", run_id, {"state": "started", "scope": getattr(scope, "id", None),
+                                    "brain": bool(brain)}, user_id=user.id)
+
+    if brain and plan is None:
+        return _brain_run(db, user, run_id, runs, engine, audit, router, scope, run,
+                          max_rounds=max_rounds, on_event=on_event)
+
     try:
         result = engine.execute(run_id, run["goal"], plan, scope)
     except Exception as exc:  # noqa: BLE001 - a failed run is recorded, not raised at the caller
@@ -114,3 +120,51 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
     db.audit("run.engine", run_id, {"state": status, "spend_cents": summary.get("spend_cents")},
              user_id=user.id)
     return {"run_id": run_id, "status": status, "summary": summary}
+
+
+def _brain_run(db: Database, user: User, run_id: str, runs: RunStore, engine, audit, router, scope,
+               run: dict, max_rounds: int = 3, on_event=None) -> dict:
+    """The brain loop on a real run: plan, act, verify, go again while something is unproven.
+
+    The rounds and why the run stopped are items the console can read and rows in the audit chain.
+    A run that needs an account is stored as `waiting` and names what it needs; it is not failed,
+    because nothing went wrong: it is waiting for a person.
+    """
+    from .brain import BrainLoop
+    from .plan import ModelPlanner
+
+    def on_round(payload: dict) -> None:
+        runs.add_item(user, run_id, "brain.round", payload)
+        if on_event is not None:
+            on_event({"kind": "brain.round", **payload})
+
+    loop = BrainLoop(engine, ModelPlanner(router), max_rounds=max_rounds,
+                     budget_cents=engine.budget_cents, on_round=on_round)
+    try:
+        outcome = loop.run(run_id, run["goal"], scope)
+    except Exception as exc:  # noqa: BLE001 - a failed run is recorded, not raised at the caller
+        error = str(exc)[:300]
+        runs.add_item(user, run_id, "engine.error", {"error": error})
+        runs.set_status(user, run_id, "failed")
+        db.audit("run.engine", run_id, {"state": "failed", "brain": True, "error": error}, user_id=user.id)
+        return {"run_id": run_id, "status": "failed", "error": error}
+
+    for result in outcome.results:
+        for task in result.tasks:
+            for record in task.records:
+                runs.add_item(user, run_id, "tool.call",
+                              {"tool": record.tool, "decision": record.decision, "rule": record.rule,
+                               "status": record.status, "error": record.error})
+    runs.add_item(user, run_id, "brain.summary", outcome.summary())
+    runs.add_item(user, run_id, "engine.audit", {"entries": audit.dump()})
+
+    if outcome.stopped_because == "needs_account":
+        status = "waiting"
+        runs.add_item(user, run_id, "brain.needs", {"needs": outcome.needs})
+    else:
+        status = "done" if outcome.ok else "failed"
+    runs.set_status(user, run_id, status)
+    db.audit("run.engine", run_id,
+             {"state": status, "brain": True, "stopped_because": outcome.stopped_because,
+              "rounds": len(outcome.rounds), "critical": outcome.critical}, user_id=user.id)
+    return {"run_id": run_id, "status": status, "brain": outcome.summary()}
