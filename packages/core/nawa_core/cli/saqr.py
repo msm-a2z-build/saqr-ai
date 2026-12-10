@@ -834,11 +834,22 @@ def cmd_payload(args) -> int:
     audit = AuditLog(str(data_dir / "audit.jsonl"))
     gate = ScopeGate(engagement)
     client = GatedClient(engagement, gate, store, audit)
+    from nawa_core import runs as run_registry
+
+    run_id = run_registry.start(kind="payload", name=path.stem, target=args.target,
+                                data_dir=str(data_dir), engagement_id=engagement.id,
+                                scope_id=scope.id, store=str(data_dir / "evidence.db"),
+                                audit=str(data_dir / "audit.jsonl"))
     print("library " + path.name + ", " + str(len(entries)) + " entr(y/ies) against " + args.target)
+    print("run " + run_id)
     rows = []
-    for entry in entries:
-        rows.append(library.send(entry, args.target, gate, client, store=store, audit=audit,
-                                 emit=print))
+    try:
+        for entry in entries:
+            rows.append(library.send(entry, args.target, gate, client, store=store, audit=audit,
+                                     emit=print))
+    except BaseException as exc:
+        run_registry.finish(run_id, "failed", note=type(exc).__name__ + ": " + str(exc)[:200])
+        raise
     sent = [row for row in rows if row["status"] == "sent"]
     refused = [row for row in rows if row["status"] == "refused"]
     failed = [row for row in rows if row["status"] == "failed"]
@@ -853,6 +864,13 @@ def cmd_payload(args) -> int:
     for row in sent:
         if not row["proof_met"]:
             print("  sent and proved nothing: " + row["id"] + " (" + row["signal_why"] + ")")
+    payload_status = ("refused" if rows and len(refused) == len(rows) else
+                      ("completed" if proved else "unproven"))
+    run_registry.finish(run_id, payload_status, steps=len(rows), steps_ran=len(sent),
+                        findings=len(proved),
+                        note=("sent " + str(len(sent)) + ", refused " + str(len(refused)) +
+                              ", failed " + str(len(failed)) + ", proved " + str(len(proved))))
+    print("run " + run_id + " recorded as " + payload_status)
     print("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
@@ -1137,6 +1155,12 @@ def cmd_web3(args) -> int:
                       "engagement": engagement_id})
         return exchange_id
 
+    from nawa_core import runs as run_registry
+
+    run_id = run_registry.start(kind="web3", name=path.stem, target=args.target,
+                                data_dir=str(data_dir), engagement_id=engagement_id,
+                                store=str(data_dir / "evidence.db"),
+                                audit=str(data_dir / "audit.jsonl"))
     say("chain " + str(chain) + ", address " + address)
     say("reads: public JSON-RPC " + str(web3_intel.RPC.get(chain, "none configured for this chain")))
     say("       Sourcify " + web3_intel.SOURCIFY.format(chain=chain, address=address))
@@ -1144,6 +1168,9 @@ def cmd_web3(args) -> int:
     web3_intel.RECORDER = record
     try:
         result = run_playbook(path, args.target, data_dir=args.data_dir, approver=None, emit=say)
+    except BaseException as exc:
+        run_registry.finish(run_id, "failed", note=type(exc).__name__ + ": " + str(exc)[:200])
+        raise
     finally:
         web3_intel.RECORDER = None
     stored = []
@@ -1179,14 +1206,13 @@ def cmd_web3(args) -> int:
         if str(row).startswith("refused"):
             say("  " + str(row))
     stored_ok = [row for row in stored if not str(row).startswith("refused")]
-    refused_steps = [row for row in result["steps"]
-                     if str(row.get("why") or "").startswith("the gate refused")]
-    status = ("refused" if refused_steps else
-              ("completed" if result["proof_met"] else "unproven"))
-    run_registry.finish(run_id, status, steps=result["total_steps"], steps_ran=result["ran"],
-                        findings=len(stored_ok), proof_met=result["proof_met"],
-                        note=str(result.get("compare_why") or "")[:200])
-    say("run " + run_id + " recorded as " + status)
+    web3_status = "completed" if proved and len(proved) == result["ran"] else "unproven"
+    run_registry.finish(run_id, web3_status, steps=result["entries"], steps_ran=result["ran"],
+                        findings=len(stored_ok),
+                        proof_met=bool(proved) and len(proved) == result["ran"],
+                        note=("proved " + str(len(proved)) + " of " + str(result["ran"]) +
+                              " that ran"))
+    say("run " + run_id + " recorded as " + web3_status)
     say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
     if args.json:
         print(json.dumps({"result": result, "findings": findings}, ensure_ascii=False,
