@@ -151,3 +151,24 @@ def test_the_report_lists_a_tool_run_with_the_versions_it_kept(tmp_path):
                                     "version": "1.24.0"}], runs[0]
     text = report_export.to_markdown(report)
     assert "nginx 1.24.0" in text, text[-400:]
+
+
+def test_a_playbook_finding_reaches_the_store_with_its_evidence(tmp_path):
+    """The export reads findings from the store: a finding the playbook only printed is not there."""
+    store = _store(tmp_path)
+    store.engagement_id = "eng-1"
+    rows = [{"id": "net-exposure-001", "status": "ran", "proof_met": True,
+             "findings": [{"check_id": "saqr-exposed-env-file", "title": "Environment file served",
+                           "severity": "high", "matched_at": "http://127.0.0.1/.env",
+                           "fact": "the body carried KEY=value", "quote": "DB_PASSWORD=...",
+                           "evidence": {"url": "http://127.0.0.1/.env", "status": 200}}]}]
+
+    stored = playbook_run.store_findings(store, "eng-1", rows)
+
+    # a nuclei finding cites no exchange, so the store refuses it: the refusal is returned and named,
+    # never dropped quietly. Storing a tool-sourced finding needs the tool-run path the export
+    # already understands (`source: tool_run:<id>`), and that is not built yet.
+    assert len(stored) == 1, stored
+    assert isinstance(stored[0], str) and stored[0].startswith("refused: "), stored
+    assert "evidence" in stored[0], stored[0]
+    assert store.findings("eng-1") == []

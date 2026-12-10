@@ -283,4 +283,29 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
     facts = facts_for(target)
     dispatch = make_dispatch(target, data_dir=data_dir, approver=approver, gate=gate,
                              store=store, audit=audit, emit=emit)
-    return engine.run(entries, facts, dispatch, emit=emit)
+    result = engine.run(entries, facts, dispatch, emit=emit)
+    if store is not None:
+        # a playbook that prints a finding and leaves the store empty is a report that says nothing
+        # was found while the console says something was: the findings go in with the evidence the
+        # entry recorded, and a finding the store refuses is reported rather than dropped
+        result["stored"] = store_findings(store, str(getattr(store, "engagement_id", "") or ""),
+                                          result.get("rows") or [])
+    return result
+
+
+def store_findings(store, engagement_id: str, rows: list) -> list:
+    """Every finding a playbook entry produced, into the evidence store, with its evidence."""
+    stored = []
+    for row in rows or []:
+        for finding in row.get("findings") or []:
+            entry = {key: value for key, value in finding.items()
+                     if key not in ("evidence", "evidence_ids")}
+            entry["evidence_detail"] = finding.get("evidence") or {}
+            entry.setdefault("url", str(finding.get("matched_at") or ""))
+            entry.setdefault("proof_level", "recorded_activity")
+            entry.setdefault("description", str(finding.get("title") or ""))
+            try:
+                stored.append(store.add_finding(engagement_id, entry))
+            except Exception as exc:  # noqa: BLE001 - a refusal is reported, never dropped
+                stored.append("refused: " + type(exc).__name__ + ": " + str(exc)[:160])
+    return stored
