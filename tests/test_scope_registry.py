@@ -208,3 +208,148 @@ def test_a_resume_is_blocked_when_the_scope_expired_while_it_waited(tmp_path, mo
     assert "expired" in answer["resume"]["reason"]
     assert len(queue.calls) == 1, "the run was queued again on a scope that had expired"
     assert RunStore(db).get(owner, run["id"])["status"] == "waiting"
+
+
+# ---------------------------------------------------------------- over a real broker and a real worker
+def test_the_resume_survives_a_real_broker_and_a_real_worker(tmp_path, monkeypatch):
+    """The whole path with nothing simulated in the middle: Redis, a worker process, HTTP to a model.
+
+    The model endpoint is local and answers a fixed plan, which is the one simulated part and is named
+    here: it is not a provider's intelligence, it is a server that speaks the protocol. Everything
+    else is the product's own code on the product's own path.
+    """
+    import os
+    import subprocess
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    pytest.importorskip("celery")
+    redislite = pytest.importorskip("redislite")
+    from celery import Celery
+
+    from nawa_core.jobs.app import make_app
+    from nawa_core.jobs import tasks as jobs_tasks
+
+    blocked = {"goal": "read the customer portal",
+               "tasks": [{"id": "t1", "title": "sign in to the customer portal as the auditor",
+                          "acceptance": "the audit log is read", "needs": "account"}]}
+    workable = {"goal": "read the customer portal",
+                "tasks": [{"id": "t1", "title": "read the public pages",
+                           "acceptance": "the pages are read and recorded"}]}
+
+    class Endpoint:
+        def __init__(self) -> None:
+            self.planner_calls = 0
+            endpoint = self
+
+            class Handler(BaseHTTPRequestHandler):
+                def do_POST(self) -> None:  # noqa: N802 - the stdlib name
+                    length = int(self.headers.get("content-length") or 0)
+                    body = json.loads(self.rfile.read(length) or b"{}")
+                    system = " ".join(str(m.get("content", "")) for m in body.get("messages", [])
+                                      if m.get("role") == "system")
+                    if "You are the planner" in system:
+                        endpoint.planner_calls += 1
+                        content = json.dumps(blocked if endpoint.planner_calls == 1 else workable)
+                    else:
+                        content = "nothing was found in this step"
+                    raw = json.dumps({"choices": [{"message": {"content": content}}],
+                                      "usage": {"prompt_tokens": 10, "completion_tokens": 5}}).encode()
+                    self.send_response(200)
+                    self.send_header("content-type", "application/json")
+                    self.send_header("content-length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+
+                def log_message(self, *args) -> None:
+                    return
+
+            self.server = ThreadingHTTPServer(("127.0.0.1", 11434), Handler)
+            threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    endpoint = Endpoint()
+    chains = tmp_path / "chains.json"
+    chains.write_text(json.dumps({"chains": {"work": ["ollama"], "plan": ["ollama"],
+                                             "verify": ["ollama"]}}))
+    empty_secrets = tmp_path / "no-secrets.env"
+    empty_secrets.write_text("")           # the worker must not see this machine's real keys
+
+    redis_server = redislite.Redis(str(tmp_path / "redis.db"))
+    socket_path = redis_server.connection_pool.connection_kwargs.get("path")
+    broker = f"redis+socket://{socket_path}?virtual_host=0"
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "packages" / "core")
+    env["NAWA_REDIS_URL"] = broker
+    env["NAWA_SECRETS"] = str(empty_secrets)
+    env["NAWA_CHAINS"] = str(chains)
+    log_path = tmp_path / "worker.log"
+    log_file = open(log_path, "w")                      # a file, not a pipe: reading a live pipe blocks
+    worker = subprocess.Popen(
+        [sys.executable, "-m", "celery", "-A", "nawa_core.jobs.app:celery_app", "worker",
+         "--loglevel=warning", "--concurrency=1", "--pool=solo", "--without-gossip",
+         "--without-mingle", "--without-heartbeat"],
+        env=env, cwd=str(ROOT), stdout=log_file, stderr=subprocess.STDOUT, text=True)
+
+    def worker_log() -> str:
+        return log_path.read_text()[-1200:] if log_path.exists() else ""
+
+    db, owner = _db(tmp_path)
+    try:
+        client = Celery("probe", broker=broker)
+        client.conf.broker_connection_retry_on_startup = True
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            if client.control.ping(timeout=1.0):
+                break
+            if worker.poll() is not None:
+                raise AssertionError("worker exited: " + worker_log())
+        else:
+            raise AssertionError("no worker came up on the broker")
+
+        # the same call the API makes, sent on the broker this test's worker is listening to
+        monkeypatch.setattr(jobs_tasks.answer_run, "delay",
+                            lambda *a, **k: make_app(broker).send_task("saqr.answer_run", args=list(a)))
+
+        from nawa_core.api.server import Api
+
+        api = Api(db)
+        run = RunStore(db).create(owner, "read the customer portal")
+        status, payload = api.execute_run(owner, run["id"], {"mode": "brain", "scope": _document()})
+        assert status == 202, payload
+
+        def wait_for(status_wanted: str, seconds: float = 60.0) -> dict:
+            limit = time.time() + seconds
+            while time.time() < limit:
+                row = RunStore(db).get(owner, run["id"])
+                if row["status"] == status_wanted:
+                    return row
+                time.sleep(0.5)
+            raise AssertionError("run stayed " + RunStore(db).get(owner, run["id"])["status"] +
+                                 "; worker said: " + worker_log())
+
+        wait_for("waiting")
+        pending = ApprovalStore(db).pending(owner)
+        assert len(pending) == 1 and pending[0]["tool"] == "account"
+
+        status, answer = api.decide_approval(owner, pending[0]["id"], {"decision": "allow"})
+        assert status == 200 and answer["resume"]["queued"] is True, answer
+
+        final = wait_for("done")
+        assert final["scope_id"], "the resumed run lost its scope reference"
+        summary = [item for item in RunStore(db).items(owner, run["id"])
+                   if item["kind"] == "brain.summary"]
+        assert summary[-1]["payload"]["stopped_because"] in ("rounds_exhausted", "critical_finding_proven")
+        assert endpoint.planner_calls >= 2, "the resumed run never asked the planner again"
+        actions = [row["action"] for row in db.conn.execute("SELECT action FROM audit_log")]
+        assert "scope.record" in actions and "run.resume" in actions
+    finally:
+        worker.terminate()
+        try:
+            worker.wait(timeout=10)
+        except Exception:  # noqa: BLE001 - a worker that will not stop must not hide the failure
+            worker.kill()
+        log_file.close()
+        endpoint.server.shutdown()
+        endpoint.server.server_close()

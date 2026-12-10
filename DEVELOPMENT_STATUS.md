@@ -62,10 +62,13 @@ when the owner asks for it, because renaming the package touches every import.
   end a run early, it can never extend a window past what was signed). A failure blocks and says
   which of the two it was.
 - The engine still re-checks the scope before every task, not only at start.
-- Measured: `tests/test_scope_registry.py`, 6 tests: the row and the reference, an edited document
+- Measured: `tests/test_scope_registry.py`, 7 tests: the row and the reference, an edited document
   refused, an expired window refused, an unsigned scope refused as authority, the full resume with a
-  real approval and a real worker run, and a resume blocked because the window closed while the run
-  waited.
+  real approval and a real worker run, a resume blocked because the window closed while the run
+  waited, and the whole path again over a real Redis broker with a real Celery worker process and a
+  real HTTP model endpoint: the run stops waiting, the person's yes resumes it, and it finishes
+  `done` with the same scope row. The only scripted part in that last test is the model endpoint,
+  which answers a fixed plan; it is a server that speaks the protocol, not a provider's intelligence.
 
 ### The brain loop, what is real
 - `engine/brain.py`: a target in, a plan from the model, action on the engine, verification by the
@@ -89,7 +92,7 @@ when the owner asks for it, because renaming the package touches every import.
 - Asking for an account writes a request to the approvals screen carrying the run id and leaves the
   run `waiting`. The person's yes on that request queues the run again by itself: the run reloads its
   own scope row, re-checks the document hash and the expiry, and continues with the granted account.
-  An expired window or an edited document blocks the resume and says which (commit 4b1a2d2 and the
+  An expired window or an edited document blocks the resume and says which (commit 340d495 and the
   scope registry below).
 
 ### Workstream 3, what is missing
@@ -292,7 +295,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 502 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 503 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 
