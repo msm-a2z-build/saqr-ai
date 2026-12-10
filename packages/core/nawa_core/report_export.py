@@ -17,11 +17,32 @@ stay left to right inside the right-to-left page.
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")
+
+#: What a client reads instead of an internal check id, with the CWE where the mapping is known.
+#: A check that is not in this map shows its id: an unknown check is not given a made-up name.
+CHECK_NAMES = {
+    "active-exposed-path": ("A file that should not be public is reachable", "CWE-538"),
+    "web-exposed-path": ("A file that should not be public is reachable", "CWE-538"),
+    "web-git-exposed": ("Source control metadata is published", "CWE-538"),
+    "web-security-headers": ("A browser protection the site does not ask for", "CWE-693"),
+    "web-cookie-flags": ("A cookie is set without a protection flag", "CWE-614"),
+    "web-plain-http": ("The site serves its pages in clear", "CWE-319"),
+    "web-directory-listing": ("A directory listing is served", "CWE-548"),
+    "web-cors-wildcard": ("Cross-origin reads are allowed from any site", "CWE-942"),
+    "web-crossdomain-wildcard": ("A cross-domain policy trusts every origin", "CWE-942"),
+    "web-host-header-reflection": ("A supplied host header reaches the page", "CWE-20"),
+    "web-open-redirect": ("A redirect sends the browser to a host the site does not own", "CWE-601"),
+    "web-http-methods": ("A request method the site does not need is answered", "CWE-650"),
+    "web-phpinfo-exposed": ("A configuration page is published", "CWE-538"),
+    "web-server-status-exposed": ("A server status page is published", "CWE-538"),
+    "web-api-spec-exposed": ("An API description is published", "CWE-538"),
+}
 
 LABELS = {
     "en": {
@@ -46,6 +67,11 @@ LABELS = {
         "withheld": "The value after the name is withheld: it looks like a credential.",
         "by_severity": "By severity",
         "targets": "Targets",
+        "next_step": "What to do next",
+        "coverage_requests": "Requests made",
+        "coverage_refused": "Refused by the scope gate",
+        "check_name": "Check",
+        "weakness": "Weakness",
         "severity": "Severity",
         "proof": "Proof level",
         "quote": "Quote",
@@ -79,6 +105,11 @@ LABELS = {
         "withheld": "القيمة بعد الاسم محجوبة: تبدو بيانات اعتماد.",
         "by_severity": "حسب الخطورة",
         "targets": "الأهداف",
+        "next_step": "ما يجب عمله بعد ذلك",
+        "coverage_requests": "الطلبات المنفَّذة",
+        "coverage_refused": "ما رفضه حدّ النطاق",
+        "check_name": "الفحص",
+        "weakness": "نوع الضعف",
         "severity": "الخطورة",
         "proof": "مستوى الإثبات",
         "quote": "الاقتباس",
@@ -139,7 +170,9 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             resolved = [item for item in evidence_ids if item in by_id]
             if len(resolved) != len(evidence_ids):
                 broken.append(row["id"])
+            label, cwe = CHECK_NAMES.get(str(row.get("check_id")), (None, None))
             entry = {"id": row["id"], "engagement": name, "check_id": row.get("check_id"),
+                     "check_name": label, "cwe": cwe,
                      "title": row.get("title"), "severity": row.get("severity"),
                      "url": row.get("url"), "proof_level": latest.get("proof_level"),
                      "quote": latest.get("quote"), "fact": latest.get("fact"),
@@ -168,6 +201,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             assets.append({"url": url, "method": item.get("method"),
                            "backed": url in urls})
         tool_runs.extend(_tool_runs(store, name))
+    coverage = _coverage(Path(store_path).with_name("audit.jsonl"))
     audit_path = Path(store_path).with_name("audit.jsonl")
     integrity = {"chain_ok": None, "why": "no audit chain beside this store",
                  "broken_links": broken}
@@ -187,6 +221,8 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             "targets": sorted({_host(item.get("url")) for item in
                                sum((store.exchanges(name) for name in engagements), [])
                                if _host(item.get("url"))}),
+            "coverage": coverage,
+            "next_step": _next_step(findings),
             "counts": {"by_severity": {name: sum(1 for item in findings
                                                  if item.get("severity") == name)
                                        for name in SEVERITIES}},
@@ -225,6 +261,58 @@ def _tool_runs(store, engagement: str) -> list:
                     "command": command, "reason": reason, "services": services,
                     "backed": bool(kept) if record_count else True})
     return out
+
+
+def _next_step(findings: list) -> dict:
+    """One line at the top: whether the reader has to act today, and on what."""
+    urgent = [item for item in findings if item.get("severity") in ("critical", "high")]
+    if urgent:
+        names = ", ".join(str(item.get("url") or "") for item in urgent[:3])
+        return {"kind": "act",
+                "line": (str(len(urgent)) + " finding(s) need action now: they are reachable "
+                         "without credentials (" + names + "). Fix them before the next release, "
+                         "then ask for a re-test of the same paths.")}
+    medium = [item for item in findings if item.get("severity") == "medium"]
+    if medium:
+        return {"kind": "plan",
+                "line": (str(len(medium)) + " finding(s) should be scheduled in the next "
+                         "maintenance window; none of them is urgent on its own. The coverage "
+                         "section says what was not read.")}
+    if findings:
+        return {"kind": "plan", "line": ("Nothing here needs action today; the findings are low "
+                                        "and listed with their evidence.")}
+    return {"kind": "none",
+            "line": ("Nothing was found that this run could prove. That is not a statement that "
+                     "the system is secure: the coverage section says what was read and what was "
+                     "not.")}
+
+
+def _coverage(audit_path: Path) -> dict:
+    """What the run tried, from its own audit chain: requests made, and what the gate refused.
+
+    A check that ran and found nothing leaves only its exchange, so the count of requests is the
+    honest measure of how much of the target was read. A refusal is part of the record too: it says
+    what was attempted and not done.
+    """
+    counts = {"requests": 0, "refused": 0, "recorded": None}
+    if not audit_path.is_file():
+        return counts
+    try:
+        for line in audit_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            event = str(row.get("event") or "")
+            if event == "request":
+                counts["requests"] += 1
+            elif event == "gate" and not (row.get("decision") or {}).get("allowed", True):
+                counts["refused"] += 1
+    except OSError:
+        return counts
+    return counts
 
 
 def _host(url) -> str:
@@ -287,12 +375,19 @@ def to_markdown(report: dict) -> str:
                   (", links that do not resolve: " + ", ".join(report["integrity"]["broken_links"])
                    if report["integrity"]["broken_links"] else "")))
     lines.append("")
+    step = report.get("next_step") or {}
+    if step.get("line"):
+        lines.append("**" + L["next_step"] + "**: " + str(step["line"]))
+        lines.append("")
     lines.append("## " + L["summary"])
     lines.append("")
     lines.append("- " + L["exchanges"] + ": " + str(report["exchanges"]))
     lines.append("- " + L["findings"] + ": " + str(len(report["findings"])))
     lines.append("- " + L["unbacked"] + ": " + str(len(report["unbacked"])))
-    lines.append("- " + L["assets"] + ": " + str(len(report["assets"])))
+    if report["assets"]:
+        lines.append("- " + L["assets"] + ": " + str(len(report["assets"])))
+    assets_line = ("<li>" + _esc(L["assets"]) + ": " + str(len(report["assets"])) + "</li>"
+                   if report["assets"] else "")
     by_severity = report.get("counts", {}).get("by_severity") or {}
     if by_severity:
         lines.append("- " + L["by_severity"] + ": " + ", ".join(
@@ -307,7 +402,12 @@ def to_markdown(report: dict) -> str:
         lines.append("")
         lines.append("| | |")
         lines.append("| --- | --- |")
-        lines.append("| " + L["check"] + " | `" + str(finding["check_id"]) + "` |")
+        if finding.get("check_name"):
+            lines.append("| " + L["check_name"] + " | " + str(finding["check_name"]) + " |")
+            if finding.get("cwe"):
+                lines.append("| " + L["weakness"] + " | " + str(finding["cwe"]) + " |")
+        else:
+            lines.append("| " + L["check"] + " | `" + str(finding["check_id"]) + "` |")
         lines.append("| " + L["severity"] + " | " + str(finding["severity"]) + " |")
         lines.append("| " + L["proof"] + " | " + str(finding["proof_level"]) + " |")
         lines.append("| " + L["url"] + " | `" + str(finding["url"]) + "` |")
@@ -345,6 +445,11 @@ def to_markdown(report: dict) -> str:
         lines.append("")
     lines.append("## " + L["coverage"])
     lines.append("")
+    coverage = report.get("coverage") or {}
+    if coverage.get("requests") is not None:
+        lines.append("- " + L["coverage_requests"] + ": " + str(coverage.get("requests", 0)))
+        lines.append("- " + L["coverage_refused"] + ": " + str(coverage.get("refused", 0)))
+        lines.append("")
     lines.append(L["coverage_line"])
     lines.append("")
     if report.get("tool_runs"):
@@ -372,8 +477,13 @@ def to_html(report: dict) -> str:
     for finding in report["findings"]:
         rows.append(
             "<section class='finding'><h3>" + _esc(finding["title"]) + "</h3>"
-            "<dl><dt>" + L["check"] + "</dt><dd class='mono'>" + _esc(str(finding["check_id"])) +
-            "</dd><dt>" + L["severity"] + "</dt><dd><span class='sev sev-" +
+            + ("<dl><dt>" + L["check_name"] + "</dt><dd>" + _esc(str(finding["check_name"])) + "</dd>"
+               + ("<dt>" + L["weakness"] + "</dt><dd>" + _esc(str(finding["cwe"])) + "</dd>"
+                  if finding.get("cwe") else "")
+               if finding.get("check_name") else
+               "<dl><dt>" + L["check"] + "</dt><dd class='mono'>"
+               + _esc(str(finding["check_id"])) + "</dd>")
+            + "<dt>" + L["severity"] + "</dt><dd><span class='sev sev-" +
             _esc(str(finding["severity"])) + "'>" + _esc(str(finding["severity"])) + "</span>" +
             "</dd><dt>" + L["proof"] + "</dt><dd>" + _esc(str(finding["proof_level"])) +
             "</dd><dt>" + L["url"] + "</dt><dd class='mono'>" + _esc(str(finding["url"])) +
@@ -395,6 +505,8 @@ def to_html(report: dict) -> str:
                        for entry in report["unbacked"])
     integrity = (L["integrity_ok"] if report["integrity"]["ok"] else
                  L["integrity_bad"] + _esc(str(report["integrity"]["why"])))
+    assets_line = ("<li>" + _esc(L["assets"]) + ": " + str(len(report["assets"])) + "</li>"
+                   if report["assets"] else "")
     by_severity = report.get("counts", {}).get("by_severity") or {}
     severity_line = ("<li>" + _esc(L["by_severity"]) + ": " + _esc(", ".join(
         name + " " + str(count) for name, count in by_severity.items() if count)) + "</li>"
@@ -410,6 +522,7 @@ def to_html(report: dict) -> str:
  dt{{font-weight:600}}dd{{margin:0}}
  blockquote{{border-inline-start:3px solid #999;margin:.6rem 0;padding-inline-start:.8rem;color:#333}}
  .bad{{color:#a00}} .ok{{color:#060}}
+ .next{{background:#f4f7fb;border-inline-start:4px solid #2d6cdf;padding:.6rem .8rem;margin:1rem 0}}
  .sev{{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.85em;
       font-weight:600;text-transform:uppercase;letter-spacing:.02em}}
  .sev-critical{{background:#7a0b0b;color:#fff}} .sev-high{{background:#c0392b;color:#fff}}
@@ -422,6 +535,7 @@ def to_html(report: dict) -> str:
 </style></head>
 <body>
 <h1>{_esc(L['title'])}</h1>
+<p class="next"><strong>{_esc(L['next_step'])}</strong>: {_esc(str((report.get('next_step') or {}).get('line') or ''))}</p>
 <p><strong>{_esc(L['engagement'])}</strong>: {_esc(', '.join(report['engagements']) or '—')}<br>
 <strong>{_esc(L['targets'])}</strong>: {_esc(', '.join(report.get('targets') or []) or '—')}<br>
 <strong>{_esc(L['generated'])}</strong>: {_esc(report['generated_at'])}<br>
@@ -432,12 +546,14 @@ def to_html(report: dict) -> str:
 <ul><li>{_esc(L['exchanges'])}: {report['exchanges']}</li>
 <li>{_esc(L['findings'])}: {len(report['findings'])}</li>
 <li>{_esc(L['unbacked'])}: {len(report['unbacked'])}</li>
-<li>{_esc(L['assets'])}: {len(report['assets'])}</li>{severity_line}</ul>
+{assets_line}{severity_line}</ul>
 <h2>{_esc(L['findings'])}</h2>
 {''.join(rows) or '<p>' + _esc(L['none']) + '</p>'}
 <h2>{_esc(L['unbacked'])}</h2>
 <ul>{unbacked or '<li>' + _esc(L['none']) + '</li>'}</ul>
 <h2>{_esc(L['coverage'])}</h2>
+<ul><li>{_esc(L['coverage_requests'])}: {(report.get('coverage') or {}).get('requests', 0)}</li>
+<li>{_esc(L['coverage_refused'])}: {(report.get('coverage') or {}).get('refused', 0)}</li></ul>
 <p>{_esc(L['coverage_line'])}</p>
 </body></html>
 """

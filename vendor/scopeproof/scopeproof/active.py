@@ -591,7 +591,7 @@ def _paths_analyze(pairs) -> list:
         if signature is None and "html" in content_type and path != "/backup.zip":
             continue
         impact, exposed, secrets = _impact_for_path(path, body, record)
-        severity = "high" if path in ("/.git/config", "/.env") and exposed else "medium"
+        severity = _severity_for(path, exposed, secrets, body)
         quote = _safe_quote(path, body)
         # A quote has to be a line of the body. A bare "NAME=" is short but it is the proof
         # for an environment file: it shows the file's shape without carrying the value.
@@ -619,6 +619,28 @@ def _paths_analyze(pairs) -> list:
             extra={"secrets_seen": secrets} if secrets else None,
         ))
     return out
+
+
+def _severity_for(path: str, exposed: bool, secrets: list, body: str) -> str:
+    """How bad this exposure is, decided by what the response actually held.
+
+    A file with a live credential and the same file with a debug flag are not the same finding, and
+    a report that rates both high teaches the reader to stop reading the badge. So the rating comes
+    from the content: a credential-shaped value, a remote url that embeds one, a whole archive, or
+    nothing but configuration.
+    """
+    if not exposed:
+        return "low"
+    if path == "/.env":
+        return "high" if secrets else "medium"
+    if path == "/.git/config":
+        embedded = any("@" in match.group(1) for match in GIT_REMOTE_RE.finditer(body))
+        return "high" if embedded else "medium"
+    if path.endswith((".zip", ".tar", ".gz", ".sql", ".bak")):
+        return "high"
+    if path == "/server-status":
+        return "low"
+    return "medium"
 
 
 def _reading_and_fix(path: str) -> tuple:
