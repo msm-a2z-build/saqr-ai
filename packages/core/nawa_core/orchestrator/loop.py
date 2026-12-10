@@ -206,7 +206,6 @@ class OrchestratorLoop:
         the round: the failure is in the record, and the remaining tasks still run.
         """
         ordered = plan.order()
-        subplan = Plan(goal=goal, tasks=[])
         profiles: dict[str, AgentProfile | None] = {}
         for task, assignment in zip(ordered, assignments):
             if not assignment.agent_id:
