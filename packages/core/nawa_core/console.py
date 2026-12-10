@@ -42,8 +42,8 @@ def _store(path: str):
     return Store(path)
 
 
-def build(paths=None) -> dict:
-    """Read every store and return the two lists the console shows, each line marked backed or not."""
+def build(paths=None, run_limit: int = 50) -> dict:
+    """The run history first, then what each store holds, every line marked backed or not."""
     paths = list(paths if paths is not None else default_paths())
     assets, leads, stores = [], [], []
     for path in paths:
@@ -105,13 +105,43 @@ def build(paths=None) -> dict:
                        "exchanges": len(_all_exchanges(store)),
                        "findings": len(_all_findings(store)),
                        "assets": len([row for row in assets if row["store"] == path])})
+    runs, runs_why = _runs(run_limit)
     totals = {
+        "runs": len(runs), "runs_completed": len([row for row in runs
+                                                 if row["status"] == "completed"]),
         "stores": len(stores), "stores_read": len([row for row in stores if row["read"]]),
         "assets": len(assets), "assets_backed": len([row for row in assets if row["backed"]]),
         "leads": len(leads), "leads_backed": len([row for row in leads if row["backed"]]),
     }
-    return {"assets": assets, "leads": leads, "stores": stores, "totals": totals,
-            "paths": paths}
+    return {"runs": runs, "runs_why": runs_why, "assets": assets, "leads": leads,
+            "stores": stores, "totals": totals, "paths": paths}
+
+
+def _runs(limit: int) -> tuple:
+    """The runs this machine recorded, newest first, and whether its evidence is still there."""
+    try:
+        from nawa_core.runs import recent
+
+        rows = recent(limit)
+    except Exception as exc:  # a registry that cannot be read is said out loud
+        return [], type(exc).__name__ + ": " + str(exc)[:200]
+    out = []
+    for row in rows:
+        store = str(row.get("store") or "")
+        out.append({
+            "id": row.get("id"), "kind": str(row.get("kind") or ""),
+            "name": str(row.get("name") or ""), "target": str(row.get("target") or ""),
+            "status": str(row.get("status") or ""),
+            "started_at": str(row.get("started_at") or ""),
+            "finished_at": str(row.get("finished_at") or ""),
+            "steps": int(row.get("steps") or 0), "steps_ran": int(row.get("steps_ran") or 0),
+            "findings": int(row.get("findings") or 0),
+            "proof_met": bool(row.get("proof_met")) if row.get("proof_met") is not None else None,
+            "store": store, "store_present": bool(store) and Path(store).exists(),
+            "engagement": str(row.get("engagement_id") or ""),
+            "note": str(row.get("note") or ""),
+        })
+    return out, ""
 
 
 def _all_exchanges(store) -> list:

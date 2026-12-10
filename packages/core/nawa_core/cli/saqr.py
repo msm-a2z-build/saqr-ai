@@ -1049,12 +1049,25 @@ def cmd_skill(args) -> int:
         def dispatch(step: dict, target_text: str) -> dict:
             return web3_intel.run_step(step, target_text)
 
+    from nawa_core import runs as run_registry
+
+    run_id = run_registry.start(
+        kind="skill", name=skill.name, target=target, data_dir=str(data_dir),
+        engagement_id=engagement_id, scope_id=str(getattr(scope, "id", "") or "") if gate else "",
+        store=str(data_dir / "evidence.db"), audit=str(data_dir / "audit.jsonl"))
+
     say("skill " + skill.name + " v" + skill.version + " against " + target)
     say("tools it may use: " + ", ".join(skill.allowed_tools))
+    say("run " + run_id)
     say()
     try:
         result = runnable.run(skill, inputs, fetch=fetch, dispatch=dispatch,
                               tool_dispatch=tool_dispatch, audit=audit, emit=say)
+    except BaseException as exc:
+        # a run that crashed is on the record as crashed, with the reason it gave
+        run_registry.finish(run_id, "failed",
+                            note=type(exc).__name__ + ": " + str(exc)[:200])
+        raise
     finally:
         if dispatch is not None:
             from nawa_core.security import web3 as web3_intel
@@ -1073,6 +1086,15 @@ def cmd_skill(args) -> int:
     for row in stored:
         if str(row).startswith("refused"):
             say("  " + str(row))
+    stored_ok = [row for row in stored if not str(row).startswith("refused")]
+    refused_steps = [row for row in result["steps"]
+                     if str(row.get("why") or "").startswith("the gate refused")]
+    status = ("refused" if refused_steps else
+              ("completed" if result["proof_met"] else "unproven"))
+    run_registry.finish(run_id, status, steps=result["total_steps"], steps_ran=result["ran"],
+                        findings=len(stored_ok), proof_met=result["proof_met"],
+                        note=str(result.get("compare_why") or "")[:200])
+    say("run " + run_id + " recorded as " + status)
     say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
     if args.json:
         print(json.dumps({"skill": skill.to_dict(), "result": result, "stored": stored},
@@ -1156,6 +1178,15 @@ def cmd_web3(args) -> int:
     for row in stored:
         if str(row).startswith("refused"):
             say("  " + str(row))
+    stored_ok = [row for row in stored if not str(row).startswith("refused")]
+    refused_steps = [row for row in result["steps"]
+                     if str(row.get("why") or "").startswith("the gate refused")]
+    status = ("refused" if refused_steps else
+              ("completed" if result["proof_met"] else "unproven"))
+    run_registry.finish(run_id, status, steps=result["total_steps"], steps_ran=result["ran"],
+                        findings=len(stored_ok), proof_met=result["proof_met"],
+                        note=str(result.get("compare_why") or "")[:200])
+    say("run " + run_id + " recorded as " + status)
     say("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
     if args.json:
         print(json.dumps({"result": result, "findings": findings}, ensure_ascii=False,

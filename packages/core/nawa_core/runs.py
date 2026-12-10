@@ -1,0 +1,117 @@
+"""The run registry: every run this machine started, what it was aimed at, and how it ended.
+
+The console used to show only what happened to be in an evidence store, which is not the same thing
+as the history of runs: a run that found nothing, a run the gate refused, and a run that crashed all
+leave almost nothing in a store, and those are exactly the runs a person needs to see. So every run
+writes one row here at the start and updates it at the end, and the row says where its evidence went.
+
+A row is a record of what this machine did, not a claim about a target: `status` is the run's own
+outcome, and the evidence it points at is the proof.
+"""
+from __future__ import annotations
+
+import os
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
+    id TEXT PRIMARY KEY,
+    kind TEXT,
+    name TEXT,
+    target TEXT,
+    status TEXT,
+    started_at TEXT,
+    finished_at TEXT,
+    steps INTEGER,
+    steps_ran INTEGER,
+    findings INTEGER,
+    proof_met INTEGER,
+    engagement_id TEXT,
+    scope_id TEXT,
+    data_dir TEXT,
+    store TEXT,
+    audit TEXT,
+    note TEXT
+)"""
+
+#: the statuses a run can end in. A run that never finished keeps `running`.
+STATUSES = ("running", "completed", "unproven", "refused", "failed")
+
+
+def default_path() -> Path:
+    override = os.environ.get("SAQR_RUNS_DB", "").strip()
+    if override:
+        return Path(override).expanduser()
+    return Path("~/.nawa/runs.db").expanduser()
+
+
+def _connect(path=None):
+    target = Path(path) if path else default_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(target))
+    conn.row_factory = sqlite3.Row
+    conn.execute(SCHEMA)
+    conn.commit()
+    return conn
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def start(kind: str, name: str, target: str, data_dir: str = "", engagement_id: str = "",
+          scope_id: str = "", store: str = "", audit: str = "", path=None) -> str:
+    """Write the row before the run does anything, so a crash still leaves a run on the record."""
+    run_id = "run-" + uuid.uuid4().hex[:12]
+    conn = _connect(path)
+    try:
+        conn.execute(
+            "INSERT INTO runs (id, kind, name, target, status, started_at, steps, steps_ran,"
+            " findings, proof_met, engagement_id, scope_id, data_dir, store, audit, note)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, kind, name, target, "running", _now(), 0, 0, 0, None, engagement_id,
+             scope_id, data_dir, store, audit, ""))
+        conn.commit()
+    finally:
+        conn.close()
+    return run_id
+
+
+def finish(run_id: str, status: str, steps: int = 0, steps_ran: int = 0, findings: int = 0,
+           proof_met=None, note: str = "", path=None) -> dict:
+    if status not in STATUSES:
+        raise ValueError("unknown run status " + repr(status) + ": " + ", ".join(STATUSES))
+    conn = _connect(path)
+    try:
+        conn.execute(
+            "UPDATE runs SET status=?, finished_at=?, steps=?, steps_ran=?, findings=?,"
+            " proof_met=?, note=? WHERE id=?",
+            (status, _now(), int(steps), int(steps_ran), int(findings),
+             None if proof_met is None else int(bool(proof_met)), str(note)[:400], run_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return get(run_id, path) or {}
+
+
+def get(run_id: str, path=None):
+    conn = _connect(path)
+    try:
+        row = conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def recent(limit: int = 50, path=None) -> list:
+    """Newest first. A registry that cannot be read is reported, never treated as an empty history."""
+    conn = _connect(path)
+    try:
+        rows = conn.execute(
+            "SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT ?",
+            (int(limit),)).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()

@@ -69,6 +69,7 @@ export default function ConsolePage() {
       {totals ? (
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
+            [t("console.runs"), `${totals.runs_completed} / ${totals.runs}`],
             [t("console.assets"), `${totals.assets_backed} / ${totals.assets}`],
             [t("console.leads"), `${totals.leads_backed} / ${totals.leads}`],
             [t("console.stores"), `${totals.stores_read} / ${totals.stores}`],
@@ -84,6 +85,49 @@ export default function ConsolePage() {
           ))}
         </section>
       ) : null}
+
+      <section className="rounded border border-line">
+        <h2 className="border-b border-line px-4 py-2 text-sm font-semibold">
+          {t("console.runs")}
+        </h2>
+        <p className="border-b border-line px-4 py-2 text-xs text-muted">
+          {t("console.runs_lead")}
+        </p>
+        {state?.runs_why ? (
+          <p className="px-4 py-3 text-sm text-amber-400">{state.runs_why}</p>
+        ) : null}
+        {state && state.runs.length === 0 && !state.runs_why ? (
+          <p className="px-4 py-3 text-sm text-muted">{t("console.empty")}</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {(state?.runs ?? []).map((run) => (
+              <li key={run.id} className="px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    backed={run.status === "completed"}
+                    label={run.status === "running" ? t("console.run_running") : run.status}
+                  />
+                  <span className="rounded bg-white/5 px-2 py-0.5 text-xs">{run.kind}</span>
+                  <span className="text-sm font-medium">{run.name}</span>
+                  <span className="break-all font-mono text-xs text-muted">{run.target}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  {run.findings} {t("console.run_findings")} · {run.steps_ran}/{run.steps} steps
+                  · {t("console.run_proof")}:{" "}
+                  {run.proof_met === null ? "-" : run.proof_met ? "met" : "not met"}
+                </p>
+                <p className="mt-1 break-all font-mono text-xs text-muted">
+                  {t("console.run_evidence")}: {run.store || "-"}
+                  {run.store && !run.store_present ? (
+                    <span className="text-amber-400"> ({t("console.run_gone")})</span>
+                  ) : null}
+                </p>
+                {run.note ? <p className="mt-1 text-xs text-muted">{run.note}</p> : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="rounded border border-line">
         <h2 className="border-b border-line px-4 py-2 text-sm font-semibold">

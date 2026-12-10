@@ -133,12 +133,33 @@ export type ConsoleLead = {
   quote: string;
   why: string;
 };
+export type ConsoleRun = {
+  id: string;
+  kind: string;
+  name: string;
+  target: string;
+  status: string;
+  started_at: string;
+  finished_at: string;
+  steps: number;
+  steps_ran: number;
+  findings: number;
+  proof_met: boolean | null;
+  store: string;
+  store_present: boolean;
+  engagement: string;
+  note: string;
+};
+
 export type ConsoleState = {
+  runs: ConsoleRun[];
+  runs_why: string;
   assets: ConsoleAsset[];
   leads: ConsoleLead[];
   stores: { path: string; read: boolean; why: string; exchanges: number; findings: number;
     assets: number }[];
   totals: {
+    runs: number; runs_completed: number;
     stores: number; stores_read: number; assets: number; assets_backed: number;
     leads: number; leads_backed: number;
   };
