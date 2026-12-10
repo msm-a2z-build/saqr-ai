@@ -1,5 +1,9 @@
 # Development status
 
+The requirements are `SAQR_REQUIREMENTS.md`. Part 1 there is the owner's master development
+prompt, verbatim; Part 2 is what he added after it, with the honest state of each item; Part 3 is
+the older condensed record, kept but not the authority.
+
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
