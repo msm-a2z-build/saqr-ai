@@ -420,6 +420,53 @@ def _compare_plain_http(rule: dict, baseline: dict, records: list) -> dict:
     }], "why": ""}
 
 
+QUOTE_MIN = 12      # the store refuses a quote shorter than this
+QUOTE_CAP = 80      # a quote is a line of proof, not an excerpt
+
+
+def _bypass_quote(row: dict) -> str:
+    """A line that proves this response without carrying a credential.
+
+    The head of the body is the honest proof, but a bypass can land on a file whose first lines are
+    exactly the secrets the finding is about: an .env head carries the database password. So the
+    quote is the first line that proves the response and does not carry a value shaped like a
+    credential, then a response header, then the status line the store also accepts. The store keeps
+    whatever is chosen verbatim, which is why the choice has to be safe before it is stored.
+    """
+    try:
+        from scopeproof.active import SECRET_NAME_RE, SECRET_VALUE_RE, _carries_a_secret
+    except Exception:  # noqa: BLE001 - the vendor tree is beside us; never assume its internals
+        SECRET_NAME_RE = SECRET_VALUE_RE = None
+        _carries_a_secret = None
+    body = str(row.get("body_head") or "")
+    for line in body.splitlines():
+        text = line.strip()
+        if len(text) < QUOTE_MIN:
+            continue
+        if _carries_a_secret is not None and _carries_a_secret(text):
+            continue
+        name = text.partition("=")[0]
+        if SECRET_NAME_RE is not None and SECRET_NAME_RE.search(name):
+            continue
+        if SECRET_VALUE_RE is not None and SECRET_VALUE_RE.search(text):
+            continue
+        return text[:QUOTE_CAP]
+    # nothing but secrets in the body: the variable name and its equals sign proves the file's
+    # shape without the value, and it is a literal piece of the body, which is what the store wants
+    for line in body.splitlines():
+        name, sep, value = line.partition("=")
+        if sep and value.strip() and len(name) + 1 >= QUOTE_MIN:
+            return (name + "=")[:QUOTE_CAP]
+    headers = row.get("headers")
+    pairs = headers.items() if isinstance(headers, dict) else (headers or [])
+    for name, value in pairs:
+        line = str(name) + ": " + str(value)
+        if len(line) >= QUOTE_MIN:
+            return line[:QUOTE_CAP]
+    return (str(row.get("method") or "GET") + " " + str(row.get("url") or "") + " HTTP " +
+            str(row.get("status") or ""))
+
+
 def _compare_status(rule: dict, baseline: dict, records: list) -> dict:
     base_status = int(baseline.get("status") or 0)
     if base_status < BASELINE_STATUS:
@@ -444,7 +491,7 @@ def _compare_status(rule: dict, baseline: dict, records: list) -> dict:
                              "baseline_url": baseline.get("url"),
                              "exchange_id": row.get("exchange_id")},
                 "evidence_ids": [int(row["exchange_id"])] if row.get("exchange_id") else [],
-                "quote": str(row.get("body_head") or "")[:80],
+                "quote": _bypass_quote(row),
                 "fact": ("GET " + str(row.get("url")) + " answered " + str(status) + " with the "
                          "variant, and the same path answered " + str(base_status) +
                          " without it"),
