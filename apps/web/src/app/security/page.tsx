@@ -270,7 +270,8 @@ export default function SecurityPage() {
                                     overflow: "hidden",
                                   }}
                                 >
-                                  {t("security.verdict.reason")}: {finding.verdict.reason}
+                                  {t("security.verdict.reason")}:{" "}
+                                  <span dir="auto" style={{ display: "block" }}>{finding.verdict.reason}</span>
                                 </div>
                               ) : null}
                             </>
