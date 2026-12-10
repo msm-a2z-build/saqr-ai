@@ -1,0 +1,43 @@
+# A skill that runs: the version a server puts in its own headers.
+#
+# The Server and X-Powered-By headers often carry the product and its exact version. That single
+# line decides which published bugs apply to the host, so it is a finding of its own rather than a
+# footnote: a header that names no version is not one, and the pattern in the rule decides that,
+# not the header's name.
+
+name: version-banner
+version: 1
+domain: web
+description: >
+  Read the Server and X-Powered-By headers of one response and raise each one that names a product
+  together with its exact version.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: header_check
+  mode: banner
+  baseline: baseline
+  headers:
+    - name: server
+    - name: x-powered-by
+  title: The server names its software and version in a response header
+  check_id: web-version-banner
+  severity: low
+
+notes: >
+  The quote is the header value as it came back, because that is what names the version. The
+  finding does not claim the version is vulnerable: it says which version answered, and the CVE
+  entry is the one that looks that version up in the local index.

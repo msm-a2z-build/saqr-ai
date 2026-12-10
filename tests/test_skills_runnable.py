@@ -29,7 +29,8 @@ def test_the_shipped_skills_load_and_lint_clean():
                      "cors-reflect", "crossdomain-policy", "directory-listing", "exposed-paths",
                      "git-exposure", "host-header-reflect", "host-triage", "http-methods",
                      "nmap-service-scan", "nuclei-safe-scan", "open-redirect", "phpinfo-exposure",
-                     "security-headers", "server-status-exposure", "transport"], rows
+                     "security-headers", "server-status-exposure", "stack-trace", "transport",
+                     "version-banner"], rows
     assert all(row["problem"] == "" for row in rows), rows
 
 
@@ -192,3 +193,74 @@ def test_the_chosen_quote_is_one_the_evidence_store_accepts():
                                 "url": "https://shop.example/.env", "evidence_ids": [exchange],
                                 "quote": quote, "fact": "GET /.env answered 200"})
     assert store.findings("eng-q")[0]["quote"] == quote
+
+
+# ---- the version a server names, and the trace an error path prints -----------------
+#
+# Both are their own entries because both decide what an attacker reads next. Both are also easy to
+# turn into noise, so each one's refusal is tested beside its hit.
+
+
+def _header_fetcher(headers, status=200, body="<html>ok</html>"):
+    def fetch(url, request_headers, method="GET"):
+        return {"status": status, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": list(dict(headers).items()), "evidence_id": 1,
+                "body_sha256": "hash"}
+    return fetch
+
+
+def test_a_header_that_names_a_product_and_version_is_raised_with_the_version_quoted():
+    skill = runnable.load(SKILLS / "version-banner.yaml")
+    fetch = _header_fetcher({"Server": "Apache/2.4.49 (Debian)", "Content-Type": "text/html"})
+    result = runnable.run(skill, {"target": "http://h"}, fetch=fetch, emit=lambda *_: None)
+    findings = result["findings"]
+    assert len(findings) == 1
+    assert findings[0]["check_id"] == "web-version-banner"
+    assert "Apache" in findings[0]["title"] and "2.4.49" in findings[0]["title"]
+    assert findings[0]["quote"] == "Apache/2.4.49 (Debian)"
+
+
+def test_a_header_that_names_no_version_is_not_a_version_banner():
+    skill = runnable.load(SKILLS / "version-banner.yaml")
+    fetch = _header_fetcher({"Server": "cloudflare", "X-Powered-By": "PHP"})
+    result = runnable.run(skill, {"target": "http://h"}, fetch=fetch, emit=lambda *_: None)
+    assert result["findings"] == []
+
+
+def test_a_header_check_mode_the_runner_cannot_evaluate_is_refused_at_load():
+    problems = runnable.lint(_skill(rule={"kind": "header_check", "mode": "guess",
+                                          "headers": [{"name": "server"}]}))
+    assert any("not one this runner evaluates" in problem for problem in problems)
+
+
+def test_a_stack_trace_on_the_error_path_is_raised_and_quoted_from_the_body():
+    skill = runnable.load(SKILLS / "stack-trace.yaml")
+    trace = ("<h1>Internal Server Error</h1><pre>Traceback (most recent call last):\n"
+             '  File "/app/views.py", line 41, in show\n    row = db.fetch(key)</pre>')
+
+    def fetch(url, headers, method="GET"):
+        if url.endswith("/saqr-not-here-9c1f"):
+            return {"status": 404, "resp_body": "<html>not found</html>", "body_bytes": 22,
+                    "evidence_id": 1, "body_sha256": "a"}
+        return {"status": 500, "resp_body": trace, "body_bytes": len(trace),
+                "evidence_id": 2, "body_sha256": "b"}
+
+    result = runnable.run(skill, {"target": "http://h"}, fetch=fetch, emit=lambda *_: None)
+    findings = result["findings"]
+    assert len(findings) == 1
+    assert findings[0]["check_id"] == "web-stack-trace"
+    assert "Traceback (most recent call last)" in findings[0]["quote"]
+
+
+def test_a_site_that_prints_the_same_text_on_every_error_is_not_a_stack_trace():
+    # the control carries the marker too, so the marker is the site's own wording and not a trace
+    skill = runnable.load(SKILLS / "stack-trace.yaml")
+    same = "<html>Traceback (most recent call last): we are sorry</html>"
+
+    def fetch(url, headers, method="GET"):
+        status = 404 if url.endswith("/saqr-not-here-9c1f") else 500
+        return {"status": status, "resp_body": same, "body_bytes": len(same),
+                "evidence_id": 1, "body_sha256": "a"}
+
+    result = runnable.run(skill, {"target": "http://h"}, fetch=fetch, emit=lambda *_: None)
+    assert result["findings"] == []

@@ -156,6 +156,9 @@ def lint(skill: RunnableSkill) -> list:
         if str(rule.get("kind") or "") == "header_check":
             if not rule.get("headers") and not rule.get("header"):
                 problems.append(where + ": a header check rule names no header")
+            if str(rule.get("mode") or "absent") not in HEADER_MODES:
+                problems.append(where + ": a header check mode of " + repr(rule.get("mode")) +
+                                " is not one this runner evaluates")
             if str(rule.get("mode") or "absent") == "contains" and not rule.get("values") and not any(
                     isinstance(item, dict) and item.get("values") for item in rule.get("headers") or []):
                 problems.append(where + ": a contains rule names no value to look for")
@@ -351,6 +354,13 @@ def proof_met(skill: RunnableSkill, records: list, findings: list, rows: list) -
 #: what a status comparison needs: a baseline the server refused and a variant it did not
 BASELINE_STATUS = 400
 BYPASS_STATUS = 400
+#: product and version in a header value: "Apache/2.4.49", "nginx/1.18.0", "PHP/7.4.3"
+#: the header-check modes the runner can evaluate. A rule naming another one would run and
+#: prove nothing, which reads as a clean result, so it is refused at load instead.
+HEADER_MODES = ("absent", "contains", "banner")
+
+BANNER_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9._+-]{1,30})/(\d+(?:\.\d+){1,3})\b")
+
 DEFAULT_RULE = {"kind": "status_bypass", "baseline": "baseline"}
 
 
@@ -532,7 +542,18 @@ def _compare_header(rule: dict, records: list) -> dict:
             continue
         seen = str(answered.get(name) or "")
         values = [str(value) for value in (item.get("values") or rule.get("values") or [])]
-        if mode == "contains":
+        if mode == "banner":
+            # the value names the software and the exact version, which is what an attacker reads
+            # before choosing which published bug applies. A header that names no version (a CDN
+            # name, a bare product) is not a banner finding, so the pattern decides, not the header.
+            match = BANNER_RE.search(seen)
+            if not match:
+                continue
+            product, version = match.group(1), match.group(2)
+            title = "The " + name + " header names " + product + " " + version
+            fact = ("the " + step + " response answered " + name + ": " + seen[:160] +
+                    ", which names the software and the exact version it runs")
+        elif mode == "contains":
             matched = [value for value in values if seen and value.lower() in seen.lower()]
             if not matched:
                 continue

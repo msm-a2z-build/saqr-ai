@@ -42,6 +42,40 @@ entries:
       - tool: httpx
         args: {}
 
+  - id: net-banner-001
+    domain: network
+    title: Read the software and the exact version the server names in its headers
+    technique: >
+      Read the Server and X-Powered-By headers of the response the probe already collected and raise
+      the ones that name a product together with a version number. The version is what decides which
+      published bugs apply to this host, so it is recorded as its own fact rather than left inside a
+      technology list, and a header that names no version is not reported.
+    looks_for: a response header that names the server software and its exact version
+    proof: {kind: finding, check_id: web-version-banner}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: version-banner
+        args: {target: "{target}"}
+
+  - id: net-stacktrace-001
+    domain: network
+    title: Ask an error path whether the application answers with its own stack trace
+    technique: >
+      Ask for a path built to make the application raise, compare it against a control path that
+      cannot exist, and raise a finding only where the answer carries a frame from a real trace and
+      the control did not. A trace names files, library versions and sometimes credentials, and the
+      marker list is the trace each runtime prints rather than the word error.
+    looks_for: an error response that carries the application's own stack trace
+    proof: {kind: finding, check_id: web-stack-trace}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: stack-trace
+        args: {target: "{target}"}
+
   - id: net-header-001
     domain: network
     title: Check for the headers a browser needs the site to send

@@ -1,0 +1,54 @@
+# A skill that runs: an error path that answers with the application's own stack trace.
+#
+# A traceback names files, functions, library versions and sometimes connection strings. A 200 is
+# not the finding and neither is the word "error": the marker has to be a frame from a real trace,
+# and it has to be absent from the control path, or every site that says "error" would match.
+
+name: stack-trace
+version: 1
+domain: web
+description: >
+  Ask for a path that makes an application raise, compare it against a control path that cannot
+  exist, and raise a finding only where the answer carries a stack trace the control did not.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: error
+    tool: http
+    args: {url: "{target}/%2e%2e/%2e%2e/saqr-trace-probe"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  step: error
+  statuses: [500, 502, 503]
+  markers:
+    - "Traceback (most recent call last)"
+    - "Stack trace:"
+    - "at java.base/"
+    - "org.springframework.beans"
+    - "Fatal error: Uncaught"
+    - "System.NullReferenceException"
+  title: An error path answers with the application's own stack trace
+  check_id: web-stack-trace
+  severity: medium
+
+notes: >
+  The marker list is the trace each runtime actually prints, not the word "error", so a page that
+  apologises for a problem does not match. The finding quotes the line the frame sits on.

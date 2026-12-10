@@ -34,8 +34,12 @@ when the owner asks for it, because renaming the package touches every import.
 - Measured: `scripts/demo_failover.py`, four local servers answering with real HTTP 429/503/401, three moves per step, run status `done`, 6 moves recorded across 2 steps.
 
 ### Workstream 3, what is missing
-- Streaming has not been exercised against a real provider: no key exists on this machine by the
-  owner's decision. The SSE path is implemented and tested against a local OpenAI-compatible server.
+- A chat answer has not been made through a real provider: the SSE path is implemented and tested
+  against a local OpenAI-compatible server, and no completion has been spent on a real key.
+- The provider *listing* path is now proved against two real services, 10 Dec 2026: through the
+  product's own `POST /api/models/refresh`, `gemini` answered `source=live` with 50 models and
+  `xingchi` (an OpenAI-compatible relay) answered `source=live` with the one model it publishes.
+  Every other remote provider has no key on this machine and is proved only against a local stand-in.
 - Availability monitoring over time (we classify a failure when it happens, we do not watch providers).
 - Context-window management per model.
 - Intelligent routing by cost/speed/quality: the chain is ordered by the user, not scored by us.
