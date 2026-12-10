@@ -183,3 +183,10 @@ must not be lost if this directory is ever refreshed from an archive:
   the wrong run, and a version in a report then resolves to a command that never printed it. The id
   is what makes the link a link, which is what the CVE lead guard needs before it may look anything
   up.
+- `evidence.py`: `add_finding` accepts a finding sourced from a tool run (`source: tool_run:<id>`)
+  when that run is in the store, instead of refusing everything without an exchange link. The
+  scanner's own traffic is the evidence, and the run row carries the command, the exit code and the
+  hash of what the tool printed. Before this, every finding a nuclei or nmap step produced was
+  refused, so a playbook printed findings the report could not show: a report that says nothing was
+  found while the run found something. A cited run that is not in the store is refused with that
+  reason, so the id cannot be a number typed into a row.

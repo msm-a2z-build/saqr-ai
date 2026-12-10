@@ -165,10 +165,46 @@ def test_a_playbook_finding_reaches_the_store_with_its_evidence(tmp_path):
 
     stored = playbook_run.store_findings(store, "eng-1", rows)
 
-    # a nuclei finding cites no exchange, so the store refuses it: the refusal is returned and named,
-    # never dropped quietly. Storing a tool-sourced finding needs the tool-run path the export
-    # already understands (`source: tool_run:<id>`), and that is not built yet.
+    # a nuclei finding cites no exchange: the row names the tool run that produced it, and the store
+    # backs it by that run. Without a run to cite it is refused, and the row says unreportable.
     assert len(stored) == 1, stored
     assert isinstance(stored[0], str) and stored[0].startswith("refused: "), stored
     assert "evidence" in stored[0], stored[0]
     assert store.findings("eng-1") == []
+    assert rows[0]["unreportable"], rows[0]
+    assert rows[0]["unreportable"][0]["check_id"] == "saqr-exposed-env-file"
+
+
+def test_a_finding_from_a_tool_run_is_backed_by_that_run(tmp_path):
+    store = _store(tmp_path)
+    store.engagement_id = "eng-1"
+    run_id = _run_row(store, engagement_id="eng-1", tool="nuclei")
+    rows = [{"id": "net-exposure-001", "status": "ran", "proof_met": True,
+             "kept": {"tool_run_id": run_id, "kept": 1},
+             "findings": [{"check_id": "saqr-exposed-env-file", "title": "Environment file served",
+                           "severity": "high", "matched_at": "http://127.0.0.1/.env",
+                           "fact": "the scanner matched the file", "quote": ""}]}]
+
+    stored = playbook_run.store_findings(store, "eng-1", rows)
+
+    assert len(stored) == 1 and isinstance(stored[0], str), stored
+    findings = store.findings("eng-1")
+    assert [row["check_id"] for row in findings] == ["saqr-exposed-env-file"], findings
+    versions = store.finding_versions(findings[0]["id"])
+    assert versions[-1]["source"] == "tool_run:" + str(run_id), versions[-1]
+    assert rows[0]["unreportable"] == [], rows[0]
+
+
+def test_a_finding_that_cites_a_run_the_store_does_not_have_is_refused(tmp_path):
+    store = _store(tmp_path)
+    store.engagement_id = "eng-1"
+    rows = [{"id": "net-exposure-001", "status": "ran", "proof_met": True,
+             "kept": {"tool_run_id": 4242, "kept": 1},
+             "findings": [{"check_id": "saqr-exposed-env-file", "title": "Environment file served",
+                           "severity": "high", "matched_at": "http://127.0.0.1/.env"}]}]
+
+    stored = playbook_run.store_findings(store, "eng-1", rows)
+
+    assert isinstance(stored[0], str) and "not in this store" in stored[0], stored
+    assert store.findings("eng-1") == []
+    assert rows[0]["unreportable"][0]["why"].startswith("EvidenceError")

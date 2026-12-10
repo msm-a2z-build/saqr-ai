@@ -82,6 +82,28 @@ def record_run(store, engagement_id: str, tool: str, records: list, tool_run_id:
     return {"tool_run_id": int(run["id"]), "kept": kept, "why": ""}
 
 
+def run_for_template(store, template: str) -> int:
+    """The tool run whose kept records carry this template, or 0 when none does.
+
+    This is how a finding produced by a scanner resolves to its run: the record the scanner emitted
+    names the template, and the record names the run it belongs to. Nothing is guessed from order.
+    """
+    if not template:
+        return 0
+    ensure(store)
+    rows = _connection(store).execute(
+        "SELECT tool_run_id, data FROM tool_records WHERE kind='vulnerability' "
+        "ORDER BY tool_run_id DESC").fetchall()
+    for run_id, data in rows:
+        try:
+            payload = json.loads(data or "{}")
+        except ValueError:
+            continue
+        if str(payload.get("template") or "") == str(template):
+            return int(run_id)
+    return 0
+
+
 def for_run(store, tool_run_id: int) -> list:
     """Every record a tool run produced, in the order the tool emitted them."""
     ensure(store)

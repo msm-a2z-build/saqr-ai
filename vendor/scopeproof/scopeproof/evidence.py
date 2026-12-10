@@ -264,7 +264,24 @@ class Store:
     def add_finding(self, engagement_id: str, finding: dict) -> str:
         links = self._links(finding)
         reason = (finding.get("no_traffic_reason") or "").strip()
-        if not links and not reason:
+        # A finding that came from a tool run is backed by that run: the scanner's own traffic is the
+        # evidence, and the run row carries the command, the exit code and the hash of what the tool
+        # printed. Local change, recorded in VENDORED.md. Without this the store refused every
+        # finding a nuclei or nmap step produced, so a playbook printed findings the report could
+        # not show, which is a report saying nothing was found while the run found something.
+        source = str(finding.get("source") or "")
+        tool_run_id = 0
+        if source.startswith("tool_run:"):
+            try:
+                tool_run_id = int(source.split(":", 1)[1])
+            except ValueError:
+                tool_run_id = 0
+            if tool_run_id and not any(int(row["id"]) == tool_run_id
+                                       for row in self.tool_runs(engagement_id, limit=1000)):
+                raise EvidenceError(
+                    "the tool run this finding cites (" + str(tool_run_id) + ") is not in this "
+                    "store, so the finding has nothing behind it")
+        if not links and not reason and not tool_run_id:
             raise EvidenceError(
                 "a finding cannot be stored without evidence, or a stated reason why no "
                 "traffic exists"

@@ -834,6 +834,11 @@ def cmd_playbook(args) -> int:
             print("  ran and proved nothing: " + row["id"] + " (" + str(row.get("proof_why")) + ")")
         elif row["status"] != "ran":
             print("  " + row["status"] + ": " + row["id"] + " - " + str(row["why"])[:160])
+    for row in result["rows"]:
+        for entry in row.get("unreportable") or []:
+            # a finding the store refused is named here, where the finding would have been printed
+            print("  unreportable: " + row["id"] + " - " + str(entry.get("check_id")) +
+                  " (" + str(entry.get("why"))[:160] + ")")
     if args.json:
         print(json.dumps({"entries": result["entries"], "ran": result["ran"],
                           "not_run": result["not_run"],

@@ -294,18 +294,46 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
 
 
 def store_findings(store, engagement_id: str, rows: list) -> list:
-    """Every finding a playbook entry produced, into the evidence store, with its evidence."""
+    """Every finding a playbook entry produced, into the evidence store, with its evidence.
+
+    A finding a tool produced is sourced from the tool run that produced it, so the store can back it
+    by that run. A finding the store still refuses is marked unreportable on the row it came from,
+    because the one thing this must never do is print a finding and leave the report unable to show
+    it: the run says so where the finding would have been.
+    """
     stored = []
+    seen = set()
     for row in rows or []:
+        row.setdefault("unreportable", [])
+        tool_run_id = int((row.get("kept") or {}).get("tool_run_id") or 0)
         for finding in row.get("findings") or []:
             entry = {key: value for key, value in finding.items()
                      if key not in ("evidence", "evidence_ids")}
+            # one scan answers several entries, and each entry's row carries every match the scan
+            # made: the same finding must not be stored three times for one host
+            identity = (str(entry.get("check_id") or ""),
+                        str(finding.get("matched_at") or entry.get("url") or ""))
+            if identity in seen:
+                continue
+            seen.add(identity)
             entry["evidence_detail"] = finding.get("evidence") or {}
             entry.setdefault("url", str(finding.get("matched_at") or ""))
             entry.setdefault("proof_level", "recorded_activity")
             entry.setdefault("description", str(finding.get("title") or ""))
+            if tool_run_id and not entry.get("source"):
+                entry["source"] = "tool_run:" + str(tool_run_id)
+            if not entry.get("source"):
+                # the engine's row does not carry the run id, so the record the scanner emitted is
+                # what resolves the finding: it names the template, and the record names its run
+                from . import tool_records
+
+                resolved = tool_records.run_for_template(store, str(entry.get("check_id") or ""))
+                if resolved:
+                    entry["source"] = "tool_run:" + str(resolved)
             try:
                 stored.append(store.add_finding(engagement_id, entry))
             except Exception as exc:  # noqa: BLE001 - a refusal is reported, never dropped
-                stored.append("refused: " + type(exc).__name__ + ": " + str(exc)[:160])
+                why = type(exc).__name__ + ": " + str(exc)[:160]
+                stored.append("refused: " + why)
+                row["unreportable"].append({"check_id": entry.get("check_id"), "why": why})
     return stored
