@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import {
   ApiError,
@@ -78,9 +79,9 @@ export default function TerminalPage() {
           <p>{t("page.term.sub")}</p>
         </div>
         <div className="actions">
-          <span className={"pill" + (running ? " acc" : "")}>
+          <Status tone={running ? "acc" : "neutral"}>
             {running ? t("term.running") : t("chat.idle")}
-          </span>
+          </Status>
           <button className="btn ghost" onClick={() => void load()}>
             {t("ui.reload")}
           </button>

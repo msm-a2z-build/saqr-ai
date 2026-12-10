@@ -6,6 +6,7 @@
    store refused to print one; a finding with no verdict says so instead of borrowing the severity
    word. The counters are the store's own counts. */
 
+import { severityClass } from "@/components/Status";
 import { useCallback, useEffect, useState } from "react";
 
 import { useShell } from "@/components/Shell";
@@ -26,11 +27,7 @@ const verdictRank = (finding: SecurityFinding) => {
   return index === -1 ? VERDICT_ORDER.length : index;
 };
 
-function severityClass(severity: string) {
-  const value = (severity || "").toLowerCase();
-  if (value === "critical" || value === "high") return "pill strong";
-  return "pill";
-}
+
 
 export default function SecurityPage() {
   const { t } = useShell();

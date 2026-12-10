@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import type { Key } from "@/lib/i18n";
 import {
@@ -104,14 +105,19 @@ function RunDetail() {
         <div className="actions">
           {run ? (
             <>
-              <span
-                className={
-                  "pill" +
-                  (run.status === "completed" ? " ok" : run.status === "running" ? " acc" : run.status === "failed" ? " bad" : "")
+              <Status
+                tone={
+                  run.status === "completed" || run.status === "done"
+                    ? "ok"
+                    : run.status === "running" || run.status === "queued"
+                      ? "acc"
+                      : run.status === "failed"
+                        ? "bad"
+                        : "neutral"
                 }
               >
                 {run.status}
-              </span>
+              </Status>
               <span className="pill mono" title={run.id}>
                 {run.id.slice(0, 12)}
               </span>

@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import { ApiError, decideApproval, listApprovals, type Approval } from "@/lib/api";
 
@@ -142,9 +143,9 @@ export default function ApprovalsPage() {
                 {decided.map((approval) => (
                   <tr key={approval.id}>
                     <td>
-                      <span className={"pill" + (approval.status === "allowed" ? " ok" : " bad")}>
+                      <Status tone={approval.status === "allowed" ? "ok" : "bad"}>
                         {approval.status}
-                      </span>
+                      </Status>
                     </td>
                     <td className="mono">{approval.tool}</td>
                     <td dir="auto">{approval.reason}</td>

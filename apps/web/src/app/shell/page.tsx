@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import {
   ApiError,
@@ -82,9 +83,9 @@ export default function ShellPage() {
           <p>{t("page.shell.sub")}</p>
         </div>
         <div className="actions">
-          <span className={"pill" + (ready ? " ok" : "")}>
+          <Status tone={ready ? "ok" : "bad"}>
             {ready ? t("shell.ready") : t("shell.blocked")}
-          </span>
+          </Status>
           {state ? <span className="pill mono">{state.bind_host || "127.0.0.1"}</span> : null}
         </div>
       </div>

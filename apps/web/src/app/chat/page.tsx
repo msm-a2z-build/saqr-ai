@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import {
   ApiError,
@@ -195,9 +196,9 @@ export default function ChatPage() {
             <h2>{open?.title || t("chat.untitled")}</h2>
             <span className="flex items-center gap-1.5">
               <span className="pill">{open ? open.id.slice(0, 12) : "—"}</span>
-              <span className={"pill" + (streaming ? " acc" : "")}>
+              <Status tone={streaming ? "acc" : "neutral"}>
                 {streaming ? t("chat.streaming") : t("chat.idle")}
-              </span>
+              </Status>
             </span>
           </div>
 

@@ -6,18 +6,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { Status, severityClass } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import { ApiError, consoleState, type ConsoleState } from "@/lib/api";
 
 function Backed({ backed, label }: { backed: boolean; label: string }) {
-  return <span className={"pill" + (backed ? " ok" : " warn")}>{label}</span>;
+  return <Status tone={backed ? "ok" : "neutral"}>{label}</Status>;
 }
 
-function runStatusClass(status: string) {
-  if (status === "completed") return "pill ok";
-  if (status === "running") return "pill acc";
-  if (status === "refused" || status === "failed") return "pill bad";
-  return "pill warn";
+function runTone(status: string) {
+  if (status === "completed") return "ok" as const;
+  if (status === "running") return "acc" as const;
+  if (status === "refused" || status === "failed") return "bad" as const;
+  return "neutral" as const;
 }
 
 export default function ConsolePage() {
@@ -132,9 +133,9 @@ export default function ConsolePage() {
                 {(state?.runs ?? []).map((run) => (
                   <tr key={run.id}>
                     <td>
-                      <span className={runStatusClass(run.status)}>
+                      <Status tone={runTone(run.status)}>
                         {run.status === "running" ? t("console.run_running") : run.status}
-                      </span>
+                      </Status>
                       {run.sensitive ? (
                         <div className="hint" style={{ color: "var(--warn)", marginTop: 2 }}>
                           {t("console.sensitive")}
@@ -278,7 +279,7 @@ export default function ConsolePage() {
                       />
                     </td>
                     <td>
-                      <span className="pill">{lead.severity}</span>
+                      <span className={severityClass(lead.severity)}>{lead.severity}</span>
                     </td>
                     <td>
                       <div dir="auto">{lead.title}</div>

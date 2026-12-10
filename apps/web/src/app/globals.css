@@ -22,6 +22,7 @@
   --sunk: #f2f0eb;
   --line: #e2ded4;
   --line-soft: #ece9e1;
+  --line-strong: #cfc9bb;
   --ink: #14181d;
   --ink-2: #333b45;
   --dim: #6b7480;
@@ -46,6 +47,7 @@
   --sunk: #131a20;
   --line: #242e38;
   --line-soft: #1e262f;
+  --line-strong: #38434f;
   --ink: #ede7dc;
   --ink-2: #c9c3b7;
   --dim: #8a97a3;
@@ -876,5 +878,67 @@
   }
   .table a:hover {
     text-decoration-color: var(--ink);
+  }
+}
+
+@layer components {
+  /* a state is a dot and a word; the shape is the same at every level and colour does the rest */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: var(--dim);
+  }
+  .status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.acc {
+    color: var(--acc);
+  }
+  .status.bad {
+    color: var(--bad);
+  }
+  .status.neutral {
+    color: var(--dim);
+  }
+
+  /* severity: one badge for every level, weight and border carry the difference */
+  .sev {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    background: var(--raise);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .sev.high {
+    border-color: var(--ink-2);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sev.med {
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+  }
+  .sev.low {
+    border-color: var(--line-strong);
+    color: var(--dim);
+    font-weight: 500;
   }
 }

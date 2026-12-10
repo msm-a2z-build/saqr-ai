@@ -7,15 +7,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import type { Key } from "@/lib/i18n";
 import { ApiError, createRun, listRuns, streamChat, type Run } from "@/lib/api";
 
-function statusClass(status: string) {
-  if (status === "completed" || status === "done") return "pill ok";
-  if (status === "running" || status === "queued") return "pill acc";
-  if (status === "failed" || status === "error") return "pill bad";
-  return "pill";
+function toneFor(status: string) {
+  if (status === "completed" || status === "done") return "ok" as const;
+  if (status === "running" || status === "queued") return "acc" as const;
+  if (status === "failed" || status === "error") return "bad" as const;
+  return "neutral" as const;
 }
 
 export default function DashboardPage() {
@@ -152,7 +153,7 @@ export default function DashboardPage() {
                           <Link href={`/run/?id=${encodeURIComponent(run.id)}`}>{run.goal}</Link>
                         </td>
                         <td>
-                          <span className={statusClass(run.status)}>{run.status}</span>
+                          <Status tone={toneFor(run.status)}>{run.status}</Status>
                         </td>
                         <td className="mono" style={{ color: "var(--dim)" }}>
                           {run.id.slice(0, 12)}
@@ -226,9 +227,9 @@ function ChatCard({ onFinished }: { onFinished: () => Promise<void> }) {
         <h2>{t("chat.title")}</h2>
         <span className="flex items-center gap-1.5">
           {model ? <span className="pill mono">{model}</span> : null}
-          <span className={"pill" + (state === "streaming" ? " acc" : state === "failed" ? " bad" : "")}>
+          <Status tone={state === "streaming" ? "acc" : state === "failed" ? "bad" : "neutral"}>
             {t(("chat." + state) as Key)}
-          </span>
+          </Status>
         </span>
       </div>
       <div className="body">
