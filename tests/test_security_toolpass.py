@@ -85,7 +85,12 @@ def test_the_engine_tool_pass_refuses_every_tool_when_no_worker_is_registered(tm
     assert len(workers.dispatches(str(tmp_path))) == len(runner.ENGINE_TOOLS)
 
 
-def test_a_declared_tool_that_this_machine_does_not_have_says_it_is_not_installed(tmp_path):
+def test_a_declared_tool_that_this_machine_does_not_have_says_it_is_not_installed(tmp_path, monkeypatch):
+    # this is a statement about a machine with no tools on it, so the machine running the test must
+    # not answer instead: the probe searches the operator's tool directories before PATH
+    (tmp_path / "home").mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("SAQR_TOOL_PATH", raising=False)
     workers.register("w1", ["nmap"], str(tmp_path), note="declares nmap")
 
     class Engagement:
@@ -145,6 +150,11 @@ def test_a_binary_that_is_not_the_tool_it_is_named_after_is_not_dispatched(tmp_p
     fake = bin_dir / "httpx"
     fake.write_text("#!/bin/sh\necho 'usage: httpx [--auth AUTH] ...'\n", encoding="utf-8")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    # the operator's own tool directories are searched before PATH, so they have to be empty here or
+    # the real httpx on this machine answers instead of the fake one this test is about
+    (tmp_path / "home").mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("SAQR_TOOL_PATH", raising=False)
     monkeypatch.setenv("PATH", str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
 
     identified, why = installer.identity_ok("httpx", installer.probe("httpx"))

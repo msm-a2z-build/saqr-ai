@@ -12,12 +12,61 @@ answers, not that a package manager exited zero.
 from __future__ import annotations
 
 import re
+import os
 import shutil
 import subprocess
 
 PROBE_TIMEOUT = 20
 INSTALL_TIMEOUT = 600
-VERSION_RE = re.compile(r"\b\d+\.\d+(?:\.\d+)?\b")
+VERSION_RE = re.compile(r"(?<![0-9.])\d+\.\d+(?:\.\d+)?")
+#: the colour a release binary writes into its own banner. It sits between the digits of a version,
+#: so "v3.11.1" can arrive as "v3.\x1b[0m11.1" and the first number found is 11.1: not the version.
+ANSI_RE = re.compile("\x1b\\[[0-9;]*[A-Za-z]")
+
+#: the environment variable that names directories the operator put binaries in
+TOOL_PATH_ENV = "SAQR_TOOL_PATH"
+#: where this product's own install notes put a binary: ~/nawa-bin/<tool>/<tool>
+HOME_BIN = "~/nawa-bin"
+
+
+def tool_dirs() -> list:
+    """The directories to search for a tool binary, in the order they are searched.
+
+    PATH alone is not the answer. A tool this machine installed into ~/nawa-bin was reported absent
+    because ~/nawa-bin is not on PATH, which read as "not installed" when it meant "not on PATH" -
+    a wrong statement about the machine, not a cautious one. So the directories are named here:
+    the ones the operator names in SAQR_TOOL_PATH, then the layout the install notes describe.
+    """
+    dirs = [part.strip() for part in (os.environ.get(TOOL_PATH_ENV) or "").split(os.pathsep)
+            if part.strip()]
+    home = os.path.expanduser(HOME_BIN)
+    if os.path.isdir(home):
+        dirs.append(home)
+        for name in sorted(os.listdir(home)):
+            nested = os.path.join(home, name)
+            if os.path.isdir(nested):
+                dirs.append(nested)
+    return dirs
+
+
+def ensure_path() -> list:
+    """Put the tool directories on PATH for this process, and return the ones that were added.
+
+    The engine does not run the binaries itself: the module it runs through asks `which`. A probe
+    that found a tool the module then could not run would be a worse answer than the one this
+    replaces, so both readers see the same directories.
+    """
+    current = [part for part in (os.environ.get("PATH") or "").split(os.pathsep) if part]
+    added = []
+    for directory in reversed(tool_dirs()):
+        if directory in current:
+            continue
+        current.insert(0, directory)
+        added.append(directory)
+    if added:
+        os.environ["PATH"] = os.pathsep.join(current)
+    return added
+
 
 #: The version command each tool understands. A tool not listed is asked for `--version`.
 VERSION_ARGS = {
@@ -56,12 +105,26 @@ def _version_token(text: str) -> str:
     return match.group(0) if match else ""
 
 
+def _locate(exe: str) -> str:
+    """Where this machine keeps a binary: the operator's directories first, then PATH.
+
+    The probe does not put these directories on PATH itself. That is a decision for a run (see
+    `ensure_path`), because a probe is a question and a question should not change the process it
+    was asked in.
+    """
+    for directory in tool_dirs():
+        candidate = os.path.join(directory, exe)
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return shutil.which(exe) or ""
+
+
 def probe(name: str, binary: str = "") -> dict:
     """What this machine actually has: path, and a version only when the version command succeeded."""
     exe = binary or name
     row = {"tool": name, "binary": exe, "path": "", "present": False, "version": "",
            "version_output": "", "full_output": "", "reason": ""}
-    found = shutil.which(exe)
+    found = _locate(exe)
     if not found:
         row["reason"] = "not on PATH"
         return row
@@ -73,7 +136,7 @@ def probe(name: str, binary: str = "") -> dict:
     except (OSError, subprocess.SubprocessError) as exc:
         row["reason"] = "the version command did not run: " + type(exc).__name__
         return row
-    output = ((done.stdout or "") + (done.stderr or "")).strip()
+    output = ANSI_RE.sub("", ((done.stdout or "") + (done.stderr or "")).strip())
     row["version_output"] = output.splitlines()[0][:200] if output else ""
     # the whole banner, because the line that names the project is not the first line: the
     # projectdiscovery tools print their name several lines into the banner, and identity is

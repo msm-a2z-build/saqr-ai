@@ -24,6 +24,11 @@ def _fake_binary(directory: Path, name: str, body: str) -> Path:
 def bin_dir(tmp_path, monkeypatch):
     directory = tmp_path / "bin"
     directory.mkdir()
+    # the probe looks in the operator's own tool directories before PATH, so a test about what this
+    # machine has must not see the machine it is running on
+    (tmp_path / "home").mkdir()
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("SAQR_TOOL_PATH", raising=False)
     monkeypatch.setenv("PATH", str(directory) + os.pathsep + os.environ.get("PATH", ""))
     return directory
 

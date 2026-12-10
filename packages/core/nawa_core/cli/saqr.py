@@ -1416,6 +1416,15 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.command == "run" and not args.benchmark and not args.url:
         parser.error("run needs a target URL, or --benchmark with --targets")
+    # A tool this machine installed outside PATH has to be reachable by the module that runs it, and
+    # by every child process this command starts. The probe finds it either way; this is what lets a
+    # run use it. Deliberately here and not in the probe: a question should not change the process.
+    try:
+        from nawa_core.security import installer
+
+        installer.ensure_path()
+    except Exception:  # noqa: BLE001 - a missing tool directory is not a reason to fail a command
+        pass
     return int(args.func(args) or 0)
 
 

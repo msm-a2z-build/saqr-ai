@@ -174,3 +174,102 @@ def test_the_shipped_nuclei_templates_are_valid_yaml_with_the_ids_we_report():
         assert "matchers:" in text, path.name
     assert ids == {"saqr-missing-security-header", "saqr-exposed-env-file",
                    "saqr-directory-listing"}
+
+
+# ------------------------------------------------ finding the tools an operator installed
+
+def _stub(directory, name, version_output, marker_line=""):
+    """A binary that answers its version command, in a directory the operator chose."""
+    path = directory / name
+    body = "#!/bin/sh\necho '" + (marker_line + "\n" if marker_line else "") + version_output + "'\n"
+    path.write_text(body, encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
+def test_a_tool_installed_off_path_is_found_when_the_operator_names_its_directory(tmp_path, monkeypatch):
+    """The probe has to look where the operator put the tool, not only where PATH happens to point.
+
+    This is the defect that made a machine with nmap in ~/nawa-bin report it absent: the probe asked
+    PATH, PATH did not include the directory, and the answer read as "not installed".
+    """
+    stub = _stub(tmp_path, "nmap", "Nmap version 9.99 ( https://nmap.org )")
+    monkeypatch.setenv("SAQR_TOOL_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+
+    row = installer.probe("nmap")
+
+    assert row["present"] is True, row
+    assert row["path"] == str(stub), row["path"]
+    assert row["version"] == "9.99", row["version"]
+    identified, why = installer.identity_ok("nmap", row)
+    assert identified is True, why
+
+
+def test_naming_the_directory_also_lets_the_module_see_the_tool(tmp_path, monkeypatch):
+    """The probe is not the only reader of PATH: the module the engine runs through asks which too.
+
+    A probe that found the tool while the module still could not would be a worse lie than the one
+    this fixes, so the directory the operator names is put on PATH for the whole process.
+    """
+    import shutil
+
+    stub = _stub(tmp_path, "nuclei", "Nuclei Engine Version: v9.9.9",
+                 marker_line="[INF] Nuclei Engine")
+    monkeypatch.setenv("SAQR_TOOL_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+
+    added = installer.ensure_path()
+    registry = module_tools.Registry(permissions={})
+
+    assert str(tmp_path) in added, added
+    assert shutil.which("nuclei") == str(stub)
+    assert registry.present("nuclei") is True, "the module cannot see a tool the probe found"
+
+
+def test_a_wrong_binary_off_path_is_still_refused(tmp_path, monkeypatch):
+    """Finding a binary is not believing it: the identity check decides, wherever it lives."""
+    _stub(tmp_path, "httpx", "Usage: httpx [OPTIONS] URL")
+    monkeypatch.setenv("SAQR_TOOL_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+
+    row = installer.probe("httpx")
+    identified, why = installer.identity_ok("httpx", row)
+
+    assert row["present"] is True
+    assert identified is False
+    assert "projectdiscovery" in why, why
+
+
+def test_the_operators_own_layout_is_searched_without_any_environment(tmp_path, monkeypatch):
+    """~/nawa-bin/<tool>/<tool> is where this product's own install notes put the binaries."""
+    home = tmp_path / "home"
+    (home / "nawa-bin" / "nmap").mkdir(parents=True)
+    _stub(home / "nawa-bin" / "nmap", "nmap", "Nmap version 9.98 ( https://nmap.org )")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("SAQR_TOOL_PATH", raising=False)
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+
+    row = installer.probe("nmap")
+
+    assert row["present"] is True, row
+    assert row["path"] == str(home / "nawa-bin" / "nmap" / "nmap"), row["path"]
+
+
+def test_a_coloured_version_banner_reports_the_version_and_not_a_fragment(tmp_path, monkeypatch):
+    """A release binary writes colour into its own banner, between the digits of its version.
+
+    The real nuclei banner arrives as "v3.\x1b[0m11.1" and the first number in it reads 11.1, which
+    is not a version anybody shipped. The colour is stripped before the version is read.
+    """
+    stub = tmp_path / "nuclei"
+    stub.write_text("#!/bin/sh\nprintf '[\\033[34mINF\\033[0m] Nuclei Engine Version: v3.\\033[0m11.1\\n'\n",
+                    encoding="utf-8")
+    stub.chmod(0o755)
+    monkeypatch.setenv("SAQR_TOOL_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+
+    row = installer.probe("nuclei")
+
+    assert row["version"] == "3.11.1", row["version"]
+    assert "\x1b" not in row["version_output"], row["version_output"]
