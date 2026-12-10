@@ -1,0 +1,54 @@
+# A skill that runs: a published API description, which is a map of the whole surface.
+#
+# The imported corpus calls swagger.json and openapi.json crown jewels, then treats a 200 as a hit.
+# The two formats spell the version differently ("swagger": "2.0" against "openapi": "3.0.1"), so
+# the rule names both spellings and either one decides. A 200 that carries neither is an application
+# page, not a description, and is not raised.
+
+name: api-spec-exposure
+version: 1
+domain: web
+description: >
+  Ask for the usual places an API description is published, and raise each one that answered with a
+  Swagger or OpenAPI document.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: swagger
+    tool: http
+    args: {url: "{target}/swagger.json"}
+  - id: openapi
+    tool: http
+    args: {url: "{target}/openapi.json"}
+  - id: api-docs
+    tool: http
+    args: {url: "{target}/api-docs"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  markers: ["\"swagger\":", "\"openapi\":", "swagger-ui"]
+  title: An API description is published, which maps the whole surface
+  check_id: web-api-spec-exposed
+  severity: medium
+
+notes: >
+  Whether a published description is a problem depends on the API: a public one publishes it on
+  purpose. The finding states which paths answered with a description and leaves the judgement to
+  the owner, which is why severity stays medium.

@@ -304,3 +304,48 @@ def test_directory_listing_needs_the_marker_not_a_200(tmp_path, site):
     assert "Index of /" in result["findings"][0]["quote"]
     # /backup/ answered 200 and was not raised, because the marker decides
     assert not any("/backup/" in str(finding["matched_at"]) for finding in result["findings"])
+
+
+def test_git_exposure_is_the_reference_line_not_a_200(tmp_path, site):
+    result, _ = _run("git-exposure", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/.git/HEAD"], hits
+    assert result["findings"][0]["quote"] == "ref: refs/heads/main", result["findings"][0]["quote"]
+    assert result["findings"][0]["severity"] == "high"
+
+
+def test_a_marker_in_the_body_of_a_refusal_is_not_an_exposure(tmp_path, site):
+    """The status decides before the words do: /gone-git answers 404 carrying the same reference."""
+    skill = runnable.RunnableSkill(
+        name="git-marker-any-status", version=1, domain="web",
+        description="asks for a path that refuses with the marker in the body",
+        inputs=[{"name": "target", "kind": "url", "required": True}],
+        steps=[{"id": "control", "tool": "http", "args": {"url": "{target}"}},
+               {"id": "variant", "tool": "http", "args": {"url": "{target}/gone-git"}}],
+        proof={"kind": "records", "record_kind": "http", "min": 2},
+        allowed_tools=["http"],
+        rule={"kind": "body_marker", "baseline": "control", "step": "variant",
+              "markers": ["ref: refs/heads/"], "check_id": "web-git-exposed"})
+    assert runnable.lint(skill) == []
+    wiring = _wiring(tmp_path, site)
+    result = runnable.run(skill, {"target": site}, fetch=wiring["fetch"], audit=wiring["audit"],
+                          emit=lambda *_: None)
+    assert result["findings"] == [], result["findings"]
+    assert "not checked, answered variant 404" in result["compare_why"], result["compare_why"]
+
+
+def test_phpinfo_is_the_page_not_any_200(tmp_path, site):
+    result, _ = _run("phpinfo-exposure", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/phpinfo.php"], hits
+    assert "phpinfo()" in result["findings"][0]["quote"]
+
+
+def test_api_spec_needs_the_document_not_a_200(tmp_path, site):
+    result, _ = _run("api-spec-exposure", tmp_path, site, inputs={"target": site})
+    assert result["proof_met"] is True, result["proof_why"]
+    hits = [finding["matched_at"].rsplit(str(site), 1)[-1] for finding in result["findings"]]
+    assert hits == ["/swagger.json"], hits
+    assert '"swagger":' in result["findings"][0]["quote"]

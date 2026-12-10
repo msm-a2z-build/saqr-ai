@@ -1,0 +1,52 @@
+# A skill that runs: a phpinfo page, proven by the page's own title.
+#
+# The imported corpus asks for /phpinfo.php, /info.php and /test.php and calls any 200 a hit. A 200
+# on /test.php is usually the application answering, not a diagnostic page, so the skill asks for the
+# two paths that exist to be a phpinfo page and raises only when the body is one. The page prints the
+# interpreter version, the loaded modules, the document root and every environment variable the
+# process was started with, which is why it is worth raising.
+
+name: phpinfo-exposure
+version: 1
+domain: web
+description: >
+  Ask for /phpinfo.php and /info.php and raise each one that answered with a phpinfo page rather
+  than an application page.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: phpinfo
+    tool: http
+    args: {url: "{target}/phpinfo.php"}
+  - id: info-php
+    tool: http
+    args: {url: "{target}/info.php"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  markers: ["phpinfo()", "PHP Version", "PHP Credits"]
+  title: A phpinfo page is published, which prints the interpreter and its environment
+  check_id: web-phpinfo-exposed
+  severity: medium
+
+notes: >
+  A success that does not look like a phpinfo page is not raised, so a normal page on /info.php is
+  left alone. What the page prints is the finding's value: the version names the interpreter, and
+  the environment section can carry connection strings. Treat the stored body as sensitive.

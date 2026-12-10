@@ -113,6 +113,33 @@ class Handler(BaseHTTPRequestHandler):
                        [("Content-Type", "text/html")])
             return
 
+        if path == "/.git/HEAD":
+            # the one file a published .git always has, and the reference line it always starts with
+            self._send(200, b"ref: refs/heads/main\n", [("Content-Type", "text/plain")])
+            return
+        if path == "/gone-git":
+            # a refusal whose body carries the marker anyway: the status has to decide, not the words
+            self._send(404, b"ref: refs/heads/main\n", [("Content-Type", "text/plain")])
+            return
+
+        if path == "/phpinfo.php":
+            self._send(200, b"<html><head><title>PHP 8.2.0 - phpinfo()</title></head>"
+                            b"<body>PHP Version 8.2.0</body></html>",
+                       [("Content-Type", "text/html")])
+            return
+        if path == "/info.php":
+            # a success that is the application answering, not a diagnostic page
+            self._send(200, b"<html><body>welcome</body></html>", [("Content-Type", "text/html")])
+            return
+
+        if path == "/swagger.json":
+            self._send(200, b'{"swagger": "2.0", "paths": {"/v1/orders": {}}}',
+                       [("Content-Type", "application/json")])
+            return
+        if path == "/openapi.json":
+            self._send(404, b"not found")
+            return
+
         if path == "/go":
             target = (parse_qs(parts.query).get("next") or [""])[0]
             self._send(302, b"", [("Location", target)])

@@ -143,8 +143,14 @@ def lint(skill: RunnableSkill) -> list:
             problems.append(where + ": a reflection rule needs the marker it looks for")
         if str(rule.get("kind") or "") == "header_reflect" and not rule.get("header"):
             problems.append(where + ": a header reflection rule needs the header it reads")
-        if str(rule.get("kind") or "") == "body_marker" and not rule.get("marker"):
+        if str(rule.get("kind") or "") == "body_marker" and not (
+                rule.get("marker") or rule.get("markers")):
             problems.append(where + ": a body marker rule needs the marker it looks for")
+        if str(rule.get("kind") or "") == "body_marker":
+            for value in rule.get("statuses") or []:
+                if not isinstance(value, int):
+                    problems.append(where + ": a body marker rule names status " + repr(value) +
+                                    ", which is not a number")
         if str(rule.get("kind") or "") == "cookie_flags" and not rule.get("flags"):
             problems.append(where + ": a cookie rule names no flag to require")
         if str(rule.get("kind") or "") == "header_check":
@@ -484,22 +490,36 @@ def _compare_body_marker(rule: dict, baseline: dict, records: list) -> dict:
     words, such as a directory index title. The quote is the line the marker sits on, which is in the
     record verbatim.
     """
-    marker = str(rule.get("marker") or "")
-    if not marker:
+    markers = [str(value) for value in (rule.get("markers") or []) if str(value)]
+    if not markers and rule.get("marker"):
+        markers = [str(rule.get("marker"))]
+    if not markers:
         return {"findings": [], "why": "the rule names no marker to look for"}
     step = str(rule.get("step") or "")
+    wanted = [int(value) for value in (rule.get("statuses") or [])]
     base_body = str(baseline.get("body_head") or "")
-    findings, seen_steps = [], []
+    findings, seen_steps, off_status = [], [], []
     for row in _http_records(records):
         if row is baseline or not row.get("status"):
             continue
         if step and str(row.get("step")) != step:
             continue
+        status = int(row.get("status") or 0)
+        # A marker in the body of a refusal is not an exposure. Plenty of servers answer every
+        # unknown path with the same page, and one that mentions the marker would otherwise make
+        # every path in the skill look like a hit, so the status decides first.
+        if wanted and status not in wanted:
+            off_status.append(str(row.get("step")) + " " + str(status))
+            continue
+        if not wanted and not 200 <= status < 300:
+            off_status.append(str(row.get("step")) + " " + str(status))
+            continue
         body = str(row.get("body_head") or "")
         seen_steps.append(str(row.get("step")))
-        if marker.lower() not in body.lower():
+        marker = next((value for value in markers if value.lower() in body.lower()), "")
+        if not marker:
             continue
-        if marker.lower() in base_body.lower():
+        if any(value.lower() in base_body.lower() for value in markers):
             continue
         line = next((part.strip() for part in body.splitlines() if marker.lower() in part.lower()),
                     marker)
@@ -514,9 +534,12 @@ def _compare_body_marker(rule: dict, baseline: dict, records: list) -> dict:
                                           str(row.get("status")) + " with " + repr(marker) +
                                           " in the body, and the control did not"),
         })
-    return {"findings": findings,
-            "why": (str(len(findings)) + " response(s) carried " + repr(marker) + " out of " +
-                    str(len(seen_steps)) + " checked")}
+    why = (str(len(findings)) + " response(s) carried " +
+           " or ".join(repr(value) for value in markers) + " out of " +
+           str(len(seen_steps)) + " checked")
+    if off_status:
+        why += "; not checked, answered " + ", ".join(off_status)
+    return {"findings": findings, "why": why}
 
 
 def _compare_cookies(rule: dict, records: list) -> dict:

@@ -1,0 +1,49 @@
+# A skill that runs: a published .git directory, proven by the file itself.
+#
+# The imported corpus lists /.git/HEAD among its quick wins and greps the answer for "ref:". That
+# grep is the right idea and the wrong rule: a friendly 404 page can contain the word, and so can an
+# error page. So the skill asks for the control path first, then for /.git/HEAD, and raises it only
+# when the answer was a success and the body carried the reference line the file always starts with.
+
+name: git-exposure
+version: 1
+domain: web
+description: >
+  Ask for /.git/HEAD and raise it only when the server answered with the file itself, which means
+  the whole repository history is downloadable from the same directory.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: git-head
+    tool: http
+    args: {url: "{target}/.git/HEAD"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  step: git-head
+  markers: ["ref: refs/heads/", "ref: refs/tags/"]
+  title: "The repository metadata is published, and /.git/HEAD answered with the file"
+  check_id: web-git-exposed
+  severity: high
+
+notes: >
+  Only a success counts, so a 403 or a 404 is left alone. The quote is the line that carried the
+  reference, and the exchange behind it is in the store. A raised finding means history is public:
+  secrets that were committed and removed are still in it.
