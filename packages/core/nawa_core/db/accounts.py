@@ -92,6 +92,17 @@ class Accounts:
         self.db.audit("user.create", user_id, {"email": email, "role": role}, user_id=user_id)
         return self.get(user_id)
 
+    def all(self) -> list[User]:
+        """Every account on this machine, oldest first. The screen that manages them reads this."""
+        rows = self.db.conn.execute(
+            "SELECT * FROM users ORDER BY created_at, email").fetchall()
+        return [self._user(row) for row in rows]
+
+    def enabled_owners(self) -> int:
+        row = self.db.conn.execute(
+            "SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND disabled = 0").fetchone()
+        return int(row["n"] if row else 0)
+
     def get(self, user_id: str) -> User | None:
         row = self.db.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return self._user(row) if row else None
@@ -111,6 +122,12 @@ class Accounts:
             raise ValueError("no such user")
         if target.role == "owner" and actor.role != "owner":
             raise PermissionError("only an owner may change an owner")
+        if target.role == "owner" and role != "owner" and not target.disabled:
+            # an installation with no enabled owner can never be administered again: nobody left has
+            # user:manage over an owner. This is a lockout, not a permission question, so it is
+            # refused even for the owner asking to demote themselves.
+            if self.enabled_owners() <= 1:
+                raise PermissionError("this is the last enabled owner; make another owner first")
         self.db.conn.execute("UPDATE users SET role = ? WHERE id = ?", (role, user_id))
         self.db.conn.commit()
         self.db.audit("user.role", user_id, {"from": target.role, "to": role, "by": actor.id},
@@ -120,6 +137,13 @@ class Accounts:
     def disable(self, actor: User, user_id: str) -> None:
         if not actor.can("user:manage"):
             raise PermissionError(actor.role + " may not disable accounts")
+        target = self.get(user_id)
+        if target is None:
+            raise ValueError("no such user")
+        if target.id == actor.id:
+            raise PermissionError("an account cannot disable itself")
+        if target.role == "owner" and not target.disabled and self.enabled_owners() <= 1:
+            raise PermissionError("this is the last enabled owner; make another owner first")
         self.db.conn.execute("UPDATE users SET disabled = 1 WHERE id = ?", (user_id,))
         self.db.conn.execute("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
                              (now(), user_id))

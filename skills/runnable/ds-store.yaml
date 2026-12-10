@@ -1,0 +1,50 @@
+# A skill that runs: the Finder metadata a Mac leaves in a published directory.
+#
+# .DS_Store is a Finder index of the folder: the names of the files that were there, including ones
+# that were removed before the directory was published. It starts with the bytes "Bud1", which is
+# what makes it that file and not a page, so a server that answers 200 with its own fallback page
+# does not count.
+
+name: ds-store
+version: 1
+domain: web
+description: >
+  Ask for /.DS_Store, keep a control path as the comparison, and raise it only where the file came
+  back with the signature that file starts with.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: ds-store
+    tool: http
+    args: {url: "{target}/.DS_Store"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: control
+  step: ds-store
+  statuses: [200]
+  markers: ["Bud1"]
+  title: The Finder metadata file is published with the directory
+  check_id: web-dsstore-exposed
+  severity: low
+
+notes: >
+  The signature decides, not the path: a site that answers every unknown path with its own page
+  would otherwise report this on every host. The file lists names of files that were in the folder,
+  which is what a reader uses to find what else was published.

@@ -163,6 +163,7 @@ function Sidebar() {
         {link("/models", "nav.models")}
         {link("/security", "nav.security")}
         {link("/console", "nav.console")}
+        {link("/users", "nav.users")}
       </nav>
 
       <nav className="navgroup">

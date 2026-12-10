@@ -318,6 +318,22 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    # ---- accounts
+
+    @app.get("/api/users")
+    def list_users(user: User = Depends(session)) -> dict:
+        status, payload = api.list_users(user)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.patch("/api/users/{user_id}")
+    def update_user(user_id: str, body: dict, user: User = Depends(session)) -> dict:
+        status, payload = api.update_user(user, user_id, body)
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
     # ---- models
     @app.get("/api/models")
     def models_state(user: User = Depends(session)) -> dict:  # noqa: ARG001

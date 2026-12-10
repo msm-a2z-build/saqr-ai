@@ -45,6 +45,7 @@ def live(tmp_path):
     runs.add_item(owner, run["id"], "chat.question", {"text": "Check the invoice run", "model": "echo"})
     runs.add_item(owner, run["id"], "chat.answer", {"text": "three invoices have no payment", "model": "echo"})
     runs.set_status(owner, run["id"], "done")
+    accounts.create_user("sara@example.com", "sara password 1", "admin")
     ApprovalStore(db).request(owner, "http.request", "net:fetch", "fetch the bank statement page",
                               target="https://bank.example.com/statements")
 
@@ -125,6 +126,19 @@ def test_the_console_works_in_a_browser(live):
             page.wait_for_selector("text=config is publicly readable", timeout=15000)
             assert "Every finding cites an exchange that exists." in page.content()
             assert "Server: nginx/1.24.0" in page.content()
+
+            # accounts: the owner sees everyone, cannot disable itself, and a role change persists
+            page.click("nav >> text=Accounts")
+            page.wait_for_selector("text=sara@example.com", timeout=15000)
+            mine = page.locator("tr", has_text="owner@example.com")
+            assert mine.locator("text=you").count() == 1
+            assert mine.locator("button", has_text="Disable").count() == 0, \
+                "an account must not offer to disable itself"
+            page.locator("tr", has_text="sara@example.com").locator("select").select_option("viewer")
+            page.wait_for_timeout(1500)
+            assert page.locator("tr", has_text="sara@example.com").locator("select").input_value() == "viewer"
+            stored = _db.conn.execute("SELECT role FROM users WHERE email = 'sara@example.com'").fetchone()
+            assert stored["role"] == "viewer", "the change has to be in the store, not only on the screen"
 
             # Arabic is one click, and it flips the document direction
             page.click("button:has-text('العربية')")

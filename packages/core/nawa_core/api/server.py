@@ -243,6 +243,52 @@ class Api:
         return 200, {"providers": items, "chains": catalog.load_chains(),
                      "secrets": {"path": str(keystore.path()), "mode": keystore.file_mode()}}
 
+    def list_users(self, user: User) -> tuple[int, dict]:
+        """Every account, for the screen that manages them. Needs user:manage, not just a session."""
+        if not user.can("user:manage"):
+            return 403, {"error": user.role + " may not read the account list"}
+        from ..db.accounts import PERMISSIONS
+
+        rows = [{"id": item.id, "email": item.email, "role": item.role,
+                 "created_at": item.created_at, "disabled": item.disabled}
+                for item in self.accounts.all()]
+        return 200, {"users": rows, "roles": list(PERMISSIONS),
+                     "permissions": {role: sorted(names) for role, names in PERMISSIONS.items()},
+                     "you": user.id}
+
+    def update_user(self, user: User, user_id: str, body: dict) -> tuple[int, dict]:
+        """Change one account's role or its enabled state.
+
+        The rules live on the store, not here: who may change whom, the owner who may not be demoted
+        while they are the last one, and an account that may not disable itself. This decides only
+        what the request asked for and turns a refusal into a status with its reason.
+        """
+        if not user.can("user:manage"):
+            return 403, {"error": user.role + " may not manage accounts"}
+        body = body or {}
+        wanted_role = body.get("role")
+        wanted_disabled = body.get("disabled")
+        if wanted_role is None and wanted_disabled is None:
+            return 400, {"error": "nothing to change: send role, disabled, or both"}
+        if wanted_role is not None and wanted_disabled is not None:
+            return 400, {"error": "change the role or the enabled state, not both in one request"}
+        try:
+            if wanted_role is not None:
+                updated = self.accounts.set_role(user, user_id, str(wanted_role))
+                return 200, {"user": {"id": updated.id, "email": updated.email,
+                                      "role": updated.role, "disabled": updated.disabled}}
+            if bool(wanted_disabled):
+                self.accounts.disable(user, user_id)
+            else:
+                return 400, {"error": "an account is not re-enabled from this screen yet"}
+            target = self.accounts.get(user_id)
+            return 200, {"user": {"id": target.id, "email": target.email, "role": target.role,
+                                  "disabled": target.disabled}}
+        except PermissionError as exc:
+            return 403, {"error": str(exc)}
+        except ValueError as exc:
+            return 400, {"error": str(exc)}
+
     def save_key(self, user: User, body: dict) -> tuple[int, dict]:
         from ..gateway import catalog, keystore
 

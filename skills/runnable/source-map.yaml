@@ -1,0 +1,53 @@
+# A skill that runs: the source map a build publishes beside its bundle.
+#
+# A minified bundle is not readable. The .map beside it is: it holds the original file names and the
+# original source, so a published map turns the bundle back into the code the team wrote. The name of
+# the bundle is not known in advance, so the three places a build puts it are asked for, and the
+# control path decides whether a 200 means anything.
+
+name: source-map
+version: 1
+domain: web
+description: >
+  Ask for the source map a JavaScript build leaves beside its bundle, in the three places builds put
+  it, and raise the ones that answered 200 where a control path answered 404.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: root-map
+    tool: http
+    args: {url: "{target}/app.js.map"}
+  - id: main-map
+    tool: http
+    args: {url: "{target}/main.js.map"}
+  - id: static-map
+    tool: http
+    args: {url: "{target}/static/js/main.js.map"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: status_bypass
+  baseline: control
+  statuses: [200]
+  check_id: web-source-map
+  severity: low
+
+notes: >
+  Low severity on purpose: the map is the client's own code, which the browser already runs, so the
+  finding is that the readable form was published, not that a secret leaked. What it exposes is the
+  names and the structure a reader uses to find the next bug.

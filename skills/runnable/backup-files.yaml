@@ -1,0 +1,56 @@
+# A skill that runs: the editor and deploy leftovers that still hold the original file.
+#
+# An editor writes a copy beside the file it edits, and a deploy that copies a directory leaves the
+# previous version behind. Both are the same page with none of the server's handling: a .bak of a
+# PHP file is served as text, so its source and anything it reads comes back. A 200 is not enough on
+# its own, so the control path decides whether the server answers everything.
+
+name: backup-files
+version: 1
+domain: web
+description: >
+  Ask for the backup and swap names an editor or a deploy leaves beside a file, and raise the ones
+  that answered 200 where a control path answered 404.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the base URL, for example https://host
+  - name: control
+    kind: path
+    required: false
+    default: /saqr-not-here-9c1f
+    help: a path the server should not have, used as the comparison control
+
+steps:
+  - id: control
+    tool: http
+    args: {url: "{target}{control}"}
+  - id: html-bak
+    tool: http
+    args: {url: "{target}/index.html.bak"}
+  - id: php-tilde
+    tool: http
+    args: {url: "{target}/index.php~"}
+  - id: js-old
+    tool: http
+    args: {url: "{target}/app.js.old"}
+  - id: php-swap
+    tool: http
+    args: {url: "{target}/.index.php.swp"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: status_bypass
+  baseline: control
+  statuses: [200]
+  check_id: web-backup-file
+  severity: medium
+
+notes: >
+  The names are the ones vim, emacs and a plain copy leave behind, not a word list of every editor:
+  each is the exact name a tool writes beside a real file. The stored body is the file itself, which
+  is why this evidence store has to be treated as sensitive when a path turns out to be real.

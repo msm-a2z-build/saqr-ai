@@ -152,6 +152,54 @@ entries:
       - tool: subfinder
         args: {}
 
+  - id: net-dsstore-001
+    domain: network
+    title: Ask for the Finder metadata a Mac leaves in a published directory
+    technique: >
+      Request /.DS_Store and match the signature the file starts with rather than the path alone, so a
+      server that answers every unknown path with its own page does not count. The file indexes the
+      names that were in the directory, including ones removed before it was published.
+    looks_for: a published Finder metadata file that lists the directory's earlier contents
+    proof: {kind: finding, check_id: web-dsstore-exposed}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: ds-store
+        args: {target: "{target}"}
+
+  - id: net-sourcemap-001
+    domain: network
+    title: Ask whether the build published the source map beside its bundle
+    technique: >
+      Ask for the source map in the three places a build leaves it and raise only the one that answered
+      200 where a control path answered 404. A published map turns the minified bundle back into the
+      original files and names, which is how a reader finds the next bug in the client's own code.
+    looks_for: a published JavaScript source map beside the bundle
+    proof: {kind: finding, check_id: web-source-map}
+    severity_hint: low
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: source-map
+        args: {target: "{target}"}
+
+  - id: net-backup-001
+    domain: network
+    title: Ask for the backup and swap names an editor or a deploy leaves behind
+    technique: >
+      Ask for the names vim, emacs and a plain copy write beside a file, compare each answer against a
+      control path, and raise the ones that answered 200 where the control did not. A backup of a
+      server-side file is served as text, so its source comes back instead of being executed.
+    looks_for: a backup or swap copy of a published file, served as text
+    proof: {kind: finding, check_id: web-backup-file}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: backup-files
+        args: {target: "{target}"}
+
   - id: net-exposed-001
     domain: network
     title: Ask for the configuration paths a site should not publish

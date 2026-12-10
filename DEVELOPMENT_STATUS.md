@@ -23,7 +23,7 @@ when the owner asks for it, because renaming the package touches every import.
 | 1 | Architecture and project setup | **Done** | `nawa-phase0-architecture.pdf` (29 pp), modular repo under `packages/core`, `pyproject.toml`, BUILDLOG |
 | 2 | Database and user management | **Done on SQLite and PostgreSQL** | `db/schema.py`, `db/schema_pg.py`, `db/store.py`, `db/postgres.py`, `db/accounts.py`, `db/runs.py`; 18 tests in `tests/test_db_auth.py`, 5 against a live Postgres in `tests/test_postgres.py` |
 | 3 | AI model gateway | **Done except streaming against a real provider** | 16 providers in the bundled catalog plus `config/models.json`, per-role chains, failover with recorded moves, cost accounting, live model listing, SSE `stream()` on the OpenAI-compatible adapter |
-| 4 | Main dashboard and chat | **Partly done** | real HTTP API + login + runs + SSE chat + models page. Missing: approvals UI, agent screens, runs detail beyond a list |
+| 4 | Main dashboard and chat | **Partly done** | real HTTP API + login + runs + SSE chat + models page + run detail with the engine's items and the audit chain + approvals screen + security screen + accounts screen. Missing: agent screens (the eight named agents are phase 2 work) |
 
 ### Workstream 3, what is real
 - Provider-agnostic: adding a provider is an entry in `config/models.json`, not code.
@@ -117,8 +117,17 @@ when the owner asks for it, because renaming the package touches every import.
   tested directly (a thread asks, the API answers, the thread gets True; a denial gives False; a
   timeout expires). Wiring it to the engine is the next step with the run executor.
 
+### Workstream 4, what is real (accounts, 10 Dec 2026)
+- `GET /api/users` and `PATCH /api/users/{id}`, gated on `user:manage`, with the rules on the store
+  rather than in the endpoint: an account cannot disable itself, and the last enabled owner cannot be
+  demoted or disabled, because a machine with no enabled owner can never be administered again.
+  Disabling an account ends the sessions it already holds. Every change is a row in the audit chain.
+- Measured: 6 tests in `tests/test_admin_users.py`, and the browser test drives the screen for real,
+  changes a role, and reads the change back from the database.
+- The screen is `/users`, dark and light, English and Arabic.
+
 ### Workstream 4, what is missing
-- Agent screens, user administration screens, a run executor that actually drives the engine over HTTP.
+- Agent screens: the eight named agents are phase 2 work, not a screen over what exists.
 - Streaming through a real provider key (see above).
 - Nothing is served over TLS; the server binds loopback only.
 

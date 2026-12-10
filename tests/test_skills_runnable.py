@@ -25,11 +25,12 @@ def _skill(**changes):
 def test_the_shipped_skills_load_and_lint_clean():
     rows = runnable.discover(SKILLS)
     names = [row["skill"].name for row in rows if row["skill"]]
-    assert names == ["access-bypass", "api-spec-exposure", "contract-triage", "cookie-flags",
-                     "cors-reflect", "crossdomain-policy", "directory-listing", "exposed-paths",
-                     "git-exposure", "host-header-reflect", "host-triage", "http-methods",
-                     "nmap-service-scan", "nuclei-safe-scan", "open-redirect", "phpinfo-exposure",
-                     "security-headers", "server-status-exposure", "stack-trace", "transport",
+    assert names == ["access-bypass", "api-spec-exposure", "backup-files", "contract-triage",
+                     "cookie-flags", "cors-reflect", "crossdomain-policy", "directory-listing",
+                     "ds-store", "exposed-paths", "git-exposure", "host-header-reflect",
+                     "host-triage", "http-methods", "nmap-service-scan", "nuclei-safe-scan",
+                     "open-redirect", "phpinfo-exposure", "security-headers",
+                     "server-status-exposure", "source-map", "stack-trace", "transport",
                      "version-banner"], rows
     assert all(row["problem"] == "" for row in rows), rows
 
