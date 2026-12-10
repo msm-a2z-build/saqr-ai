@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -322,6 +323,106 @@ def _engagement_label(report: dict) -> str:
     return hosts or ids or "—"
 
 
+PATH_MEANINGS = {
+    "/.env": "An environment file carries the application's live settings and its secrets. "
+             "Anyone who reads it has the database password and whatever keys the app uses.",
+    "/.git/config": "The source history is public. It holds the project's code and often "
+                    "credentials that were deleted from the current version.",
+    "/.git/HEAD": "The source history is public. It holds the project's code and often "
+                  "credentials that were deleted from the current version.",
+    "/server-status": "The status page lists the requests other clients are making and who else "
+                      "is using the host.",
+    "/phpinfo.php": "A configuration page prints the interpreter, its settings and the "
+                    "environment it runs in, which is a map of the machine for anyone reading it.",
+    "/swagger.json": "An API description maps every endpoint the service answers, so its whole "
+                     "surface is known before anyone probes it.",
+}
+
+CHECK_MEANINGS = {
+    "web-security-headers": "The site never tells the browser how to treat its pages, so the "
+                            "browser is free to run or load what the page did not intend.",
+    "web-cookie-flags": "The browser has nothing telling it to keep this cookie away from scripts "
+                        "or from other sites, so one bad page or one forged request carries the "
+                        "visitor's session.",
+    "web-directory-listing": "The server answers with an index of the files in that directory, so "
+                             "a visitor can read and download what is in it.",
+    "web-cors-wildcard": "Any site can read this response in a visitor's browser, so a page on "
+                         "another domain can pull data from here as that visitor.",
+    "web-crossdomain-wildcard": "Any origin may load content from this host in a visitor's browser, "
+                                "which lets another site act through it.",
+    "web-host-header-reflection": "The host the client sends reaches the page, so a link with a "
+                                  "forged host can make the site produce content for another "
+                                  "domain, including in password-reset mail.",
+    "web-open-redirect": "The site sends the browser to a host it does not own, so a link that "
+                         "starts on the real domain ends on someone else's.",
+    "web-http-methods": "A method the site does not need is answered, so a request the site was "
+                        "never meant to accept can still change or return something.",
+    "web-phpinfo-exposed": "A configuration page prints the interpreter, its settings and the "
+                           "environment it runs in.",
+    "web-server-status-exposed": "The status page lists the requests other clients are making and "
+                                 "who else is using the host.",
+    "web-api-spec-exposed": "An API description maps every endpoint the service answers, so its "
+                            "whole surface is known before anyone probes it.",
+    "web-git-exposed": "The source history is public. It holds the project's code and often "
+                       "credentials that were deleted from the current version.",
+    "active-exposed-path": "A file the site never meant to publish is served to anyone who asks "
+                           "for it by name.",
+    "web-exposed-path": "A file the site never meant to publish is served to anyone who asks for "
+                        "it by name.",
+}
+
+BYPASS_MEANING = ("The path answers with content to a request the server refuses a plain one, so "
+                  "anyone can read what it holds without the credentials the refusal was there to "
+                  "require.")
+
+
+def _meaning(finding: dict) -> str:
+    """The consequence, in plain words, for the finding a reader is looking at.
+
+    The title says what was proved. This says what it costs, so the two lines never say the same
+    thing: a client who reads only the title learns the fact, and a client who reads this learns
+    why it matters. Where the finding already carries its own reading, that reading wins.
+    """
+    stated = " ".join(str(finding.get("inference") or "").split())
+    title = " ".join(str(finding.get("title") or "").split())
+    if stated and stated != title:
+        return stated
+    path = urllib.parse.urlsplit(str(finding.get("url") or "")).path or ""
+    check = str(finding.get("check_id") or "")
+    if path in PATH_MEANINGS:
+        return PATH_MEANINGS[path]
+    if path.endswith((".zip", ".tar", ".gz", ".sql", ".bak")):
+        return ("An archive or a database dump in the web root is the whole application or its "
+                "data in one download.")
+    if check in ("web-access-bypass", "web-path-bypass") or "where the baseline answered" in title:
+        return BYPASS_MEANING
+    return CHECK_MEANINGS.get(check, "")
+
+
+def _client_reason(row: dict) -> str:
+    """One sentence a client can act on, for an entry that did not run.
+
+    The stored reason is the engine's own account and can carry a tool's error text. A report is
+    read by the client, so the reason is translated into what it means for them and the raw text
+    stays in the run log where the tester reads it.
+    """
+    reason = " ".join(str(row.get("reason") or "").split())
+    if reason.startswith("ToolFailed"):
+        return ("The scanning tool did not start on the testing machine, so this entry did not "
+                "run. The tool's own error is in the run log.")
+    if "needs target_kind in domain" in reason:
+        return "This entry only applies to a bare domain name; the target was a URL."
+    if "needs records from" in reason:
+        owner = reason.split("needs records from", 1)[1].split(",", 1)[0].strip()
+        return "It needs the results of " + owner + ", which did not run."
+    if str(row.get("status")) == "not_applicable":
+        return "It does not apply to this kind of target."
+    first = reason.split(". ", 1)[0].strip()
+    if not first:
+        return "It did not run, and no reason was recorded."
+    return first if first.endswith(".") else first + "."
+
+
 def _impact(finding: dict) -> tuple:
     """How much the evidence says was actually handed over, from the exchanges the finding cites.
 
@@ -504,7 +605,9 @@ def to_markdown(report: dict) -> str:
                 lines.append("> " + L["withheld"])
             lines.append("")
         if finding.get("inference"):
-            lines.append("**" + L["meaning"] + "**: " + str(finding["inference"]))
+            meaning = _meaning(finding)
+            if meaning:
+                lines.append("**" + L["meaning"] + "**: " + meaning)
             lines.append("")
         if finding.get("remediation"):
             lines.append("**" + L["action"] + "**: " + str(finding["remediation"]))
@@ -543,7 +646,7 @@ def to_markdown(report: dict) -> str:
         for entry in checks.get("entries") or []:
             if str(entry.get("status")) in ("not_run", "not_applicable"):
                 lines.append("- `" + str(entry.get("check_id")) + "` — " + str(entry.get("title")) +
-                             ": " + str(entry.get("reason") or entry.get("status")))
+                             ": " + _client_reason(entry))
         lines.append("")
     lines.append(L["coverage_line"])
     lines.append("")
@@ -591,7 +694,7 @@ def to_html(report: dict) -> str:
                + ("<p class='withheld'>" + _esc(L["withheld"]) + "</p>"
                   if str(finding["quote"]).rstrip().endswith("=") else "")
                + "</blockquote>" if finding.get("quote") else "")
-            + ("<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
+            + ("" if not _meaning(finding) else "<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
                + _esc(str(finding["inference"])) + "</p>" if finding.get("inference") else "")
             + ("<p class='action'><strong>" + _esc(L["action"]) + "</strong>: "
                + _esc(str(finding["remediation"])) + "</p>" if finding.get("remediation") else "")
@@ -616,7 +719,7 @@ def to_html(report: dict) -> str:
             if str(entry.get("status")) in ("not_run", "not_applicable"):
                 parts.append("<li><span class='mono'>" + _esc(str(entry.get("check_id"))) + "</span> — "
                              + _esc(str(entry.get("title"))) + ": "
-                             + _esc(str(entry.get("reason") or entry.get("status"))) + "</li>")
+                             + _esc(_client_reason(entry)) + "</li>")
         checks_list = "<ul>" + "".join(parts[:-1]) + parts[-1] + "</ul>"
     assets_line = ("<li>" + _esc(L["assets"]) + ": " + str(len(report["assets"])) + "</li>"
                    if report["assets"] else "")

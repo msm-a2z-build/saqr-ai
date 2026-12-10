@@ -92,3 +92,48 @@ def test_an_empty_store_exports_an_honest_empty_report(tmp_path):
     assert report["findings"] == [] and report["unbacked"] == []
     body = report_export.to_markdown(report)
     assert "None recorded." in body
+
+
+def test_the_meaning_line_never_repeats_the_title(store_dir):
+    """A reader who stops after the title and a reader who stops after the meaning learn different
+    things. If the two lines are the same sentence, the report has one line, printed twice."""
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "GET", "url": "https://shop.example/.env", "status": 200,
+        "resp_body": "DB_PASSWORD=x", "body_bytes": 13})
+    title = "GET /.env answered 200 where the baseline answered 404"
+    store.add_finding(ENG, {
+        "check_id": "web-access-bypass", "title": title, "severity": "high",
+        "proof_level": "recorded_activity", "url": "https://shop.example/.env",
+        "evidence_ids": [exchange_id], "quote": "DB_PASSWORD=x", "fact": title,
+        "inference": title})  # the engine wrote the proof here, not the consequence
+    report = report_export.build(str(store_dir / "evidence.db"))
+    env = [item for item in report["findings"] if ".env" in str(item.get("url"))][0]
+    meaning = report_export._meaning(env)
+    assert meaning and meaning != title
+    assert "environment file" in meaning.lower()
+    assert meaning in report_export.to_markdown(report)
+
+
+def test_a_coverage_reason_is_a_sentence_not_tool_output(store_dir):
+    """The stored reason is the engine's account and can carry a tool's own error text. The report
+    is read by a client, so it gets one sentence and the raw text stays in the log."""
+    store = Store(str(store_dir / "evidence.db"))
+    store.add_coverage(ENG, [
+        {"check_id": "net-ports-001", "title": "Connect scan the ports the scope names",
+         "status": "not_run",
+         "reason": "ToolFailed: nmap exited 1: Unable to find nmap-services!  Resorting to "
+                   "/etc/services\nNSE: failed to initialize the script engine:"},
+        {"check_id": "net-subdomain-001", "title": "Enumerate subdomains from passive sources",
+         "status": "not_applicable", "reason": "needs target_kind in domain; this target has url"},
+        {"check_id": "net-cve-001", "title": "Look the service up in the CVE index",
+         "status": "not_run", "reason": "needs records from net-ports-001, which did not run"}])
+    report = report_export.build(str(store_dir / "evidence.db"))
+    assert report["checks"]["total"] == 3 and report["checks"]["ran"] == 0
+    text = report_export.to_markdown(report)
+    assert "nmap" not in text and "NSE" not in text
+    assert "did not start on the testing machine" in text
+    assert "only applies to a bare domain name" in text
+    assert "needs the results of net-ports-001" in text
+    page = report_export.to_html(report)
+    assert "nmap" not in page
