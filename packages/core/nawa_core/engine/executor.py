@@ -59,7 +59,8 @@ def approval_callback(db: Database, user: User, run_id: str, timeout: float = 30
 
 def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan | None = None,
                workdir: Path | None = None, approval_timeout: float = 300.0,
-               on_event=None, brain: bool = False, max_rounds: int = 3) -> dict:
+               on_event=None, brain: bool = False, max_rounds: int = 3,
+               granted: list[str] | None = None) -> dict:
     """Execute a run on the engine and write the outcome into the run's items."""
     from ..audit import AuditChain
     from ..evidence.store import EvidenceStore
@@ -95,7 +96,7 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
 
     if brain and given_plan is None:
         return _brain_run(db, user, run_id, runs, engine, audit, router, scope, run,
-                          max_rounds=max_rounds, on_event=on_event)
+                          max_rounds=max_rounds, on_event=on_event, granted=granted)
 
     try:
         result = engine.execute(run_id, run["goal"], plan, scope)
@@ -124,7 +125,8 @@ def run_engine(db: Database, user: User, run_id: str, router, scope, plan: Plan 
 
 
 def _brain_run(db: Database, user: User, run_id: str, runs: RunStore, engine, audit, router, scope,
-               run: dict, max_rounds: int = 3, on_event=None) -> dict:
+               run: dict, max_rounds: int = 3, on_event=None,
+               granted: list[str] | None = None) -> dict:
     """The brain loop on a real run: plan, act, verify, go again while something is unproven.
 
     The rounds and why the run stopped are items the console can read and rows in the audit chain.
@@ -140,7 +142,7 @@ def _brain_run(db: Database, user: User, run_id: str, runs: RunStore, engine, au
             on_event({"kind": "brain.round", **payload})
 
     loop = BrainLoop(engine, ModelPlanner(router), max_rounds=max_rounds,
-                     budget_cents=engine.budget_cents, on_round=on_round)
+                     budget_cents=engine.budget_cents, on_round=on_round, granted=granted)
     try:
         outcome = loop.run(run_id, run["goal"], scope)
     except Exception as exc:  # noqa: BLE001 - a failed run is recorded, not raised at the caller

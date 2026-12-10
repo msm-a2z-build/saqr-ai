@@ -229,3 +229,17 @@ def test_a_run_that_needs_an_account_asks_a_person_and_waits(tmp_path, monkeypat
     assert pending[0]["run_id"] == run["id"]
     assert "customer portal" in pending[0]["reason"]
     assert RunStore(db).get(user, run["id"])["status"] == "waiting"
+
+
+def test_a_granted_account_is_told_to_the_planner_so_the_run_does_not_stop_again(tmp_path):
+    """The resume half of the account stop: once a person provides it, the plan is not blocked by it."""
+    engine, _audit = _engine(tmp_path, [{"tool": "flag"}, {"final": "recorded"}], [Flag()])
+    planner = Planner([_plan()])
+
+    outcome = BrainLoop(engine, planner, max_rounds=2,
+                        granted=["the customer portal as the auditor"]).run("r1", "prove it", _scope())
+
+    assert outcome.stopped_because == "critical_finding_proven"
+    assert "The following accounts are now available" in planner.goals[0]
+    assert "the customer portal as the auditor" in planner.goals[0]
+    assert "Do not stop for them" in planner.goals[0]

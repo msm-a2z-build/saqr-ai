@@ -73,7 +73,10 @@ when the owner asks for it, because renaming the package touches every import.
 - The loop runs end to end through the queued worker (`mode: "brain"`) and the test does exactly
   that, but the API request that queues it has not been driven over HTTP by a test.
 - Asking for an account now writes a request to the approvals screen carrying the run id, and the
-  run stays `waiting`. It does not resume from the person's answer yet: that is the next step.
+  run stays `waiting`. A loop can be handed the accounts a person has provided (`granted`), and it
+  then tells the planner they are available so the plan is not blocked by them again. What is not
+  built is the trigger: nothing queues the run again when the person answers, because a resumed run
+  needs its signed scope and a run does not store one.
 
 ### Workstream 3, what is missing
 - No real provider's quota has ever been hit here. The 429s are real HTTP from a local server that
@@ -191,9 +194,11 @@ no admin, no evaluation engine, no observability, no deployment.
   calls go to the provider the user configured. That is a deliberate split and it is documented.
 
 ## Next
-1. The brain loop's account stop, closed end to end: the request already reaches the approvals
-   screen with the run id; what is missing is resuming the run from the person's answer instead of
-   leaving it at `waiting`.
+1. The brain loop's account stop, closed end to end. The request reaches the approvals screen and a
+   resumed loop accepts the granted accounts. What is missing is the trigger, and it needs a
+   decision: a resumed run needs the signed scope it was queued with, and a run does not store one.
+   Either the signed scope is stored with the run (one column, expiry re-checked at resume), or the
+   caller re-sends it on resume, which a person answering the approvals screen cannot do.
 2. Workstream 4 finish: run detail, approvals, agent screens, user administration.
 2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
    the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
@@ -275,7 +280,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 495 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 496 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

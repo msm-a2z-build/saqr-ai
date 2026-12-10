@@ -69,7 +69,7 @@ class BrainLoop:
     """Plan, act, verify, and go again while something is still unproven and there is room left."""
 
     def __init__(self, engine, planner, max_rounds: int = 3, budget_cents: float | None = None,
-                 on_round=None) -> None:
+                 on_round=None, granted: list[str] | None = None) -> None:
         if max_rounds < 1:
             raise ValueError("a brain loop needs at least one round")
         self.engine = engine
@@ -77,6 +77,9 @@ class BrainLoop:
         self.max_rounds = max_rounds
         self.budget_cents = budget_cents
         self.on_round = on_round
+        # accounts a person has since provided. A resumed run says so in the plan it asks for, so
+        # the planner stops asking for what it now has instead of stopping the run again.
+        self.granted = [g for g in (granted or []) if str(g).strip()]
 
     # ---- what the store holds ------------------------------------------
     def _proven_critical(self) -> list[str]:
@@ -92,6 +95,10 @@ class BrainLoop:
         return [str(getattr(f, "title", "")) for f in findings.values()]
 
     def _goal_for_round(self, goal: str, index: int) -> str:
+        if self.granted:
+            goal = (goal + "\nThe following accounts are now available to this run, a person provided "
+                            "them: " + "; ".join(self.granted) +
+                            "\nDo not stop for them and do not ask for them again.")
         if index == 1:
             return goal
         seen = self._seen()
