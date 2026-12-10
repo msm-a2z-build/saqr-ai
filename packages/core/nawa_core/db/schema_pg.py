@@ -87,4 +87,73 @@ MIGRATIONS_PG: list[tuple[int, str]] = [
     CREATE INDEX IF NOT EXISTS approvals_user ON approvals(user_id, status);
     CREATE INDEX IF NOT EXISTS approvals_run ON approvals(run_id);
     """),
+    (4, """
+    CREATE TABLE IF NOT EXISTS chat_threads (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title      TEXT NOT NULL DEFAULT '',
+        model      TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS chat_threads_user ON chat_threads(user_id, updated_at);
+    CREATE TABLE IF NOT EXISTS chat_messages (
+        id        TEXT PRIMARY KEY,
+        thread_id TEXT NOT NULL REFERENCES chat_threads(id) ON DELETE CASCADE,
+        user_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        role      TEXT NOT NULL,
+        content   TEXT NOT NULL,
+        model     TEXT NOT NULL DEFAULT '',
+        seq       INTEGER NOT NULL DEFAULT 0,
+        ts        TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS chat_messages_thread ON chat_messages(thread_id, ts);
+    """),
+    (5, """
+    CREATE TABLE IF NOT EXISTS terminal_runs (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        command    TEXT NOT NULL,
+        argv       TEXT NOT NULL,
+        exit_code  INTEGER NOT NULL DEFAULT 0,
+        output     TEXT NOT NULL DEFAULT '',
+        ordinal    INTEGER NOT NULL DEFAULT 0,
+        started_at TEXT NOT NULL,
+        ended_at   TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS terminal_runs_user ON terminal_runs(user_id, started_at);
+    """),
+    (6, """
+    CREATE TABLE IF NOT EXISTS shell_sessions (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        cwd        TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS shell_sessions_user ON shell_sessions(user_id, created_at);
+    CREATE TABLE IF NOT EXISTS shell_commands (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        session_id TEXT NOT NULL REFERENCES shell_sessions(id) ON DELETE CASCADE,
+        command    TEXT NOT NULL,
+        cwd        TEXT NOT NULL,
+        exit_code  INTEGER NOT NULL DEFAULT 0,
+        output     TEXT NOT NULL DEFAULT '',
+        ordinal    INTEGER NOT NULL DEFAULT 0,
+        started_at TEXT NOT NULL,
+        ended_at   TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS shell_commands_user ON shell_commands(user_id, started_at);
+    """),
+    (7, """
+    ALTER TABLE sessions ADD COLUMN kind TEXT NOT NULL DEFAULT 'password';
+    CREATE TABLE IF NOT EXISTS login_links (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        used_at    TEXT
+    );
+    """),
 ]

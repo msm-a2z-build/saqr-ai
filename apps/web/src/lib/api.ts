@@ -204,6 +204,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const get = <T,>(path: string) => api<T>(path);
 export const post = <T,>(path: string, body: unknown) =>
   api<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const del = <T,>(path: string) => api<T>(path, { method: "DELETE" });
 
 /* ---- endpoints ---- */
 
@@ -325,3 +326,106 @@ function parseEvent(raw: string): ChatEvent | null {
     return { event, data: {} };
   }
 }
+
+/* ---- conversations ---- */
+
+export type ChatMessage = {
+  id: string;
+  role: string;
+  content: string;
+  model: string;
+  ts: string;
+};
+export type ChatThread = {
+  id: string;
+  title: string;
+  model: string;
+  created_at: string;
+  updated_at: string;
+  messages?: ChatMessage[];
+  messages_count?: number;
+};
+
+export const chatThreads = () => get<{ threads: ChatThread[] }>("/api/chat/threads");
+export const chatThread = (id: string) =>
+  get<ChatThread>(`/api/chat/threads/${encodeURIComponent(id)}`);
+export const createChatThread = (title = "") =>
+  post<ChatThread>("/api/chat/threads", { title });
+export const deleteChatThread = (id: string) =>
+  del<{ deleted: string }>(`/api/chat/threads/${encodeURIComponent(id)}`);
+
+/* ---- the terminal and the shell: one stream shape for both ---- */
+
+export type StreamEvent = { event: string; data: Record<string, unknown> };
+
+export async function* stream(path: string, body: unknown, signal?: AbortSignal) {
+  const response = await fetch(BASE + path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    let message = `request failed (${response.status})`;
+    try {
+      const payload = (await response.json()) as { error?: string };
+      if (payload.error) message = payload.error;
+    } catch {
+      /* the status is the message when there is no body */
+    }
+    throw new ApiError(response.status, message);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let split: number;
+    while ((split = buffer.indexOf("\n\n")) >= 0) {
+      const raw = buffer.slice(0, split);
+      buffer = buffer.slice(split + 2);
+      const parsed = parseEvent(raw);
+      if (parsed) yield parsed;
+    }
+  }
+  const tail = parseEvent(buffer);
+  if (tail) yield tail;
+}
+
+export type TerminalCommand = { name: string; help: string };
+export type TerminalRun = {
+  id: string;
+  command: string;
+  exit_code: number;
+  started_at: string;
+  ended_at: string;
+};
+
+export const terminalCommands = () =>
+  get<{ commands: TerminalCommand[] }>("/api/terminal/commands");
+export const terminalHistory = () => get<{ runs: TerminalRun[] }>("/api/terminal/history");
+
+export type ShellState = {
+  enabled: boolean;
+  bind_host: string;
+  loopback: boolean;
+  switch: string;
+  privileges: string;
+  owner: boolean;
+  password_session: boolean;
+  session: { id: string; cwd: string; created_at: string };
+};
+export type ShellCommand = {
+  id: string;
+  command: string;
+  cwd: string;
+  exit_code: number;
+  started_at: string;
+  ended_at: string;
+};
+
+export const shellState = () => get<ShellState>("/api/shell");
+export const shellHistory = () => get<{ commands: ShellCommand[] }>("/api/shell/history");

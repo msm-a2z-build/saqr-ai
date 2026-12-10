@@ -10,12 +10,13 @@ FastAPI's default 422 envelope.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -171,6 +172,22 @@ class OkOut(BaseModel):
     ok: bool = True
 
 
+class ThreadBody(BaseModel):
+    title: str = Field(default="", max_length=200)
+
+
+class ThreadMessageBody(BaseModel):
+    message: str = Field(min_length=1, max_length=20000)
+
+
+class TerminalBody(BaseModel):
+    argv: list[str] = Field(min_length=1, max_length=64)
+
+
+class ShellBody(BaseModel):
+    command: str = Field(min_length=1, max_length=8000)
+
+
 # ---- the application -------------------------------------------------------------
 
 def create_app(db: Database, router=None) -> FastAPI:
@@ -192,6 +209,14 @@ def create_app(db: Database, router=None) -> FastAPI:
         if user is None:
             raise HTTPException(status_code=401, detail="sign in first")
         return user
+
+    def _session_kind(request: Request) -> str:
+        """How this session was opened, which decides whether the shell may run."""
+        header = request.headers.get("authorization", "")
+        token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+        if not token:
+            token = request.cookies.get("nawa_session", "")
+        return api.accounts.session_kind(token)
 
     def fail(status: int, payload: dict) -> None:
         raise HTTPException(status_code=status, detail=str(payload.get("error", "error")))
@@ -319,6 +344,18 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    @app.get("/api/login/link", include_in_schema=False)
+    def login_link(token: str = "", request: Request = None) -> Response:
+        """The launcher's one-time link: one use, then it asks for the owner login."""
+        try:
+            session, _user = api.accounts.use_login_link(
+                token, request.headers.get("user-agent", "") if request else "")
+        except Exception:  # noqa: BLE001 - any refusal lands on the login page, with no detail
+            return RedirectResponse("/login?link=spent", status_code=303)
+        response = RedirectResponse("/", status_code=303)
+        response.set_cookie("nawa_session", session, httponly=True, samesite="strict", path="/")
+        return response
+
     # ---- chat, streamed
     @app.post("/api/chat")
     def chat(body: ChatBody, user: User = Depends(session)) -> StreamingResponse:
@@ -327,6 +364,165 @@ def create_app(db: Database, router=None) -> FastAPI:
             media_type="text/event-stream",
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )
+
+    # ---- conversations: kept, so a reload finds them and a restart does not lose them
+    def chat() -> "Chat":
+        from ..chat import Chat
+
+        return Chat(db, router=router)
+
+    @app.get("/api/chat/threads")
+    def list_threads(user: User = Depends(session)) -> dict:
+        return {"threads": chat().threads(user)}
+
+    @app.post("/api/chat/threads", status_code=201)
+    def create_thread(body: ThreadBody, user: User = Depends(session)) -> dict:
+        return chat().create(user, body.title)
+
+    @app.get("/api/chat/threads/{thread_id}")
+    def read_thread(thread_id: str, user: User = Depends(session)) -> dict:
+        from ..chat import ChatError
+
+        try:
+            return chat().thread(user, thread_id)
+        except ChatError as exc:
+            fail(exc.status, {"error": str(exc)})
+
+    @app.delete("/api/chat/threads/{thread_id}")
+    def delete_thread(thread_id: str, user: User = Depends(session)) -> dict:
+        from ..chat import ChatError
+
+        try:
+            return chat().delete(user, thread_id)
+        except ChatError as exc:
+            fail(exc.status, {"error": str(exc)})
+
+    @app.post("/api/chat/threads/{thread_id}/messages")
+    def send_message(thread_id: str, body: ThreadMessageBody,
+                     user: User = Depends(session)) -> StreamingResponse:
+        from ..chat import ChatError
+
+        service = chat()
+        try:
+            service.thread(user, thread_id)          # 404 before the stream opens
+            if service.router is None:
+                raise ChatError("no model is connected yet", 409)
+        except ChatError as exc:
+            fail(exc.status, {"error": str(exc)})
+
+        def events():
+            try:
+                for item in service.send(user, thread_id, body.message):
+                    yield ("event: " + item["event"] + "\ndata: " +
+                           json.dumps(item["data"], ensure_ascii=False) + "\n\n").encode("utf-8")
+            except ChatError as exc:
+                yield ('event: error\ndata: ' + json.dumps({"error": str(exc)}) + "\n\n").encode()
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"cache-control": "no-store",
+                                          "x-accel-buffering": "no"})
+
+    # ---- the terminal: the product's own CLI, run as a child process and streamed here
+    @app.get("/api/terminal/commands")
+    def terminal_commands(user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..terminal import commands
+
+        return {"commands": commands()}
+
+    @app.get("/api/terminal/history")
+    def terminal_history(user: User = Depends(session)) -> dict:
+        from ..terminal import Terminal
+
+        return {"runs": Terminal(db).history(user)}
+
+    @app.post("/api/terminal/run")
+    def terminal_run(body: TerminalBody, user: User = Depends(session)) -> StreamingResponse:
+        from ..terminal import Terminal, TerminalError, check
+
+        try:
+            argv = check(body.argv)
+        except TerminalError as exc:
+            fail(exc.status, {"error": str(exc)})
+
+        def events():
+            from ..terminal import run as run_command
+
+            started_at = ""
+            code = 0
+            output = ""
+            command_id = ""
+            for event, payload in run_command(argv):
+                if event == "start":
+                    command_id = payload["id"]
+                    started_at = payload["started_at"]
+                elif event == "done":
+                    code = payload["code"]
+                    output = payload["output"]
+                yield ("event: " + event + "\ndata: " +
+                       json.dumps(payload, ensure_ascii=False) + "\n\n").encode("utf-8")
+            if command_id:
+                Terminal(db).record(user, command_id, argv, code, output, started_at,
+                                    payload.get("ended_at") or started_at)
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"cache-control": "no-store",
+                                          "x-accel-buffering": "no"})
+
+    # ---- the system shell: loopback only, owner only, one switch off, everything recorded
+    @app.get("/api/shell")
+    def shell_state(request: Request, user: User = Depends(session)) -> dict:
+        from ..shell import Shell, state
+
+        payload = state()
+        payload["owner"] = getattr(user, "role", "") == "owner"
+        payload["password_session"] = _session_kind(request) == "password"
+        payload["session"] = Shell(db).session(user)
+        return payload
+
+    @app.get("/api/shell/history")
+    def shell_history(user: User = Depends(session)) -> dict:
+        from ..shell import Shell
+
+        return {"commands": Shell(db).history(user)}
+
+    @app.post("/api/shell/run")
+    def shell_run(body: ShellBody, request: Request,
+                  user: User = Depends(session)) -> StreamingResponse:
+        from ..shell import Shell, ShellRefused, events, require
+
+        try:
+            require(user, _session_kind(request))
+        except ShellRefused as exc:
+            fail(exc.status, {"error": str(exc)})
+        service = Shell(db)
+        session = service.session(user)
+        command = body.command
+
+        def stream():
+            output = ""
+            code = 0
+            started_at = session["created_at"]
+            ended_at = started_at
+            directory = session["cwd"]
+            for event, payload in events(command, session["cwd"]):
+                if event == "exit":
+                    output = payload["output"]
+                    code = payload["code"]
+                    directory = payload["cwd"]
+                    started_at = payload["started_at"]
+                    ended_at = payload["ended_at"]
+                yield ("event: " + event + "\ndata: " +
+                       json.dumps(payload, ensure_ascii=False) + "\n\n").encode("utf-8")
+            service.record(user, session["id"], command, session["cwd"], code, output,
+                           started_at, ended_at)
+            if directory and directory != session["cwd"]:
+                service.set_directory(user, session["id"], directory)
+            yield ("event: done\ndata: " +
+                   json.dumps({"code": code, "cwd": directory}) + "\n\n").encode("utf-8")
+
+        return StreamingResponse(stream(), media_type="text/event-stream",
+                                 headers={"cache-control": "no-store",
+                                          "x-accel-buffering": "no"})
 
     # ---- the pages: the built Next.js app at the root, the first pages kept at /legacy
     app.mount("/legacy", StaticFiles(directory=str(STATIC), html=True), name="legacy")

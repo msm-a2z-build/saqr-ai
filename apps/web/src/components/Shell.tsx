@@ -148,6 +148,9 @@ function Header() {
         {link("/approvals", "nav.approvals")}
         {link("/security", "nav.security")}
         {link("/console", "nav.console")}
+        {link("/chat", "nav.chat")}
+        {link("/terminal", "nav.terminal")}
+        {link("/shell", "nav.shell")}
       </nav>
       <span className="flex-1" />
       <div className="flex items-center gap-1.5">

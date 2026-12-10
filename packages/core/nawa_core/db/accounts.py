@@ -132,7 +132,8 @@ class Accounts:
                     created_at=row["created_at"], disabled=bool(row["disabled"]))
 
     # ---- sessions -----------------------------------------------------
-    def login(self, email: str, password: str, user_agent: str = "") -> tuple[str, User]:
+    def login(self, email: str, password: str, user_agent: str = "", kind: str = "password"
+              ) -> tuple[str, User]:
         user = self.by_email(email)
         row = self.db.conn.execute("SELECT * FROM users WHERE email = ?",
                                    (email.strip().lower(),)).fetchone()
@@ -145,13 +146,70 @@ class Accounts:
             raise AuthError("email or password is not correct")
         token = secrets.token_urlsafe(32)
         self.db.conn.execute(
-            "INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, user_agent) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, user_agent, kind)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
             (new_id("se"), user.id, self._token_hash(token), now(),
              time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(time.time() + SESSION_TTL_SECONDS)),
-             user_agent[:200]))
+             user_agent[:200], kind))
         self.db.conn.commit()
         self.db.audit("auth.login", user.id, {"user_agent": user_agent[:120]}, user_id=user.id)
+        return token, user
+
+    def session_kind(self, token: str) -> str:
+        """How the session was opened: a password login, or the one-time link."""
+        if not token:
+            return ""
+        row = self.db.conn.execute(
+            "SELECT kind FROM sessions WHERE token_hash = ?", (self._token_hash(token),)).fetchone()
+        return str(row["kind"] or "") if row else ""
+
+    # ---- the one-time link the launcher prints
+    def login_link(self, user, ttl_seconds: int = 600) -> str:
+        """A link that opens the dashboard once. It is a single use, and it expires."""
+        token = secrets.token_urlsafe(32)
+        self.db.conn.execute(
+            "INSERT INTO login_links (id, user_id, token_hash, created_at, expires_at)"
+            " VALUES (?,?,?,?,?)",
+            (new_id("ll"), user.id, self._token_hash(token), now(),
+             time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(time.time() + ttl_seconds))))
+        self.db.conn.commit()
+        self.db.audit("auth.link.created", user.id, {"ttl_seconds": ttl_seconds}, user.id)
+        return token
+
+    def use_login_link(self, token: str, user_agent: str = "") -> tuple[str, User]:
+        """Consume the link: one use, then it is spent. A second open asks for the login."""
+        row = self.db.conn.execute(
+            "SELECT * FROM login_links WHERE token_hash = ?", (self._token_hash(token),)).fetchone()
+        if row is None:
+            raise AuthError("this link is not valid")
+        if row["used_at"]:
+            raise AuthError("this link has already been used")
+        if row["expires_at"] < now():
+            raise AuthError("this link has expired")
+        user = self.by_email(str(self._email_for(row["user_id"]) or ""))
+        if user is None or user.disabled:
+            raise AuthError("this link is not valid")
+        self.db.conn.execute("UPDATE login_links SET used_at = ? WHERE id = ? AND used_at IS NULL",
+                             (now(), row["id"]))
+        self.db.conn.commit()
+        session, _user = self.login_as(user, user_agent, kind="token")
+        return session, _user
+
+    def _email_for(self, user_id: str):
+        row = self.db.conn.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
+        return row["email"] if row else None
+
+    def login_as(self, user, user_agent: str = "", kind: str = "password") -> tuple[str, User]:
+        """Open a session for a user already verified (the link, not a password)."""
+        token = secrets.token_urlsafe(32)
+        self.db.conn.execute(
+            "INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, user_agent, kind)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (new_id("se"), user.id, self._token_hash(token), now(),
+             time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(time.time() + SESSION_TTL_SECONDS)),
+             user_agent[:200], kind))
+        self.db.conn.commit()
+        self.db.audit("auth.session", user.id, {"kind": kind}, user_id=user.id)
         return token, user
 
     def resolve(self, token: str) -> User | None:

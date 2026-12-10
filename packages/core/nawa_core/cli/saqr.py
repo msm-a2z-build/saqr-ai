@@ -1359,6 +1359,61 @@ def cmd_chat(args) -> int:
     return run_chat(args)
 
 
+def cmd_dashboard(args) -> int:
+    """Start the dashboard and print the one link that opens it.
+
+    One command, no second step: the owner account is created here if the machine has none, a
+    one-time link is printed, and the server binds to loopback so the shell is allowed to run.
+    """
+    import secrets as _secrets
+
+    _module_path()
+    from nawa_core.db.accounts import Accounts
+    from nawa_core.db.store import open_database
+
+    db = open_database(args.db or None)
+    accounts = Accounts(db)
+    owner = accounts.by_email(args.email)
+    created_password = ""
+    if owner is None:
+        created_password = _secrets.token_urlsafe(18)
+        owner = accounts.create_user(args.email, created_password, "owner")
+        print("created the owner account: " + owner.email)
+    elif getattr(owner, "role", "") != "owner":
+        print("this account is not an owner: " + owner.email)
+        return 2
+    host = args.host
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        print("the dashboard binds to 127.0.0.1 only; refusing " + host)
+        return 2
+    port = args.port
+    token = accounts.login_link(owner, ttl_seconds=args.link_minutes * 60)
+    url = "http://" + ("127.0.0.1" if host == "localhost" else host) + ":" + str(port)
+    print("")
+    print("Saqr AI dashboard: " + url + "/api/login/link?token=" + token)
+    print("  the link opens the dashboard once and then stops working; the owner login is below it")
+    if created_password:
+        print("  owner login: " + owner.email + " / " + created_password)
+        print("  (the shell needs this login on top of the link; it is shown once and not stored)")
+    else:
+        print("  owner login: " + owner.email + " (the password you set earlier)")
+    print("")
+    os.environ["SAQR_BIND_HOST"] = host
+    router = None
+    try:
+        from nawa_core.gateway.factory import build_failover_router
+
+        router = build_failover_router(args.config or None)
+    except Exception as exc:  # noqa: BLE001 - no model is a valid state, and the page says so
+        print("no model connected yet: " + str(exc)[:160])
+    import uvicorn
+
+    from nawa_core.api.app import create_app
+
+    uvicorn.run(create_app(db, router=router), host=host, port=port, log_level="warning")
+    return 0
+
+
 def cmd_passthrough(args) -> int:
     command = [sys.executable, "-m", "scopeproof", args.command] + list(args.rest)
     print("running: " + " ".join(command))
@@ -1476,6 +1531,17 @@ def build_parser() -> argparse.ArgumentParser:
     app.add_argument("--yes", action="store_true", help="approve reading the package without prompting")
     app.add_argument("--json", action="store_true", help="also print the findings as JSON")
     app.set_defaults(func=cmd_app)
+
+    board = sub.add_parser("dashboard", help="start the dashboard and print the one link that opens it")
+    board.add_argument("--host", default="127.0.0.1",
+                       help="the address to bind; only a loopback address is accepted")
+    board.add_argument("--port", type=int, default=8000, help="the port to listen on")
+    board.add_argument("--db", default="", help="the database to use, default the product's own")
+    board.add_argument("--email", default="owner@localhost", help="the owner account's email")
+    board.add_argument("--config", default="", help="the gateway configuration file")
+    board.add_argument("--link-minutes", type=int, default=10,
+                       help="how long the printed link stays usable, in minutes")
+    board.set_defaults(func=cmd_dashboard)
 
     chat = sub.add_parser("chat", help="talk to the model in the terminal; a sentence cannot run a tool")
     chat.add_argument("--model", default="gpt-4o-mini", help="the model this session starts with")

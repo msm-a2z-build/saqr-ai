@@ -37,8 +37,8 @@ def db(dsn):
 
 
 def test_migrations_run_against_postgres_and_are_idempotent(db):
-    assert db.migrate() == [1, 2, 3]
-    assert db.migrate() == [1, 2, 3]
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7]
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7]
 
 
 def test_users_sessions_and_rbac_work_on_postgres(db):
