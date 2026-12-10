@@ -84,9 +84,29 @@ Where a line says stated, it is his own requirement, not an interpretation.
 24. English default, Arabic option, dark theme default. No usage limits in the
     product.
 
-## Language and stack (stated 10:49, recorded verbatim)
+## Language and stack: decided
 
-His words, as sent, with nothing added:
+His answer on the same day, and it is the architecture decision, not a preference:
+
+- Two languages only. Python for the backend, the core engine, the agents, multi-agent
+  orchestration, the research engine and security tool integration. TypeScript for the frontend,
+  the dashboard, the research workspace, task management, results display, and talking to the
+  engine.
+- PostgreSQL is the primary database. Redis only when there is a real need for cache and job
+  management, not now by default.
+- Go, Rust and any extra language are forbidden just for future readiness. A new language is added
+  only when a real, proven technical need cannot be met efficiently with what is there.
+- The architecture must be designed from the start so a service written in another language can be
+  added later without rebuilding the system or disturbing what works: clean boundaries between the
+  engine and anything that executes. That is a boundary requirement, not permission to build other
+  services now.
+- Priority is a product that actually works: fastest development, least complexity, while keeping
+  the ability to scale.
+
+This supersedes the earlier five-language list he sent at 10:49, which is kept below only as the
+record of what he first described. Where the two disagree, this section is the decision.
+
+### The 10:49 list, kept as the record of what he first described
 
 1. Python - the core engine: AI agents and multi-agent orchestration, planning and decisions,
    vulnerability and result analysis, integrating Burp, Nmap, Semgrep, Ghidra, HTTP request and
@@ -109,24 +129,25 @@ C/C++ for fuzzing and binary research and memory analysis, Java for Android and 
 Kotlin for Android, JavaScript for web and client-side, PHP for WordPress and PHP apps, C# for .NET
 apps, Bash for running tools and automating Linux environments.
 
-His closing line, which is the part that governs the rest: the platform does not have to be written
-in all these languages, the engine has to know how to work with tools and projects written in them.
+His closing line on that list, which the decision above keeps: the platform does not have to be
+written in all these languages, the engine has to know how to work with tools and projects written
+in them.
 
-### Current state against that target (recorded, not a plan)
+### Where the build stands against the decision
 
-- Python with FastAPI: built. The engine, the CLI, the playbooks, the skills, the evidence store and
-  the report export all run today.
+- Python with FastAPI: built and running. The engine, the CLI, the playbooks, the skills, the
+  evidence store and the report export all run today.
 - TypeScript with Next.js, React and Tailwind: built. The console and dashboard are a static export
   reading the engine's own console builder.
-- Pydantic and SQLAlchemy: not used. The API validates with its own models and the store is SQL
-  through the vendored evidence module.
-- Go: not present. Parallel execution today is Python workers declared on the command line.
-- Rust: not present.
-- SQL database: SQLite, one file per data directory. No PostgreSQL, no Redis, no pgvector.
-- Research languages: the engine drives external tools as processes and reads their output, which is
-  how it works with projects in C/C++, Java, Kotlin, JavaScript, PHP, C# and Bash today. It does not
-  parse those languages itself.
-
-The gap between the two lists is a decision for him, not an inference to make here: whether to hold
-to Python and TypeScript now and add Go, Rust and PostgreSQL when a measured need appears, or commit
-to all five at once. Until he answers, nothing in the tree changes on account of this section.
+- PostgreSQL: not used yet. The evidence store and the run registry are SQLite today. The migration
+  is decided and not started. Measured size, so it is not guessed at: 6 modules touch sqlite3
+  directly (the vendored evidence store at 774 lines and 55 touchpoints, catalogue 24, intel 16,
+  security bridge 16, runs 9, db/store 9), about 129 SQL call sites and 56 DDL statements. It is a
+  storage change, not a redesign, and it is bigger than a contained change.
+- Redis: not used, by his instruction, until a real need appears.
+- Go and Rust: not present, and not to be added without a proven need.
+- Pydantic and SQLAlchemy: SQLAlchemy is the intended access layer for the Postgres move. The API's
+  request and response models are its own today, not Pydantic.
+- Research languages: the engine drives external tools as processes and reads their output, which
+  is how it works with projects in C/C++, Java, Kotlin, JavaScript, PHP, C# and Bash today. It does
+  not parse those languages itself.
