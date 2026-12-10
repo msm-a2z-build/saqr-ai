@@ -208,3 +208,25 @@ def test_a_finding_that_cites_a_run_the_store_does_not_have_is_refused(tmp_path)
     assert isinstance(stored[0], str) and "not in this store" in stored[0], stored
     assert store.findings("eng-1") == []
     assert rows[0]["unreportable"][0]["why"].startswith("EvidenceError")
+
+
+def test_playbook_screen_names_the_finding_not_only_a_count():
+    """A count reads the same whether the store holds the finding or refused it."""
+    from nawa_core.security import playbook_run
+
+    rows = [{"id": "net-header-001", "status": "ran", "proof_met": True,
+             "findings": [{"check_id": "saqr-missing-security-header", "severity": "medium",
+                           "title": "Content-Security-Policy is not set",
+                           "matched_at": "http://127.0.0.1:8099/"}],
+             "unreportable": []},
+            {"id": "net-exposure-001", "status": "ran", "proof_met": False,
+             "findings": [],
+             "unreportable": [{"check_id": "saqr-exposed-env-file",
+                               "why": "the store refused the finding: no such tool run"}]}]
+    text = "\n".join(playbook_run.finding_lines(rows))
+    assert "finding saqr-missing-security-header (medium)" in text
+    assert "Content-Security-Policy is not set" in text
+    assert "http://127.0.0.1:8099/" in text
+    # a refusal is said in the same place the finding would have appeared, and names the entry
+    assert "UNREPORTABLE saqr-exposed-env-file" in text
+    assert "net-exposure-001" in text

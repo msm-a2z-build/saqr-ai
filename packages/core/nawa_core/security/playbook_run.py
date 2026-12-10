@@ -293,6 +293,36 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
     return result
 
 
+def finding_lines(rows: list) -> list:
+    """The lines a person reads for what a playbook found, or could not have stored.
+
+    A count is how three defects stayed invisible: "1 finding(s) with check id x" reads the same
+    whether the store holds the finding or refused it. These lines name the finding, and name a
+    refusal in the same place the finding would have been shown.
+    """
+    lines = []
+    seen = set()
+    for row in rows or []:
+        for finding in row.get("findings") or []:
+            # the same finding can be reached by more than one entry, and the store keeps one row
+            # for it: a person should not count six lines and believe there are six findings
+            key = (finding.get("check_id"), finding.get("severity"), finding.get("title"),
+                   str(finding.get("matched_at") or ""))
+            if key in seen:
+                continue
+            seen.add(key)
+            lines.append("    finding " + str(finding.get("check_id") or "") + " (" +
+                         str(finding.get("severity") or "info") + "): " +
+                         str(finding.get("title") or "") +
+                         (" - " + str(finding.get("matched_at")) if finding.get("matched_at")
+                          else ""))
+        for entry in row.get("unreportable") or []:
+            lines.append("    UNREPORTABLE " + str(entry.get("check_id") or "") +
+                         " from " + str(row.get("id")) + ": the store refused it (" +
+                         str(entry.get("why"))[:160] + ")")
+    return lines
+
+
 def store_findings(store, engagement_id: str, rows: list) -> list:
     """Every finding a playbook entry produced, into the evidence store, with its evidence.
 
