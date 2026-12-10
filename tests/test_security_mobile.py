@@ -151,7 +151,11 @@ def test_the_app_command_reads_a_package_stores_its_findings_and_reports_them(tm
     assert "android-allow-backup" in done.stdout
     stored = [line for line in done.stdout.splitlines() if line.strip().startswith("fnd-")]
     assert stored, "each finding is stored and its id printed"
-    assert (out / "evidence.db").exists()
+    # the evidence is where the run put it: a file when the store is a file, rows when it is a
+    # configured database. Asking the layer covers both; asking the filesystem covers one.
+    from nawa_core.security.bridge import evidence_present
+
+    assert evidence_present(str(out / "evidence.db"))
 
     from scopeproof.evidence import Store
 

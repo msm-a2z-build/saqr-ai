@@ -48,7 +48,8 @@ def _connect(path: Path):
     """
     from nawa_core import settings
 
-    url = settings.database_url()
+    given = str(path)
+    url = given if settings.is_postgres(given) else settings.database_url()
     if url:
         import psycopg2
         import psycopg2.extras
@@ -115,12 +116,15 @@ def summary(path: Path | None = None) -> dict:
 def evidence_present(target: str) -> bool:
     """Whether the evidence a run row names can be read right now.
 
-    A file is present when it is there. A configured database is present when it opens and holds an
-    evidence store: on Postgres there is no file to look for, so asking the filesystem would call
-    every run's evidence missing.
+    A file is present when it is there. A database is present when it opens and holds an evidence
+    store: on Postgres there is no file to look for, so asking the filesystem would call every
+    run's evidence missing. A row that names a database is asked about that database, not about
+    whichever one happens to be configured now.
     """
     from nawa_core import settings
 
+    if settings.is_postgres(target):
+        return _summary_from_database(str(target)).get("available", False)
     url = settings.database_url()
     if url:
         return _summary_from_database(url).get("available", False)
@@ -149,7 +153,7 @@ def _summary_from_database(url: str) -> dict:
     """The same reading, from the configured database instead of a file."""
     target = url.split("@")[-1]
     try:
-        conn = _connect(Path(target))
+        conn = _connect(url)
     except READ_ERRORS as exc:
         return _empty(target, "the evidence database could not be opened read-only: "
                        + str(exc)[:200], ok=False)

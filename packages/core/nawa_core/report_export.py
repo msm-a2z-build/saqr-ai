@@ -165,8 +165,9 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
     integrity["ok"] = bool(integrity["chain_ok"]) and not broken
     return {"lang": lang, "labels": LABELS[lang], "generated_at":
             datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "store": str(Path(store_path).resolve()),
-            "store_sha256": _digest(store_path),
+            "store": str(store_path),
+            "store_sha256": _digest(store_path) or _content_digest(store),
+            "store_digest_kind": "file" if _digest(store_path) else "content",
             "engagements": engagements, "exchanges": exchanges_total,
             "findings": findings, "unbacked": unbacked, "assets": assets,
             "tool_runs": tool_runs,
@@ -212,6 +213,25 @@ def _digest(path: str) -> str:
         return hashlib.sha256(Path(path).read_bytes()).hexdigest()
     except OSError:
         return ""
+
+
+def _content_digest(store) -> str:
+    """A digest of the evidence itself, for when the evidence is rows and not a file.
+
+    Same purpose as the file digest: the report carries a number a reader can recompute from the
+    store, so a store edited after the export no longer matches the document.
+    """
+    digest = hashlib.sha256()
+    for query in ("SELECT * FROM exchanges ORDER BY id",
+                  "SELECT * FROM findings ORDER BY id",
+                  "SELECT * FROM finding_versions ORDER BY finding_id, version"):
+        try:
+            rows = store._conn.execute(query).fetchall()  # noqa: SLF001
+        except Exception:  # noqa: BLE001 - an older store may lack a table; the digest says so
+            continue
+        for row in rows:
+            digest.update(repr(sorted(dict(row).items())).encode("utf-8", "replace"))
+    return digest.hexdigest()
 
 
 def _inventory(store, engagement: str) -> list:

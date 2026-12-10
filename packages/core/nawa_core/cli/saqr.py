@@ -1502,6 +1502,11 @@ def _recorded_store(path) -> str:
 
 
 def main(argv=None) -> int:
+    # one setting decides where every store keeps its rows; applying it here means a command uses
+    # the configured engine, not only the library a test imports
+    from nawa_core.db import wiring
+
+    wiring.apply()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "run" and not args.benchmark and not args.url:

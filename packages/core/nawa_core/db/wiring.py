@@ -16,9 +16,18 @@ def apply() -> dict:
     if not url:
         return settings.describe()
 
+    import sys
+    from pathlib import Path
+
     import psycopg2
 
     from .postgres import _Connection
+
+    # the vendored module lives beside the packages; a command that has not put it on the path yet
+    # would otherwise fail here rather than in the store it was about to open
+    vendor = Path(__file__).resolve().parents[4] / "vendor" / "scopeproof"
+    if vendor.is_dir() and str(vendor) not in sys.path:
+        sys.path.insert(0, str(vendor))
 
     from scopeproof import evidence
 

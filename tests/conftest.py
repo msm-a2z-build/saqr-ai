@@ -110,7 +110,18 @@ def _fresh_database_per_test(_process_environment_is_a_test_fixture, _engine_gua
     original_connect = run_registry._connect
     # A test that hands the registry a tmp path means "a registry of my own"; on this pass that
     # registry is this test's database, because the point of the pass is the engine.
-    run_registry._connect = lambda path=None: original_connect(_GUARD["dsn"])
+    def guard_connect(path=None):
+        """Every tmp path means this test's database; a Postgres URL the test names is honoured."""
+        from nawa_core import settings
+
+        if path is not None and settings.is_postgres(str(path)):
+            return original_connect(str(path))
+        chosen = os.environ.get("SAQR_RUNS_DB", "")
+        if settings.is_postgres(chosen):
+            return original_connect(chosen)
+        return original_connect(_GUARD["dsn"])
+
+    run_registry._connect = guard_connect
     try:
         yield
     finally:

@@ -53,12 +53,12 @@ def test_the_integrity_block_is_computed_at_export_time(store_dir):
 
 
 def test_a_finding_whose_exchange_is_gone_makes_the_export_not_ok(store_dir):
-    import sqlite3
+    from scopeproof.evidence import Store
 
-    connection = sqlite3.connect(str(store_dir / "evidence.db"))
-    connection.execute("DELETE FROM exchanges")
-    connection.commit()
-    connection.close()
+    # through the store's own connection, so the same test means the same thing on either engine
+    store = Store(str(store_dir / "evidence.db"))
+    store._conn.execute("DELETE FROM exchanges")
+    store._conn.commit()
     report = report_export.build(str(store_dir / "evidence.db"))
     assert report["integrity"]["ok"] is False
     assert report["integrity"]["broken_links"], "the finding that lost its exchange is named"
