@@ -59,6 +59,30 @@ def _ports(text: str) -> tuple[int, ...]:
     return tuple(sorted(ports))
 
 
+def _load_scope(path: str):
+    """A scope someone signed earlier, read back from the JSON the signer saved."""
+    _module_path()
+    from nawa_core.scope import Scope
+
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    scope = Scope.from_dict(data)
+    if not scope.is_active():
+        raise SystemExit("that scope is not signed or has expired: " + str(path))
+    return scope
+
+
+def _save_scope(scope, path: str) -> None:
+    data = {"id": scope.id, "name": scope.name, "kind": scope.kind,
+            "status": scope.status, "signed_by": scope.signed_by,
+            "signed_at": scope.signed_at.isoformat() if scope.signed_at else None,
+            "expires_at": scope.expires_at.isoformat() if scope.expires_at else None,
+            "max_requests_per_minute": scope.max_requests_per_minute,
+            "max_requests_total": scope.max_requests_total, "notes": scope.notes,
+            "targets": [{"kind": t.kind, "pattern": t.pattern, "ports": list(t.ports),
+                         "methods": list(t.methods)} for t in scope.targets]}
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def _scope_for(url: str, ports: tuple[int, ...], minutes: int):
     _module_path()
     from nawa_core.scope import Scope, ScopeTarget
@@ -754,6 +778,77 @@ def cmd_playbook(args) -> int:
     return 0
 
 
+def cmd_payload(args) -> int:
+    """Send the library's payloads inside a signed scope, or refuse them and say so."""
+    _module_path()
+    from scopeproof.audit import AuditLog
+    from scopeproof.evidence import Store
+    from scopeproof.httpclient import GatedClient
+    from scopeproof.scope import ScopeGate
+    from scopeproof import payloads as library
+
+    from nawa_core.security.runner import engagement_from_scope
+
+    path = Path(args.library)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    if not path.exists():
+        print("no payload library at " + str(path))
+        return 2
+    entries = library.load(path)
+    if args.id:
+        wanted = {name.strip() for name in args.id.split(",") if name.strip()}
+        entries = [entry for entry in entries if entry.id in wanted]
+        if not entries:
+            print("none of those ids are in " + path.name)
+            return 2
+
+    if args.scope:
+        scope = _load_scope(args.scope)
+        print("scope " + scope.id + " loaded from " + args.scope + ", signed for " +
+              ", ".join(e.pattern if hasattr(e, "pattern") else str(e) for e in scope.targets))
+    else:
+        scope, _host = _scope_for(args.target, (args.port,), args.minutes)
+        print("scope " + scope.id + " signed for " + args.target +
+              " by this run, which is why a target outside it can only be refused when a scope is "
+              "loaded with --scope")
+    if args.save_scope:
+        _save_scope(scope, args.save_scope)
+        print("scope written to " + args.save_scope)
+    if args.allow_private:
+        _relax_private(scope)
+    engagement = engagement_from_scope(scope, "payload-" + uuid.uuid4().hex[:8])
+    data_dir = Path(args.data_dir or Path.home() / ".nawa" / "payload")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    store = Store(str(data_dir / "evidence.db"))
+    audit = AuditLog(str(data_dir / "audit.jsonl"))
+    gate = ScopeGate(engagement)
+    client = GatedClient(engagement, gate, store, audit)
+    print("library " + path.name + ", " + str(len(entries)) + " entr(y/ies) against " + args.target)
+    rows = []
+    for entry in entries:
+        rows.append(library.send(entry, args.target, gate, client, store=store, audit=audit,
+                                 emit=print))
+    sent = [row for row in rows if row["status"] == "sent"]
+    refused = [row for row in rows if row["status"] == "refused"]
+    failed = [row for row in rows if row["status"] == "failed"]
+    proved = [row for row in sent if row["proof_met"]]
+    print()
+    print("sent " + str(len(sent)) + ", refused " + str(len(refused)) + ", failed " +
+          str(len(failed)) + ", proved " + str(len(proved)))
+    for row in refused:
+        print("  refused: " + row["id"] + " - " + row["why"][:160])
+    for row in failed:
+        print("  failed: " + row["id"] + " - " + row["why"][:160])
+    for row in sent:
+        if not row["proof_met"]:
+            print("  sent and proved nothing: " + row["id"] + " (" + row["signal_why"] + ")")
+    print("evidence " + str(data_dir / "evidence.db") + ", audit " + str(data_dir / "audit.jsonl"))
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    return 3 if rows and len(refused) == len(rows) else 0
+
+
 def cmd_chat(args) -> int:
     from nawa_core.cli.chat import cmd_chat as run_chat
 
@@ -803,6 +898,22 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
     run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
+
+    pay = sub.add_parser("payload", help="send payload library entries inside a signed scope")
+    pay.add_argument("target", help="the URL the payloads are aimed at")
+    pay.add_argument("--library", default="playbooks/payloads.yaml", help="the payload library file")
+    pay.add_argument("--id", default="", help="only these entry ids, comma separated")
+    pay.add_argument("--port", type=int, default=443, help="the port the scope is signed for")
+    pay.add_argument("--minutes", type=int, default=30, help="how long the authorisation lasts")
+    pay.add_argument("--allow-private", action="store_true",
+                     help="allow a loopback or private address, which the module refuses by default")
+    pay.add_argument("--scope", default="",
+                     help="a signed scope saved as JSON; targets outside it are refused and recorded")
+    pay.add_argument("--save-scope", default="",
+                     help="write the scope this run signs to this JSON file, to load later with --scope")
+    pay.add_argument("--data-dir", default="", help="where the evidence database and audit chain live")
+    pay.add_argument("--json", action="store_true", help="also print every row as JSON")
+    pay.set_defaults(func=cmd_payload)
 
     book = sub.add_parser("playbook", help="run a playbook against one target, one row per entry")
     book.add_argument("playbook", help="the playbook file, for example playbooks/network.yaml")

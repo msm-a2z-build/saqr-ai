@@ -166,3 +166,8 @@ must not be lost if this directory is ever refreshed from an archive:
   the run's own input or hang on a prompt.
 - `tools.py`: `Runner.run(..., gate_target=)`, because the scope is asked about the URL the run
   was signed for while nmap is handed only the host.
+- `scopeproof/payloads.py`: new module in this tree. A payload entry is data (technique, payload,
+  signal, proof condition, selector) and `send()` asks the scope gate *before* it builds a URL, so a
+  payload aimed outside the signed scope is refused here and written to the audit chain as
+  `payload_refused`, not only refused later by the transport. A destructive entry does not load. A
+  request that never reached the target is recorded as `payload_failed`, never as sent.
