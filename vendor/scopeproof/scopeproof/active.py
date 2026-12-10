@@ -614,15 +614,43 @@ def _paths_analyze(pairs) -> list:
             f"{what.capitalize()} is served to anyone",
             severity,
             f"GET {path} returned HTTP 200 with content matching {what}.",
-            "Files like this are meant to stay on the server. Source history carries old "
-            "credentials, an environment file carries live ones, and a backup carries the "
-            "database.",
-            f"Remove {path} from the web root, block dotfiles at the web server, and rotate any "
-            "secret the file contained.",
+            *(_reading_and_fix(path)),
             quote, record, "active:exposed-path", impact=impact,
             extra={"secrets_seen": secrets} if secrets else None,
         ))
     return out
+
+
+def _reading_and_fix(path: str) -> tuple:
+    """What this particular exposure means and what to do about it.
+
+    One sentence for every path would put a file's advice on a status page, and a report that
+    says "rotate any secret the file contained" about a page with no file in it reads as if the
+    tool did not look. Each kind of path gets the sentence that is true of it.
+    """
+    if path in ("/.git/config", "/.git/HEAD", "/.svn/entries"):
+        return ("Source history is meant to stay on the server. It carries the project's history "
+                "and often old credentials that were deleted from the current code.",
+                "Remove " + path + " and the repository directory from the web root, and block "
+                "dotfiles at the web server. If the history ever held a credential, rotate it.")
+    if path == "/.env":
+        return ("An environment file carries the application's live settings and its secrets. "
+                "Anyone who reads it has the database password and whatever keys the app uses.",
+                "Remove " + path + " from the web root and block dotfiles at the web server. "
+                "Treat every value in it as disclosed and rotate them.")
+    if path == "/server-status":
+        return ("The status page lists the requests other clients are making, their addresses and "
+                "the server's load. It is an operational page, not public content, and it also "
+                "tells an attacker how busy the host is and who else is using it.",
+                "Turn the status handler off on the public server, or restrict it to the local "
+                "network and require authentication.")
+    if path.endswith((".zip", ".tar", ".gz", ".sql", ".bak")):
+        return ("An archive or database dump in the web root is the whole application or its data "
+                "in one download.",
+                "Remove " + path + " from the web root, keep backups off the public host, and "
+                "rotate any credential the archive contained.")
+    return ("This path is not meant to be served, and it answered with content.",
+            "Remove " + path + " from the web root, or restrict it to the addresses that need it.")
 
 
 def _paths_summarize(pairs) -> dict:

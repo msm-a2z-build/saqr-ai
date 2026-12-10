@@ -21,6 +21,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+SEVERITIES = ("critical", "high", "medium", "low", "info")
+
 LABELS = {
     "en": {
         "title": "Security report",
@@ -39,6 +41,11 @@ LABELS = {
         "coverage_line": ("This report covers what the store holds. It is not a statement that the "
                           "system is secure: anything not listed here was not read."),
         "none": "None recorded.",
+        "meaning": "What it means",
+        "action": "What to do",
+        "withheld": "The value after the name is withheld: it looks like a credential.",
+        "by_severity": "By severity",
+        "targets": "Targets",
         "severity": "Severity",
         "proof": "Proof level",
         "quote": "Quote",
@@ -67,6 +74,11 @@ LABELS = {
         "coverage_line": ("هذا التقرير يغطي ما يحفظه المخزن فقط. وهو ليس إقرارًا بأن النظام آمن: "
                           "أي شيء غير مذكور هنا لم يُقرأ."),
         "none": "لا يوجد.",
+        "meaning": "ما يعنيه",
+        "action": "ما يجب عمله",
+        "withheld": "القيمة بعد الاسم محجوبة: تبدو بيانات اعتماد.",
+        "by_severity": "حسب الخطورة",
+        "targets": "الأهداف",
         "severity": "الخطورة",
         "proof": "مستوى الإثبات",
         "quote": "الاقتباس",
@@ -132,6 +144,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                      "url": row.get("url"), "proof_level": latest.get("proof_level"),
                      "quote": latest.get("quote"), "fact": latest.get("fact"),
                      "inference": latest.get("inference"),
+                     "remediation": latest.get("remediation"),
                      "evidence": [{"id": item, "url": by_id[item].get("url"),
                                    "status": by_id[item].get("status")} for item in resolved]}
             source = str(latest.get("source") or "")
@@ -171,6 +184,12 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             "engagements": engagements, "exchanges": exchanges_total,
             "findings": findings, "unbacked": unbacked, "assets": assets,
             "tool_runs": tool_runs,
+            "targets": sorted({_host(item.get("url")) for item in
+                               sum((store.exchanges(name) for name in engagements), [])
+                               if _host(item.get("url"))}),
+            "counts": {"by_severity": {name: sum(1 for item in findings
+                                                 if item.get("severity") == name)
+                                       for name in SEVERITIES}},
             "integrity": integrity}
 
 
@@ -206,6 +225,14 @@ def _tool_runs(store, engagement: str) -> list:
                     "command": command, "reason": reason, "services": services,
                     "backed": bool(kept) if record_count else True})
     return out
+
+
+def _host(url) -> str:
+    """The host a URL names, without the scheme or path."""
+    text = str(url or "")
+    if "://" not in text:
+        return ""
+    return text.split("://", 1)[1].split("/", 1)[0]
 
 
 def _digest(path: str) -> str:
@@ -249,6 +276,7 @@ def to_markdown(report: dict) -> str:
     lines = ["# " + L["title"], ""]
     lines.append("| " + L["engagement"] + " | " + (", ".join(report["engagements"]) or "—") + " |")
     lines.append("| --- | --- |")
+    lines.append("| " + L["targets"] + " | " + (", ".join(report.get("targets") or []) or "—") + " |")
     lines.append("| " + L["generated"] + " | " + report["generated_at"] + " |")
     lines.append("| " + L["store"] + " | `" + report["store"] + "` |")
     lines.append("| sha256 | `" + report["store_sha256"] + "` |")
@@ -265,6 +293,10 @@ def to_markdown(report: dict) -> str:
     lines.append("- " + L["findings"] + ": " + str(len(report["findings"])))
     lines.append("- " + L["unbacked"] + ": " + str(len(report["unbacked"])))
     lines.append("- " + L["assets"] + ": " + str(len(report["assets"])))
+    by_severity = report.get("counts", {}).get("by_severity") or {}
+    if by_severity:
+        lines.append("- " + L["by_severity"] + ": " + ", ".join(
+            name + " " + str(count) for name, count in by_severity.items() if count))
     lines.append("")
     lines.append("## " + L["findings"])
     lines.append("")
@@ -286,6 +318,15 @@ def to_markdown(report: dict) -> str:
         lines.append("")
         if finding.get("quote"):
             lines.append("> " + str(finding["quote"]).replace("\n", " "))
+            if str(finding["quote"]).rstrip().endswith("="):
+                lines.append(">")
+                lines.append("> " + L["withheld"])
+            lines.append("")
+        if finding.get("inference"):
+            lines.append("**" + L["meaning"] + "**: " + str(finding["inference"]))
+            lines.append("")
+        if finding.get("remediation"):
+            lines.append("**" + L["action"] + "**: " + str(finding["remediation"]))
             lines.append("")
     lines.append("## " + L["unbacked"])
     lines.append("")
@@ -332,19 +373,32 @@ def to_html(report: dict) -> str:
         rows.append(
             "<section class='finding'><h3>" + _esc(finding["title"]) + "</h3>"
             "<dl><dt>" + L["check"] + "</dt><dd class='mono'>" + _esc(str(finding["check_id"])) +
-            "</dd><dt>" + L["severity"] + "</dt><dd>" + _esc(str(finding["severity"])) +
+            "</dd><dt>" + L["severity"] + "</dt><dd><span class='sev sev-" +
+            _esc(str(finding["severity"])) + "'>" + _esc(str(finding["severity"])) + "</span>" +
             "</dd><dt>" + L["proof"] + "</dt><dd>" + _esc(str(finding["proof_level"])) +
             "</dd><dt>" + L["url"] + "</dt><dd class='mono'>" + _esc(str(finding["url"])) +
             "</dd><dt>" + L["backed"] + "</dt><dd>" + ", ".join(
                 L["exchange_word"] + " " + str(item["id"]) for item in finding["evidence"]) +
-            "</dd></dl>" + ("<blockquote>" + _esc(str(finding["quote"])) + "</blockquote>"
-                            if finding.get("quote") else "") + "</section>")
+            "</dd></dl>"
+            + ("<blockquote>" + _esc(str(finding["quote"]))
+               + ("<p class='withheld'>" + _esc(L["withheld"]) + "</p>"
+                  if str(finding["quote"]).rstrip().endswith("=") else "")
+               + "</blockquote>" if finding.get("quote") else "")
+            + ("<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
+               + _esc(str(finding["inference"])) + "</p>" if finding.get("inference") else "")
+            + ("<p class='action'><strong>" + _esc(L["action"]) + "</strong>: "
+               + _esc(str(finding["remediation"])) + "</p>" if finding.get("remediation") else "")
+            + "</section>")
     unbacked = "".join("<li><strong>" + _esc(str(entry["title"])) + "</strong> (" +
                        _esc(str(entry["check_id"])) + ", " + _esc(str(entry["severity"])) +
                        ") — " + L["reason"] + ": " + _esc(str(entry["reason"])) + "</li>"
                        for entry in report["unbacked"])
     integrity = (L["integrity_ok"] if report["integrity"]["ok"] else
                  L["integrity_bad"] + _esc(str(report["integrity"]["why"])))
+    by_severity = report.get("counts", {}).get("by_severity") or {}
+    severity_line = ("<li>" + _esc(L["by_severity"]) + ": " + _esc(", ".join(
+        name + " " + str(count) for name, count in by_severity.items() if count)) + "</li>"
+        if any(by_severity.values()) else "")
     return f"""<!doctype html>
 <html lang="{report['lang']}" dir="{direction}">
 <head><meta charset="utf-8"><title>{_esc(L['title'])}</title>
@@ -356,10 +410,20 @@ def to_html(report: dict) -> str:
  dt{{font-weight:600}}dd{{margin:0}}
  blockquote{{border-inline-start:3px solid #999;margin:.6rem 0;padding-inline-start:.8rem;color:#333}}
  .bad{{color:#a00}} .ok{{color:#060}}
+ .sev{{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.85em;
+      font-weight:600;text-transform:uppercase;letter-spacing:.02em}}
+ .sev-critical{{background:#7a0b0b;color:#fff}} .sev-high{{background:#c0392b;color:#fff}}
+ .sev-medium{{background:#e0a800;color:#231a00}} .sev-low{{background:#dfe6e9;color:#2d3436}}
+ .sev-info{{background:#eef1f2;color:#2d3436}}
+ .finding{{border-top:1px solid #e4e4e4;padding-top:.6rem;margin-top:1.4rem}}
+ .meaning{{margin:.6rem 0 .2rem}} .action{{margin:.2rem 0 0}}
+ .withheld{{font-style:italic;color:#555;margin:.2rem 0 0}}
+ h1{{margin-bottom:.4rem}} h2{{margin-top:2rem;border-bottom:1px solid #eee;padding-bottom:.2rem}}
 </style></head>
 <body>
 <h1>{_esc(L['title'])}</h1>
 <p><strong>{_esc(L['engagement'])}</strong>: {_esc(', '.join(report['engagements']) or '—')}<br>
+<strong>{_esc(L['targets'])}</strong>: {_esc(', '.join(report.get('targets') or []) or '—')}<br>
 <strong>{_esc(L['generated'])}</strong>: {_esc(report['generated_at'])}<br>
 <strong>{_esc(L['store'])}</strong>: <span class="mono">{_esc(report['store'])}</span><br>
 <strong>sha256</strong>: <span class="mono">{_esc(report['store_sha256'])}</span></p>
@@ -368,7 +432,7 @@ def to_html(report: dict) -> str:
 <ul><li>{_esc(L['exchanges'])}: {report['exchanges']}</li>
 <li>{_esc(L['findings'])}: {len(report['findings'])}</li>
 <li>{_esc(L['unbacked'])}: {len(report['unbacked'])}</li>
-<li>{_esc(L['assets'])}: {len(report['assets'])}</li></ul>
+<li>{_esc(L['assets'])}: {len(report['assets'])}</li>{severity_line}</ul>
 <h2>{_esc(L['findings'])}</h2>
 {''.join(rows) or '<p>' + _esc(L['none']) + '</p>'}
 <h2>{_esc(L['unbacked'])}</h2>
