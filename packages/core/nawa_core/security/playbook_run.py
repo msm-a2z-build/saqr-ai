@@ -69,12 +69,16 @@ def _index_path(data_dir: str) -> Path:
     return candidates[0]
 
 
-def _cpe_step(entry, context, data_dir: str) -> dict:
+def _cpe_step(entry, context, data_dir: str, store=None) -> dict:
     """Look up the product and version an earlier entry saw, in the local index.
 
     A lead is not a finding: it is recorded with the lead kind so nothing downstream can report it as
     something observed on the target, and the row says how it was matched and when the index row was
     fetched. A product the index has no CPE mapping for is recorded as unmapped.
+
+    A version is only looked up when the evidence store holds the record that produced it. A lead
+    built on a version nothing kept is a claim with nothing behind it, which is the one kind of row
+    this product must never write, so those pairs are named in the answer and never asked about.
     """
     import sys
 
@@ -102,6 +106,22 @@ def _cpe_step(entry, context, data_dir: str) -> dict:
         return {"ok": False,
                 "why": ("no port record carried a product and a version, so there is nothing to look "
                         "up; nmap reports them when it can identify the service")}
+    skipped = []
+    if store is not None:
+        from . import tool_records
+
+        engagement_id = str(getattr(store, "engagement_id", "") or "")
+        backed, unbacked = tool_records.versions_backed(store, engagement_id, pairs)
+        skipped = [{"product": product, "version": version,
+                    "why": ("the evidence store does not hold the record that produced this "
+                            "version, so it was not looked up")}
+                   for product, version in unbacked]
+        if not backed:
+            return {"ok": False, "skipped": skipped,
+                    "why": ("the store does not hold the record behind " + str(len(pairs)) +
+                            " product and version pair(s), so nothing was looked up; a lead from a "
+                            "version no record backs is not a lead")}
+        pairs = backed
     index = _index_path(data_dir)
     records = []
     for product, version in pairs:
@@ -121,7 +141,7 @@ def _cpe_step(entry, context, data_dir: str) -> dict:
                 "matched": False, "why": answer["why"], "index": str(index),
                 "note": "the lookup answered and found nothing to attach",
             }})
-    return {"ok": True, "records": records, "exit_code": 0}
+    return {"ok": True, "records": records, "exit_code": 0, "skipped": skipped}
 
 
 def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, store=None,
@@ -175,7 +195,7 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
                                                           "bytes": report.get("bytes")}}],
                     "findings": report.get("findings") or []}
         if name == "intel_cpe":
-            return _cpe_step(entry, context, data_dir)
+            return _cpe_step(entry, context, data_dir, store=store)
         if name == "web3_intel":
             from . import web3 as web3_intel
 
@@ -222,8 +242,18 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
         except module_tools.ToolError as exc:
             return {"ok": False, "why": type(exc).__name__ + ": " + str(exc)[:200],
                     "elapsed_ms": int((time.time() - started) * 1000)}
-        return {"ok": True, "records": result.get("records") or [],
+        records = result.get("records") or []
+        kept = {"tool_run_id": 0, "kept": 0, "why": "no store on this run"}
+        if store is not None and records:
+            # the records are kept against the run that produced them, so a version in a later step
+            # resolves to this command instead of to a number somebody remembered
+            from . import tool_records
+
+            kept = tool_records.record_run(store, str(getattr(store, "engagement_id", "") or ""),
+                                           name, records)
+        return {"ok": True, "records": records,
                 "findings": _findings_from(result.get("records")),
+                "kept": kept,
                 "exit_code": result.get("exit_code"),
                 "elapsed_ms": int((time.time() - started) * 1000)}
 

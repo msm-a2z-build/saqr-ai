@@ -14,8 +14,8 @@ name: nmap-service-scan
 version: 1
 domain: network
 description: >
-  Connect-scan the ports in scope and read the service and version behind each open one, recording
-  the command nmap was given and how many records it returned.
+  Connect-scan the ports in scope and read the service and version behind each open one, keeping each
+  parsed record against the run that produced it.
 
 inputs:
   - name: target
@@ -35,11 +35,11 @@ allowed_tools: [nmap]
 notes: >
   The proof is the port record: a scan that returns nothing proves nothing, and that is reported as
   a run that proved nothing rather than as a closed host. What this skill does not do is decide
-  whether a version is vulnerable. It runs the version probe, and the run records nmap's exact
-  command, the number of records it returned and the hash of its output. The parsed records are in
-  the run's result; they are not yet written to the evidence store, so a version cannot be read back
-  out of the store after the run. That is a gap in this product and not a property of the skill, and
-  the honest report says so instead of pointing at a stored version that is not there.
+  whether a version is vulnerable: it runs the version probe, and the run keeps every parsed record
+  against the tool run that produced it, so a version in the report resolves to nmap's exact command
+  and to the binary that answered. A later entry can then ask the store whether it can back a version
+  before it looks one up, and refuse when it cannot, which is the only way a CVE lead is allowed to
+  be raised.
 
   A nmap built from source without its data files answers "Unable to find nmap-services" and the
   run reports itself unproven with nmap's own words: that is the operator's environment to fix, and

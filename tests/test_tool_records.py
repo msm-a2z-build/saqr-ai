@@ -1,0 +1,106 @@
+"""The records a tool returned, kept and resolvable, and the lead that must not be raised without them.
+
+The first test is the one that matters: a version in the store has to resolve to the tool run that
+produced it, or a CVE lead built on that version is a claim with nothing behind it.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packages" / "core"))
+sys.path.insert(0, str(ROOT / "vendor" / "scopeproof"))
+
+from nawa_core.security import playbook_run, tool_records  # noqa: E402
+from scopeproof.evidence import Store  # noqa: E402
+
+
+def _store(tmp_path):
+    return Store(str(tmp_path / "evidence.db"))
+
+
+def _run_row(store, engagement_id="eng-1", tool="nmap", records=2):
+    return store.add_tool_run(engagement_id, {"tool": tool, "ok": True, "exit_code": 0,
+                                              "record_count": records, "command": [tool, "-sV"]})
+
+
+def _port(product, version, port=8080):
+    return {"kind": "port", "data": {"host": "127.0.0.1", "port": port, "state": "open",
+                                     "service": "http", "product": product, "version": version}}
+
+
+def test_a_kept_record_resolves_to_the_run_that_produced_it(tmp_path):
+    store = _store(tmp_path)
+    run_id = _run_row(store)
+
+    kept = tool_records.record_run(store, "eng-1", "nmap", [_port("nginx", "1.24.0"),
+                                                            _port("openssh", "9.6")])
+
+    assert kept["tool_run_id"] == run_id, kept
+    assert kept["kept"] == 2, kept
+    records = tool_records.for_run(store, run_id)
+    assert [record["data"]["product"] for record in records] == ["nginx", "openssh"]
+    assert records[0]["kind"] == "port"
+    assert all(record["tool"] == "nmap" for record in records)
+
+
+def test_a_record_with_no_run_to_resolve_to_is_not_kept(tmp_path):
+    store = _store(tmp_path)
+
+    kept = tool_records.record_run(store, "eng-1", "nmap", [_port("nginx", "1.24.0")])
+
+    assert kept["kept"] == 0
+    assert "nothing to resolve to" in kept["why"], kept["why"]
+    assert tool_records.for_run(store, 1) == []
+
+
+def test_the_store_says_which_versions_it_can_back(tmp_path):
+    store = _store(tmp_path)
+    _run_row(store)
+    tool_records.record_run(store, "eng-1", "nmap", [_port("nginx", "1.24.0")])
+
+    backed, unbacked = tool_records.versions_backed(
+        store, "eng-1", [("nginx", "1.24.0"), ("nginx", "1.25.0"), ("openssh", "9.6")])
+
+    assert backed == [("nginx", "1.24.0")], backed
+    assert unbacked == [("nginx", "1.25.0"), ("openssh", "9.6")], unbacked
+
+
+def test_a_version_the_store_cannot_back_is_never_looked_up(tmp_path):
+    """The rule, as a test: no kept record, no lead. The lookup is not even asked."""
+    store = _store(tmp_path)
+    _run_row(store)  # a run happened, but its records were never kept
+    context = {"produced": {"net-ports-001": [_port("nginx", "1.24.0")]}}
+
+    class Entry:
+        inputs_from = ["net-ports-001"]
+
+    answer = playbook_run._cpe_step(Entry(), context, str(tmp_path), store=store)
+
+    assert answer["ok"] is False, answer
+    assert "does not hold the record" in answer["why"], answer["why"]
+    assert answer.get("records") in (None, []), answer.get("records")
+
+
+def test_a_version_the_store_backs_is_looked_up_and_the_rest_are_skipped(tmp_path):
+    store = _store(tmp_path)
+    _run_row(store)
+    tool_records.record_run(store, "eng-1", "nmap",
+                            [_port("nginx", "1.24.0"), _port("openssh", "9.6", port=22)])
+    context = {"produced": {"net-ports-001": [_port("nginx", "1.24.0"),
+                                              _port("openssh", "9.6", port=22)]}}
+
+    class Entry:
+        inputs_from = ["net-ports-001"]
+
+    answer = playbook_run._cpe_step(Entry(), context, str(tmp_path), store=store)
+
+    assert answer["ok"] is True, answer
+    looked_up = {record["data"]["product"] for record in answer["records"]}
+    assert looked_up == {"nginx", "openssh"}, answer["records"]
+    # the store holds both, so nothing was skipped, and each record names the product it came from
+    assert answer.get("skipped") == [], answer.get("skipped")
+    for record in answer["records"]:
+        assert record["kind"] == "lead"
+        assert record["data"]["note"].startswith("retrieved lead") or "found nothing" in \
+            record["data"]["note"], record["data"]
