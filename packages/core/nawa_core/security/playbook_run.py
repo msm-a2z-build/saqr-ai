@@ -182,10 +182,14 @@ def _skill_step(skill_name: str, step: dict, target: str, gate=None, store=None,
             raise runnable.Refused("the gate refused " + method + " " + url + ": " +
                                    str(getattr(decision, "reason", "") or exc))
 
-    inputs = {"target": target}
+    # the skills build their own paths ("{target}/.env"), so a target that already ends in a slash
+    # would produce "//.env": a different URL string from the one another entry reported, which is
+    # how two entries end up describing one fact and the coverage rule cannot see they are the same
+    site = str(target).rstrip("/") or str(target)
+    inputs = {"target": site}
     for key, value in (step.get("args") or {}).items():
         if isinstance(value, str):
-            inputs[key] = value.replace("{target}", target)
+            inputs[key] = value.replace("{target}", site)
         else:
             inputs[key] = value
     try:

@@ -160,3 +160,17 @@ def test_a_superseded_entrys_status_line_says_it_did_not_report():
     assert out[1] == ("  net-frame-001  found saqr-missing-security-header, not reported "
                       "(covered by web-security-headers)"), out[1]
     assert "proof met" not in out[1]
+
+
+def test_a_skill_step_gets_a_target_without_a_trailing_slash(wired, tmp_path):
+    """`{target}/.env` with a target that already ends in a slash is `//.env`: one fact, two URLs."""
+    path = _playbook(tmp_path, SKILL_ENTRY)
+    result = playbook_run.run_playbook(path, wired["site"] + "/", data_dir=str(tmp_path),
+                                       approver=lambda *a: True, emit=lambda *a: None,
+                                       gate=wired["gate"], store=wired["store"],
+                                       audit=wired["audit"])
+    urls = [str(finding.get("matched_at") or "") for finding in result["rows"][0]["findings"]]
+    assert urls, "the skill raised nothing to check"
+    for url in urls:
+        rest = url.split("://", 1)[-1]
+        assert "//" not in rest, url

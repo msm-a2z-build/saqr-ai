@@ -83,6 +83,7 @@ entries:
     looks_for: an environment file served as text, which normally carries application keys
     proof: {kind: finding, check_id: saqr-exposed-env-file}
     severity_hint: high
+    superseded_by: [web-exposed-path]
     selector: {target_kind: [url]}
     steps:
       - tool: nuclei
@@ -97,6 +98,7 @@ entries:
     looks_for: a generated directory index in place of a page
     proof: {kind: finding, check_id: saqr-directory-listing}
     severity_hint: medium
+    superseded_by: [web-directory-listing]
     selector: {target_kind: [url]}
     steps:
       - tool: nuclei
@@ -115,6 +117,67 @@ entries:
     steps:
       - tool: subfinder
         args: {}
+
+  - id: net-exposed-001
+    domain: network
+    title: Ask for the configuration paths a site should not publish
+    technique: >
+      Ask for a path that cannot exist first, keep that answer as the control, then raise only the
+      configuration and metadata paths that answered 200 where the control did not. A 403 or a
+      redirect is not exposure and is not raised.
+    looks_for: a configuration path that answered 200 where the control path answered 404
+    proof: {kind: finding, check_id: web-exposed-path}
+    severity_hint: high
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: exposed-paths
+        args: {target: "{target}"}
+
+  - id: net-git-001
+    domain: network
+    title: Ask for the git metadata a deploy sometimes leaves behind
+    technique: >
+      Request the repository head file and compare it with a control path that cannot exist, so a
+      server that answers everything with a friendly page is not reported as exposing its history.
+    looks_for: a git head file that answered 200 where the control path did not
+    proof: {kind: finding, check_id: web-git-exposed}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: git-exposure
+        args: {target: "{target}"}
+
+  - id: net-cors-001
+    domain: network
+    title: Ask whether the site reflects an origin it was not asked to trust
+    technique: >
+      Send one request with no origin and one with an origin the site has no reason to trust, then
+      raise the origin only if the response echoed it back. A wildcard is not a reflection.
+    looks_for: a response that echoes an untrusted origin in access-control-allow-origin
+    proof: {kind: finding, check_id: web-cors-reflected-origin}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: cors-reflect
+        args: {target: "{target}"}
+
+  - id: net-apispec-001
+    domain: network
+    title: Ask for the API description files a service sometimes ships
+    technique: >
+      Request the common specification paths against a control path that cannot exist, and raise one
+      only when it answered 200 and the control did not.
+    looks_for: an API description file served to anyone who asks
+    proof: {kind: finding, check_id: web-api-spec-exposed}
+    severity_hint: medium
+    selector: {target_kind: [url]}
+    steps:
+      - tool: skill
+        skill: api-spec-exposure
+        args: {target: "{target}"}
 
   - id: net-cve-001
     domain: network
