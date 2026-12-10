@@ -256,7 +256,8 @@ def make_dispatch(target: str, data_dir: str = "", approver=None, gate=None, sto
             from . import tool_records
 
             kept = tool_records.record_run(store, str(getattr(store, "engagement_id", "") or ""),
-                                           name, records)
+                                           name, records,
+                                           tool_run_id=int(result.get("tool_run_id") or 0))
         return {"ok": True, "records": records,
                 "findings": _findings_from(result.get("records")),
                 "kept": kept,

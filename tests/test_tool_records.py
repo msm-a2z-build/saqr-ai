@@ -116,3 +116,38 @@ def test_a_run_with_no_store_looks_nothing_up(tmp_path):
 
     assert answer["ok"] is False, answer
     assert "no evidence store" in answer["why"], answer["why"]
+
+
+def test_the_run_id_comes_from_the_writer_and_not_from_a_read_back(tmp_path):
+    """Two runs of the same tool: the records go to the run that produced them, not the newest one."""
+    store = _store(tmp_path)
+    first = _run_row(store, records=1)
+    second = _run_row(store, records=1)
+    assert second > first
+
+    kept = tool_records.record_run(store, "eng-1", "nmap", [_port("nginx", "1.24.0")],
+                                   tool_run_id=first)
+
+    assert kept["tool_run_id"] == first, kept
+    assert [record["data"]["product"] for record in tool_records.for_run(store, first)] == ["nginx"]
+    assert tool_records.for_run(store, second) == []
+
+
+def test_the_report_lists_a_tool_run_with_the_versions_it_kept(tmp_path):
+    from nawa_core import report_export
+
+    store = _store(tmp_path)
+    _run_row(store, engagement_id="eng-1")
+    tool_records.record_run(store, "eng-1", "nmap", [_port("nginx", "1.24.0")])
+    store._conn.commit()
+
+    report = report_export.build(str(tmp_path / "evidence.db"), "eng-1")
+
+    runs = report["tool_runs"]
+    assert len(runs) == 1, runs
+    assert runs[0]["tool"] == "nmap"
+    assert runs[0]["kept"] == 1, runs[0]
+    assert runs[0]["services"] == [{"port": 8080, "state": "open", "product": "nginx",
+                                    "version": "1.24.0"}], runs[0]
+    text = report_export.to_markdown(report)
+    assert "nginx 1.24.0" in text, text[-400:]

@@ -176,3 +176,10 @@ must not be lost if this directory is ever refreshed from an archive:
   set, so one request landed in the evidence store as two exchanges with the same url, status and
   body hash. The hop is now written after the decision, exactly once, and the refusal travels in the
   same record (`redirect_blocked`) instead of in a duplicate.
+- `tools.py`: `Runner._record` returns the `tool_runs` row id and `Runner.run` carries it back as
+  `tool_run_id`. It used to return nothing, so a caller holding the parsed records had no way to say
+  which run produced them and read the newest row back instead. A read-back is a resolution that
+  happens to work: a retry, or two runs of the same tool in one engagement, attaches the records to
+  the wrong run, and a version in a report then resolves to a command that never printed it. The id
+  is what makes the link a link, which is what the CVE lead guard needs before it may look anything
+  up.

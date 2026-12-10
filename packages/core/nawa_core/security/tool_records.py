@@ -53,16 +53,17 @@ def latest_run(store, engagement_id: str, tool: str) -> dict:
     return rows[0] if rows else {}
 
 
-def record_run(store, engagement_id: str, tool: str, records: list) -> dict:
+def record_run(store, engagement_id: str, tool: str, records: list, tool_run_id: int = 0) -> dict:
     """Keep every parsed record against the tool run that produced it.
 
-    The run id is read back from the store rather than passed in, because the module writes its own
-    tool_run row and does not return the id. The newest row for this tool in this engagement is that
-    run: a single run writes its row immediately before its records are handed back.
+    The run id comes from the module, which now returns it (see VENDORED.md). It used to be read
+    back as the newest row for this tool, which is a resolution that happens to work rather than a
+    link: two runs of the same tool in one engagement, or a retry, and the records would attach to
+    the wrong run. The read-back stays only as a fallback for a result that carries no id.
     """
     if not records:
         return {"tool_run_id": 0, "kept": 0, "why": "the tool returned no records"}
-    run = latest_run(store, engagement_id, tool)
+    run = {"id": int(tool_run_id)} if tool_run_id else latest_run(store, engagement_id, tool)
     if not run:
         return {"tool_run_id": 0, "kept": 0,
                 "why": "no tool run row for " + tool + " in this engagement, so a record would have "

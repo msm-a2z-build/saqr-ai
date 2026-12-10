@@ -106,10 +106,13 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
     engagements = sorted({row["engagement_id"] for row in
                           store._conn.execute("SELECT engagement_id FROM exchanges")} |  # noqa: SLF001
                          {row["engagement_id"] for row in
-                          store._conn.execute("SELECT engagement_id FROM findings")})  # noqa: SLF001
+                          store._conn.execute("SELECT engagement_id FROM findings")} |  # noqa: SLF001
+                         {row["engagement_id"] for row in
+                          store._conn.execute("SELECT engagement_id FROM tool_runs")})  # noqa: SLF001
     if engagement:
         engagements = [item for item in engagements if item == engagement]
     findings, unbacked, assets = [], [], []
+    tool_runs = []
     exchanges_total = 0
     broken = []
     for name in engagements:
@@ -151,6 +154,7 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             url = str(item.get("url") or "")
             assets.append({"url": url, "method": item.get("method"),
                            "backed": url in urls})
+        tool_runs.extend(_tool_runs(store, name))
     audit_path = Path(store_path).with_name("audit.jsonl")
     integrity = {"chain_ok": None, "why": "no audit chain beside this store",
                  "broken_links": broken}
@@ -165,7 +169,42 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
             "store_sha256": _digest(store_path),
             "engagements": engagements, "exchanges": exchanges_total,
             "findings": findings, "unbacked": unbacked, "assets": assets,
+            "tool_runs": tool_runs,
             "integrity": integrity}
+
+
+def _tool_runs(store, engagement: str) -> list:
+    """Each tool run with the records kept against it, so a version in the report can be checked.
+
+    A version is only listed when a kept record carries it and the record names the run that
+    produced it. The count of kept records against the run's own record count is the check a reader
+    needs: a run that reported records and kept none is visible here instead of passing as evidence.
+    """
+    from .security import tool_records
+
+    try:
+        tool_records.ensure(store)
+    except RuntimeError:
+        return []
+    rows = store._conn.execute(  # noqa: SLF001
+        "SELECT id, tool, ok, record_count, command, reason FROM tool_runs "
+        "WHERE engagement_id=? ORDER BY id", (engagement,)).fetchall()
+    out = []
+    for run_id, tool, ok, record_count, command, reason in rows:
+        kept = tool_records.for_run(store, int(run_id))
+        services = []
+        for record in kept:
+            data = record.get("data") or {}
+            if record.get("kind") != "port" or not data.get("product"):
+                continue
+            services.append({"port": data.get("port"), "state": data.get("state"),
+                             "product": data.get("product"),
+                             "version": data.get("version")})
+        out.append({"id": int(run_id), "tool": tool, "ok": bool(ok),
+                    "record_count": int(record_count or 0), "kept": len(kept),
+                    "command": command, "reason": reason, "services": services,
+                    "backed": bool(kept) if record_count else True})
+    return out
 
 
 def _digest(path: str) -> str:
@@ -247,6 +286,20 @@ def to_markdown(report: dict) -> str:
     lines.append("")
     lines.append(L["coverage_line"])
     lines.append("")
+    if report.get("tool_runs"):
+        lines.append("## Tools run")
+        lines.append("")
+        for run in report["tool_runs"]:
+            lines.append("- `" + str(run["tool"]) + "` run " + str(run["id"]) + ": " +
+                         str(run["record_count"]) + " record(s), " + str(run["kept"]) +
+                         " kept against the run" +
+                         ("" if run["backed"] else " - the store kept none of them"))
+            for service in run.get("services") or []:
+                lines.append("  - port " + str(service["port"]) + " " + str(service["state"]) +
+                             ": " + str(service["product"]) +
+                             ((" " + str(service["version"])) if service.get("version") else
+                              " (no version read)"))
+        lines.append("")
     return "\n".join(lines)
 
 

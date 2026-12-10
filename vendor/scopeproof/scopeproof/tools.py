@@ -635,11 +635,19 @@ class Runner:
         if unknown:
             raise ToolInputError(tool.name + " does not take " + ", ".join(sorted(unknown)))
 
-    def _record(self, row: dict) -> None:
+    def _record(self, row: dict) -> int:
+        """Record a tool run and return its id, so what it produced can resolve to it.
+
+        Local change, recorded in VENDORED.md: this used to return nothing, which left a caller
+        holding a set of parsed records with no way to say which run produced them. It read the
+        newest row back instead, and a read-back is a resolution that happens to work rather than a
+        link. Returning the row id is the difference between the two.
+        """
         if self.audit is not None:
             self.audit.append({"event": "tool_run", **row})
         if self.store is not None:
-            self.store.add_tool_run(row.get("engagement_id") or "", row)
+            return int(self.store.add_tool_run(row.get("engagement_id") or "", row))
+        return 0
 
     def run(self, name: str, args: dict | None = None, target: str = "",
             engagement_id: str = "", worker_id: str = "", gate_target: str = "") -> dict:
@@ -766,11 +774,12 @@ class Runner:
             "stderr_tail": (stderr or "")[-400:], "engagement_id": engagement_id,
             "started_at": started, "worker": worker_id,
         }
-        self._record(row)
+        run_id = self._record(row)
         if proc.returncode != 0:
             raise ToolFailed(f"{name} exited {proc.returncode}: " + (stderr or "")[-300:])
         return {"tool": name, "ok": True, "elapsed_ms": elapsed, "records": records,
                 "record_count": len(records), "truncated": truncated,
+                "tool_run_id": run_id,
                 "exit_code": proc.returncode}
 
     def normalize(self, name: str, text: str) -> dict:
