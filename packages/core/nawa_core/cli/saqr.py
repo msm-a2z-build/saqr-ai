@@ -821,17 +821,50 @@ def cmd_playbook(args) -> int:
     audit = AuditLog(str(data_dir / "audit.jsonl"))
     if gate is not None:
         store.engagement_id = engagement.id
-    result = playbook_run.run_playbook(path, args.target, data_dir=str(data_dir),
-                                       approver=approver, emit=print, gate=gate,
-                                       store=store, audit=audit)
+    # the console reads its run rows from the run registry, so a playbook that is not written there
+    # is invisible to it however much evidence it kept: the row carries the store, so the console can
+    # open the same store the report is built from
+    from nawa_core import runs as run_registry
+
+    run_id = run_registry.start(kind="playbook", name=path.stem, target=args.target,
+                                data_dir=str(data_dir),
+                                engagement_id=str(getattr(engagement, "id", "")) if gate else "",
+                                scope_id=str(getattr(scope, "id", "")) if gate else "",
+                                store=str(data_dir / "evidence.db"),
+                                audit=str(data_dir / "audit.jsonl"))
+    print("run " + run_id)
+    try:
+        result = playbook_run.run_playbook(path, args.target, data_dir=str(data_dir),
+                                           approver=approver, emit=print, gate=gate,
+                                           store=store, audit=audit)
+    except BaseException as exc:
+        run_registry.finish(run_id, "failed", note=type(exc).__name__ + ": " + str(exc)[:200])
+        raise
+    stored_ok = [row for row in (result.get("stored") or [])
+                 if not str(row).startswith("refused")]
+    proven_ids = [row["id"] for row in result["rows"]
+                  if row["status"] == "ran" and row["proof_met"]]
+    run_registry.finish(run_id,
+                        "completed" if stored_ok else ("unproven" if result["ran"] else "failed"),
+                        steps=result["entries"], steps_ran=result["ran"],
+                        findings=len(stored_ok), proof_met=bool(proven_ids),
+                        note=(str(result["ran"]) + " ran, " + str(result["not_run"]) + " not run, " +
+                              str(len(stored_ok)) + " finding(s) stored"))
     print()
     print("entries " + str(result["entries"]) + ", ran " + str(result["ran"]) + ", not run " +
           str(result["not_run"]) + ", not applicable " + str(result["not_applicable"]))
-    proven = [row["id"] for row in result["rows"] if row["status"] == "ran" and row["proof_met"]]
+    # an entry whose only findings were covered by a more specific check did not put anything in
+    # the report, so it is not listed as proved: the count must match what a reader can go and see
+    proven = [row["id"] for row in result["rows"]
+              if row["status"] == "ran" and row["proof_met"]
+              and not (row.get("not_reported") and not row.get("findings"))]
     print("proved: " + (", ".join(proven) if proven else "nothing, and that is a result"))
     for row in result["rows"]:
         if row["status"] == "ran" and not row["proof_met"]:
             print("  ran and proved nothing: " + row["id"] + " (" + str(row.get("proof_why")) + ")")
+        elif row["status"] == "ran" and row.get("not_reported") and not row.get("findings"):
+            print("  " + row["id"] + " found " + ", ".join(sorted({str(item.get("check_id"))
+                  for item in row["not_reported"]})) + ", not reported (covered)")
         elif row["status"] != "ran":
             print("  " + row["status"] + ": " + row["id"] + " - " + str(row["why"])[:160])
     # what the entries found, by name: a count reads the same whether the store holds the finding

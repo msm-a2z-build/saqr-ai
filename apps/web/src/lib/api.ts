@@ -146,6 +146,7 @@ export type ConsoleRun = {
   steps: number;
   steps_ran: number;
   findings: number;
+  records: number;
   proof_met: boolean | null;
   store: string;
   store_present: boolean;

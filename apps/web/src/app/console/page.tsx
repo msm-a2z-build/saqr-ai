@@ -117,7 +117,8 @@ export default function ConsolePage() {
                   <span className="break-all font-mono text-xs text-muted">{run.target}</span>
                 </div>
                 <p className="mt-1 text-xs text-muted">
-                  {run.findings} {t("console.run_findings")} · {run.steps_ran}/{run.steps} steps
+                  {run.findings} {t("console.run_findings")} · {run.records}{" "}
+                  {t("console.run_records")} · {run.steps_ran}/{run.steps} steps
                   · {t("console.run_proof")}:{" "}
                   {run.proof_met === null ? "-" : run.proof_met ? "met" : "not met"}
                 </p>

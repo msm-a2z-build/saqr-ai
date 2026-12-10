@@ -144,3 +144,19 @@ def test_the_network_playbook_runs_the_per_header_check_for_headers():
     frame = by_id["net-frame-001"]
     assert frame.superseded_by == ["web-security-headers"], (
         "the general template must declare what supersedes it, or it reports beside it")
+
+
+def test_a_superseded_entrys_status_line_says_it_did_not_report():
+    """A line reading "proof met" beside a finding that never reached the report is the defect."""
+    lines = ["  net-header-001  ran, proof met: 3 finding(s) with check id web-security-headers",
+             "  net-frame-001  ran, proof met: 1 finding(s) with check id saqr-missing-security-header"]
+    rows = [{"id": "net-header-001", "findings": [], "not_reported": []},
+            {"id": "net-frame-001", "findings": [],
+             "not_reported": [{"check_id": "saqr-missing-security-header",
+                               "why": "covered by web-security-headers, which reports the same fact "
+                                      "more specifically"}]}]
+    out = playbook_run._honest_lines(lines, rows)
+    assert out[0] == lines[0], "the entry that reported keeps its own line"
+    assert out[1] == ("  net-frame-001  found saqr-missing-security-header, not reported "
+                      "(covered by web-security-headers)"), out[1]
+    assert "proof met" not in out[1]

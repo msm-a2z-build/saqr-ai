@@ -129,6 +129,33 @@ def build(paths=None, run_limit: int = 50) -> dict:
             "stores": stores, "totals": totals, "paths": paths}
 
 
+def _kept_records(store_path: str, engagement: str) -> int:
+    """How many tool records this run kept, read from the store the run named.
+
+    A run row that says what it found but not what it kept leaves a reader to trust the count. The
+    console shows the kept records beside the run, read from the same store the report is built from.
+    """
+    if not store_path or not engagement or not Path(store_path).exists():
+        return 0
+    try:
+        import sys
+
+        root = str(Path(__file__).resolve().parents[3] / "vendor" / "scopeproof")
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from scopeproof.evidence import Store
+
+        from nawa_core.security import tool_records
+
+        store = Store(store_path)
+        tool_records.ensure(store)
+        row = store._conn.execute(  # noqa: SLF001
+            "SELECT count(*) FROM tool_records WHERE engagement_id=?", (engagement,)).fetchone()
+        return int(row[0] or 0)
+    except Exception:  # a store that cannot be read says nothing about the run
+        return 0
+
+
 def _runs(limit: int) -> tuple:
     """The runs this machine recorded, newest first, and whether its evidence is still there."""
     try:
@@ -152,6 +179,7 @@ def _runs(limit: int) -> tuple:
             "sensitive": bool(row.get("sensitive")),
             "sensitive_why": str(row.get("sensitive_why") or ""),
             "store": store, "store_present": bool(store) and Path(store).exists(),
+            "records": _kept_records(store, str(row.get("engagement_id") or "")),
             "engagement": str(row.get("engagement_id") or ""),
             "note": str(row.get("note") or ""),
         })

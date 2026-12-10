@@ -107,3 +107,42 @@ def test_a_finding_backed_by_a_tool_run_is_backed_and_says_which_tool(tmp_path):
     assert lead["backed"] is True
     assert lead["why"] == "backed by the nuclei tool run in this store"
     assert built["totals"]["leads_backed"] == 1
+
+
+def test_a_run_row_shows_the_records_its_store_kept(tmp_path, monkeypatch):
+    """A run row that says what it found but not what it kept leaves the reader trusting a count."""
+    from nawa_core import runs as run_registry
+    from nawa_core.security import tool_records
+
+    db = tmp_path / "evidence.db"
+    store = Store(str(db))
+    store.engagement_id = ENG
+    tool_records.ensure(store)
+    connection = tool_records._connection(store)  # noqa: SLF001 - the console counts these rows
+    for position, port in enumerate((443, 80)):
+        connection.execute(
+            "INSERT INTO tool_records (engagement_id, tool_run_id, tool, kind, position, data,"
+            " created_at) VALUES (?,?,?,?,?,?,?)",
+            (ENG, 0, "nmap", "port", position, '{"port": ' + str(port) + "}", "now"))
+    connection.commit()
+    run_registry.start(kind="playbook", name="network", target="https://shop.example/",
+                       data_dir=str(tmp_path), engagement_id=ENG, store=str(db),
+                       path=tmp_path / "runs.db")
+    monkeypatch.setenv("SAQR_RUNS_DB", str(tmp_path / "runs.db"))
+
+    state = console.build([str(db)])
+    assert state["runs"], state
+    assert state["runs"][0]["records"] == 2, state["runs"][0]
+    assert state["runs"][0]["store_present"] is True
+
+
+def test_a_run_whose_store_is_gone_reports_no_records(tmp_path, monkeypatch):
+    from nawa_core import runs as run_registry
+
+    run_registry.start(kind="playbook", name="network", target="https://shop.example/",
+                       data_dir=str(tmp_path), engagement_id=ENG,
+                       store=str(tmp_path / "gone.db"), path=tmp_path / "runs.db")
+    monkeypatch.setenv("SAQR_RUNS_DB", str(tmp_path / "runs.db"))
+    state = console.build([])
+    assert state["runs"][0]["records"] == 0
+    assert state["runs"][0]["store_present"] is False

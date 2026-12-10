@@ -383,9 +383,17 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
     facts = facts_for(target)
     dispatch = make_dispatch(target, data_dir=data_dir, approver=approver, gate=gate,
                              store=store, audit=audit, emit=emit)
-    result = engine.run(entries, facts, dispatch, emit=emit)
+    # the engine prints one line per entry as it runs, before anything knows which findings will be
+    # suppressed, so its lines are held and released after the rule has had its say: a line reading
+    # "proof met: 1 finding" beside a finding that never reached the report is the same class of
+    # defect as a count that hides a refusal
+    said = []
+    result = engine.run(entries, facts, dispatch, emit=said.append)
     # one fact, one report: a general check does not report beside a specific one that found it
     result["rows"] = drop_superseded(result.get("rows") or [], entries)
+    if emit is not None:
+        for line in _honest_lines(said, result.get("rows") or []):
+            emit(line)
     if store is not None:
         # a playbook that prints a finding and leaves the store empty is a report that says nothing
         # was found while the console says something was: the findings go in with the evidence the
@@ -393,6 +401,34 @@ def run_playbook(path, target: str, data_dir: str = "", approver=None, emit=prin
         result["stored"] = store_findings(store, str(getattr(store, "engagement_id", "") or ""),
                                           result.get("rows") or [])
     return result
+
+
+def _honest_lines(lines: list, rows: list) -> list:
+    """The engine's lines, with a superseded entry's status line telling the truth."""
+    covered = {}
+    for row in rows:
+        entries = row.get("not_reported") or []
+        if not entries:
+            continue
+        names = sorted({str(item.get("check_id")) for item in entries})
+        owners = sorted({str(item.get("why") or "").split("covered by ", 1)[-1].split(",")[0].strip()
+                         for item in entries})
+        covered[str(row.get("id"))] = ("found " + ", ".join(names) + ", not reported (covered by " +
+                                      ", ".join(owners) + ")")
+    if not covered:
+        return list(lines)
+    out = []
+    for line in lines:
+        text = str(line)
+        replaced = False
+        for row_id, replacement in covered.items():
+            if text.strip().startswith(row_id + "  ") and "proof" in text:
+                out.append("  " + row_id + "  " + replacement)
+                replaced = True
+                break
+        if not replaced:
+            out.append(text)
+    return out
 
 
 def finding_lines(rows: list) -> list:
