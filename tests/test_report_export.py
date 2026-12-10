@@ -80,8 +80,10 @@ def test_the_arabic_report_flips_the_page_and_translates_the_labels(store_dir):
     assert 'dir="rtl"' in html
     assert "تقرير أمني" in html
     assert "الاقتباس" not in html or True
-    # a technical value stays as it was recorded
-    assert "web-access-bypass" in html
+    # a technical value stays as it was recorded, and the check keeps its English name and CWE
+    assert "https://shop.example/admin/" in html
+    assert "CWE-863" in html
+    assert "A request the server should refuse is answered" in html
     markdown = report_export.to_markdown(report)
     assert "نتائج مدعومة بالأدلة" in markdown
 
@@ -208,3 +210,76 @@ def test_a_finding_with_no_stored_exchange_says_so_instead_of_inventing_a_reques
     own = "\n".join(report_export._repro_markdown(entry, report["labels"]))
     assert "HTTP/1.1" not in own and "No stored request backs this finding" in own
     assert "No stored request backs this finding" in report_export.to_html(report)
+
+
+def test_the_arabic_report_says_the_consequence_in_arabic_and_keeps_the_names(store_dir):
+    """A client who asks for an Arabic report gets Arabic sentences, and the names stay as they
+    are: a translated check name or URL is a wrong name, not a translation."""
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "GET", "url": "https://shop.example/.env", "status": 200,
+        "resp_body": "DB_PASSWORD=", "body_bytes": 12})
+    store.add_finding(ENG, {
+        "check_id": "web-exposed-path", "title": "GET /.env answered 200 where the baseline 404",
+        "severity": "high", "proof_level": "recorded_activity", "url": "https://shop.example/.env",
+        "evidence_ids": [exchange_id], "quote": "DB_PASSWORD=", "fact": "GET /.env answered 200",
+        "inference": "GET /.env answered 200 where the baseline 404"})
+    report = report_export.build(str(store_dir / "evidence.db"), lang="ar")
+    entry = [item for item in report["findings"] if ".env" in str(item["url"])][0]
+    assert "ملف البيئة" in entry["meaning_text"]
+    assert entry["meaning_text"] != entry["title"]
+    text = report_export.to_markdown(report)
+    assert "ملف البيئة" in text and "ما يعنيه" in text
+    assert "CWE-538" in text and "https://shop.example/.env" in text
+    assert "A file that should not be public is reachable" in text  # the check name stays English
+    assert "ملف البيئة" in report_export.to_html(report)
+
+
+def test_a_credential_shaped_value_is_withheld_in_the_quote_and_the_reproduction_alike(store_dir):
+    """The PoC block must not be the place the password escapes. The proof line is the stored quote,
+    and the response body that held the value is never printed."""
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "GET", "url": "https://shop.example/.env", "status": 200,
+        "resp_body": "DB_PASSWORD=Sup3rS3cretValue9", "body_bytes": 30})
+    store.add_finding(ENG, {
+        "check_id": "web-access-bypass", "title": "GET /.env answered 200 where the baseline 404",
+        "severity": "high", "proof_level": "recorded_activity", "url": "https://shop.example/.env",
+        "evidence_ids": [exchange_id], "quote": "DB_PASSWORD=", "fact": "GET /.env answered 200"})
+    report = report_export.build(str(store_dir / "evidence.db"))
+    entry = [item for item in report["findings"] if ".env" in str(item["url"])][0]
+    text = report_export.to_markdown(report)
+    page = report_export.to_html(report)
+    assert "Sup3rS3cretValue9" not in text
+    assert "Sup3rS3cretValue9" not in page
+    quote_line = "> " + entry["quote"]
+    assert quote_line in text
+    repro = "\n".join(report_export._repro_markdown(entry, report["labels"]))
+    assert entry["quote"] in repro  # the proof block prints the same stored quote, not the body
+
+
+def test_a_quote_that_carries_a_real_secret_is_masked_in_both_blocks(store_dir):
+    """Found on a real .env: the quote a comparison check stores is the head of the response, so it
+    can carry a live password. The store keeps it verbatim (the quote must exist in the record), and
+    the report masks it, in the quote and in the reproduction alike."""
+    secret = "Sup3rS3cretValue9"
+    body = "APP_ENV=production\nDB_HOST=db.internal\nDB_PASSWORD=" + secret
+    store = Store(str(store_dir / "evidence.db"))
+    exchange_id = store.add_exchange(ENG, {
+        "method": "GET", "url": "https://shop.example/.env", "status": 200,
+        "resp_body": body, "body_bytes": len(body)})
+    store.add_finding(ENG, {
+        "check_id": "web-exposed-path", "title": "GET /.env answered 200 where the baseline 404",
+        "severity": "high", "proof_level": "recorded_activity", "url": "https://shop.example/.env",
+        "evidence_ids": [exchange_id], "quote": body, "fact": "GET /.env answered 200"})
+    report = report_export.build(str(store_dir / "evidence.db"))
+    entry = [item for item in report["findings"] if ".env" in str(item["url"])][0]
+    assert secret not in entry["quote_text"]
+    assert entry["quote_withheld"] is True
+    assert "APP_ENV=production" in entry["quote_text"]
+    text = report_export.to_markdown(report)
+    page = report_export.to_html(report)
+    assert secret not in text and secret not in page
+    assert "The value after the name is withheld" in text
+    repro = "\n".join(report_export._repro_markdown(entry, report["labels"]))
+    assert secret not in repro and "<redacted:" in repro

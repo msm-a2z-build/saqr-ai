@@ -43,6 +43,8 @@ CHECK_NAMES = {
     "web-phpinfo-exposed": ("A configuration page is published", "CWE-538"),
     "web-server-status-exposed": ("A server status page is published", "CWE-538"),
     "web-api-spec-exposed": ("An API description is published", "CWE-538"),
+    "web-access-bypass": ("A request the server should refuse is answered", "CWE-863"),
+    "web-path-bypass": ("A request the server should refuse is answered", "CWE-863"),
 }
 
 LABELS = {
@@ -215,6 +217,9 @@ def build(store_path: str, engagement: str | None = None, lang: str = "en") -> d
                      "evidence": [{"id": item, "url": by_id[item].get("url"),
                                    "status": by_id[item].get("status")} for item in resolved]}
             entry["reproduction"] = _reproduction(entry, by_id)
+            entry["quote_text"], entry["quote_withheld"] = _safe_quote_text(entry.get("quote"))
+            entry["meaning_text"] = _meaning(entry, lang)
+            entry["action_text"] = _action(entry, lang)
             source = str(latest.get("source") or "")
             if resolved or source.startswith("tool_run:"):
                 if not resolved:
@@ -336,6 +341,118 @@ def _engagement_label(report: dict) -> str:
     return hosts or ids or "—"
 
 
+PATH_MEANINGS_AR = {
+    "/.env": "ملف البيئة يحمل إعدادات التطبيق الحيّة وأسراره. من يقرأه يملك كلمة مرور قاعدة "
+             "البيانات والمفاتيح التي يستخدمها التطبيق.",
+    "/.git/config": "تاريخ الكود منشور. فيه كود المشروع وغالباً بيانات دخول حُذفت من النسخة "
+                    "الحالية.",
+    "/.git/HEAD": "تاريخ الكود منشور. فيه كود المشروع وغالباً بيانات دخول حُذفت من النسخة "
+                  "الحالية.",
+    "/server-status": "صفحة الحالة تسرد طلبات العملاء الآخرين ومن يستخدم المضيف.",
+    "/phpinfo.php": "صفحة إعدادات تطبع نسخة المفسّر وإعداداته والبيئة التي يعمل فيها، وهي خريطة "
+                    "للجهاز لمن يقرأها.",
+    "/swagger.json": "وصف الواجهة يرسم كل نقطة نهاية يجيبها الخدمة، فيصبح السطح كله معروفاً قبل "
+                     "أي فحص.",
+}
+
+CHECK_MEANINGS_AR = {
+    "web-security-headers": "الموقع لا يخبر المتصفح كيف يتعامل مع صفحاته، فيبقى المتصفح حراً في "
+                            "تشغيل أو تحميل ما لم تقصده الصفحة.",
+    "web-cookie-flags": "لا شيء يمنع السكربتات أو المواقع الأخرى من الوصول إلى هذا الكوكي، فصفحة "
+                        "واحدة مصابة أو طلب واحد مزوَّر يحمل جلسة الزائر.",
+    "web-directory-listing": "الخادم يعيد فهرس ملفات هذا المجلد، فيستطيع أي زائر قراءة ما فيه "
+                             "وتنزيله.",
+    "web-cors-wildcard": "أي موقع يستطيع قراءة هذه الاستجابة في متصفح الزائر، فصفحة على نطاق آخر "
+                         "تسحب البيانات من هنا بهوية الزائر.",
+    "web-crossdomain-wildcard": "أي أصل يستطيع تحميل محتوى من هذا المضيف في متصفح الزائر، فيعمل "
+                                "موقع آخر من خلاله.",
+    "web-host-header-reflection": "المضيف الذي يرسله العميل يصل إلى الصفحة، فرابط بمضيف مزوَّر يجعل "
+                                  "الموقع ينتج محتوى لنطاق آخر، بما في ذلك رسائل إعادة تعيين كلمة "
+                                  "المرور.",
+    "web-open-redirect": "الموقع يرسل المتصفح إلى مضيف لا يملكه، فرابط يبدأ على النطاق الحقيقي "
+                         "ينتهي عند غيره.",
+    "web-http-methods": "طريقة طلب لا يحتاجها الموقع تُجاب، فيمكن تنفيذ طلب لم يُقصد قبوله أصلاً.",
+    "web-phpinfo-exposed": "صفحة إعدادات تطبع نسخة المفسّر وإعداداته والبيئة التي يعمل فيها.",
+    "web-server-status-exposed": "صفحة الحالة تسرد طلبات العملاء الآخرين ومن يستخدم المضيف.",
+    "web-api-spec-exposed": "وصف الواجهة يرسم كل نقطة نهاية يجيبها الخدمة، فيصبح السطح كله معروفاً "
+                            "قبل أي فحص.",
+    "web-git-exposed": "تاريخ الكود منشور. فيه كود المشروع وغالباً بيانات دخول حُذفت من النسخة "
+                       "الحالية.",
+    "active-exposed-path": "ملف لم يقصد الموقع نشره يُقدَّم لأي من يطلب اسمه.",
+    "web-exposed-path": "ملف لم يقصد الموقع نشره يُقدَّم لأي من يطلب اسمه.",
+    "web-plain-http": "أي شخص على الطريق بين الزائر وهذا المضيف يستطيع قراءة الصفحة وبيانات الدخول "
+                      "المكتوبة فيها، وتغيير ما يستلمه الزائر.",
+}
+
+BYPASS_MEANING_AR = ("المسار يجيب بمحتوى لطلب يرفضه الخادم لطلب عادي، فيستطيع أي شخص قراءة ما فيه "
+                     "دون بيانات الدخول التي كان الرفض يطلبها.")
+
+CHECK_ACTIONS = {
+    "web-security-headers": "Add the missing header to every response for this host, then re-test "
+                            "the same URL.",
+    "web-cookie-flags": "Set the cookie with the flag it lacks, then re-test the response that sets "
+                        "it.",
+    "web-directory-listing": "Turn the directory index off for this path, or take what is in it out "
+                             "of the web root.",
+    "web-cors-wildcard": "Answer with the specific origins that need to read it instead of any "
+                         "origin.",
+    "web-crossdomain-wildcard": "Name the origins that may load this file instead of allowing all "
+                                "of them.",
+    "web-host-header-reflection": "Build links and redirects from a configured host name, not from "
+                                  "the header the client sends.",
+    "web-open-redirect": "Accept only relative paths, or check the target against a list of hosts "
+                         "the site owns.",
+    "web-http-methods": "Answer only the methods the route needs and refuse the rest at the server.",
+    "web-phpinfo-exposed": "Remove the page from the web root; it is a diagnostic, not content.",
+    "web-server-status-exposed": "Turn the status handler off, or restrict it to the local network "
+                                 "with authentication.",
+    "web-api-spec-exposed": "Publish the description only where authenticated clients can read it.",
+    "web-git-exposed": "Remove the repository directory from the web root and block dotfiles at the "
+                       "server.",
+    "active-exposed-path": "Remove the path from the web root, or restrict it to the addresses that "
+                           "need it.",
+    "web-exposed-path": "Remove the path from the web root, or restrict it to the addresses that "
+                        "need it.",
+    "web-access-bypass": "Require the same check on this path for every request, and confirm the "
+                         "page holds nothing that should stay behind it.",
+    "web-plain-http": "serve the site over TLS only and redirect http to https with HSTS",
+}
+
+CHECK_ACTIONS_AR = {
+    "web-security-headers": "أضف الترويسة الناقصة إلى كل استجابة من هذا المضيف، ثم أعد اختبار نفس "
+                            "الرابط.",
+    "web-cookie-flags": "اضبط الكوكي مع العلامة الناقصة، ثم أعد اختبار الاستجابة التي تضبطه.",
+    "web-directory-listing": "أوقف فهرس المجلد لهذا المسار، أو أخرج ما فيه من جذر الموقع.",
+    "web-cors-wildcard": "أجب بالأصول المحددة التي تحتاج القراءة، لا بأي أصل.",
+    "web-crossdomain-wildcard": "اذكر الأصول التي يجوز لها تحميل هذا الملف بدل السماح للجميع.",
+    "web-host-header-reflection": "ابنِ الروابط والتحويلات من اسم مضيف مضبوط في الإعداد، لا من "
+                                  "الترويسة التي يرسلها العميل.",
+    "web-open-redirect": "اقبل المسارات النسبية فقط، أو تحقق من الهدف مقابل قائمة مضيفات يملكها "
+                         "الموقع.",
+    "web-http-methods": "أجب بالطرق التي يحتاجها المسار فقط، وارفض الباقي على الخادم.",
+    "web-phpinfo-exposed": "احذف الصفحة من جذر الموقع؛ هي أداة تشخيص لا محتوى.",
+    "web-server-status-exposed": "أوقف معالج الحالة، أو قصره على الشبكة الداخلية مع مصادقة.",
+    "web-api-spec-exposed": "انشر الوصف حيث يقرأه عملاء مصادَقون فقط.",
+    "web-git-exposed": "أخرج مجلد المستودع من جذر الموقع، وامنع الملفات المخفية على الخادم.",
+    "active-exposed-path": "أخرج المسار من جذر الموقع، أو قصره على العناوين التي تحتاجه.",
+    "web-exposed-path": "أخرج المسار من جذر الموقع، أو قصره على العناوين التي تحتاجه.",
+    "web-access-bypass": "اطلب نفس الفحص على هذا المسار لكل طلب، وتأكد أن الصفحة لا تحمل ما يجب أن "
+                         "يبقى خلفها.",
+    "web-plain-http": "قدّم الموقع عبر TLS فقط، وحوّل http إلى https مع HSTS.",
+}
+
+PATH_ACTIONS_AR = {
+    "/.env": "أخرج /.env من جذر الموقع وامنع الملفات المخفية على الخادم. اعتبر كل قيمة فيه مكشوفة "
+             "وبدّلها.",
+    "/.git/config": "احذف /.git ومجلد المستودع من جذر الموقع، وامنع الملفات المخفية على الخادم. إن "
+                    "حمل التاريخ بيان دخول، بدّله.",
+    "/.git/HEAD": "احذف /.git ومجلد المستودع من جذر الموقع، وامنع الملفات المخفية على الخادم. إن "
+                  "حمل التاريخ بيان دخول، بدّله.",
+    "/server-status": "أوقف معالج الحالة على الخادم العام، أو قصره على الشبكة الداخلية مع مصادقة.",
+    "/phpinfo.php": "احذف /phpinfo.php من جذر الموقع؛ هي أداة تشخيص لا محتوى.",
+    "/swagger.json": "انشر وصف الواجهة حيث يقرأه عملاء مصادَقون فقط.",
+}
+
 PATH_MEANINGS = {
     "/.env": "An environment file carries the application's live settings and its secrets. "
              "Anyone who reads it has the database password and whatever keys the app uses.",
@@ -382,6 +499,19 @@ CHECK_MEANINGS = {
                            "for it by name.",
     "web-exposed-path": "A file the site never meant to publish is served to anyone who asks for "
                         "it by name.",
+}
+
+PATH_ACTIONS = {
+    "/.env": "Remove /.env from the web root and block dotfiles at the web server. Treat every "
+             "value in it as disclosed and rotate them.",
+    "/.git/config": "Remove /.git and the repository directory from the web root, and block "
+                    "dotfiles at the server. If the history ever held a credential, rotate it.",
+    "/.git/HEAD": "Remove /.git and the repository directory from the web root, and block "
+                  "dotfiles at the server. If the history ever held a credential, rotate it.",
+    "/server-status": "Turn the status handler off on the public server, or restrict it to the "
+                      "local network and require authentication.",
+    "/phpinfo.php": "Remove /phpinfo.php from the web root; it is a diagnostic, not content.",
+    "/swagger.json": "Publish the API description only where authenticated clients can read it.",
 }
 
 BYPASS_MEANING = ("The path answers with content to a request the server refuses a plain one, so "
@@ -436,7 +566,7 @@ def _repro_markdown(finding: dict, L: dict) -> list:
     if body:
         out.extend(["", body])
     out.extend(["```", ""])
-    proof = str(finding.get("quote") or "").strip()
+    proof = (finding.get("quote_text") or _safe_quote_text(finding.get("quote"))[0]).strip()
     out.extend([L["repro_proof"] + " " + str(repro.get("status")) + ":", "", "```http",
                 proof or L["repro_no_line"], "```"])
     if repro.get("final_url"):
@@ -455,7 +585,8 @@ def _repro_html(finding: dict, L: dict) -> str:
     body = str(repro.get("body") or "")
     if body:
         request.extend(["", body])
-    proof = str(finding.get("quote") or "").strip() or L["repro_no_line"]
+    proof = ((finding.get("quote_text") or _safe_quote_text(finding.get("quote"))[0]).strip()
+             or L["repro_no_line"])
     after = ("<p>" + _esc(L["repro_after"]) + " <code>" + _esc(str(repro["final_url"]))
              + "</code>.</p>" if repro.get("final_url") else "")
     return ("<div class='repro'><h4>" + _esc(L["repro"]) + "</h4><p>" + _esc(L["repro_send"])
@@ -464,19 +595,45 @@ def _repro_html(finding: dict, L: dict) -> str:
             + "</p><pre dir='ltr'>" + _esc(proof) + "</pre>" + after + "</div>")
 
 
-def _meaning(finding: dict) -> str:
-    """The consequence, in plain words, for the finding a reader is looking at.
+def _safe_quote_text(quote: str) -> tuple:
+    """The quote as the report may print it, and whether anything was withheld.
 
-    The title says what was proved. This says what it costs, so the two lines never say the same
-    thing: a client who reads only the title learns the fact, and a client who reads this learns
-    why it matters. Where the finding already carries its own reading, that reading wins.
+    A finding's quote has to appear verbatim in the stored exchange, so the store cannot hold a
+    masked version. The report can, and must: a client report is read by people who did not run
+    the test, and a password printed in the PoC section leaks the thing the finding is about. The
+    value keeps its length and a hash, so the client can still match it against their own secret.
+    """
+    text = str(quote or "")
+    try:
+        from scopeproof.report import redact_body
+    except Exception:  # noqa: BLE001 - the vendor tree is always beside us, but never assume
+        return text, text.rstrip().endswith("=")
+    masked = redact_body(text)
+    return masked, (masked != text) or text.rstrip().endswith("=")
+
+
+def _meaning(finding: dict, lang: str = "en") -> str:
+    """The consequence, in plain words, in the language the report is written in.
+
+    Check names, paths, header names and URLs stay as they are: they are names, and translating a
+    name makes it wrong. Only the sentence around them is translated.
     """
     stated = " ".join(str(finding.get("inference") or "").split())
     title = " ".join(str(finding.get("title") or "").split())
-    if stated and stated != title:
-        return stated
     path = urllib.parse.urlsplit(str(finding.get("url") or "")).path or ""
     check = str(finding.get("check_id") or "")
+    if lang == "ar":
+        if path in PATH_MEANINGS_AR:
+            return PATH_MEANINGS_AR[path]
+        if path.endswith((".zip", ".tar", ".gz", ".sql", ".bak")):
+            return ("أرشيف أو نسخة قاعدة بيانات في جذر الموقع هو التطبيق كله أو بياناته في تنزيل "
+                    "واحد.")
+        if check in ("web-access-bypass", "web-path-bypass") or "where the baseline answered" in title:
+            return BYPASS_MEANING_AR
+        if check in CHECK_MEANINGS_AR:
+            return CHECK_MEANINGS_AR[check]
+    if stated and stated != title:
+        return stated
     if path in PATH_MEANINGS:
         return PATH_MEANINGS[path]
     if path.endswith((".zip", ".tar", ".gz", ".sql", ".bak")):
@@ -485,6 +642,24 @@ def _meaning(finding: dict) -> str:
     if check in ("web-access-bypass", "web-path-bypass") or "where the baseline answered" in title:
         return BYPASS_MEANING
     return CHECK_MEANINGS.get(check, "")
+
+
+def _action(finding: dict, lang: str = "en") -> str:
+    """What to do about it, in the report's language, with the same rule on names."""
+    stated = str(finding.get("remediation") or "").strip()
+    path = urllib.parse.urlsplit(str(finding.get("url") or "")).path or ""
+    check = str(finding.get("check_id") or "")
+    if lang == "ar":
+        if path in PATH_ACTIONS_AR and (check.startswith(("web-exposed", "active-exposed"))
+                                        or "where the baseline answered" in str(finding.get("title"))):
+            return PATH_ACTIONS_AR[path]
+        if check in CHECK_ACTIONS_AR:
+            return CHECK_ACTIONS_AR[check]
+    if stated:
+        return stated
+    if path in PATH_ACTIONS and check.startswith(("web-exposed", "active-exposed")):
+        return PATH_ACTIONS[path]
+    return CHECK_ACTIONS.get(check, "")
 
 
 def _client_reason(row: dict) -> str:
@@ -687,20 +862,23 @@ def to_markdown(report: dict) -> str:
             ("the " + str(finding.get("tool_run")) + " tool run in this store")) + " |")
         lines.append("")
         if finding.get("quote"):
-            lines.append("> " + str(finding["quote"]).replace("\n", " "))
-            if str(finding["quote"]).rstrip().endswith("="):
+            quote_text = finding.get("quote_text") or _safe_quote_text(finding["quote"])[0]
+            for line in quote_text.splitlines():
+                lines.append("> " + line)
+            if finding.get("quote_withheld") or str(finding["quote"]).rstrip().endswith("="):
                 lines.append(">")
                 lines.append("> " + L["withheld"])
             lines.append("")
         # the meaning and the reproduction belong to every finding that has evidence, whether or
         # not the engine wrote an inference line of its own
-        meaning = _meaning(finding)
+        meaning = finding.get("meaning_text") or _meaning(finding)
         if meaning:
             lines.append("**" + L["meaning"] + "**: " + meaning)
             lines.append("")
         lines.extend(_repro_markdown(finding, L))
-        if finding.get("remediation"):
-            lines.append("**" + L["action"] + "**: " + str(finding["remediation"]))
+        action = finding.get("action_text") or _action(finding)
+        if action:
+            lines.append("**" + L["action"] + "**: " + action)
             lines.append("")
     lines.append("## " + L["unbacked"])
     lines.append("")
@@ -780,14 +958,18 @@ def to_html(report: dict) -> str:
             "</dd><dt>" + L["backed"] + "</dt><dd>" + ", ".join(
                 L["exchange_word"] + " " + str(item["id"]) for item in finding["evidence"]) +
             "</dd></dl>"
-            + ("<blockquote>" + _esc(str(finding["quote"]))
+            + ("<blockquote>" + _esc(finding.get("quote_text")
+                                     or _safe_quote_text(finding.get("quote"))[0])
                + ("<p class='withheld'>" + _esc(L["withheld"]) + "</p>"
-                  if str(finding["quote"]).rstrip().endswith("=") else "")
+                  if (finding.get("quote_withheld")
+                      or str(finding["quote"]).rstrip().endswith("=")) else "")
                + "</blockquote>" if finding.get("quote") else "")
             + ("<p class='meaning'><strong>" + _esc(L["meaning"]) + "</strong>: "
-               + _esc(_meaning(finding)) + "</p>" if _meaning(finding) else "")
+               + _esc(finding.get("meaning_text") or _meaning(finding)) + "</p>"
+               if (finding.get("meaning_text") or _meaning(finding)) else "")
             + ("<p class='action'><strong>" + _esc(L["action"]) + "</strong>: "
-               + _esc(str(finding["remediation"])) + "</p>" if finding.get("remediation") else "")
+               + _esc(finding.get("action_text") or _action(finding)) + "</p>"
+               if (finding.get("action_text") or _action(finding)) else "")
             + _repro_html(finding, L)
             + "</section>")
     unbacked = "".join("<li><strong>" + _esc(str(entry["title"])) + "</strong> (" +
