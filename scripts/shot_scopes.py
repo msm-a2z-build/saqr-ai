@@ -63,7 +63,8 @@ neon = {
         "name": "Neon staging authorization",
         "kind": "security_engagement",
         "project_id": "hackerone-neon",
-        "authorization": "Authorized under the HackerOne Neon programme policy",
+        "signed_by": "xxssrf",
+        "authorization": "https://hackerone.com/neon_bbp",
         "targets": [{"kind": "host", "pattern": "console-stage.neon.build",
                      "ports": [443], "methods": ["GET", "HEAD"]}],
         "expires_at": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
@@ -71,7 +72,7 @@ neon = {
         "max_requests_total": 200,
         "restricted_methods": ["POST", "PUT", "PATCH", "DELETE"],
         "excluded_assets": [],
-        "required_headers": {"X-Bug-Bounty": ""},
+        "required_headers": {"X-Bug-Bounty": "xxssrf"},
     }
 }
 created, _ = call("/api/scopes", neon, cookie)

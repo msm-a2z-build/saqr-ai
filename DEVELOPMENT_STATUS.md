@@ -62,6 +62,10 @@ when the owner asks for it, because renaming the package touches every import.
   end a run early, it can never extend a window past what was signed). A failure blocks and says
   which of the two it was.
 - The engine still re-checks the scope before every task, not only at start.
+- A row carries two identities and the screen shows both: `signed_by` is the holder of the
+  authorization, which is a fact the record states (for the Neon engagement, the HackerOne researcher
+  account `xxssrf`), and `recorded_by` is the local account that typed the row in, which is what the
+  audit chain names. When a document names nobody, the account stands in, and the row then says so.
 - The registry screen is a real page (`/scopes`, `apps/web/src/app/scopes/page.tsx`) reading
   `GET /api/scopes`, which reads the table. It shows, per row: project, who it was authorised under,
   the signer, the signed-to-expiry window, allowed domains, allowed IP ranges, allowed methods, ports,
@@ -76,7 +80,7 @@ when the owner asks for it, because renaming the package touches every import.
   are attached to every request by the egress client, so the programme receives them. Data handling
   rules and the authorization reference are records the report carries; nothing checks them, and the
   screen does not imply that it does.
-- Measured: `tests/test_scope_part9.py`, 10 tests. Six of them fail on the tree before this change and
+- Measured: `tests/test_scope_part9.py`, 11 tests. Six of them fail on the tree before this change and
   pass after it (excluded asset, restricted method, per-second rate, out-of-window, approval required,
   and the header arriving at a real HTTP server on the loopback). The other four write a row through
   the API and read it back through the same call the screen makes.
@@ -310,7 +314,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 514 tests pass on SQLite (measured 10 Dec 2026: 513 + the browser test); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 515 tests pass on SQLite (measured 10 Dec 2026: 514 + the browser test); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 

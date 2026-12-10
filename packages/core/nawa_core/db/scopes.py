@@ -81,7 +81,9 @@ class ScopeStore:
 
     def list_all(self, user: User) -> list[dict]:
         """Every row this person may read. The screen shows this list and nothing else."""
-        rows = self.db.conn.execute("SELECT * FROM scopes ORDER BY created_at DESC").fetchall()
+        rows = self.db.conn.execute(
+            "SELECT s.*, u.email AS recorded_by FROM scopes s"
+            " LEFT JOIN users u ON u.id = s.user_id ORDER BY s.created_at DESC").fetchall()
         return [dict(row) for row in rows
                 if row["user_id"] == user.id or user.can("run:read:any")]
 
@@ -100,6 +102,7 @@ class ScopeStore:
                 "content_hash": row["content_hash"],
                 "hash_matches": content_hash(row["document"]) == row["content_hash"],
                 "signed_by": row["signed_by"], "signed_at": row["signed_at"],
+                "recorded_by": row.get("recorded_by") or row["user_id"],
                 "expires_at": row["expires_at"], "created_at": row["created_at"],
                 "document": document,
             })

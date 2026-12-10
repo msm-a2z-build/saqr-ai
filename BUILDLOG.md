@@ -26,9 +26,13 @@ screen, and four of PART 9's fields did not exist at all. Both are closed:
   programme receives them on every hop.
 - Data handling rules and the authorization reference are records, not checks. The screen does not
   pretend otherwise.
-- Measured: 514 tests on SQLite (513 + the browser test), 10 new in `tests/test_scope_part9.py`, six
+- A row now separates the holder of the authorization (`signed_by`, a fact the record states) from
+  the local account that recorded it (`recorded_by`, what the audit chain names). The API no longer
+  overwrites a signer the document names; it stands in only when the document names nobody.
+- Measured: 515 tests on SQLite (514 + the browser test), 11 new in `tests/test_scope_part9.py`, six
   of which fail on the previous tree. Screenshots: `scripts/shot_scopes.py` writes the dark English
-  and light Arabic views of a real Neon staging row written through the API.
+  and light Arabic views of a real Neon staging row written through the API, with the holder
+  `xxssrf`, the programme policy URL, and `X-Bug-Bounty` on every request.
 
 # Saqr AI build log
 

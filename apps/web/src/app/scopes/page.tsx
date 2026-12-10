@@ -54,6 +54,7 @@ export default function ScopesPage() {
   const [form, setForm] = useState({
     name: "",
     project: "",
+    signedBy: "",
     authorization: "",
     domains: "",
     ips: "",
@@ -126,6 +127,7 @@ export default function ScopesPage() {
       targets,
       expires_at: new Date(Date.now() + Number(form.minutes || 120) * 60000).toISOString(),
       project_id: form.project.trim() || null,
+      signed_by: form.signedBy.trim() || undefined,
       authorization: form.authorization.trim(),
       excluded_assets: split(form.excluded),
       restricted_methods: split(form.restricted).map((item) => item.toUpperCase()),
@@ -247,7 +249,12 @@ export default function ScopesPage() {
                   )}
                 </Field>
                 <Field label={t("scopes.f.signed")}>
-                  <span className="mono">{row.signed_by || "—"}</span>
+                  <span className="mono" dir="auto">
+                    {doc.signed_by || row.signed_by || "—"}
+                  </span>
+                </Field>
+                <Field label={t("scopes.f.recorded")}>
+                  <span className="mono">{row.recorded_by}</span>
                 </Field>
                 <Field label={t("scopes.f.window")}>
                   <span className="mono" title={`${row.signed_at || ""} → ${expires || ""}`}>
@@ -352,6 +359,16 @@ export default function ScopesPage() {
                 className="ltr"
                 value={form.project}
                 onChange={(event) => set("project", event.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="scope-signed">{t("scopes.form.signed")}</label>
+              <input
+                id="scope-signed"
+                className="ltr"
+                value={form.signedBy}
+                onChange={(event) => set("signedBy", event.target.value)}
+                placeholder="the holder of the authorization"
               />
             </div>
             <div className="wide">

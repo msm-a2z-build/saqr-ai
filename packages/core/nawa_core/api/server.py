@@ -320,7 +320,11 @@ class Api:
         document = dict(body.get("document") or body)
         document.setdefault("id", "scope-" + uuid.uuid4().hex[:12])
         document["status"] = "signed"
-        document["signed_by"] = user.email
+        # the signer is the holder of the authorization, which is a fact the record carries and this
+        # API cannot verify; the account that typed the row in is recorded beside it and is what the
+        # audit chain names. Only when the document names nobody does the account stand in.
+        if not str(document.get("signed_by") or "").strip():
+            document["signed_by"] = user.email
         document["signed_at"] = datetime.now(timezone.utc).isoformat()
         if not document.get("targets"):
             return 400, {"error": "a scope needs at least one allowed target"}

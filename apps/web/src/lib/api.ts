@@ -497,6 +497,7 @@ export type ScopeRow = {
   hash_matches: boolean;
   signed_by: string | null;
   signed_at: string | null;
+  recorded_by: string;
   expires_at: string;
   created_at: string;
   document: ScopeDocument;

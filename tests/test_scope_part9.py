@@ -85,7 +85,35 @@ def test_the_registry_reads_back_what_the_api_wrote(store):
     assert document["excluded_assets"] == ["billing.neon.build"]
     assert document["required_headers"] == {"X-Bug-Bounty": ""}
     assert row["content_hash"] == content_hash(json.dumps(document, sort_keys=True, ensure_ascii=False))
-    assert row["signed_by"] == owner.email
+    assert row["signed_by"] == owner.email        # the document named nobody, so the account stands in
+    assert row["recorded_by"] == owner.email
+
+
+def test_the_holder_the_document_names_is_kept_beside_the_account_that_recorded_it(store):
+    """A programme authorization is signed by its holder, not by whichever local account typed it in.
+
+    The two are different facts and the screen shows both: `signed_by` is what the record says, and
+    `recorded_by` is the account the audit chain names as having written the row.
+    """
+    db, owner, _ = store
+    api = Api(db)
+    document = neon_document(signed_by="xxssrf",
+                             authorization="https://hackerone.com/neon_bbp",
+                             required_headers={"X-Bug-Bounty": "xxssrf"})
+    status, payload = api.save_scope(owner, {"document": document})
+    assert status == 201, payload
+
+    row = api.scopes_state(owner)[1]["scopes"][0]
+    assert row["signed_by"] == "xxssrf"
+    assert row["recorded_by"] == owner.email
+    assert row["document"]["authorization"] == "https://hackerone.com/neon_bbp"
+    assert row["document"]["required_headers"] == {"X-Bug-Bounty": "xxssrf"}
+    # the audit chain still names the account that recorded it, whatever the document says
+    entry = db.conn.execute(
+        "SELECT user_id, action FROM audit_log WHERE subject = ?", (row["id"],)).fetchone()
+    assert entry is not None and entry["action"] == "scope.record"
+    assert entry["user_id"] == owner.id
+    assert db.audit_ok()[0] is True
 
 
 def test_a_row_edited_after_it_was_stored_is_shown_as_not_matching(store):
