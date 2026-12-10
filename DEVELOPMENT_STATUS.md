@@ -187,7 +187,9 @@ no admin, no evaluation engine, no observability, no deployment.
   calls go to the provider the user configured. That is a deliberate split and it is documented.
 
 ## Next
-1. Workstream 4 finish: run detail, approvals, agent screens, user administration.
+1. The brain loop's account stop, closed end to end: the run creates a request a person can answer
+   from the approvals screen, and the run resumes from that answer instead of stopping at `waiting`.
+2. Workstream 4 finish: run detail, approvals, agent screens, user administration.
 2. Pass a signed scope and an engine mode through `POST /api/runs/<id>/execute` so a run started in
    the console goes to `engine/executor.py` instead of the plain answer task, with Playwright as the
    automation the engine drives.
