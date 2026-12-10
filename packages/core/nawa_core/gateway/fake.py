@@ -21,8 +21,12 @@ class ScriptedBrain(Brain):
     def complete(self, messages: list[Message], tools: list[dict], role: str = "work") -> Completion:
         self.transcript.append({"role": role, "messages": [m.to_dict() for m in messages]})
         if self.index >= len(self.script):
-            return Completion(text="(script exhausted)", model=self.name, provider="scripted",
-                              cost_cents=self.cost_cents_per_step)
+            return Completion(
+                text="The scripted brain has no further step written for this conversation, so it "
+                     "cannot answer. It is a test double, not a model: connect a provider in Models "
+                     "and ask again.",
+                model=self.name, provider="scripted", cost_cents=self.cost_cents_per_step,
+            )
         step = self.script[self.index]
         self.index += 1
         if "tool" in step:

@@ -7,6 +7,7 @@
    that answers: swap the model in the models page and the next turn of this same conversation uses
    the new one. Nothing the model says runs anything. */
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useShell } from "@/components/Shell";
@@ -199,6 +200,13 @@ export default function ChatPage() {
               </span>
             </span>
           </div>
+
+          {!model || model.startsWith("scripted") ? (
+            <div className="callout warn" style={{ margin: "12px 18px 0" }}>
+              {t("chat.no_model.banner")}{" "}
+              <Link href="/models/">{t("nav.models")} →</Link>
+            </div>
+          ) : null}
 
           <div className="bubbles">
             {messages.length === 0 ? (
