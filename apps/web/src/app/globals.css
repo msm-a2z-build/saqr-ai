@@ -850,3 +850,13 @@
     flex: 1;
   }
 }
+
+@layer components {
+  /* a row's own name is the way into it: the link keeps the text colour of the row, not the accent */
+  .table a {
+    color: var(--ink);
+  }
+  .table a:hover {
+    color: var(--acc);
+  }
+}

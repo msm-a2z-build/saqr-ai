@@ -150,7 +150,9 @@ export default function DashboardPage() {
                   <tbody>
                     {runs.map((run) => (
                       <tr key={run.id}>
-                        <td dir="auto">{run.goal}</td>
+                        <td dir="auto">
+                          <Link href={`/run/?id=${encodeURIComponent(run.id)}`}>{run.goal}</Link>
+                        </td>
                         <td>
                           <span className={statusClass(run.status)}>{run.status}</span>
                         </td>

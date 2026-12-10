@@ -152,25 +152,25 @@ function Sidebar() {
         </span>
       </div>
 
-      <div className="navgroup">
+      <nav className="navgroup">
         <span className="label">{t("nav.group.work")}</span>
         {link("/", "nav.dashboard")}
         {link("/approvals", "nav.approvals")}
-      </div>
+      </nav>
 
-      <div className="navgroup">
+      <nav className="navgroup">
         <span className="label">{t("nav.group.product")}</span>
         {link("/models", "nav.models")}
         {link("/security", "nav.security")}
         {link("/console", "nav.console")}
-      </div>
+      </nav>
 
-      <div className="navgroup">
+      <nav className="navgroup">
         <span className="label">{t("nav.group.machine")}</span>
         {link("/chat", "nav.chat")}
         {link("/terminal", "nav.terminal")}
         {link("/shell", "nav.shell")}
-      </div>
+      </nav>
 
       <div className="foot">
         <span className="who" title={user?.email ?? ""}>
