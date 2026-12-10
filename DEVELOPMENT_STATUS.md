@@ -28,6 +28,9 @@ when the owner asks for it, because renaming the package touches every import.
 ### Workstream 3, what is real
 - Provider-agnostic: adding a provider is an entry in `config/models.json`, not code.
 - Ordered chain per role (`work`, `plan`, `verify`) in `config/models.json -> chains`, user editable.
+- A chain entry is a provider or a model: `gemini:gemini-2.5-pro` is its own step, so two models of
+  one provider fail over to each other. The models screen lists each provider's models when adding
+  an entry, and saving a chain keeps a model-level entry instead of dropping it.
 - Failover triggers on exactly five cases: quota exhausted, rate limited, auth rejected, provider down, timeout.
 - Every move is recorded: `model.failover` in the audit chain, and `TaskResult.models` shows, per step, which model failed and which answered.
 - `rules` (no model at all) can sit at the end of a chain, so a run finishes with no key.
@@ -243,7 +246,7 @@ run behind it.
 | 9. Multimodal | not started | - | - |
 | 10. Self-improvement | not started | - | - |
 | 11. Advanced dashboard | partial | 211e00d | The screens listed under section 10. |
-| 12. Testing, optimization, deployment | partial | ff857c1 | 486 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
+| 12. Testing, optimization, deployment | partial | ff857c1 | 488 tests pass on SQLite (measured 10 Dec 2026); Docker is written but untested; no monitoring. |
 
 ### One product, one repository
 
