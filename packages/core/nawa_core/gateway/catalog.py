@@ -56,20 +56,53 @@ BUNDLED: dict[str, dict] = {
                  "key_env": "TOGETHER_API_KEY", "list": "openai", "free": False,
                  "models": ["meta-llama/Llama-3.3-70B-Instruct-Turbo"]},
     "fireworks": {"kind": "openai_compat", "base_url": "https://api.fireworks.ai/inference/v1",
-                  "key_env": "FIREWORKS_API_KEY", "list": "openai", "free": False, "models": []},
+                  "key_env": "FIREWORKS_API_KEY", "list": "openai", "free": False,
+                  "models": ["accounts/fireworks/models/llama-v3p3-70b-instruct"]},
+    "cerebras": {"kind": "openai_compat", "base_url": "https://api.cerebras.ai/v1",
+                 "key_env": "CEREBRAS_API_KEY", "list": "openai", "free": False,
+                 "models": ["llama-3.3-70b"]},
+    "huggingface": {"kind": "openai_compat", "base_url": "https://router.huggingface.co/v1",
+                    "key_env": "HF_TOKEN", "list": "openai", "free": True,
+                    "models": ["meta-llama/Llama-3.3-70B-Instruct"]},
+    "github_models": {"kind": "openai_compat", "base_url": "https://models.inference.ai.azure.com",
+                       "key_env": "GITHUB_TOKEN", "list": "openai", "free": True,
+                       "models": ["gpt-4o-mini", "gpt-4o"],
+                       "notes": "GitHub Models: a PAT is the key, rate limits apply"},
+    "glm": {"kind": "openai_compat", "base_url": "https://open.bigmodel.cn/api/paas/v4",
+            "key_env": "GLM_API_KEY", "list": "openai", "free": True,
+            "models": ["glm-4-flash", "glm-4-plus"],
+            "notes": "Zhipu GLM; glm-4-flash is the free tier"},
+    "qwen_dashscope": {"kind": "openai_compat",
+                       "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+                       "key_env": "DASHSCOPE_API_KEY", "list": "openai", "free": False,
+                       "models": ["qwen-plus", "qwen-max"],
+                       "notes": "Alibaba DashScope international endpoint"},
+    "moonshot": {"kind": "openai_compat", "base_url": "https://api.moonshot.ai/v1",
+                 "key_env": "MOONSHOT_API_KEY", "list": "openai", "free": False,
+                 "models": ["moonshot-v1-8k", "moonshot-v1-32k"],
+                 "notes": "Kimi; the OpenAI-compatible endpoint"},
+    "minimax": {"kind": "openai_compat", "base_url": "https://api.minimax.chat/v1",
+                "key_env": "MINIMAX_API_KEY", "list": "openai", "free": False,
+                "models": ["abab6.5s-chat"]},
     "perplexity": {"kind": "openai_compat", "base_url": "https://api.perplexity.ai",
                    "key_env": "PERPLEXITY_API_KEY", "list": "openai", "free": False,
                    "models": ["sonar-pro", "sonar"]},
     "cohere": {"kind": "openai_compat", "base_url": "https://api.cohere.ai/compatibility/v1",
                "key_env": "COHERE_API_KEY", "list": "openai", "free": True,
                "models": ["command-r-plus", "command-r"]},
-    "azure_openai": {"kind": "openai_compat", "base_url": "", "key_env": "AZURE_OPENAI_API_KEY",
-                     "list": "none", "free": False, "models": [],
-                     "notes": "set base_url to your deployment endpoint in config/models.json"},
+    "azure_openai": {"kind": "openai_compat",
+                     "base_url": "https://YOUR-RESOURCE.openai.azure.com/openai/v1",
+                     "key_env": "AZURE_OPENAI_API_KEY", "list": "openai", "free": False,
+                     "models": [],
+                     "notes": "edit base_url to your deployment endpoint in config/models.json"},
     "ollama": {"kind": "openai_compat", "base_url": "http://127.0.0.1:11434/v1",
                "key_env": None, "list": "openai", "free": True, "models": ["qwen2.5:0.5b-instruct"]},
     "lmstudio": {"kind": "openai_compat", "base_url": "http://127.0.0.1:1234/v1",
                  "key_env": None, "list": "openai", "free": True, "models": []},
+    "vllm": {"kind": "openai_compat", "base_url": "http://127.0.0.1:8001/v1",
+             "key_env": None, "list": "openai", "free": True, "models": []},
+    "jan": {"kind": "openai_compat", "base_url": "http://127.0.0.1:1337/v1",
+            "key_env": None, "list": "openai", "free": True, "models": []},
     "llamacpp": {"kind": "openai_compat", "base_url": "http://127.0.0.1:8099/v1",
                  "key_env": None, "list": "openai", "free": True, "models": []},
     "rules": {"kind": "rules", "base_url": "", "key_env": None, "list": "none", "free": True,
@@ -139,11 +172,12 @@ def _live_list(provider: str, spec: dict, key: str | None, timeout: float = 20.0
 
 def providers() -> dict[str, dict]:
     """Bundled catalog plus whatever config/models.json overrides."""
-    from .providers import load_config
+    from .providers import load_config, config_path
 
     specs = dict(BUNDLED)
     try:
-        for name, spec in load_config(os.environ.get("NAWA_MODELS_CONFIG")).items():
+        path = os.environ.get("NAWA_MODELS_CONFIG") or config_path()
+        for name, spec in load_config(path).items():
             if name in specs:
                 specs[name] = {**specs[name], "base_url": spec.base_url or specs[name]["base_url"],
                                "key_env": spec.api_key_env if spec.api_key_env is not None
@@ -156,6 +190,13 @@ def providers() -> dict[str, dict]:
     except Exception:
         pass
     return specs
+
+
+def config_file() -> Path:
+    """Where a custom provider persists, resolved per call like the cache path."""
+    from .providers import config_path
+
+    return config_path()
 
 
 def list_models(provider: str, key: str | None = None, refresh: bool = False) -> dict:

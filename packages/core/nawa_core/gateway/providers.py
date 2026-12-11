@@ -82,6 +82,65 @@ BUILTIN: dict[str, ProviderSpec] = {
     "xingchi": ProviderSpec("xingchi", "responses", "https://api.xingchiapi.com/v1", "gpt-6.1-sol",
                             "XINGCHI_API_KEY", 0.0, 0.0, free=False,
                             notes="third-party relay: prompts leave through api.xingchiapi.com"),
+    # ---- the rest of the hosted market: every major endpoint that speaks a shape this gateway
+    # already talks. Prices are defaults for cost accounting only; re-check before trusting a bill.
+    "mistral": ProviderSpec("mistral", "openai_compat", "https://api.mistral.ai/v1",
+                            "mistral-small-latest", "MISTRAL_API_KEY", 0.10, 0.30,
+                            notes="self-updating aliases; re-check prices before trusting a bill"),
+    "xai": ProviderSpec("xai", "openai_compat", "https://api.x.ai/v1", "grok-3-mini",
+                        "XAI_API_KEY", 0.60, 4.00),
+    "together": ProviderSpec("together", "openai_compat", "https://api.together.xyz/v1",
+                             "meta-llama/Llama-3.3-70B-Instruct-Turbo", "TOGETHER_API_KEY",
+                             0.88, 0.88),
+    "fireworks": ProviderSpec("fireworks", "openai_compat", "https://api.fireworks.ai/inference/v1",
+                              "accounts/fireworks/models/llama-v3p3-70b-instruct",
+                              "FIREWORKS_API_KEY", 0.90, 0.90),
+    "cerebras": ProviderSpec("cerebras", "openai_compat", "https://api.cerebras.ai/v1",
+                             "llama-3.3-70b", "CEREBRAS_API_KEY", 0.85, 1.19),
+    "perplexity": ProviderSpec("perplexity", "openai_compat", "https://api.perplexity.ai", "sonar",
+                               "PERPLEXITY_API_KEY", 1.00, 1.00,
+                               notes="sonar models search the web; the run records that prompts "
+                                     "reach a search index"),
+    "cohere": ProviderSpec("cohere", "openai_compat", "https://api.cohere.ai/compatibility/v1",
+                           "command-r-plus", "COHERE_API_KEY", 2.50, 10.00,
+                           notes="the OpenAI-compatible endpoint, not the cohere v1 shape"),
+    "huggingface": ProviderSpec("huggingface", "openai_compat", "https://router.huggingface.co/v1",
+                                "meta-llama/Llama-3.3-70B-Instruct", "HF_TOKEN", 0.0, 0.0,
+                                free=True, notes="inference router: free tier limits apply"),
+    "github_models": ProviderSpec("github_models", "openai_compat",
+                                  "https://models.inference.ai.azure.com", "gpt-4o-mini",
+                                  "GITHUB_TOKEN", 0.0, 0.0, free=True,
+                                  notes="GitHub Models: a PAT is the key, rate limits apply"),
+    "glm": ProviderSpec("glm", "openai_compat", "https://open.bigmodel.cn/api/paas/v4",
+                        "glm-4-flash", "GLM_API_KEY", 0.0, 0.0, free=True,
+                        notes="Zhipu GLM; glm-4-flash is the free tier"),
+    "qwen_dashscope": ProviderSpec("qwen_dashscope", "openai_compat",
+                                   "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+                                   "qwen-plus", "DASHSCOPE_API_KEY", 0.40, 1.20,
+                                   notes="Alibaba DashScope international endpoint"),
+    "moonshot": ProviderSpec("moonshot", "openai_compat", "https://api.moonshot.ai/v1",
+                             "moonshot-v1-8k", "MOONSHOT_API_KEY", 0.35, 1.10,
+                             notes="Kimi; the OpenAI-compatible endpoint"),
+    "minimax": ProviderSpec("minimax", "openai_compat", "https://api.minimax.chat/v1",
+                            "abab6.5s-chat", "MINIMAX_API_KEY", 0.0, 0.0,
+                            notes="re-check prices in the provider console before trusting a bill"),
+    # Azure needs the deployment host in the base_url, so the default is an edit-me placeholder:
+    # an unusable default that says so, rather than a fabricated one that looks real.
+    "azure_openai": ProviderSpec("azure_openai", "openai_compat",
+                                 "https://YOUR-RESOURCE.openai.azure.com/openai/v1", "gpt-4o-mini",
+                                 "AZURE_OPENAI_API_KEY", 0.0, 0.0, free=False,
+                                 notes="edit base_url to your deployment endpoint in "
+                                       "config/models.json before use"),
+    # ---- the rest of the local market: any self-hosted OpenAI-compatible server, no key, no egress
+    "lmstudio": ProviderSpec("lmstudio", "openai_compat", "http://127.0.0.1:1234/v1", "local-model",
+                             None, 0.0, 0.0, free=True,
+                             notes="local, no key, no data leaves the box"),
+    "vllm": ProviderSpec("vllm", "openai_compat", "http://127.0.0.1:8001/v1", "local-model",
+                         None, 0.0, 0.0, free=True,
+                         notes="local, no key, no data leaves the box"),
+    "jan": ProviderSpec("jan", "openai_compat", "http://127.0.0.1:1337/v1", "local-model",
+                        None, 0.0, 0.0, free=True,
+                        notes="local, no key, no data leaves the box"),
 }
 
 
@@ -107,6 +166,80 @@ def load_config(path: str | Path | None = None) -> dict[str, ProviderSpec]:
 
 def usable_providers(specs: dict[str, ProviderSpec]) -> list[str]:
     return sorted(name for name, spec in specs.items() if spec.usable())
+
+
+def config_path() -> Path:
+    """Where provider overrides and custom providers persist.
+
+    The environment names it when a deployment moved it; otherwise it is the shipped
+    config/models.json next to the repo, which is the file the console documents.
+    """
+    env = os.environ.get("NAWA_MODELS_CONFIG")
+    if env:
+        return Path(env)
+    return Path(__file__).resolve().parents[3] / "config" / "models.json"
+
+
+KINDS = ("openai_compat", "anthropic", "gemini", "responses")
+
+
+def save_provider(name: str, spec: dict, path: str | Path | None = None) -> dict:
+    """Persist a provider into the config overlay, so it survives a restart.
+
+    This is the third way a provider is added: builtins cover the known market, config
+    hand-edits cover a considered setup, and this covers "I have an endpoint, connect it now"
+    without a hand edit. It refuses a name that is not a name, a URL that is not http(s), a kind
+    this gateway does not speak, and a spec with no default model — because a provider saved
+    without those four facts is one the factory will refuse anyway, and a saved-but-unusable
+    provider would sit in the console looking configured.
+    """
+    name = str(name or "").strip()
+    if not name or len(name) > 40 or not all(c.isalnum() or c in "_-" for c in name):
+        raise ValueError("provider name must be a short name of letters, digits, dashes")
+    spec = dict(spec or {})
+    kind = str(spec.get("kind") or "openai_compat")
+    if kind not in KINDS:
+        raise ValueError("kind " + repr(kind) + " is not one this gateway speaks (" +
+                         ", ".join(KINDS) + ")")
+    base_url = str(spec.get("base_url") or "").strip()
+    parts = urlsplit(base_url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ValueError("base_url must be an http(s) URL with a host")
+    if not str(spec.get("default_model") or "").strip():
+        raise ValueError("default_model is required: the chain needs a model to name")
+    clean = {"kind": kind, "base_url": base_url,
+             "default_model": str(spec["default_model"]).strip()}
+    if spec.get("api_key_env"):
+        env_name = str(spec["api_key_env"]).strip()
+        if not all(c.isalnum() or c == "_" for c in env_name):
+            raise ValueError("api_key_env must look like an environment variable name")
+        clean["api_key_env"] = env_name
+    if spec.get("free") is not None:
+        clean["free"] = bool(spec.get("free"))
+    if spec.get("notes"):
+        clean["notes"] = str(spec["notes"])[:300]
+    if spec.get("price_in_per_mtok") is not None:
+        clean["price_in_per_mtok"] = float(spec["price_in_per_mtok"])
+    if spec.get("price_out_per_mtok") is not None:
+        clean["price_out_per_mtok"] = float(spec["price_out_per_mtok"])
+
+    file = Path(path) if path else config_path()
+    data = {}
+    if file.exists():
+        try:
+            data = json.loads(file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            raise ValueError("the config file " + str(file) + " is not valid JSON; fix it by hand "
+                             "rather than let this call rewrite it")
+    providers_section = dict(data.get("providers") or {})
+    existed = name in providers_section
+    providers_section[name] = clean
+    data["providers"] = providers_section
+    file.parent.mkdir(parents=True, exist_ok=True)
+    tmp = file.with_suffix(file.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(file)
+    return {"name": name, "saved_to": str(file), "replaced": existed, "spec": clean}
 
 
 def resolve_chain(specs: dict[str, ProviderSpec], preferred: str | None = None) -> list[str]:

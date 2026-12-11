@@ -493,6 +493,31 @@ class Api:
         return 200, {"provider": provider, "saved_to": str(keystore.path()),
                      "file_mode": keystore.file_mode(), **listing}
 
+    def add_provider(self, user: User, body: dict) -> tuple[int, dict]:
+        """Connect a new model endpoint at run time, persisted in config/models.json.
+
+        The audit entry records the endpoint and the default model, never a key: keys go to the
+        keystore through save_key, and this call only names the environment variable that will
+        hold it.
+        """
+        from ..gateway import catalog
+        from ..gateway.providers import save_provider
+
+        try:
+            result = save_provider(body.get("name"), body)
+        except ValueError as exc:
+            return 400, {"error": str(exc)}
+        self.db.audit("provider.add", result["name"],
+                      {"base_url": result["spec"]["base_url"],
+                       "default_model": result["spec"]["default_model"],
+                       "replaced": result["replaced"]}, user_id=user.id)
+        # the specs the console shows must include the new provider now, not after a restart
+        spec = catalog.providers().get(result["name"]) or {}
+        return 201, {**result, "provider": result["name"],
+                     "models": list(spec.get("models") or []),
+                     "note": "saved to " + result["saved_to"] +
+                             "; if it needs a key, add it on the same screen"}
+
     def refresh_models(self, user: User, body: dict) -> tuple[int, dict]:
         from ..gateway import catalog, keystore
 

@@ -191,6 +191,18 @@ class ProviderBody(BaseModel):
     provider: str = Field(min_length=1, max_length=64)
 
 
+class NewProviderBody(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    kind: str = Field(default="openai_compat", max_length=32)
+    base_url: str = Field(min_length=1, max_length=400)
+    default_model: str = Field(min_length=1, max_length=200)
+    api_key_env: str | None = Field(default=None, max_length=100)
+    free: bool | None = None
+    notes: str | None = Field(default=None, max_length=300)
+    price_in_per_mtok: float | None = None
+    price_out_per_mtok: float | None = None
+
+
 class ChainsBody(BaseModel):
     chains: dict[str, list[str]]
 
@@ -978,6 +990,14 @@ def create_app(db: Database, router=None) -> FastAPI:
     @app.post("/api/models/refresh")
     def refresh_models(body: ProviderBody, user: User = Depends(session)) -> dict:
         status, payload = api.refresh_models(user, body.model_dump())
+        if status >= 400:
+            fail(status, payload)
+        return payload
+
+    @app.post("/api/models/provider")
+    def add_provider(body: NewProviderBody, user: User = Depends(session)) -> dict:
+        """Connect any OpenAI-compatible (or native) endpoint, now, without a hand edit."""
+        status, payload = api.add_provider(user, body.model_dump())
         if status >= 400:
             fail(status, payload)
         return payload
