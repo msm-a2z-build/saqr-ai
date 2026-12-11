@@ -1,0 +1,1404 @@
+phase: 6
+name: APIs, GraphQL, WebSockets, and Federated Identity
+goal: 'The programmatic surfaces: REST contracts, GraphQL resolvers, WebSocket topics, gRPC services,
+  OAuth/OIDC/SAML flows, and the mobile API.'
+steps:
+- id: P06-REST-001
+  phase: 6
+  family: rest
+  title: Parse the OpenAPI contract as the probe map
+  prompt: 'Where OpenAPI/Swagger exists, record every operation with its
+
+    authentication requirement, parameter types, and response models. The contract
+
+    is the probe map — endpoints missing from the UI but present in the contract
+
+    are the first targets.'
+  when:
+    flags:
+      api_docs: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - api
+- id: P06-REST-002
+  phase: 6
+  family: rest
+  title: Test verb tampering on authenticated endpoints
+  prompt: 'For protected endpoints, test alternate verbs (GET on POST-only routes,
+
+    POST on GET-only) and record which verbs bypass method-level auth checks.
+
+    Bypassing verbs that return data are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-003
+  phase: 6
+  family: rest
+  title: Test content-type confusion on API endpoints
+  prompt: 'Send identical operations as JSON, form, and XML where accepted;
+
+    record parser differences (missing validation in one parser). Parser-skipping
+
+    validation is the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-004
+  phase: 6
+  family: rest
+  title: Test API version skew for dropped protections
+  prompt: 'For every live version, repeat one representative auth and one IDOR
+
+    probe; record per-version results. Older versions missing newer checks are
+
+    the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-005
+  phase: 6
+  family: rest
+  title: Test undocumented endpoints from JS and archives
+  prompt: 'For endpoints in bundles/archives but absent from docs, probe their
+
+    auth behavior. Undocumented-live endpoints without auth are the finding.'
+  when:
+    flags:
+      api: true
+      endpoints: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-006
+  phase: 6
+  family: rest
+  title: Test mass pagination and bulk extraction limits
+  prompt: 'On list endpoints, test extraction bounds (page size caps, cursor
+
+    skipping) with the provided account and record enforced limits. Absent caps
+
+    are the finding (bulk-extraction potential) with the observed behavior.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-007
+  phase: 6
+  family: rest
+  title: Test API-key scope enforcement per operation
+  prompt: 'Where API keys carry scopes, test each operation with a minimal-scope
+
+    key and record enforcement. Operations honoring no scopes are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-008
+  phase: 6
+  family: rest
+  title: Test token exchange and refresh logic
+  prompt: 'Where refresh tokens exist, test refresh-token rotation and replay
+
+    (old refresh after new). Accepted replayed refresh tokens are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-009
+  phase: 6
+  family: rest
+  title: Test endpoint authorization against the contract
+  prompt: 'For every contract operation, test anonymous access where the contract
+
+    says auth is required. Anonymous-successful operations are the finding.'
+  when:
+    flags:
+      api_docs: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-010
+  phase: 6
+  family: rest
+  title: Test API error shapes for stack and internals leakage
+  prompt: 'Trigger errors on representative operations and record leaked
+
+    internals (stack traces, query shapes, internal hosts). Leaked internals are
+
+    the finding per shape.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-209
+  sets: []
+- id: P06-REST-011
+  phase: 6
+  family: rest
+  title: Test rate-limit bypasses via headers and identity switching
+  prompt: 'Where per-IP limits exist, test header-shape variations (X-Forwarded-For
+
+    spoofing) and identity switches with bounded counts, recording what the limiter
+
+    actually keys on. Spoofable limiter keys are the finding.'
+  when:
+    flags:
+      api: true
+      rate_limit: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - rate_limit
+- id: P06-REST-012
+  phase: 6
+  family: rest
+  title: Test field-level filtering versus entitlement
+  prompt: 'On object endpoints, compare response fields for entitled versus
+
+    unentitled accounts — server-side field trimming absence is the finding
+
+    (sensitive fields reaching under-privileged accounts).'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-013
+  phase: 6
+  family: rest
+  title: Test API audit trails for sensitive data in responses
+  prompt: 'Where audit/log endpoints exist on the API, record whether tokens,
+
+    secrets, or PII appear in logged entries'' responses. Sensitive data in audit
+
+    responses is the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-014
+  phase: 6
+  family: rest
+  title: Test HTTP method override headers on the API
+  prompt: 'Test X-HTTP-Method-Override acceptance on protected operations and
+
+    record whether overrides bypass method checks. Bypassing overrides are the
+
+    finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-015
+  phase: 6
+  family: rest
+  title: Test long-poll and streaming endpoints for auth enforcement
+  prompt: 'Where streaming endpoints exist (SSE, long-poll), record whether the
+
+    stream enforces auth after connection open. Post-open data without auth is
+
+    the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-016
+  phase: 6
+  family: rest
+  title: Test API gateway behaviors (header stripping, internal headers)
+  prompt: 'Record what headers the gateway strips vs forwards (from responses
+
+    echoing request shapes). Forwarded internal headers are the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-017
+  phase: 6
+  family: rest
+  title: Test JSON parse quirks (duplicate keys, deep nesting)
+  prompt: 'Send duplicate-key JSON and deeply-nested (bounded) bodies; record
+
+    parser behavior (which key wins, depth limits). Key-confusion acceptance is
+
+    the finding; absent depth limits are recorded as DoS-adjacent context.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-018
+  phase: 6
+  family: rest
+  title: Test ID-format inconsistency in API responses
+  prompt: 'Record where the API exposes both internal and external ids (string
+
+    vs numeric, two names for the same object). Inconsistent id exposure widens
+
+    IDOR probe space — recorded for the IDOR matrix.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-019
+  phase: 6
+  family: rest
+  title: Test the API's own documentation endpoints for auth
+  prompt: 'Where doc endpoints exist, record whether live docs leak beyond
+
+    intended audiences (internal-only docs anonymously reachable). Leaked docs
+
+    are the finding.'
+  when:
+    flags:
+      api_docs: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-020
+  phase: 6
+  family: rest
+  title: Test webhook signature verification on inbound receivers
+  prompt: 'Where the app receives webhooks, test signature enforcement (missing,
+
+    invalid, replayed signatures). Accepted unsigned calls are the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-021
+  phase: 6
+  family: rest
+  title: Test file-serving endpoints on the API surface
+  prompt: 'Repeat the file-reference probes (traversal, cross-account) on the
+
+    API''s file endpoints. Per-surface verdicts recorded.'
+  when:
+    flags:
+      api: true
+      upload: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-022
+  phase: 6
+  family: rest
+  title: Test API-level user enumeration via response shapes
+  prompt: 'Compare responses for existing versus nonexistent users/resources
+
+    across API operations and record distinguishable shapes. Distinguishable
+
+    shapes are the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-204
+  sets: []
+- id: P06-REST-023
+  phase: 6
+  family: rest
+  title: Test batch operation authorization per item
+  prompt: 'Where batch operations exist, test mixed-ownership items in one
+
+    batch; per-item foreign effects are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-024
+  phase: 6
+  family: rest
+  title: Test API pagination cursors for data leakage
+  prompt: 'Record whether cursors encode data (user ids, timestamps in base64)
+
+    and whether cursors from another account work. Foreign-accepted cursors are
+
+    the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-REST-025
+  phase: 6
+  family: rest
+  title: Record the REST verdict register
+  prompt: 'Record the REST register: operations, auth verdicts, parser quirks,
+
+    version skews, honest passes. The register feeds the chaining phase.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-001
+  phase: 6
+  family: gql
+  title: Confirm the GraphQL endpoint and its transport
+  prompt: 'Record the endpoint path(s), accepted content types (graphql, GET
+
+    queries), and whether batching is enabled (array bodies). Transport facts
+
+    first — probes depend on them.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-002
+  phase: 6
+  family: gql
+  title: Test introspection and its partial-disabled variants
+  prompt: 'Run a bounded introspection query; record whether full, partial, or
+
+    none is available. Where disabled, test field-suggestion probes (a wrong
+
+    field name that returns ''Did you mean'') — suggestions leak the schema piecemeal.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-003
+  phase: 6
+  family: gql
+  title: Recover the schema from suggestions and bundles
+  prompt: 'Where introspection is disabled, use field suggestions and the bundle-
+
+    extracted operation list to record the recoverable schema. The recovered
+
+    schema is honest reconstruction, labeled as such.'
+  when:
+    flags:
+      graphql: true
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-004
+  phase: 6
+  family: gql
+  title: Test operation-level authorization on queries
+  prompt: 'For each sensitive query type (users, orgs, admin nodes), test
+
+    anonymous access and low-role access. Query types returning data beyond the
+
+    caller''s entitlement are the finding.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-005
+  phase: 6
+  family: gql
+  title: Test resolver-level IDOR on object types
+  prompt: 'For object types keyed by id, query foreign ids from the low account;
+
+    returned foreign nodes are the finding — per type.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-639
+  sets: []
+- id: P06-GQL-006
+  phase: 6
+  family: gql
+  title: Test mutation-level authorization and mass assignment
+  prompt: 'For mutations, test anonymous access, low-role access, and extra
+
+    input fields (role/owner fields in create inputs). Applied elevations are the
+
+    finding.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-007
+  phase: 6
+  family: gql
+  title: Test query depth and complexity limits
+  prompt: 'Send a bounded deep query (depth 10-20, aliased multiplication ×10)
+
+    and record whether limits reject. Absent limits are recorded as
+
+    DoS-adjacent context, not executed at scale.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-008
+  phase: 6
+  family: gql
+  title: Test query batching for brute-force amplification
+  prompt: 'Where batching is enabled, test multiple operations per request
+
+    (bounded: 3-5 ops) including mixed auth requirements. Batched requests that
+
+    skip per-operation checks are the finding.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-009
+  phase: 6
+  family: gql
+  title: Test GraphQL CSRF via GET-transported queries
+  prompt: 'Where GET transport works, test whether state-changing mutations run
+
+    over GET (cross-site shapes). GET-executed mutations are the finding.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-010
+  phase: 6
+  family: gql
+  title: Test subscriptions for auth enforcement
+  prompt: 'Where subscriptions exist, test whether the low account can subscribe
+
+    to foreign entities'' events. Foreign-event streams are the finding.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-011
+  phase: 6
+  family: gql
+  title: Test error shapes for internals leakage
+  prompt: 'Trigger GraphQL errors (bad types, wrong fields) and record stack
+
+    traces/internal paths in error payloads. Leaking errors are the finding.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-209
+  sets: []
+- id: P06-GQL-012
+  phase: 6
+  family: gql
+  title: Test file-upload mutations for the upload family's checks
+  prompt: 'Where GraphQL uploads exist, repeat the upload validation probes via
+
+    the mutation shape. Per-check verdicts recorded.'
+  when:
+    flags:
+      graphql: true
+      upload: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-013
+  phase: 6
+  family: gql
+  title: Test persisted-query handling for auth bypass
+  prompt: 'Where persisted queries (hashes) are used, test unknown-hash behavior
+
+    and whether arbitrary queries still run alongside. Arbitrary-query acceptance
+
+    is the finding.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-014
+  phase: 6
+  family: gql
+  title: Test schema-leaking via deprecated and hidden fields
+  prompt: 'Where the schema shows deprecated/hidden fields, record them as the
+
+    forgotten-surface list and probe one representative for auth. Live forgotten
+
+    fields without auth are the finding.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-015
+  phase: 6
+  family: gql
+  title: Test alias-based mass extraction behavior
+  prompt: 'Test aliased duplicate-field requests (bounded ×5) and record whether
+
+    the engine''s per-request limits apply. Absent alias limits are recorded as
+
+    extraction-amplification context.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GQL-016
+  phase: 6
+  family: gql
+  title: Record the GraphQL verdict register
+  prompt: 'Record the GraphQL register: endpoint, transport, schema coverage,
+
+    per-query/mutation verdicts, honest passes. The register joins the digest.'
+  when:
+    flags:
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-001
+  phase: 6
+  family: ws
+  title: Record the WebSocket negotiation requirements
+  prompt: 'For each WS endpoint, record the handshake requirements (origin checks,
+
+    auth in query vs cookie vs first message) from real handshakes. The
+
+    negotiation model decides every probe below.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-002
+  phase: 6
+  family: ws
+  title: Test origin enforcement on the handshake
+  prompt: 'Handshake with a foreign origin and record acceptance. Accepted
+
+    foreign origins are the finding (cross-site WebSocket hijacking surface).'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-346
+  sets: []
+- id: P06-WS-003
+  phase: 6
+  family: ws
+  title: Test auth enforcement on subscription messages
+  prompt: 'Connect with valid auth (per negotiation), then subscribe to foreign
+
+    entities'' topics; foreign-event data is the finding.'
+  when:
+    flags:
+      websocket: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-004
+  phase: 6
+  family: ws
+  title: Test pre-auth message acceptance
+  prompt: 'Connect without auth and record which message types the server
+
+    processes before authentication. Pre-auth processed messages are the finding.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-005
+  phase: 6
+  family: ws
+  title: Test message injection into server-side handlers
+  prompt: 'Send malformed message shapes (wrong types, huge strings, injection
+
+    tokens in handled fields) and record error leakage/behavior. Leaked internals
+
+    are the finding.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-006
+  phase: 6
+  family: ws
+  title: Test cross-connection data leakage
+  prompt: 'From two accounts'' connections, record whether connection A receives
+
+    connection B''s events (topic scoping absence). Foreign events are the finding.'
+  when:
+    flags:
+      websocket: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-007
+  phase: 6
+  family: ws
+  title: Test WebSocket token-in-query handling
+  prompt: 'Where auth tokens ride in the query string, record the token''s
+
+    exposure (logs, referrers — from the code map) as CWE-598 candidates.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-598
+  sets: []
+- id: P06-WS-008
+  phase: 6
+  family: ws
+  title: Test reconnection/auth-bypass on session change
+  prompt: 'After logout (from the session register), test whether the old WS
+
+    connection or reconnect token still works. Surviving WS auth is the finding.'
+  when:
+    flags:
+      websocket: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-009
+  phase: 6
+  family: ws
+  title: Test message-rate limits on the WS surface
+  prompt: 'Send a bounded message burst and record the limiter''s behavior.
+
+    Absent limits are recorded as DoS-adjacent context with the observed
+
+    behavior.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-010
+  phase: 6
+  family: ws
+  title: Test room/channel enumeration shapes
+  prompt: 'Record whether channel ids are enumerable and whether foreign-channel
+
+    joins are enforced. Joined foreign channels are the finding.'
+  when:
+    flags:
+      websocket: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-011
+  phase: 6
+  family: ws
+  title: Test the downgrade path (HTTP polling fallback)
+  prompt: 'Where polling fallbacks exist (socket.io long-polling), repeat the
+
+    auth probes on the fallback transport. Fallback-transport auth gaps are the
+
+    finding.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-WS-012
+  phase: 6
+  family: ws
+  title: Record the WebSocket verdict register
+  prompt: 'Record the WS register: endpoints, negotiation models, per-probe
+
+    verdicts, honest passes.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-001
+  phase: 6
+  family: grpc
+  title: Detect gRPC reflection and service listing
+  prompt: 'Where gRPC endpoints exist, test reflection (list services) and
+
+    record whether it is open. Open reflection that lists internal services is
+
+    the finding.'
+  when:
+    flags:
+      grpc: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-002
+  phase: 6
+  family: grpc
+  title: Test unauthenticated method calls on listed services
+  prompt: 'For listed services, record which methods answer without auth (from
+
+    the run''s own calls only). Unauthenticated data-returning methods are the
+
+    finding.'
+  when:
+    flags:
+      grpc: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-003
+  phase: 6
+  family: grpc
+  title: Test gRPC-web transport auth parity
+  prompt: 'Where gRPC-web exists, record whether the browser transport enforces
+
+    the same auth as native. Transport-auth gaps are the finding.'
+  when:
+    flags:
+      grpc: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-004
+  phase: 6
+  family: grpc
+  title: Test proto leakage from error shapes and bundles
+  prompt: 'Record what the error messages and bundles reveal about message
+
+    shapes (field names, enums). Recovered shapes are labeled reconstruction.'
+  when:
+    flags:
+      grpc: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-005
+  phase: 6
+  family: grpc
+  title: Test JSON-transcoding endpoints for auth parity
+  prompt: 'Where JSON transcoding exists (HTTP/JSON to gRPC), test the same
+
+    methods'' auth over JSON. Transcoding-auth gaps are the finding.'
+  when:
+    flags:
+      grpc: true
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-GRPC-006
+  phase: 6
+  family: grpc
+  title: Record the gRPC verdict register
+  prompt: 'Record the gRPC register: services, reflection state, per-method
+
+    auth verdicts, honest passes.'
+  when:
+    flags:
+      grpc: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-001
+  phase: 6
+  family: oauth
+  title: Record the OAuth flow's exact parameters
+  prompt: 'From the Phase 03 round-trip record, write the flow''s parameter table
+
+    (client_id, redirect_uri, scope, state, response_type, PKCE presence). The
+
+    table is the probe map.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-002
+  phase: 6
+  family: oauth
+  title: Test redirect_uri validation strictness
+  prompt: 'Test redirect_uri variants (path additions, query additions, case,
+
+    subdomain) with the run''s controlled callback registered only where the
+
+    operator permits client registration. Validation looseness recorded per
+
+    variant — accepted foreign redirects need the operator''s test client.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-601
+  sets: []
+- id: P06-OAUTH-003
+  phase: 6
+  family: oauth
+  title: Test state parameter enforcement
+  prompt: 'Test the authorization request without state and record whether the
+
+    flow completes. Completing without state is the CSRF finding on the flow.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-352
+  sets: []
+- id: P06-OAUTH-004
+  phase: 6
+  family: oauth
+  title: Test PKCE enforcement where the flow type demands it
+  prompt: 'Where public clients are used, record PKCE presence and whether the
+
+    flow completes without it. Completing without PKCE is the finding.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-005
+  phase: 6
+  family: oauth
+  title: Test authorization-code reuse and replay
+  prompt: 'Where the run legitimately receives a code (operator''s test client),
+
+    record whether the code accepts replay after exchange. Replayed codes are the
+
+    finding.'
+  when:
+    flags:
+      auth_oauth: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-006
+  phase: 6
+  family: oauth
+  title: Test token audience and issuer validation
+  prompt: 'Where ID/JWT tokens arrive, record whether the app validates issuer
+
+    and audience (from the code map or behavior with a foreign-issuer token the
+
+    run signs). Unvalidated issuer/audience is the finding.'
+  when:
+    flags:
+      auth_oauth: true
+      auth_jwt: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-347
+  sets: []
+- id: P06-OAUTH-007
+  phase: 6
+  family: oauth
+  title: Test account-linking flows for pre-auth takeover
+  prompt: 'Where OAuth links accounts, record whether linking requires the local
+
+    password/verification. Linking without local proof is the takeover-adjacent
+
+    finding.'
+  when:
+    flags:
+      auth_oauth: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-008
+  phase: 6
+  family: oauth
+  title: Test scope escalation via the flow's own parameters
+  prompt: 'Test authorization requests with elevated scopes (from docs/code)
+
+    against the operator''s test client and record grant behavior. Granted
+
+    unrequested scopes are the finding.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-009
+  phase: 6
+  family: oauth
+  title: Test the implicit-flow remnants
+  prompt: 'Where response_type=token still works, record the flow''s availability
+
+    and its token-in-fragment exposure. Live implicit flows are the finding.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-010
+  phase: 6
+  family: oauth
+  title: Test SAML flows where present (signature and audience)
+  prompt: 'Where SAML exists, record signature validation points and audience
+
+    checks from the code map, and the response-tampering behavior with an
+
+    unsigned test assertion only if the operator provides one. Unvalidated
+
+    assertions are the finding.'
+  when:
+    flags:
+      auth_saml: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-011
+  phase: 6
+  family: oauth
+  title: Test the SSO landing behavior for session confusion
+  prompt: 'Record whether SSO-landed sessions reuse existing identities
+
+    correctly (two accounts, one provider — identity confusion). Confused
+
+    identities are the finding.'
+  when:
+    flags:
+      sso: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-012
+  phase: 6
+  family: oauth
+  title: Test the OAuth client's client-secret exposure
+  prompt: 'Record whether the client secret appears in bundles or public repos
+
+    (from the JS register). Exposed client secrets are the finding.'
+  when:
+    flags:
+      auth_oauth: true
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-798
+  sets: []
+- id: P06-OAUTH-013
+  phase: 6
+  family: oauth
+  title: Test the provider-discovery endpoints for open redirects
+  prompt: 'Where the app runs its own OIDC discovery/well-known endpoints, test
+
+    redirect shapes there. Open redirects on identity endpoints are the finding.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-601
+  sets: []
+- id: P06-OAUTH-014
+  phase: 6
+  family: oauth
+  title: Test token-revocation completeness on the OAuth path
+  prompt: 'After revoking a provider connection (as the test account), record
+
+    whether issued tokens still work. Surviving revoked tokens are the finding.'
+  when:
+    flags:
+      auth_oauth: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-OAUTH-015
+  phase: 6
+  family: oauth
+  title: Record the OAuth/SSO verdict register
+  prompt: 'Record the OAuth register: flows, parameter tables, per-probe
+
+    verdicts, honest passes.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-001
+  phase: 6
+  family: mobile
+  title: Record the mobile API's distinct surface
+  prompt: 'From headers, response shapes, and the app-association files, record
+
+    which endpoints the mobile clients actually use and how their auth differs
+
+    (device tokens, app keys). The distinct surface is the probe map.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-002
+  phase: 6
+  family: mobile
+  title: Test embedded API keys and secrets in the documented app surface
+  prompt: 'Where the program provides app artifacts, record keys found in the
+
+    provided artifacts'' string tables — provided artifacts only; decompilation
+
+    beyond the program''s terms is recorded as skipped.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-798
+  sets: []
+- id: P06-MOBILE-003
+  phase: 6
+  family: mobile
+  title: Test mobile-only endpoints for auth enforcement
+  prompt: 'For mobile-only endpoints, test anonymous and web-token access.
+
+    Accepted web tokens or anonymous access on mobile-only routes are the
+
+    finding.'
+  when:
+    flags:
+      mobile_api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-004
+  phase: 6
+  family: mobile
+  title: Test device-binding enforcement
+  prompt: 'Where device tokens exist, record whether tokens are bound (reuse
+
+    from another context). Unbound device tokens are the finding.'
+  when:
+    flags:
+      mobile_api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-005
+  phase: 6
+  family: mobile
+  title: Test mobile push-token registration for cross-user writes
+  prompt: 'Where push registration exists, test registering another account''s
+
+    token shape (operator-provided) to the test account — misrouted push is the
+
+    finding.'
+  when:
+    flags:
+      mobile_api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-006
+  phase: 6
+  family: mobile
+  title: Test app-version enforcement honestly
+  prompt: 'Record whether old app versions'' API shapes still work (from the
+
+    version-skew register). Live old-version shapes with dropped checks are the
+
+    finding.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-007
+  phase: 6
+  family: mobile
+  title: Test certificate-pinning bypass claims only with evidence
+  prompt: 'Record pinning claims only from the program''s own artifacts or
+
+    documentation — no traffic-interception claims without the operator-provided
+
+    setup. The honest ''cannot verify'' row is normal.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-008
+  phase: 6
+  family: mobile
+  title: Test deep-link parameter handling
+  prompt: 'From the app-association files, test the web endpoints deep links
+
+    target, with their parameter shapes. Deep-link endpoints skipping web auth
+
+    checks are the finding.'
+  when:
+    flags:
+      mobile_api: true
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-009
+  phase: 6
+  family: mobile
+  title: Test mobile rate-limit independence
+  prompt: 'Record whether the mobile surface shares the web''s limiters (bounded
+
+    bursts, observed responses). Independent absent limiters are the finding.'
+  when:
+    flags:
+      mobile_api: true
+      rate_limit: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P06-MOBILE-010
+  phase: 6
+  family: mobile
+  title: Record the mobile verdict register
+  prompt: 'Record the mobile register: surface, auth model, per-probe verdicts,
+
+    honest passes.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []

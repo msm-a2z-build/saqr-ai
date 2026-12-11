@@ -1,0 +1,1005 @@
+phase: 2
+name: Content and Endpoint Discovery
+goal: 'Everything the app serves but does not advertise: files, panels, versions, bundle-extracted endpoints,
+  parameters, and unlinked surfaces.'
+steps:
+- id: P02-DISC-001
+  phase: 2
+  family: disc
+  title: Enumerate common files at the web root
+  prompt: 'Probe the root of each live host for the common files: favicon.ico,
+
+    crossdomain.xml, clientaccesspolicy.xml, ads.txt, app-ads.txt, humans.txt, CHANGELOG,
+
+    README, composer.json/package.json served raw. Record what answers with its exact
+
+    body shape — a served package.json leaks the dependency list.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-002
+  phase: 2
+  family: disc
+  title: Enumerate backup and editor artifacts
+  prompt: 'Probe for backup shapes at known entry points: .bak, .old, .orig, .swp, ~,
+
+    .tar.gz of the docroot, .DS_Store, .idea/, .vscode/. Record what answers. A backup of
+
+    source code or a config dump is a finding candidate with its exact URL as evidence.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-538
+  sets: []
+- id: P02-DISC-003
+  phase: 2
+  family: disc
+  title: Enumerate the .well-known directory
+  prompt: "Probe /.well-known/ for the standard files: security.txt (if missed in Phase\n00), assetlinks.json,\
+    \ apple-app-site-association, openid-configuration, matrix,\n nostr, change-password. Record contents\
+    \ — the app-association files reveal deep\nlinks and app-intent surfaces."
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-004
+  phase: 2
+  family: disc
+  title: Enumerate admin-shaped paths beyond Phase 01
+  prompt: 'On each host, probe the wider admin path set: /administrator, /cpanel,
+
+    /phpmyadmin, /jmx-console, /actuator, /manage, /saas, /internal, /staff. Record which
+
+    answer and what they require. Default-credential attempts are NOT this step''s work;
+
+    exposure itself is the record.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - admin_panel
+- id: P02-DISC-005
+  phase: 2
+  family: disc
+  title: Enumerate API version paths
+  prompt: 'On API hosts, probe /api/v1, /api/v2, /v3, /api/beta, /api/internal, /api/test.
+
+    Old versions that still answer are the finding surface (version-skew bugs). Record
+
+    each version''s authentication behavior as observed: which return 401, which leak data
+
+    anonymously.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - api
+- id: P02-DISC-006
+  phase: 2
+  family: disc
+  title: Enumerate directory listing exposure
+  prompt: 'Probe static-asset directories (/static/, /assets/, /uploads/, /files/) for
+
+    indexable listings. Record whether listings render. A listing of uploads shows user
+
+    content to everyone — the exact objects become evidence for the exposure finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-007
+  phase: 2
+  family: disc
+  title: Enumerate common doc and dump paths
+  prompt: 'Probe /docs, /documentation, /manual, /help, /backup, /dump, /db.sql,
+
+    /database.yml, /config.json at each host root. Record what answers with content
+
+    shape. Database dumps and config files are candidates pending verification.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-008
+  phase: 2
+  family: disc
+  title: Enumerate server status and debug endpoints
+  prompt: 'Probe /server-status, /server-info, /nginx_status, /debug/vars,
+
+    /debug/pprof/, /_profiler, /trace, /metrics. Record what answers — debug endpoints
+
+    exposing internals are findings; metrics endpoints leaking counts are context.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-009
+  phase: 2
+  family: disc
+  title: Probe staging and test environment markers
+  prompt: 'On every live host, check for staging markers: ''staging'', ''test'', ''dev'' in
+
+    content, X-Environment headers, debug banners, looser auth. Environments that answer
+
+    in-scope with debug truth enabled are the highest-value surface — record precisely
+
+    what each environment exposes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-010
+  phase: 2
+  family: disc
+  title: Enumerate FIDO/asset-related paths
+  prompt: 'Probe /.well-known/assetlinks.json and apple-app-site-association contents
+
+    for deep links; then probe the revealed app routes on the web host. App-to-web deep
+
+    links sometimes bypass web auth checks — each revealed route joins the endpoint
+
+    register with its source.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - mobile_api
+- id: P02-DISC-011
+  phase: 2
+  family: disc
+  title: Enumerate error-behavior differences by path
+  prompt: 'Compare 404 behavior: a custom 404 vs framework default vs blank response
+
+    across paths. Where responses differ, note which paths are ''real'' (framework handled
+
+    them differently) — the differences are soft endpoint signals that guide the next
+
+    discovery steps.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-012
+  phase: 2
+  family: disc
+  title: Enumerate the login-adjacent surface
+  prompt: 'Around each login page, probe the siblings: /register, /forgot-password,
+
+    /reset, /2fa, /mfa, /verify, /activate, /invite. Record which exist and their
+
+    parameter shapes. The auth phase tests flows on exactly these endpoints.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - auth
+- id: P02-DISC-013
+  phase: 2
+  family: disc
+  title: Enumerate search and filter endpoints
+  prompt: 'From the UI and endpoint register, record every search/filter/autocomplete
+
+    endpoint. Sets the search flag. Search endpoints are the injection phase''s richest
+
+    input surface and the IDOR phase''s data source.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - search
+- id: P02-DISC-014
+  phase: 2
+  family: disc
+  title: Enumerate upload entry points
+  prompt: 'From UI hints and endpoint register, record every upload entry point (avatar,
+
+    import, attachment, media). Sets the upload flag. The upload phase needs the complete
+
+    entry list with their claimed accept-types.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - upload
+- id: P02-DISC-015
+  phase: 2
+  family: disc
+  title: Enumerate export and report features
+  prompt: 'From UI navigation, record export/report/download features (CSV export, PDF
+
+    report, invoice download). Export endpoints with user-controlled parameters are IDOR
+
+    and injection candidates; record each with its parameter shape.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-016
+  phase: 2
+  family: disc
+  title: Enumerate pagination and list endpoints
+  prompt: 'Record every list endpoint''s pagination shape (page/limit, offset, cursor).
+
+    Unbounded list parameters are the bulk-extraction surface for IDOR — the register
+
+    notes which endpoints take limit/size parameters.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-DISC-017
+  phase: 2
+  family: disc
+  title: Check the target's own sitemap extensions
+  prompt: 'Probe sitemap variants: sitemap.xml, sitemap_index.xml, sitemap-news.xml,
+
+    sitemap-video.xml, .gz variants, and the robots-declared alternates. Record every URL
+
+    family the sitemaps reveal; each family joins the endpoint register with its source.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - endpoints
+- id: P02-DISC-018
+  phase: 2
+  family: disc
+  title: Reconcile the endpoint register with live reality
+  prompt: 'For each endpoint from the register (robots, sitemaps, archives, docs), send
+
+    one real request and record the live status: 200, redirect, 401, 404. Dead paths get
+
+    marked dead. This is the register''s honesty pass — the later phases probe only what
+
+    answered.'
+  when:
+    flags:
+      endpoints: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - endpoints
+- id: P02-JS-001
+  phase: 2
+  family: js
+  title: Collect the JavaScript bundle inventory
+  prompt: 'Download the main bundles from each live host (script tags plus lazy chunks
+
+    discovered in the router definitions). Record each bundle''s URL and size. The
+
+    inventory is what the extraction steps parse — static HTML gives few endpoints, the
+
+    bundles give the real map.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-002
+  phase: 2
+  family: js
+  title: Extract endpoints from the bundles
+  prompt: 'Parse the bundles for URL shapes: string literals matching path patterns,
+
+    fetch/axios calls, API base URLs, route definitions. Record every unique path with
+
+    its bundle and context. This is usually the single richest endpoint source in modern
+
+    apps — expect the register to grow substantially.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - endpoints
+- id: P02-JS-003
+  phase: 2
+  family: js
+  title: Extract API keys and identifiers from the bundles
+  prompt: 'Parse bundles for key-shaped literals: AIza..., sk_live_, AKIA, ghp_,
+
+    Bearer defaults, client ids. Record each with its bundle and context. Public client
+
+    keys (maps, analytics) are normal; live payment keys or admin client secrets are
+
+    finding candidates pending a careful read-only verification.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-798
+  sets: []
+- id: P02-JS-004
+  phase: 2
+  family: js
+  title: Extract internal hostnames and debug flags from the bundles
+  prompt: 'Parse for internal hostnames (staging., .internal, .local), feature flags,
+
+    debug toggles, and admin route guards. Record each. Internal hostnames in bundles
+
+    extend the subdomain candidate list; admin route guards reveal panel paths the UI
+
+    never shows.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-005
+  phase: 2
+  family: js
+  title: Check for exposed source maps
+  prompt: 'Probe .map siblings for each bundle (app.js.map, chunk.js.map). Record which
+
+    exist. Source maps expose original source, comments, and sometimes stripped secrets —
+
+    exposure on production is a finding with the map URL as evidence.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-540
+  sets: []
+- id: P02-JS-006
+  phase: 2
+  family: js
+  title: Analyze the source maps if present
+  prompt: 'If maps exist, extract from the original sources: additional endpoints, TODO
+
+    comments with credentials, test fixtures with real data. Record findings with the
+
+    file:line from the original source — that precision makes the report actionable.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-007
+  phase: 2
+  family: js
+  title: Extract the GraphQL operation list from bundles
+  prompt: 'Parse bundles for GraphQL query/mutation strings and their operation names.
+
+    Record the full operation list — it defines the GraphQL phase''s probe set even if
+
+    introspection is disabled.'
+  when:
+    flags:
+      js_files: true
+      graphql: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-008
+  phase: 2
+  family: js
+  title: Extract WebSocket message shapes from bundles
+  prompt: 'Parse for WebSocket URLs, subscription topics, and message handlers. Record
+
+    the message vocabulary — the WS phase tests authorization on the exact topics real
+
+    clients use.'
+  when:
+    flags:
+      js_files: true
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-009
+  phase: 2
+  family: js
+  title: Extract feature-flag and entitlement logic from bundles
+  prompt: 'Parse for entitlement checks (isAdmin, hasPlan, betaEnabled) and the fields
+
+    they read. Record which client-side entitlement fields exist — client checks are UI
+
+    politeness, but the fields they read name the server fields the logic phase tests.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-JS-010
+  phase: 2
+  family: js
+  title: Record the JS-derived additions to the registers
+  prompt: 'Close the JS work: append the new endpoints, hosts, keys, and operations to
+
+    their registers with sources. Summarize in the digest what the bundles added that
+
+    static content alone would never have shown.'
+  when:
+    flags:
+      js_files: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-001
+  phase: 2
+  family: params
+  title: Collect the parameter inventory per endpoint
+  prompt: 'For the top live endpoints, record parameters from: HTML forms (names and
+
+    types), JS call sites, docs (OpenAPI), and error messages that echo parameter
+
+    expectations. The inventory is the injection phase''s input list — one row per
+
+    endpoint with its parameter names and types.'
+  when:
+    flags:
+      endpoints: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - params
+- id: P02-PARAMS-002
+  phase: 2
+  family: params
+  title: Probe for hidden parameters on key endpoints
+  prompt: 'On the top endpoints, test a curated set of hidden-parameter names (debug,
+
+    admin, test, render, preview, verbose, id, user_id, admin=true) one at a time,
+
+    observing response differences. A parameter that changes behavior server-side is a
+
+    surface fact — record the exact difference it makes.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-003
+  phase: 2
+  family: params
+  title: Probe for hidden HTTP headers the app honors
+  prompt: 'On key endpoints, test headers apps commonly honor: X-Forwarded-For,
+
+    X-Original-URL, X-Rewrite-URL, X-Forwarded-Host, X-HTTP-Method-Override. Record
+
+    which change behavior (different content, bypassed paths, reflected URL building).
+
+    Each honored header is a named candidate for the host-header and access-control
+
+    probes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-004
+  phase: 2
+  family: params
+  title: Probe content-type confusion on API endpoints
+  prompt: 'Send the same payload as form, JSON, and XML where the API accepts multiple
+
+    types. Record which parsers run and how each treats the same data — XML acceptance
+
+    implies XXE candidates; differing JSON parsers imply duplicate-key and type-juggling
+
+    candidates.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-005
+  phase: 2
+  family: params
+  title: Probe for parameter pollution handling
+  prompt: 'Send duplicated parameters (id=1&id=2) and record which occurrence the server
+
+    takes (first, last, concatenated). The answer matters for HPP findings and for
+
+    building correct injection payloads later — record per framework.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-006
+  phase: 2
+  family: params
+  title: Probe for internal parameter name leaks
+  prompt: 'Trigger validation errors on key endpoints and record the error bodies:
+
+    they often reveal internal parameter names, type expectations, and stack details.
+
+    Error shapes go into the register — they are the map the injection payloads
+
+    reference.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-007
+  phase: 2
+  family: params
+  title: Probe boolean-state parameters for access hints
+  prompt: 'On profile/settings endpoints, test state-flipping parameter names (is_admin,
+
+    verified, active, role) in POST bodies with harmless values, observing whether the
+
+    server echoes, accepts, or rejects them. Acceptance without error is the mass-
+
+    assignment candidate — the logic phase tests it with real values in the operator''s
+
+    own account only.'
+  when:
+    flags:
+      auth: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-PARAMS-008
+  phase: 2
+  family: params
+  title: Record the parameter register
+  prompt: 'Consolidate: per endpoint, its parameters (visible, hidden, headers honored),
+
+    content types accepted, and error shapes. This register is the injection phase''s
+
+    input map — completeness here saves dozens of wasted probes later.'
+  when:
+    flags:
+      endpoints: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - params
+- id: P02-CMS-001
+  phase: 2
+  family: cms
+  title: Fingerprint the CMS version from artifacts only
+  prompt: 'For the detected CMS, record the version from its own artifacts (readme
+
+    tests, generator tags, asset hashes per release) — each claim carries its artifact.
+
+    Version evidence drives the knowledge-store CVE checks that follow.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: ''
+  sets: []
+- id: P02-CMS-002
+  phase: 2
+  family: cms
+  title: Enumerate the CMS plugin and theme inventory
+  prompt: 'From asset paths and feed markup, record the active plugins/themes and
+
+    their version hints. The plugin list is the CVE probe map — abandoned plugins are
+
+    the highest-value candidates.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: ''
+  sets: []
+- id: P02-CMS-003
+  phase: 2
+  family: cms
+  title: Check known-vulnerable plugin versions against the knowledge base
+  prompt: 'For each named plugin with version evidence, check the knowledge store for
+
+    known vulnerabilities and record matches as candidates with their CVE ids — never
+
+    exploited without a probe that proves the vulnerable behavior live.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: CWE-1104
+  sets: []
+- id: P02-CMS-004
+  phase: 2
+  family: cms
+  title: Probe the CMS's user-enumeration surfaces
+  prompt: 'Test the CMS''s classic enumeration shapes (author archives, REST user
+
+    routes, feed bylines) with one request each and record what leaks. Leaking author
+
+    lists are the finding.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-204
+  sets: []
+- id: P02-CMS-005
+  phase: 2
+  family: cms
+  title: Probe the CMS's XML-RPC surface
+  prompt: 'Check whether the CMS''s XML-RPC endpoint answers and which methods it
+
+    allows (system.listMethods, one call). Open XML-RPC with pingback/auth methods is
+
+    the finding.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-CMS-006
+  phase: 2
+  family: cms
+  title: Probe the CMS's REST user routes
+  prompt: 'For CMS REST surfaces, test the user-list routes with anonymous access
+
+    and record what returns. Anonymous user lists with role fields are the finding.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-200
+  sets: []
+- id: P02-CMS-007
+  phase: 2
+  family: cms
+  title: Check the CMS's login protection behavior
+  prompt: 'Record whether the CMS login has lockout/CAPTCHA behavior (from bounded
+
+    observations). Absent protection on an internet CMS login is the finding.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-CMS-008
+  phase: 2
+  family: cms
+  title: Probe the CMS's file-editor and installer surfaces
+  prompt: 'Check whether the CMS''s code-editor/installer surfaces answer
+
+    (wp-admin theme editor shapes, install.php states). Live installer states are the
+
+    finding.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-CMS-009
+  phase: 2
+  family: cms
+  title: Fingerprint the generic CMS's version and modules
+  prompt: 'For non-WordPress CMSs, record version and module evidence from their own
+
+    artifacts (CHANGELOG, manifest shapes). Version evidence feeds the CVE checks.'
+  when:
+    flags:
+      cms_generic: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: ''
+  sets: []
+- id: P02-CMS-010
+  phase: 2
+  family: cms
+  title: Check the generic CMS's known-vulnerable module versions
+  prompt: 'For named modules with versions, check the knowledge store and record
+
+    candidate matches with CVE ids. Candidates wait for live probes before severity.'
+  when:
+    flags:
+      cms_generic: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: CWE-1104
+  sets: []
+- id: P02-CMS-011
+  phase: 2
+  family: cms
+  title: Probe the generic CMS's admin routes
+  prompt: 'Test the CMS''s admin routes (from its documented paths) and record
+
+    exposure and auth walls. Live unauthenticated admin routes are the finding.'
+  when:
+    flags:
+      cms_generic: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - admin_panel
+- id: P02-CMS-012
+  phase: 2
+  family: cms
+  title: Check the CMS's content-injection surfaces
+  prompt: 'For CMS comment/form surfaces, test marker injection and record where
+
+    it renders (the XSS register''s contexts). Rendered markers are the finding.'
+  when:
+    flags:
+      cms_wordpress: true
+      forms: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P02-CMS-013
+  phase: 2
+  family: cms
+  title: Check the CMS's upload-media pipeline
+  prompt: 'Test the media-upload pipeline''s validation shapes (from the upload
+
+    family''s rules) and record surviving shapes. Surviving executable names are the
+
+    finding.'
+  when:
+    flags:
+      cms_wordpress: true
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-434
+  sets: []
+- id: P02-CMS-014
+  phase: 2
+  family: cms
+  title: Record the CMS verdict register
+  prompt: 'Record the CMS register: version evidence, plugin inventory, CVE
+
+    candidates, probe verdicts, honest passes. The register joins the digest for
+
+    Phase 04''s targeted work.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-001
+  phase: 2
+  family: unlinked
+  title: Probe for user-content patterns that leak endpoints
+  prompt: 'From public content (archives, search engine caches of the target), record
+
+    URL patterns user content creates: /u/<name>, /p/<id>, /file/<hash>. The ID
+
+    shapes matter: sequential integers vs GUIDs vs slugs — the IDOR phase designs probes
+
+    from these shapes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-002
+  phase: 2
+  family: unlinked
+  title: Probe the target's own search for indexable content
+  prompt: 'If the app has public search or tag pages, use them to enumerate content
+
+    shapes and ID ranges visible anonymously. Record the ranges — they bound the IDOR
+
+    probe space later, keeping it small and honest.'
+  when:
+    flags:
+      search: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-003
+  phase: 2
+  family: unlinked
+  title: Probe for forgotten API consumers
+  prompt: 'From bundles and docs, record API endpoints referenced but deprecated in the
+
+    current UI (v1 clients, old mobile builds). Probe each: still answering? same auth?
+
+    Version skew is recorded per endpoint.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-004
+  phase: 2
+  family: unlinked
+  title: Probe for contractor and third-party integrations
+  prompt: 'From JS and docs, record third-party integrations the app calls out to
+
+    (analytics, support widgets, payment). Third-party scripts in the target''s pages are
+
+    client-side risk context — recorded with their exact script sources for the CSP
+
+    analysis.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-005
+  phase: 2
+  family: unlinked
+  title: Check for multi-tenant host patterns
+  prompt: 'From vhost behavior and signup hints, record whether the app is multi-tenant
+
+    by host (org.target.com) or by path. Tenant structure defines the access-control
+
+    phase''s cross-tenant probe design — record the model observed.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P02-UNLINKED-006
+  phase: 2
+  family: unlinked
+  title: Close discovery with the updated registers
+  prompt: 'Finalize: endpoint register (host, path, method, params, auth, live status),
+
+    parameter register, and content-shape notes. State what was discovered versus what
+
+    was probed and dead. This is the map every offensive phase reads first.'
+  when:
+    flags:
+      endpoints: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []

@@ -1,0 +1,1014 @@
+phase: 9
+name: Exploit Chaining and Verification
+goal: 'Findings become chains, chains face independent verification, and the run''s honesty is persisted:
+  every claim certificated, every skip recorded.'
+steps:
+- id: P09-CHAIN-001
+  phase: 9
+  family: chain
+  title: Rank the register's findings for chaining potential
+  prompt: 'From every register so far, rank findings by chaining potential: an
+
+    SSRF that reaches internal services, a leak that yields ids for an IDOR, an
+
+    account gate whose bypass yields privilege. The ranked list is the chain
+
+    plan — each chain names its steps before any runs.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-002
+  phase: 9
+  family: chain
+  title: Build the leak-to-Access chains first
+  prompt: 'For each information leak (ids, tokens, internal hosts), record the
+
+    chain: leak source → consumed privilege (IDOR probe, admin reach, origin
+
+    access). Run the chain''s steps in order with both steps'' evidence recorded.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-003
+  phase: 9
+  family: chain
+  title: Build the auth-bypass chains
+  prompt: 'For each auth weakness (enumeration, token issues, OTP gaps), record
+
+    the chain to a real account effect, run its steps, and record the end-to-end
+
+    evidence. A chain''s proof is its final state change, not its first step.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-004
+  phase: 9
+  family: chain
+  title: Build the SSRF-to-internal chains
+  prompt: 'Where SSRF is proven, record the chain: fetch surface → internal
+
+    reach (per the permission boundaries), and stop at evidence, not at
+
+    exfiltration. The chain''s impact statement cites the internal surface
+
+    reached.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-005
+  phase: 9
+  family: chain
+  title: Build the injection-to-data chains
+  prompt: 'For each injection with extraction, record what data the extraction
+
+    yielded and what privilege that data unlocks, with the full request/response
+
+    trail. Extraction-to-account chains name their end state.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-006
+  phase: 9
+  family: chain
+  title: Build the upload-to-execution chains
+  prompt: 'Where upload weaknesses exist, record the chain: upload → landing
+
+    path → serving context → execution (per the upload register''s verdicts).
+
+    Executed chains carry the execution evidence.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-007
+  phase: 9
+  family: chain
+  title: Build the race-to-state chains
+  prompt: 'Where race findings exist, record the chain: race → duplicated
+
+    state → impact (balance, entitlement). The chain''s evidence is the final
+
+    inconsistent state.'
+  when:
+    flags:
+      accounts: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-008
+  phase: 9
+  family: chain
+  title: Build the client-side chains
+  prompt: 'Where client findings exist (XSS + CORS + postMessage), record the
+
+    chain: injection point → script context → privilege (with the CSP record
+
+    qualifying reachability). Reachability claims cite the CSP analysis.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-009
+  phase: 9
+  family: chain
+  title: Build the business-logic chains
+  prompt: 'Where logic findings exist, record the chain: rule bypass → value
+
+    effect (money, entitlement), with the sandbox-transaction evidence. Logic
+
+    chains cite the broken rule.'
+  when:
+    flags:
+      payment: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-010
+  phase: 9
+  family: chain
+  title: Build the takeover chains
+  prompt: 'Where takeover candidates exist (dangling DNS, reset poisoning,
+
+    OTP), record the chain: candidate → control proof → impact. Control proofs
+
+    carry the operator-permitted evidence only.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-011
+  phase: 9
+  family: chain
+  title: Test each chain's step order stability
+  prompt: 'For each built chain, re-run its steps in a fresh session and record
+
+    whether the chain reproduces. Chains that reproduce are ''stable''; chains
+
+    that need luck are recorded as such — the report states stability truth.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-012
+  phase: 9
+  family: chain
+  title: Record every chain with its step evidence trail
+  prompt: 'Record the chain register: each chain''s steps, per-step evidence,
+
+    final impact, and stability. This register is what the report''s impact
+
+    statements cite.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-013
+  phase: 9
+  family: chain
+  title: Score each chain's realistic impact
+  prompt: 'For each chain, record the realistic impact (data classes exposed,
+
+    accounts affected, money at risk) — grounded in what the chain actually
+
+    demonstrated, not worst-case imagination. Realistic impact is the report''s
+
+    impact statement.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-014
+  phase: 9
+  family: chain
+  title: Identify the chains that need operator decisions
+  prompt: 'For chains whose completion needs actions beyond the permission
+
+    boundaries (claiming takeover resources, internal pivots, mass effects),
+
+    record the chain''s current proof and the operator''s next decision. The
+
+    boundary respect is part of the finding.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-015
+  phase: 9
+  family: chain
+  title: Deduplicate and merge equivalent chains
+  prompt: 'Where multiple chains share a root cause, merge them under one
+
+    finding with all evidence trails. The merged register is cleaner and the
+
+    report honest — one root cause, one finding.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-016
+  phase: 9
+  family: chain
+  title: Verify no chain depends on out-of-scope steps
+  prompt: 'Audit each chain''s steps against the scope register; any chain step
+
+    that touched out-of-scope hosts is recorded and the chain''s evidence is
+
+    re-anchored to in-scope steps only. Scope honesty survives to the report.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-017
+  phase: 9
+  family: chain
+  title: Record the chain-vs-finding map for the report
+  prompt: 'Record the final map: every register finding either stands alone or
+
+    joins a chain, with its evidence location. The report generator reads this
+
+    map — completeness here is report completeness.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-018
+  phase: 9
+  family: chain
+  title: Build the exploit prerequisites document
+  prompt: 'For each chain, record its prerequisites (accounts, positions, tools)
+
+    — the document a triager reads to reproduce. Prerequisites that name
+
+    provided accounts are redacted to role names.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-019
+  phase: 9
+  family: chain
+  title: Build the OAuth-account chains
+  prompt: 'Where OAuth weaknesses exist (loose redirect validation, missing state),
+
+    record the chain: flow step → identity confusion → account effect, with the
+
+    operator''s test-client evidence. The chain''s proof is the confused identity''s
+
+    observable state.'
+  when:
+    flags:
+      auth_oauth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-020
+  phase: 9
+  family: chain
+  title: Build the cache-poisoning chains
+  prompt: 'Where cache findings exist (poisonable headers, deception), record the
+
+    chain: poison request → cached artifact → victims'' view, with the fresh-client
+
+    re-fetch as proof. Victim reach claims cite the cache''s actual audience.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-021
+  phase: 9
+  family: chain
+  title: Build the OTP/MFA-downgrade chains
+  prompt: 'Where MFA weaknesses exist (pre-OTP data, weak device tokens), record
+
+    the chain: bypass step → authenticated state → data effect, with the session
+
+    trace as evidence. The chain names which factor fell.'
+  when:
+    flags:
+      mfa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-022
+  phase: 9
+  family: chain
+  title: Build the mass-assignment chains
+  prompt: 'Where mass-assignment findings exist, record the chain: extra field →
+
+    applied elevation → privilege effect, with the escalated account''s subsequent
+
+    behavior as evidence. Applied-but-ineffective fields are not chains — honesty
+
+    first.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-023
+  phase: 9
+  family: chain
+  title: Build the CMS chains
+  prompt: 'Where CMS findings exist (vulnerable plugin, exposed installer), record
+
+    the chain: surface → exploit proof → admin effect, grounded in the knowledge
+
+    store''s CVE evidence and the live probe''s confirmation.'
+  when:
+    flags:
+      cms_wordpress: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-024
+  phase: 9
+  family: chain
+  title: Build the webhook-egress chains
+  prompt: 'Where webhook SSRF exists, record the chain: webhook URL → internal
+
+    reach → leaked response data, staying inside the permission boundaries. The
+
+    chain''s impact cites the internal surface reached.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-025
+  phase: 9
+  family: chain
+  title: Build the header-poisoning chains
+  prompt: 'Where header findings exist (host poisoning, CRLF), record the chain:
+
+    header injection → poisoned artifact → victim effect (reset links, cached
+
+    pages), with the operator''s mail evidence where mail is involved.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-026
+  phase: 9
+  family: chain
+  title: Build the dependency chains
+  prompt: 'Where vulnerable dependencies exist with live evidence, record the
+
+    chain: version evidence → CVE behavior probe → actual effect on this target.
+
+    Version-only claims without live behavior stay candidates — the chain needs
+
+    the behavior.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-027
+  phase: 9
+  family: chain
+  title: Mark the chains the accounts' roles constrain
+  prompt: 'For each chain, record which account roles it needs (from the
+
+    provided roles) — chains needing unprovided roles are recorded with the ask
+
+    named for the operator. The gate honesty continues to the end.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-CHAIN-028
+  phase: 9
+  family: chain
+  title: Record the chain register's final state
+  prompt: 'Close the chaining work: chains, evidence, stability, impact, and
+
+    open asks. This is Phase 09''s first half complete — the verification half
+
+    starts from this register.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-001
+  phase: 9
+  family: verify
+  title: Reproduce every critical/high finding from zero
+  prompt: 'For each critical/high finding, start from a fresh session and
+
+    reproduce the full path; record the reproduction run''s evidence. Findings
+
+    that reproduce are ''reproduced''; findings that need specific states are
+
+    recorded with those states named.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-002
+  phase: 9
+  family: verify
+  title: Build the minimal proof-of-concept for each finding
+  prompt: 'For each finding, record the minimal request sequence that proves
+
+    it (fewest steps, smallest payloads). Minimality is triage kindness — the
+
+    PoC document per finding.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-003
+  phase: 9
+  family: verify
+  title: Independently question each finding's interpretation
+  prompt: 'For each finding, write the strongest alternative explanation (a
+
+    feature, a documented behavior, a test artifact) and record what evidence
+
+    refutes it. Surviving refutation is what makes the finding real.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-004
+  phase: 9
+  family: verify
+  title: Check every finding against the program's known-issues list
+  prompt: 'Cross-reference each finding with the program''s disclosed/known list
+
+    (from the OSINT register); matches are recorded as duplicates-in-waiting.
+
+    The report''s duplicates are flagged before submission, not after.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-005
+  phase: 9
+  family: verify
+  title: Verify severity honestly per finding
+  prompt: 'For each finding, record the severity with its reasoning: what an
+
+    attacker without special position can do, per the chain map. Severity
+
+    inflation is refused — the reasoning is written per finding.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-006
+  phase: 9
+  family: verify
+  title: Verify each finding's evidence completeness
+  prompt: 'For each finding, record whether the evidence trail has: request,
+
+    response, reproduction steps, and impact statement. Missing pieces are
+
+    filled now or the finding is marked incomplete — completeness is checked,
+
+    not assumed.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-007
+  phase: 9
+  family: verify
+  title: Redact secrets from every evidence artifact
+  prompt: 'For each finding''s artifacts, redact live secrets (hashed
+
+    references kept) while keeping reproducibility for the triager. Redaction
+
+    completeness is checked per artifact.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-008
+  phase: 9
+  family: verify
+  title: Verify no finding exposed real user data
+  prompt: 'For each finding, record whether its proof touched real users'' data
+
+    beyond the operator''s own test accounts; touched proofs are re-run with
+
+    test data only. The re-run replaces the evidence.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-009
+  phase: 9
+  family: verify
+  title: Confirm each finding's scope compliance
+  prompt: 'For each finding, record the scope register''s rule that permitted
+
+    its probes. Findings whose probes lacked scope coverage are recorded as
+
+    ''probed out of bounds — do not report'' and excluded.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-010
+  phase: 9
+  family: verify
+  title: Re-verify the passes the registers claimed
+  prompt: 'Sample the registers'' ''pass'' rows (safe code claims, absent
+
+    vulnerabilities) and re-run one probe per sampled row; confirmed passes are
+
+    recorded with the re-check. The report''s pass claims deserve verification
+
+    too.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-011
+  phase: 9
+  family: verify
+  title: Check each finding's fix-suggestion reality
+  prompt: 'For each finding, record the suggested fix and whether the code map
+
+    supports its feasibility (the fix site exists where the suggestion says).
+
+    Feasibility-grounded suggestions are the report''s remediation lines.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-012
+  phase: 9
+  family: verify
+  title: Verify the false-positive audit trail
+  prompt: 'Record the false-positive audit: findings removed during this phase
+
+    and why. The audit trail is the honesty record — the report''s appendix.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-013
+  phase: 9
+  family: verify
+  title: Build the verification certificate per finding
+  prompt: 'For each surviving finding, record the verification certificate:
+
+    reproduced (y/n), minimal PoC location, severity reasoning, refutation
+
+    check, evidence completeness. Certificated findings are what the report
+
+    includes.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-014
+  phase: 9
+  family: verify
+  title: Order the certificated findings for the report
+  prompt: 'Record the report order: severity first, chains with their
+
+    standalone roots, then passes and context. The ordering is the report''s
+
+    skeleton.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-015
+  phase: 9
+  family: verify
+  title: Re-verify chain stability one final time
+  prompt: 'For each chain, re-run its minimal PoC once more; final stability
+
+    recorded. The report''s stability claims cite this run.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-016
+  phase: 9
+  family: verify
+  title: Verify the target's own evidence of your activity is benign
+  prompt: 'Record that the run''s artifacts (uploads, accounts, requests) are
+
+    identifiable as test activity and benign — cleanup recommendations per
+
+    artifact. The operator''s target should see a clean, identifiable test
+
+    visitor.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-017
+  phase: 9
+  family: verify
+  title: Assemble the evidence pack for handoff
+  prompt: 'Record the evidence pack: registers, chains, certificates, PoCs,
+
+    and the verification audit — the complete honest record of what was tested
+
+    and what was found.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-018
+  phase: 9
+  family: verify
+  title: Cross-check the evidence pack against the scope register one last time
+  prompt: 'Final scope audit: every artifact in the evidence pack maps to an
+
+    in-scope probe. The final audit record is the report''s compliance
+
+    statement.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-019
+  phase: 9
+  family: verify
+  title: Verify no fabricated detail survived into the pack
+  prompt: 'Scan the evidence pack for claims without evidence (unverified
+
+    versions, guessed endpoints, assumed behavior); strip or ground each. The
+
+    pack''s every claim now has a source — this is the chain''s integrity
+
+    statement.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-VERIFY-020
+  phase: 9
+  family: verify
+  title: Record the verification phase's completion state
+  prompt: 'Close verification: findings certificated, chains stable, passes
+
+    re-checked, pack assembled. Phase 09''s product is the report''s raw
+
+    material — Phase 10 shapes it.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-001
+  phase: 9
+  family: persist
+  title: Re-test the top findings after time has passed
+  prompt: 'For the top findings, re-run their PoCs after the run''s configured
+
+    interval and record whether they still reproduce. Time-stable findings are
+
+    ''persistent''; fixed-in-flight findings are recorded with the fix evidence.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-002
+  phase: 9
+  family: persist
+  title: Verify findings against deployment drift
+  prompt: 'Record whether any finding''s endpoint changed behavior across
+
+    deployments (from response fingerprints). Drift-affected findings are
+
+    marked with their drift window.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-003
+  phase: 9
+  family: persist
+  title: Check whether the target's team is actively fixing
+  prompt: 'Record fix signals: changed responses on known-vulnerable endpoints,
+
+    new headers, version bumps. Active-fixing signals are context for the
+
+    report''s timing.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-004
+  phase: 9
+  family: persist
+  title: Re-check the account gate's outstanding asks
+  prompt: 'Record which asks (accounts, permissions) were never answered and
+
+    what the chain skipped as a result — the honest gap list for the operator.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-005
+  phase: 9
+  family: persist
+  title: Persist the run's own state for resumption
+  prompt: 'Record the run''s resumable state: registers, cursor, findings,
+
+    asks. A resumed run starts from here, not from zero.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-006
+  phase: 9
+  family: persist
+  title: Verify the evidence store's integrity chain
+  prompt: 'Record the evidence store''s hash-chain integrity (per the
+
+    platform''s evidence records) — tamper-evidence checked and stated.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-007
+  phase: 9
+  family: persist
+  title: Persist the flag-state evolution record
+  prompt: 'Record the chain''s flag evolution (when each flag was set and by
+
+    which step) — the applicability decisions'' audit trail.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-008
+  phase: 9
+  family: persist
+  title: Persist the skip decisions' audit trail
+  prompt: 'Record every skipped step with its reason — the completeness
+
+    statement: what was not tested and why.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-009
+  phase: 9
+  family: persist
+  title: Persist the cost and budget record
+  prompt: 'Record the run''s spend (per the router''s accounting) against its
+
+    budget — the cost honesty statement.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-010
+  phase: 9
+  family: persist
+  title: Verify no PII persists in the run's artifacts
+  prompt: 'Record the PII audit: artifacts carrying real-user PII are redacted
+
+    or deleted per the intake''s evidence rules. The audit record is the privacy
+
+    statement.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-011
+  phase: 9
+  family: persist
+  title: Persist the report-preparation manifest
+  prompt: 'Record the manifest of everything Phase 10 needs: findings,
+
+    certificates, chains, registers, audits. The manifest is Phase 10''s input
+
+    contract.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-PERSIST-012
+  phase: 9
+  family: persist
+  title: Record the persistence phase's completion state
+  prompt: 'Close persistence: re-tests, drift, gaps, state, audits. The run''s
+
+    material is now stable for reporting.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-REGRESS-001
+  phase: 9
+  family: regress
+  title: Re-run the full applicable plan's probe set once
+  prompt: 'Re-run one probe per register row (the bounded representative), and
+
+    record any new differences — the regression sweep''s purpose is catching
+
+    what changed while the chain ran.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-REGRESS-002
+  phase: 9
+  family: regress
+  title: Diff the new sweep against the first registers
+  prompt: 'Record the diff: rows whose verdicts changed, new rows, missing
+
+    rows. Diffed rows with new verdicts re-enter verification.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-REGRESS-003
+  phase: 9
+  family: regress
+  title: Re-check the account-gated steps that got accounts late
+  prompt: 'For steps that were gated and then got accounts, record their final
+
+    verdicts (the gate resumed them mid-run — the register states each).'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-REGRESS-004
+  phase: 9
+  family: regress
+  title: Verify the registers' coverage statement
+  prompt: 'Record the coverage statement: steps applicable (count), run
+
+    (count), skipped with reasons (count), failed (count). The coverage number
+
+    is the chain''s completeness claim — honest, not aspirational.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P09-REGRESS-005
+  phase: 9
+  family: regress
+  title: Record the regression phase's completion state
+  prompt: 'Close regression: sweep, diff, re-checks, coverage. The chain''s
+
+    testing record is final.'
+  when: {}
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []

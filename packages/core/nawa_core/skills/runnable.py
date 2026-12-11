@@ -426,7 +426,7 @@ def _compare_plain_http(rule: dict, baseline: dict, records: list) -> dict:
         "url": url,
         "quote": url,
         "evidence": {"step": baseline.get("step"), "url": url},
-        "evidence_ids": [str(baseline["exchange_id"])] if baseline.get("exchange_id") else [],
+        "evidence_ids": [baseline["exchange_id"]] if baseline.get("exchange_id") else [],
     }], "why": ""}
 
 
@@ -500,7 +500,7 @@ def _compare_status(rule: dict, baseline: dict, records: list) -> dict:
                              "variant_status": status, "baseline_status": base_status,
                              "baseline_url": baseline.get("url"),
                              "exchange_id": row.get("exchange_id")},
-                "evidence_ids": [str(row["exchange_id"])] if row.get("exchange_id") else [],
+                "evidence_ids": [row["exchange_id"]] if row.get("exchange_id") else [],
                 "quote": _bypass_quote(row),
                 "fact": ("GET " + str(row.get("url")) + " answered " + str(status) + " with the "
                          "variant, and the same path answered " + str(base_status) +
@@ -578,7 +578,7 @@ def _compare_header(rule: dict, records: list) -> dict:
                          "header": name, "value": seen[:400], "mode": mode,
                          "request_line": request_line,
                          "exchange_id": row.get("exchange_id")},
-            "evidence_ids": [str(row["exchange_id"])] if row.get("exchange_id") else [],
+            "evidence_ids": [row["exchange_id"]] if row.get("exchange_id") else [],
             "quote": (seen[:80] if seen else request_line), "fact": fact,
         })
     why = str(len(findings)) + " header finding(s) from " + str(len(answered)) + " answered header(s)"
@@ -633,7 +633,7 @@ def _compare_body_marker(rule: dict, baseline: dict, records: list) -> dict:
             "severity": str(rule.get("severity") or "medium"), "matched_at": row.get("url"),
             "evidence": {"step": row.get("step"), "url": row.get("url"), "marker": marker,
                          "status": row.get("status"), "exchange_id": row.get("exchange_id")},
-            "evidence_ids": [str(row["exchange_id"])] if row.get("exchange_id") else [],
+            "evidence_ids": [row["exchange_id"]] if row.get("exchange_id") else [],
             "quote": line[:120], "fact": ("GET " + str(row.get("url")) + " answered " +
                                           str(row.get("status")) + " with " + repr(marker) +
                                           " in the body, and the control did not"),
@@ -685,7 +685,7 @@ def _compare_cookies(rule: dict, records: list) -> dict:
                 "evidence": {"step": row.get("step"), "url": row.get("url"), "cookie": name,
                              "flag": flag, "flags_present": sorted(flags),
                              "exchange_id": row.get("exchange_id")},
-                "evidence_ids": [str(row["exchange_id"])] if row.get("exchange_id") else [],
+                "evidence_ids": [row["exchange_id"]] if row.get("exchange_id") else [],
                 # the quote is the header name and the cookie's own name, which is in the record
                 # verbatim; the value and the flags are not quoted because a quote has to be a
                 # substring of what was recorded, and the flags travel in the evidence instead
@@ -733,7 +733,7 @@ def _compare_reflection(rule: dict, baseline: dict, records: list, kind: str) ->
         "evidence": {"step": variant.get("step"), "variant_url": variant.get("url"),
                      "variant_headers": variant.get("headers"), "marker": marker,
                      "header": header, "exchange_id": variant.get("exchange_id")},
-        "evidence_ids": [str(variant["exchange_id"])] if variant.get("exchange_id") else [],
+        "evidence_ids": [variant["exchange_id"]] if variant.get("exchange_id") else [],
         "quote": str(seen)[:80],
         "fact": ("the request sent " + repr(marker) + " and " + where),
     }

@@ -43,7 +43,7 @@ def test_statuses_are_honest_and_counted():
     counts = {}
     for p in AGENT_PROFILES.values():
         counts[p.status] = counts.get(p.status, 0) + 1
-    assert counts == {"active": 8, "partial": 7, "planned": 5}
+    assert counts == {"active": 8, "partial": 10, "planned": 2}
 
 
 def test_unknown_agent_names_the_known_ones():
@@ -111,7 +111,7 @@ def test_the_identity_block_carries_the_known_limits():
     block = partial.identity_block()
     assert "state machine" in block          # the limit is stated, not hidden
     planned = get_agent("fuzzing")
-    assert "no coverage-guided fuzzing engine" in planned.identity_block()
+    assert "no coverage guidance" in planned.identity_block()
 
 
 # ---- the executor wiring ----------------------------------------------------------------------

@@ -1,0 +1,902 @@
+phase: 8
+name: Client-Side, Crypto, and Protocol
+goal: 'What strangers'' browsers execute and receive: CORS, CSP, crypto truth, DOM attacks, cache poisoning,
+  and the protocol quirks beneath them.'
+steps:
+- id: P08-CORS-001
+  phase: 8
+  family: cors
+  title: Record the CORS policy matrix per origin shape
+  prompt: 'For representative endpoints, send preflights with: foreign origin,
+
+    target-subdomain origin, null origin, and reflected-origin variants; record
+
+    the policy per shape. Reflected arbitrary origins with credentials are the
+
+    finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-942
+  sets: []
+- id: P08-CORS-002
+  phase: 8
+  family: cors
+  title: Test credentialed CORS on state-changing endpoints
+  prompt: 'Where CORS allows origins, test whether credentialed cross-origin
+
+    writes are permitted (with the operator''s test origin). Credentialed
+
+    foreign-origin writes are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CORS-003
+  phase: 8
+  family: cors
+  title: Test origin validation logic weaknesses
+  prompt: 'Where origins are validated, test the validator''s shapes (suffix
+
+    matches, prefix matches, case) with harmless origins. Loosely-matching
+
+    accepted origins are the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-942
+  sets: []
+- id: P08-CORS-004
+  phase: 8
+  family: cors
+  title: Test null-origin acceptance
+  prompt: 'Send a null-origin request (sandboxed-frame shape) and record
+
+    acceptance with credential reflection. Accepted null origins on sensitive
+
+    endpoints are the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CORS-005
+  phase: 8
+  family: cors
+  title: Test CORS on the mobile surface
+  prompt: 'Repeat the origin matrix on the mobile-API surface (native clients
+
+    often skip CORS — parity matters). Parity gaps recorded.'
+  when:
+    flags:
+      mobile_api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CORS-006
+  phase: 8
+  family: cors
+  title: Test CORS on storage buckets
+  prompt: 'From the cloud register, record each bucket''s CORS policy per
+
+    origin shape. Wildcard-credentialed storage CORS is the finding.'
+  when:
+    flags:
+      cloud: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CORS-007
+  phase: 8
+  family: cors
+  title: Test CORS interaction with the WebSocket surface
+  prompt: 'Record whether WS handshakes enforce origins (the WS register has
+
+    the handshake facts). Unenforced origins plus sensitive topics is the
+
+    cross-site WS finding.'
+  when:
+    flags:
+      websocket: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CORS-008
+  phase: 8
+  family: cors
+  title: Record the CORS verdict matrix
+  prompt: 'Record the CORS register: endpoints, origin shapes, verdicts, honest
+
+    passes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-001
+  phase: 8
+  family: csp
+  title: Record the CSP policy per response type
+  prompt: 'From the header baseline, record the CSP per response type (HTML,
+
+    error pages, uploads) and note each directive''s value. The policy record is
+
+    the baseline for every client-side finding''s severity.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-002
+  phase: 8
+  family: csp
+  title: Analyze CSP allowlisted hosts for injection potential
+  prompt: 'Where CSP allowlists hosts, record which allowlisted hosts permit
+
+    user content or open JSONP shapes (from the register''s third-party scripts).
+
+    Allowlisted-content-hosts are the CSP bypass candidates.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-003
+  phase: 8
+  family: csp
+  title: Test CSP nonce/strict-dynamic correctness
+  prompt: 'Where nonces exist, record whether nonces are per-request, reused,
+
+    or static (from repeated responses). Static/reused nonces are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-004
+  phase: 8
+  family: csp
+  title: Test frame-ancestors coverage on state-changing pages
+  prompt: 'From the clickjacking record, verify frame-ancestors coverage per
+
+    state-changing page; uncovered pages are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-005
+  phase: 8
+  family: csp
+  title: Test the CSP's script-src against the app's own injection paths
+  prompt: 'Where XSS findings exist, record the CSP''s actual restriction on
+
+    each finding''s context (inline? eval? allowlisted CDN?). The CSP analysis
+
+    qualifies each XSS finding''s severity honestly.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-006
+  phase: 8
+  family: csp
+  title: Test CSP report-only remnants
+  prompt: 'Record whether CSP ships in report-only mode (headers), which means
+
+    no enforcement. Report-only CSPs are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-007
+  phase: 8
+  family: csp
+  title: Test Trusted-Types presence where the stack supports it
+  prompt: 'Record whether trusted-types directives exist where the stack
+
+    supports them (modern Chrome-facing apps). Absent where DOM sinks exist is
+
+    recorded as context.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CSP-008
+  phase: 8
+  family: csp
+  title: Record the CSP verdict summary
+  prompt: 'Record the CSP register: policies, gaps, qualification of prior
+
+    findings'' severity, honest passes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CRYPTO-001
+  phase: 8
+  family: crypto
+  title: Record every security-relevant hash usage
+  prompt: 'From the crypto inventory, record each hash use with its algorithm,
+
+    input construction, and comparison method. The record is the finding basis —
+
+    MD5/SHA1 in security contexts are the candidates.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-327
+  sets: []
+- id: P08-CRYPTO-002
+  phase: 8
+  family: crypto
+  title: Test reset-token entropy honestly
+  prompt: 'From the reset-flow record and randomness inventory, record the
+
+    token generation''s truth (code evidence or observed shape). Code-grounded
+
+    weak randomness is the finding; observed-shape suspicion is recorded as
+
+    suspicion with what would confirm it.'
+  when:
+    flags:
+      code: true
+      mail_feature: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-330
+  sets: []
+- id: P08-CRYPTO-003
+  phase: 8
+  family: crypto
+  title: Test timing-safe comparison on secret comparisons
+  prompt: 'From the code inventory, record non-constant-time comparisons of
+
+    secrets/tokens, with the code line as evidence. Timing probes live only with
+
+    the operator''s permission; the code-grounded record is the finding here.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-208
+  sets: []
+- id: P08-CRYPTO-004
+  phase: 8
+  family: crypto
+  title: Record cipher-mode and IV usage
+  prompt: 'From the crypto inventory, record ECB modes, static IVs, and key
+
+    reuse, with code evidence. Recorded weak modes are the finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-327
+  sets: []
+- id: P08-CRYPTO-005
+  phase: 8
+  family: crypto
+  title: Test password hashing strength from code truth
+  prompt: 'From the auth code, record the password hashing scheme (bcrypt/
+
+    argon2/scrypt vs md5/sha1/sha256-unsalted). Weak schemes are the finding.'
+  when:
+    flags:
+      code: true
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-916
+  sets: []
+- id: P08-CRYPTO-006
+  phase: 8
+  family: crypto
+  title: Test session-id entropy from the sample record
+  prompt: 'From the session entropy record, decide (with samples and code
+
+    evidence) whether generation is weak. Weak generation with evidence is the
+
+    finding.'
+  when:
+    flags:
+      code: true
+      cookies: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-330
+  sets: []
+- id: P08-CRYPTO-007
+  phase: 8
+  family: crypto
+  title: Test the app's use of Math.random or time-derived values
+  prompt: 'From the code inventory, record Math.random/time-derived security
+
+    values. Code-grounded uses are the finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-330
+  sets: []
+- id: P08-CRYPTO-008
+  phase: 8
+  family: crypto
+  title: Test certificate validation on outbound calls
+  prompt: 'From the code inventory, record disabled-verification TLS clients
+
+    (InsecureSkipVerify, verify=False). Code-grounded disabled validation is the
+
+    finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-295
+  sets: []
+- id: P08-CRYPTO-009
+  phase: 8
+  family: crypto
+  title: Test the app's signature verification paths
+  prompt: 'From the code inventory, record signature checks that verify length
+
+    but not crypto (prefix matches, string equality on hashes vs HMAC). Broken
+
+    verification shapes are the finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-347
+  sets: []
+- id: P08-CRYPTO-010
+  phase: 8
+  family: crypto
+  title: Test encryption of sensitive-at-rest data honestly
+  prompt: 'From the data model, record whether sensitive fields are stored
+
+    encrypted (schema evidence). Plaintext sensitive-at-rest fields are the
+
+    finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-312
+  sets: []
+- id: P08-CRYPTO-011
+  phase: 8
+  family: crypto
+  title: Test JWT algorithm agility enforcement
+  prompt: 'From the JWT record, record whether the validator pins algorithms.
+
+    Unpinned validators are the finding with the code line.'
+  when:
+    flags:
+      code: true
+      auth_jwt: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-327
+  sets: []
+- id: P08-CRYPTO-012
+  phase: 8
+  family: crypto
+  title: Test secret material in code-adjacent artifacts
+  prompt: 'From the deps/secrets scans, record secret material in test
+
+    fixtures, example files, and documentation. Real-looking secrets in shipped
+
+    artifacts are the finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CRYPTO-013
+  phase: 8
+  family: crypto
+  title: Test the random API-key generation truth
+  prompt: 'From the API-key record, record key generation truth (code
+
+    evidence). Code-grounded weak generation is the finding.'
+  when:
+    flags:
+      code: true
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-330
+  sets: []
+- id: P08-CRYPTO-014
+  phase: 8
+  family: crypto
+  title: Record the crypto verdict register
+  prompt: 'Record the crypto register: uses, evidence, verdicts, honest
+
+    passes. Code-grounded findings cite lines; behavior-grounded suspicions name
+
+    what would confirm them.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-001
+  phase: 8
+  family: client
+  title: Test postMessage handler origin enforcement
+  prompt: 'For each handler (from the bundle analysis), send foreign-origin
+
+    messages with the handler''s expected shapes (harmless values) and record
+
+    actions taken. Acting handlers without origin checks are the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-346
+  sets: []
+- id: P08-CLIENT-002
+  phase: 8
+  family: client
+  title: Test DOM clobbering on the app's global namespace
+  prompt: 'From the bundle analysis, record window-named globals the app reads
+
+    for behavior; test clobbering shapes with harmless values in a controlled
+
+    browser context. Behavior-changing clobbers are the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-003
+  phase: 8
+  family: client
+  title: Test prototype pollution sinks client-side
+  prompt: 'From the bundle analysis, test client-side merge/query-parse sinks
+
+    (__proto__ in query shapes) with harmless values in the controlled context;
+
+    observable pollution is the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1321
+  sets: []
+- id: P08-CLIENT-004
+  phase: 8
+  family: client
+  title: Test prototype pollution sinks server-side
+  prompt: 'From the API register, test server-side parse/merge sinks with
+
+    __proto__ shapes and record observable changes in defaults. Landed server
+
+    pollution is the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1321
+  sets: []
+- id: P08-CLIENT-005
+  phase: 8
+  family: client
+  title: Test service-worker scope and update honesty
+  prompt: 'Where service workers exist, record their scope and whether foreign-
+
+    controlled paths can register (from the register''s paths). Foreign-scoped SW
+
+    registration is the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-006
+  phase: 8
+  family: client
+  title: Test web cache deception on authenticated paths
+  prompt: 'Request an authenticated path with cache-busting extensions (.css,
+
+    .js shapes) and record whether the cache stores the authenticated response
+
+    for the anonymous key. Stored authenticated responses are the finding — the
+
+    re-fetch as anonymous is the proof.'
+  when:
+    flags:
+      cache: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-007
+  phase: 8
+  family: client
+  title: Test web cache poisoning via reflected headers
+  prompt: 'From the cache register''s header-key candidates, send the reflected
+
+    header with a harmless marker and re-fetch as a fresh anonymous client.
+
+    Marker-carrying responses served to others are the finding.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-008
+  phase: 8
+  family: client
+  title: Test cache unkeyed-query behavior
+  prompt: 'Test whether query strings are unkeyed (same response for different
+
+    queries on cacheable paths) and record the behavior. Unkeyed queries on
+
+    sensitive paths are the finding.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-009
+  phase: 8
+  family: client
+  title: Test browser-side open-redirect sinks
+  prompt: 'From the redirect register, record client-side redirect sinks
+
+    (location assignments from parameters) and their reachability. Reachable
+
+    client-side redirects are the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-601
+  sets: []
+- id: P08-CLIENT-010
+  phase: 8
+  family: client
+  title: Test tabnabbing-relevant link policies
+  prompt: 'Record target=_blank usage without rel=noopener on user-generated
+
+    links (from rendered content). Missing noopener on user links is the low-
+
+    severity finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-011
+  phase: 8
+  family: client
+  title: Test client-side session storage exposure
+  prompt: 'From the bundle analysis, record tokens stored in localStorage/
+
+    sessionStorage and their XSS-reachability (given the CSP record). Token-in-
+
+    localStorage with weak CSP is the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-012
+  phase: 8
+  family: client
+  title: Test iframe embedding of authenticated surfaces
+  prompt: 'Record which authenticated pages embed iframes of other surfaces
+
+    and whether the framed surfaces enforce origin (from the frame record).
+
+    Unenforced cross-surface framing is the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-013
+  phase: 8
+  family: client
+  title: Test the app's PDF/print rendering of user content
+  prompt: 'Where print/PDF views render user content, test marker rendering
+
+    there (from the XSS register''s contexts). Executing markers in print views
+
+    are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-014
+  phase: 8
+  family: client
+  title: Test client-side rate-limit circumvention surfaces
+  prompt: 'Record client-side limiters (countdowns, disabled buttons) whose
+
+    server endpoints lack server-side limits (from the limit register).
+
+    Client-only limits are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-CLIENT-015
+  phase: 8
+  family: client
+  title: Test DOM-based credential handling in forms
+  prompt: 'Record whether login forms populate credentials from URL parameters
+
+    (prefill shapes). Prefilled credentials from URLs are the finding.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-598
+  sets: []
+- id: P08-CLIENT-016
+  phase: 8
+  family: client
+  title: Record the client-side verdict register
+  prompt: 'Record the client register: sinks, handlers, cache behaviors,
+
+    verdicts, honest passes.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-001
+  phase: 8
+  family: protocol
+  title: Record HTTP/2 and HTTP/1.1 coexistence facts
+  prompt: 'From the protocol notes, record which layers speak H2 vs H1.1 and
+
+    where front-end/back-end disagreement is plausible (proxy chains). The
+
+    coexistence map grounds the smuggling susceptibility record.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-002
+  phase: 8
+  family: protocol
+  title: Record desync susceptibility from observable behavior
+  prompt: 'Where proxy chains disagree on headers (Content-Length vs Transfer-
+
+    Encoding handling differences visible in edge behavior), record the
+
+    observable evidence — live smuggling probes require explicit operator
+
+    permission because they destabilize the edge. Behavior-grounded
+
+    susceptibility is the honest record here.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-444
+  sets: []
+- id: P08-PROTOCOL-003
+  phase: 8
+  family: protocol
+  title: Test request-header size limits and behaviors
+  prompt: 'Record the edge''s header-size limits and overflow behavior (from
+
+    bounded probes). Behavior facts recorded for the poisoning probes'' context.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-004
+  phase: 8
+  family: protocol
+  title: Test chunked-transfer handling on the API surface
+  prompt: 'Send chunked bodies to representative API endpoints and record
+
+    parser behavior (bounded). Parser facts recorded.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-005
+  phase: 8
+  family: protocol
+  title: Test the edge's handling of malformed requests
+  prompt: 'Send a small set of malformed requests (bad versions, bad framing)
+
+    and record the edge''s responses. Response shapes recorded as behavior
+
+    context.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-006
+  phase: 8
+  family: protocol
+  title: Test timeout and keep-alive behaviors
+  prompt: 'Record connection reuse behaviors relevant to the race probes
+
+    (connection coalescing). Behavior facts recorded.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-007
+  phase: 8
+  family: protocol
+  title: Test H2-specific settings on the edge
+  prompt: 'Record H2 settings the edge advertises (bounded probes). Facts
+
+    recorded for the susceptibility context.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P08-PROTOCOL-008
+  phase: 8
+  family: protocol
+  title: Record the protocol register with permission boundaries
+  prompt: 'Record the protocol register: facts, susceptibilities with their
+
+    evidence, and the probes that require operator permission named explicitly.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []

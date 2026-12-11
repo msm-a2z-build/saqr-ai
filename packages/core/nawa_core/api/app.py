@@ -60,6 +60,29 @@ class RunBody(BaseModel):
     goal: str = Field(min_length=1, max_length=4000)
 
 
+# ---- the methodology chain -------------------------------------------------------
+# Module-level on purpose: `from __future__ import annotations` makes every annotation a
+# string, and a model defined inside `create_app` cannot be resolved from the function's
+# globals — FastAPI would see the body param as unresolvable and refuse every request.
+
+class ChainStartBody(BaseModel):
+    """The person's ask: the authorized target, the signed scope that names it, and
+    anything the chain should know walking in. `initial_flags` carries only what the
+    operator already knows is true (a repository exists, accounts will be provided)."""
+
+    target: str = Field(min_length=3, max_length=500)
+    notes: str = Field(default="", max_length=4000)
+    scope_id: str = ""
+    initial_flags: dict[str, bool] = Field(default_factory=dict)
+
+
+class ChainCredentialsBody(BaseModel):
+    """The answer to the chain's ask: who may sign in as what. Passwords stay in the
+    run's memory, are never logged, and are redacted from every record that echoes."""
+
+    credentials: list[dict]
+
+
 class ExecuteBody(BaseModel):
     """How a queued run should run.
 
@@ -539,6 +562,179 @@ def create_app(db: Database, router=None) -> FastAPI:
         if status >= 400:
             fail(status, payload)
         return payload
+
+    # ---- the methodology chain: the 800+ step walk -------------------------
+    # The person hands the chain an authorized target; the chain answers with a
+    # methodology: code understanding first, then every family the evidence says
+    # applies, each step a model call through the run's own router. A step that
+    # needs an account stops the chain and names the need; the operator answers
+    # and the walk continues from the same step.
+
+    _chain_catalog_cache: list = []          # [Catalog] — loaded once, validated once
+
+    def _chain_catalog():
+        if not _chain_catalog_cache:
+            from ..chain import load_catalog
+            _chain_catalog_cache.append(load_catalog())
+        return _chain_catalog_cache[0]
+
+    def _chain_scope_guard(scope):
+        """Every step faces the same question: is the target still in the signed scope?
+
+        The walk's steps are model calls; the probes they describe run through the
+        run engine's own policy and egress later. This guard is the chain's own
+        promise: while the scope is live the walk continues, and a revoked or
+        expired scope stops the walk at the next step boundary.
+        """
+        def guard(step):                 # noqa: ARG001 - the check is the target's, not the step's
+            try:
+                scope.require_active()
+                return True, ""
+            except Exception as exc:     # ScopeError and anything the store raises
+                return False, str(exc)
+        return guard
+
+    @app.get("/api/chain/catalog")
+    def chain_catalog(user: User = Depends(session)) -> dict:
+        """The methodology's shape: phases, families, and the honest step count."""
+        return _chain_catalog().stats()
+
+    @app.post("/api/chain/start", status_code=202)
+    def chain_start(body: ChainStartBody, user: User = Depends(session)) -> dict:
+        """Start the walk. The target must sit inside a signed scope the caller owns."""
+        import uuid as _uuid
+        from ..chain import ChainRunner, ModelStepExecutor, chain_registry
+        from ..db.scopes import ScopeNotFound, ScopeRefused, ScopeStore
+
+        if router is None:
+            fail(503, {"error": "no model router is configured; the chain cannot walk"})
+        target = body.target.strip()
+        host = target.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0].lower()
+        if not host:
+            fail(400, {"error": "the target does not contain a host"})
+        if not body.scope_id:
+            fail(400, {"error": "the chain requires a scope_id: name the signed scope "
+                                "that authorizes this target"})
+        try:
+            scope = ScopeStore(db).load(user, body.scope_id)
+        except (ScopeNotFound, ScopeRefused) as exc:
+            fail(404, {"error": "the scope cannot be used: " + str(exc)})
+        try:
+            scope.require_active()
+        except Exception as exc:
+            fail(400, {"error": "scope is not usable: " + str(exc)})
+        covered = any(
+            t.matches(host=host, port=port, method="GET", url=f"https://{host}/")
+            for t in scope.targets for port in (80, 443))
+        if not covered:
+            fail(400, {"error": f"{host} is not inside the scope's targets; the chain "
+                                "never walks outside the signed scope"})
+
+        run_id = "chain-" + _uuid.uuid4().hex[:12]
+        executor = ModelStepExecutor(router)
+        runner = ChainRunner(_chain_catalog(), executor,
+                             scope_guard=_chain_scope_guard(scope))
+        try:
+            registry_payload = chain_registry.start(
+                run_id, target, runner, notes=body.notes,
+                initial_flags=body.initial_flags)
+        except ValueError as exc:
+            fail(400, {"error": str(exc)})
+        registry_payload["plan_size"] = len(_chain_catalog())
+        return registry_payload
+
+    @app.get("/api/chain/{run_id}")
+    def chain_status(run_id: str, include_steps: bool = True,
+                     user: User = Depends(session)) -> dict:
+        """The walk's state: status, cursor, per-step records, and the outstanding ask."""
+        from ..chain import chain_registry
+        from ..chain.registry import UnknownChainRun
+        try:
+            return chain_registry.status(run_id, include_steps=include_steps)
+        except UnknownChainRun:
+            fail(404, {"error": "no such chain run"})
+
+    @app.post("/api/chain/{run_id}/credentials")
+    def chain_credentials(run_id: str, body: ChainCredentialsBody,
+                          user: User = Depends(session)) -> dict:
+        """Answer the chain's ask. The walk resumes at the step that stopped it."""
+        from ..chain import chain_registry
+        from ..chain.registry import UnknownChainRun
+        if not body.credentials:
+            fail(400, {"error": "credentials list is empty; the ask stays unanswered"})
+        cleaned = []
+        for credential in body.credentials[:20]:
+            if not isinstance(credential, dict):
+                continue
+            cleaned.append({"kind": str(credential.get("kind", "")).strip(),
+                            "username": str(credential.get("username", "")).strip(),
+                            "password": str(credential.get("password", "")),
+                            "notes": str(credential.get("notes", "")).strip()})
+        if not cleaned:
+            fail(400, {"error": "no usable credentials in the list"})
+        try:
+            was_waiting = chain_registry.provide_credentials(run_id, cleaned)
+        except UnknownChainRun:
+            fail(404, {"error": "no such chain run"})
+        return {"ok": True, "was_waiting": was_waiting,
+                "accepted": len(cleaned),
+                "note": "passwords are held in the run's memory only, never logged"}
+
+    @app.post("/api/chain/{run_id}/cancel")
+    def chain_cancel(run_id: str, user: User = Depends(session)) -> dict:
+        """A person's stop: honored at the next step boundary, or inside the wait."""
+        from ..chain import chain_registry
+        from ..chain.registry import UnknownChainRun
+        try:
+            chain_registry.cancel(run_id)
+        except UnknownChainRun:
+            fail(404, {"error": "no such chain run"})
+        return {"ok": True, "status": "cancel requested"}
+
+    @app.get("/api/chain/{run_id}/stream")
+    def chain_stream(run_id: str, user: User = Depends(session)) -> StreamingResponse:
+        """The walk, pushed the moment it moves: the same shape the run stream speaks."""
+        from ..chain import chain_registry
+        from ..chain.registry import UnknownChainRun
+        try:
+            chain_registry.status(run_id, include_steps=False)
+        except UnknownChainRun:
+            fail(404, {"error": "no such chain run"})
+        settled = {"completed", "failed", "canceled"}
+        max_seconds = float(os.environ.get("SAQR_STREAM_MAX", "") or 900)
+
+        def events():
+            def sse(event: str, data: dict) -> bytes:
+                return ("event: " + event + "\ndata: " +
+                        json.dumps(data, ensure_ascii=False, default=str) + "\n\n").encode("utf-8")
+
+            deadline = time.time() + max_seconds
+            last_signature = ""
+            while True:
+                from ..chain import chain_registry as _reg
+                try:
+                    status = _reg.status(run_id)
+                except UnknownChainRun:
+                    yield sse("chain.gone", {"error": "the chain run is no longer visible"})
+                    return
+                signature = (status["status"] + "|" + str(status["cursor"]) + "|" +
+                             str(status.get("needs", "")))
+                if signature != last_signature:
+                    yield sse("chain.status", {k: status[k] for k in
+                                               ("run_id", "status", "cursor", "plan_size",
+                                                "phase", "needs", "waiting_step",
+                                                "done", "skipped", "failed")})
+                    last_signature = signature
+                if status["status"] in settled:
+                    yield sse("chain.end", {"status": status["status"],
+                                            "stopped_because": status["stopped_because"]})
+                    return
+                if time.time() > deadline:
+                    yield sse("chain.timeout", {"error": "stream window closed; reconnect"})
+                    return
+                time.sleep(1.0)
+
+        return StreamingResponse(events(), media_type="text/event-stream")
 
     # ---- the agent registry
     @app.get("/api/agents")

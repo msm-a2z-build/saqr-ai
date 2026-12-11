@@ -187,3 +187,16 @@ The same list, as a table with commits, is in DEVELOPMENT_STATUS.md.
 - **The queue path** was verified with SQLite and a real Redis. It has not been run against PostgreSQL.
 
 ## Limits are configuration. The scope is not.
+
+## The methodology chain: one authorized domain in, 803 chained steps out
+
+Hand the platform a target inside a signed scope and `POST /api/chain/start` walks a
+methodology of 803 chained prompts across 11 phases: intake and code analysis first (the
+chain reads the code, maps the routes and auth flows, and inventories the sinks before any
+test), then recon, content discovery, auth and access control, the injection families, logic
+and state, the API surfaces, cloud and secrets, client-side and protocol, exploit chaining
+with independent verification, and the report. Each step's prompt carries what every step
+before it learned; steps that the evidence does not support are skipped with their reasons
+recorded; and a step that needs an account stops the walk, names exactly what it needs, and
+continues from that same step the moment the operator answers. `GET /api/chain/catalog`
+shows the methodology's shape; the stream endpoint pushes the walk as it moves.

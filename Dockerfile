@@ -20,6 +20,9 @@ RUN pip install --no-cache-dir .
 COPY vendor ./vendor
 COPY apps/web/out ./apps/web/out
 COPY config ./config
+# the methodology chain is runtime data: the chain API loads data/chains/phases at the
+# first walk, and an image without it refuses every /api/chain/start with a load error.
+COPY data/chains ./data/chains
 
 RUN useradd --create-home --uid 10001 saqr && mkdir -p /data /secrets \
     && chown -R saqr:saqr /data /secrets /app

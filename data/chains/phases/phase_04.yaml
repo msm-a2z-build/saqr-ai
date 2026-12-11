@@ -1,0 +1,2097 @@
+phase: 4
+name: Injection Families
+goal: SQL, NoSQL, XSS, command, template, LDAP/XPath/XSLT, deserialization, upload, file inclusion, header,
+  XXE, and expression-language injection — each probe aimed by the registers, each verdict decided by
+  a response.
+steps:
+- id: P04-SQLI-001
+  phase: 4
+  family: sqli
+  title: Baseline the database error shapes
+  prompt: 'On every parameter in the register, send one type-mismatch probe (a quote
+
+    in a numeric context, a letter in a numeric context) and record every response
+
+    that mentions SQL shapes (syntax errors, driver names, ORA-/MySQLite/Postgres
+
+    markers). These shapes are the family''s oracle for every later probe. Set the
+
+    database_error flag from what actually appeared.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets:
+  - database_error
+- id: P04-SQLI-002
+  phase: 4
+  family: sqli
+  title: Test boolean-based detection on high-value parameters
+  prompt: 'For each parameter in a filtering context (search, list, id), send the
+
+    same request with `AND 1=1` and `AND 1=2` equivalents fitted to its syntax, and
+
+    compare responses. A consistent content-length or content difference that flips
+
+    with the condition is the boolean oracle — record both responses as evidence.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-003
+  phase: 4
+  family: sqli
+  title: Test time-based detection where booleans are silent
+  prompt: 'For parameters without boolean differences, send a syntax-fitted delay
+
+    expression (SLEEP/pg_sleep/db2 wait variants) and measure response timing
+
+    against the baseline median. Only a repeatable delay counts — run it twice and
+
+    record both timings plus the baseline.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-004
+  phase: 4
+  family: sqli
+  title: Test error-based extraction where errors leak
+  prompt: 'Where the error shapes from the baseline leak expressions, send
+
+    syntax-fitted error-forcing extraction (CAST/convert of a known version function)
+
+    and record the value that surfaces. The surfaced value is the evidence; no
+
+    extraction, no claim.'
+  when:
+    flags:
+      database_error: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-005
+  phase: 4
+  family: sqli
+  title: Test UNION-based extraction on filtered lists
+  prompt: 'For list endpoints with visible column-shaped output, determine the
+
+    column count by ORDER BY increments (bounded, <=20), then test UNION SELECT with
+
+    matching types, placing the marker string in a visible column. Record the
+
+    extracted marker — a working UNION is the finding with its full request.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-006
+  phase: 4
+  family: sqli
+  title: Test out-of-band detection where the program permits callbacks
+  prompt: 'Only where the program allows external callbacks, send the OOB payload
+
+    with a DNS callback domain the run controls, and record whether a lookup arrives.
+
+    Without callback permission this step records ''skipped — no callback channel'',
+
+    which is the honest line.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-007
+  phase: 4
+  family: sqli
+  title: Test injection in JSON and structured bodies
+  prompt: 'Repeat boolean and time probes for body parameters in JSON (and XML where
+
+    accepted), fitting syntax to the parser (nested JSON path values, type juggling
+
+    for NoSQL-adjacent engines). Record per-parameter verdicts — body contexts are
+
+    where the edge filters usually stop looking.'
+  when:
+    flags:
+      params: true
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-008
+  phase: 4
+  family: sqli
+  title: Test injection in header-fed queries
+  prompt: 'Where the register shows headers reaching queries (X-Forwarded-For in
+
+    logging filters, User-Agent in stats, Referer in analytics), send fitted probes
+
+    per header. Record which header actually reached SQL — header-fed injection
+
+    usually bypasses the application''s own input handling entirely.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-009
+  phase: 4
+  family: sqli
+  title: Test injection in cookie-fed queries
+  prompt: 'Where cookies reach queries (preferences, filters stored per session),
+
+    send fitted probes in the cookie value. Record verdicts per cookie.'
+  when:
+    flags:
+      params: true
+      cookies: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-010
+  phase: 4
+  family: sqli
+  title: Test ORDER BY and LIMIT injection
+  prompt: 'For list endpoints with user-controlled sort/limit parameters, test
+
+    syntax-fitted ORDER BY manipulation (CASE WHEN flips, boolean order changes) —
+
+    these contexts reject UNION but accept conditional ordering. A condition-driven
+
+    order change is the oracle; record the two sorted responses.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-011
+  phase: 4
+  family: sqli
+  title: Test LIKE-clause escaping gaps
+  prompt: 'For search parameters, test LIKE metacharacters (% and _) unescaped, then
+
+    the quote handling inside LIKE contexts. Working LIKE metacharacters that change
+
+    result sets are the finding with before/after result counts.'
+  when:
+    flags:
+      search: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-012
+  phase: 4
+  family: sqli
+  title: Test second-order injection from stored values
+  prompt: 'Where stored values later reach queries (profile fields rendered into
+
+    admin views, saved filters), plant syntax-fitted marker values in the stored
+
+    field, then trigger the consuming path (admin list, export) and record the
+
+    surfaced error or marker. Second-order injection is proven by the consuming
+
+    response, not the planting one.'
+  when:
+    flags:
+      code: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-013
+  phase: 4
+  family: sqli
+  title: Test stacked-query acceptance where the driver allows
+  prompt: 'Where the driver allows stacked queries (recorded from the code map or
+
+    error shapes), test a harmless stacked statement (SELECT 1 marker in error path)
+
+    — never destructive statements, ever. Stack acceptance is the finding; record the
+
+    driver evidence that made it plausible first.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-014
+  phase: 4
+  family: sqli
+  title: Test injection inside ORM raw fragments
+  prompt: 'Where the code map showed ORM raw()/extra() fragments with interpolation,
+
+    send fitted probes at exactly those parameters. The sink inventory''s file:line is
+
+    the probe''s justification — record both the code line and the live confirmation.'
+  when:
+    flags:
+      code: true
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-89
+  sets: []
+- id: P04-SQLI-015
+  phase: 4
+  family: sqli
+  title: Test wide-byte and encoding edge handling where relevant
+  prompt: 'Only where the stack''s charset handling suggests it (GBK-adjacent
+
+    setups), test the wide-byte escape breaker with one probe. Record the
+
+    framework/driver evidence that made this plausible; otherwise record ''not
+
+    applicable — charset evidence absent''.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-SQLI-016
+  phase: 4
+  family: sqli
+  title: Classify the SQL injection verdicts per parameter
+  prompt: 'Record the SQLi register: every tested parameter with its oracle result
+
+    (boolean, time, error, UNION, OOB), the evidence requests, and the honest ''not
+
+    vulnerable within tested syntax'' rows. Every claim a finding cites lives here.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-NOSQL-001
+  phase: 4
+  family: nosql
+  title: Detect the NoSQL engine from behavior
+  prompt: 'From error shapes, JSON handling, and the code map, name the document
+
+    store candidates (MongoDB, Couch, Dynamo-adjacent). Record the evidence. The
+
+    engine determines the operator syntax every probe uses.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-NOSQL-002
+  phase: 4
+  family: nosql
+  title: Test operator injection in JSON bodies
+  prompt: 'On JSON-accepting auth/search endpoints, send operator-shaped objects
+
+    ($ne, $regex, $gt with harmless values) and record behavioral differences (auth
+
+    success with a wrong password is the canonical evidence). One probe per operator,
+
+    each recorded.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-003
+  phase: 4
+  family: nosql
+  title: Test operator injection in URL parameters
+  prompt: 'Where query parameters reach document queries, test operator shapes in
+
+    the URL (nested bracket syntax the framework parses). Record which parameters
+
+    accept operator syntax — the register names them for the extraction probes.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-004
+  phase: 4
+  family: nosql
+  title: Test regex-operator data extraction
+  prompt: 'Where operators are accepted, use $regex probes to extract boolean
+
+    answers field by field (one character class per request, honest counts). Record
+
+    the extracted truth only where the operator actually worked.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-005
+  phase: 4
+  family: nosql
+  title: Test NoSQL where-clause injection in string contexts
+  prompt: 'Where the code map showed string-built where clauses ($where, JS
+
+    expressions), send syntax-fitted probes with bounded execution (no loops, no
+
+    heavy expressions — resource safety is a hard rule). Record the verdict.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-006
+  phase: 4
+  family: nosql
+  title: Test document key injection for auth bypass
+  prompt: 'On login endpoints, test type-juggling bodies (arrays where strings are
+
+    expected, objects in place of scalars). Acceptance that changes the auth
+
+    decision is the finding with the exact body.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-007
+  phase: 4
+  family: nosql
+  title: Test aggregation pipeline injection where exposed
+  prompt: 'Where aggregation stages are user-shaped (search facets, reports), test
+
+    stage injection with harmless read-only stages. Record which stages accept
+
+    injected syntax.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-943
+  sets: []
+- id: P04-NOSQL-008
+  phase: 4
+  family: nosql
+  title: Classify the NoSQL verdicts
+  prompt: 'Record the NoSQL register: per endpoint, operator acceptance, extraction
+
+    results, and honest passes. The evidence standard is the same as SQLi — a
+
+    behavioral change is the finding, silence is recorded as silence.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-XSS-001
+  phase: 4
+  family: xss
+  title: Map reflection points for every parameter
+  prompt: 'For every parameter that reflects in responses, record the exact
+
+    reflection context: HTML body, attribute, JS string, URL/href, CSS, comment.
+
+    The context decides the payload family — one row per reflection point with the
+
+    raw response snippet as evidence.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-XSS-002
+  phase: 4
+  family: xss
+  title: Test the HTML-body context with marker probes
+  prompt: 'For body contexts, send a harmless unique marker tag pair and record
+
+    whether the reflection preserves the tags, strips them, or encodes them.
+
+    Preserved tags are the candidate; the encoding behavior is recorded per
+
+    parameter for the exploit probes.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-003
+  phase: 4
+  family: xss
+  title: Test the attribute context with quote-breaking probes
+  prompt: 'For attribute contexts, test quote handling (does the reflection sit
+
+    inside quotes? does a quote escape?) with harmless attribute payloads
+
+    (onmouseover-shaped markers, no auto-exec payloads). Record whether attribute
+
+    injection is live.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-004
+  phase: 4
+  family: xss
+  title: Test the JS-string context with breaker probes
+  prompt: 'For JS string contexts, test quote/backslash handling with a harmless
+
+    marker assignment. Record whether script-context injection is live — the sink
+
+    inventory''s DOM rows tell which sinks consume these strings.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-005
+  phase: 4
+  family: xss
+  title: Test stored XSS on every profile/content field
+  prompt: 'Where accounts exist, plant marker tags in every stored field the UI
+
+    renders (profile, comments, uploads'' names), then visit every consuming surface
+
+    (self view, other-user view, admin view if the operator permits) and record where
+
+    the markers execute. Execution context and who sees it are the impact statement.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-006
+  phase: 4
+  family: xss
+  title: Test stored XSS in file names and metadata
+  prompt: 'Where uploads exist, plant markers in file names and harmless metadata
+
+    fields, then record where names render (lists, download pages, admin panels).
+
+    Rendered markers in other users'' views are the finding.'
+  when:
+    flags:
+      upload: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-007
+  phase: 4
+  family: xss
+  title: Test DOM-based sinks from the inventory
+  prompt: 'For each DOM sink row (innerHTML, document.write, eval, location
+
+    assignments), craft the source→sink path (hash, query, postMessage, referrer)
+
+    and test in a real browser context the run controls. Record whether the sink
+
+    executes with the trace from source to sink.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-008
+  phase: 4
+  family: xss
+  title: Test postMessage handlers without origin checks
+  prompt: 'Where postMessage handlers accept without origin validation (code map or
+
+    bundle analysis), send a crafted message from a foreign context the run controls
+
+    and record the handler''s behavior. A handler acting on foreign messages is the
+
+    finding with the message and observed action.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-009
+  phase: 4
+  family: xss
+  title: Test XSS filter evasion only against observed filters
+  prompt: 'Where reflection is filtered, test the exact filter''s gaps (case
+
+    sensitivity, tag allowlists, event encoding) with harmless markers — not a
+
+    payload dictionary dump. Record which shapes survive; surviving shape + sink =
+
+    the finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-010
+  phase: 4
+  family: xss
+  title: Test XSS in error and status messages
+  prompt: 'Where user input flows into error/status messages (invalid name, bad
+
+    search), plant markers there and record the reflection contexts. Error-path
+
+    reflections are the ones teams forget to encode.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-011
+  phase: 4
+  family: xss
+  title: Test XSS via file content preview
+  prompt: 'Where the app previews or embeds user files (SVG preview, CSV render,
+
+    markdown), upload harmless marker files and record whether the preview executes
+
+    embedded script. SVG with embedded markers is the canonical probe.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-012
+  phase: 4
+  family: xss
+  title: Test universal-markup entry points (RSS/importers)
+  prompt: 'Where the app imports external content (RSS, imports, integrations),
+
+    record whether imported titles/descriptions render as HTML. A marker in an
+
+    imported field executing on render is the finding with the import path.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-013
+  phase: 4
+  family: xss
+  title: Test cookie/username-shaped injections in admin surfaces
+  prompt: 'Where admin panels render user-supplied rows (registrations, orders),
+
+    plant markers in the test account''s own fields and check the admin rendering
+
+    surface (with the operator''s permission). Self-XSS that crosses into admin is
+
+    the high-impact chain — record the rendering surface.'
+  when:
+    flags:
+      accounts: true
+      admin_panel: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-014
+  phase: 4
+  family: xss
+  title: Test mutation XSS on rich-text fields
+  prompt: 'Where rich text is accepted (editors, markdown), test mXSS shapes only
+
+    against the sanitizer the code map named (DOMPurify version-specific gaps need
+
+    version evidence first). Record the sanitizer version and the tested shapes''
+
+    results honestly.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-015
+  phase: 4
+  family: xss
+  title: Test XSS payload persistence across encoding layers
+  prompt: 'Where markers survive one layer (server encoding) but the client
+
+    double-decodes, test the double-decode shapes (entity-in-entity, base64
+
+    attributes). Record each layer''s behavior — double-decoding paths are the
+
+    subtle findings.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-XSS-016
+  phase: 4
+  family: xss
+  title: Test script-src-relevant inline event handling
+  prompt: 'Where CSP exists (from the header baseline), record whether inline
+
+    handlers would execute given the policy (unsafe-inline, nonce presence). CSP
+
+    evidence qualifies the XSS findings'' severity — no CSP, higher impact; strict
+
+    nonce, lower. Record the policy analysis per finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-XSS-017
+  phase: 4
+  family: xss
+  title: Classify the XSS verdicts per reflection point
+  prompt: 'Record the XSS register: per reflection point, context, filter behavior,
+
+    execution status, and impact statement (who executes what where). Every
+
+    executed proof carries the exact payload and the consuming URL.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-CMDI-001
+  phase: 4
+  family: cmdi
+  title: Identify command-execution surfaces from the register
+  prompt: 'From the sink inventory and feature map (export to PDF, image processing,
+
+    DNS tools, ping tests, importers), name the features that plausibly shell out.
+
+    Record each with its input parameter. No code means the features list comes from
+
+    behavior only — recorded honestly as candidates.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-002
+  phase: 4
+  family: cmdi
+  title: Test argument injection on tool-shaped features
+  prompt: 'For features that wrap tools (PDF/image converters, archivers), send
+
+    argument-shaped inputs (--option values, leading dashes) that change tool
+
+    behavior harmlessly, and record the output differences. Argument injection is
+
+    often reachable where metacharacters are filtered.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-88
+  sets: []
+- id: P04-CMDI-003
+  phase: 4
+  family: cmdi
+  title: Test metacharacter handling with timing oracles
+  prompt: 'For the named surfaces, test metacharacter handling with a harmless
+
+    time-delimiting command shape (sleep fractions, bounded) and measure timing.
+
+    Only repeatable delays count — two runs, both recorded, against baseline.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-004
+  phase: 4
+  family: cmdi
+  title: Test output-bearing command injection
+  prompt: 'Where command output influences responses (tool results, conversions),
+
+    test a harmless echo-shaped command substitution and record whether the output
+
+    surfaces. Surfaced output is the finding with the full request.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-005
+  phase: 4
+  family: cmdi
+  title: Test injection via file names in processing pipelines
+  prompt: 'Where user-named files flow into processing (convert, archive, preview),
+
+    plant command-shaped tokens in file names and record the processing behavior.
+
+    Names reaching shells are the classic path — the upload register names the
+
+    pipelines.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-006
+  phase: 4
+  family: cmdi
+  title: Test DNS-touching features for injection
+  prompt: 'Where features resolve names (link previews, MX checks, webhook
+
+    validation), test metacharacters in the name field with the run''s callback
+
+    domain (if permitted) and record callbacks. Callback arrival is the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-007
+  phase: 4
+  family: cmdi
+  title: Test command injection through environment-derived values
+  prompt: 'Where headers reach processing tools (User-Agent into image tools, file
+
+    paths into utilities), plant command shapes in those values. Record which
+
+    derived values actually reach execution.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-78
+  sets: []
+- id: P04-CMDI-008
+  phase: 4
+  family: cmdi
+  title: Classify the command-execution verdicts
+  prompt: 'Record the CMDI register: surfaces, probes, evidence, and honest passes.
+
+    Command injection claims require surfaced output or repeatable timing — both
+
+    recorded.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-SSTI-001
+  phase: 4
+  family: ssti
+  title: Identify the template engine from artifacts
+  prompt: 'From the code map, error pages, and rendering artifacts, name the
+
+    template engine(s) and whether user input reaches template strings (email
+
+    templates, PDF templates, custom pages). Record the engine list with evidence.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-002
+  phase: 4
+  family: ssti
+  title: Test template-expression reflection on rendering features
+  prompt: 'On features that render user templates (custom pages, email previews,
+
+    report builders), send the safe arithmetic marker {{7*7}} / ${7*7} / <%=%> shapes
+
+    per engine and record whether the evaluation (49) surfaces. Surfaced evaluation
+
+    is the SSTI proof.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-003
+  phase: 4
+  family: ssti
+  title: Test engine-specific expression syntaxes against the named engine
+  prompt: 'For the named engine, test its specific expression syntax with harmless
+
+    expressions (config access, object enumeration — read-only). Record what
+
+    evaluates. Full sandbox-escape payloads wait for proof that expressions
+
+    evaluate at all.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-004
+  phase: 4
+  family: ssti
+  title: Test template injection in email subject/body fields
+  prompt: 'Where emails render user values, plant the marker in subject/body inputs
+
+    and observe (via the operator''s mail access or bounce behavior). Surfaced
+
+    evaluation in email context is the finding with the rendered artifact.'
+  when:
+    flags:
+      mail_feature: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-005
+  phase: 4
+  family: ssti
+  title: Test template injection via file names and paths
+  prompt: 'Where template paths are user-shaped (theme selection, custom template
+
+    upload), test path manipulation and inline expression shapes. Record which
+
+    surface accepts expressions vs which accepts paths.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-006
+  phase: 4
+  family: ssti
+  title: Test blind SSTI with boolean rendering differences
+  prompt: 'Where evaluation does not surface, test conditional rendering (if
+
+    expressions that change output truthiness) and record the response differences.
+
+    A condition-driven rendering flip is the blind oracle.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-007
+  phase: 4
+  family: ssti
+  title: Test SSTI in second-order rendering
+  prompt: 'Plant marker expressions in stored fields consumed by template rendering
+
+    (invoices, admin views), then trigger rendering and record evaluation. Second-
+
+    order SSTI proof follows the stored-value consuming surface.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-008
+  phase: 4
+  family: ssti
+  title: Test the template sandbox boundaries where they exist
+  prompt: 'Where the engine runs sandboxed (Jinja SandboxedEnvironment, similar),
+
+    test the sandbox''s documented escape surface only with the version evidence at
+
+    hand. Record the engine version and the tested shapes honestly.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1336
+  sets: []
+- id: P04-SSTI-009
+  phase: 4
+  family: ssti
+  title: Classify the SSTI verdicts
+  prompt: 'Record the SSTI register: engines, surfaces, evaluation proofs, blind
+
+    oracles, and honest passes. Every proof carries the marker response.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-LDAPXPATH-001
+  phase: 4
+  family: ldapxpath
+  title: Test LDAP filter injection on directory-fed auth/search
+  prompt: 'Where LDAP is in the stack (code map or error shapes), test filter-
+
+    shaped inputs (*)(... constructs) on auth/search endpoints and record behavioral
+
+    differences. Authentication bypass shapes are the finding with the exact
+
+    filter.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-90
+  sets: []
+- id: P04-LDAPXPATH-002
+  phase: 4
+  family: ldapxpath
+  title: Test LDAP blind extraction via boolean filters
+  prompt: 'Where filters are accepted, extract attribute truth with boolean filter
+
+    pairs and record the extracted answers. Bounded counts only — the extraction is
+
+    honest or it is recorded as not proven.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-90
+  sets: []
+- id: P04-LDAPXPATH-003
+  phase: 4
+  family: ldapxpath
+  title: Test XPath injection on XML-fed queries
+  prompt: 'Where XPath queries consume user input (XML storage, auth against XML),
+
+    send xpath-shaped probes ('' or ''1''=''1, |//node shapes) and record behavior
+
+    changes. Record which node-sets leak.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-643
+  sets: []
+- id: P04-LDAPXPATH-004
+  phase: 4
+  family: ldapxpath
+  title: Test XPath blind extraction
+  prompt: 'Where XPath is accepted, use count()/string-length() boolean probes for
+
+    bounded extraction and record results honestly.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-643
+  sets: []
+- id: P04-LDAPXPATH-005
+  phase: 4
+  family: ldapxpath
+  title: Test XSLT processing of user-controlled stylesheets
+  prompt: 'Where user-supplied XSLT is processed (import features, transformations),
+
+    test document() access to harmless internal resources and the extension-function
+
+    surface. External document access is the finding with the fetched resource as
+
+    evidence.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-611
+  sets: []
+- id: P04-LDAPXPATH-006
+  phase: 4
+  family: ldapxpath
+  title: Classify the directory/XML query verdicts
+  prompt: 'Record the LDAP/XPath/XSLT register: surfaces, probes, evidence, passes.
+
+    These families are rare — the honest ''not present in this stack'' row is normal.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-DESER-001
+  phase: 4
+  family: deser
+  title: Detect deserialization surfaces from the stack
+  prompt: 'From the code map and framework signatures, name the deserialization
+
+    surfaces: session stores, view states, signed request blobs, import features,
+
+    queue payloads. Record each with its format (Java serial, PHP serial, Python
+
+    pickle, .NET ViewState, JSON-hybrid).'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-002
+  phase: 4
+  family: deser
+  title: Test ViewState handling where ASP.NET signatures appear
+  prompt: 'Where ViewState exists, record whether MAC validation is enforced (error
+
+    behavior on tampered states) and the machineKey exposure from code. Tamper-
+
+    accepted states are the finding with the accepted state as evidence.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-003
+  phase: 4
+  family: deser
+  title: Test signed-blob tampering on session/state blobs
+  prompt: 'For signed opaque blobs (base64 payloads with separators), tamper the
+
+    payload and record whether the signature check rejects or accepts. Accepted
+
+    tampering is the finding; rejected tampering with error shapes is the pass.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-004
+  phase: 4
+  family: deser
+  title: Test import features for gadget-reachable formats
+  prompt: 'Where imports accept serialized formats (Java-native imports, Python
+
+    pickles in uploads), send the format''s harmless canary object shape (a
+
+    timestamp/uuid gadget that surfaces its execution) — never destructive gadgets.
+
+    Canary execution is the finding.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-005
+  phase: 4
+  family: deser
+  title: Test queue/job payload tampering where readable
+  prompt: 'Where the run can observe its own queue payloads (via features that echo
+
+    job state), tamper the payload shape and record acceptance. Payload-trusting
+
+    jobs are the finding per the code map''s job inventory.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-006
+  phase: 4
+  family: deser
+  title: Test YAML deserialization surfaces
+  prompt: 'Where user YAML is parsed (configs, imports), send the harmless
+
+    canary-shape tags (&anchor bombs are refused — resource safety) and record
+
+    whether object-tag parsing is on. Tag execution is the finding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-007
+  phase: 4
+  family: deser
+  title: Test PHP session/cookie serialization surfaces
+  prompt: 'Where PHP serialization signatures appear (O:N shapes), test object
+
+    injection with a harmless marked class only where the code map names reachable
+
+    classes. Pop-gadget chains need code evidence first — record the code
+
+    grounding.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-008
+  phase: 4
+  family: deser
+  title: Test prototype-pollution-adjacent deep merges
+  prompt: 'Where JSON deep-merges into objects (config updates, PATCH handlers),
+
+    test __proto__/constructor shapes with harmless values and record whether
+
+    pollution lands (observable via a default that changes). Landed pollution is
+
+    the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-1321
+  sets: []
+- id: P04-DESER-009
+  phase: 4
+  family: deser
+  title: Test client-side deserialization sinks
+  prompt: 'Where client code deserializes (JSON.parse into trusted actions,
+
+    postMessage payloads into internal APIs), test tampered messages with harmless
+
+    shapes and record the handler''s behavior. Handler trust of foreign messages is
+
+    the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-502
+  sets: []
+- id: P04-DESER-010
+  phase: 4
+  family: deser
+  title: Classify the deserialization verdicts
+  prompt: 'Record the deserialization register: surfaces, formats, canary proofs,
+
+    code grounding, passes. Every gadget claim names its code evidence — no
+
+    evidence, no claim.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-UPLOAD-001
+  phase: 4
+  family: upload
+  title: Map the upload validation model from observed behavior
+  prompt: 'For each upload entry point, send a harmless test file and record the
+
+    validation observed: extension checks, MIME checks, magic-byte checks, size
+
+    limits, re-encoding behavior. The validation model per endpoint is the family''s
+
+    map.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-434
+  sets: []
+- id: P04-UPLOAD-002
+  phase: 4
+  family: upload
+  title: Test extension-based validation gaps
+  prompt: 'Where extensions are checked, test double extensions, case variations,
+
+    and server-side-relevant extensions (.php5, .pht, .ashx, .jspf — per stack).
+
+    Record which names survive validation and where they land (served path or
+
+    storage).'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-434
+  sets: []
+- id: P04-UPLOAD-003
+  phase: 4
+  family: upload
+  title: Test MIME-spoofing acceptance
+  prompt: 'Where MIME headers are trusted, send harmless content with a spoofed
+
+    MIME type and record acceptance. Acceptance is the candidate; execution depends
+
+    on where the file is served from — record both.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-434
+  sets: []
+- id: P04-UPLOAD-004
+  phase: 4
+  family: upload
+  title: Test content-type confusion with polyglot files
+  prompt: 'Where files are processed (image libraries, PDF processors), send
+
+    harmless polyglot files (valid image + inert trailing structure) and record
+
+    processing behavior. Library crashes or parse errors on benign polyglots are
+
+    the processing-surface candidates.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-UPLOAD-005
+  phase: 4
+  family: upload
+  title: Test path traversal in upload file names
+  prompt: 'Send uploads with traversal-shaped names (..%2f, ..\, absolute paths)
+
+    and record where the file actually lands (from the response URL or a follow-up
+
+    fetch). A file landing outside the upload directory is the finding.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-UPLOAD-006
+  phase: 4
+  family: upload
+  title: Test ZIP-slip on archive extraction features
+  prompt: 'Where archives are extracted, upload an archive with traversal-named
+
+    entries (harmless content) and record whether extraction lands outside the
+
+    target directory (observable via the traversal fetch). Landed file is the
+
+    finding.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-UPLOAD-007
+  phase: 4
+  family: upload
+  title: Test user-controlled file serving paths
+  prompt: 'Where downloads serve by user-supplied path/id, test traversal and
+
+    absolute-path shapes against the app''s own known files (its static assets) and
+
+    record whether content outside the intended root returns. Served foreign file
+
+    is the finding.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-UPLOAD-008
+  phase: 4
+  family: upload
+  title: Test upload serving context for XSS
+  prompt: 'Record where uploads are served from (same origin? separate bucket?) and
+
+    whether content types are enforced on serving (X-Content-Type-Options, forced
+
+    Content-Type). Same-origin serving with sniffable types is the stored-XSS
+
+    candidate — recorded for the XSS register.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-434
+  sets: []
+- id: P04-UPLOAD-009
+  phase: 4
+  family: upload
+  title: Test metadata-based injection in processed files
+  prompt: 'Where files'' metadata is read and rendered (EXIF, PDF properties), plant
+
+    markers in metadata fields and record where they render. Rendered metadata is
+
+    the stored-XSS candidate with the field named.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-79
+  sets: []
+- id: P04-UPLOAD-010
+  phase: 4
+  family: upload
+  title: Test upload size and count limits honestly
+  prompt: 'Record the actual enforced limits with bounded tests (no disk-filling —
+
+    one file at the limit). Missing limits are recorded as facts for the report''s
+
+    abuse-potential context, not as a DoS demonstration.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-UPLOAD-011
+  phase: 4
+  family: upload
+  title: Test avatar/image processing pipelines for SSRF
+  prompt: 'Where uploads trigger fetches (URL-based import, remote avatar), test
+
+    the URL field against the run''s controlled external host and record callbacks.
+
+    Callback arrival is the SSRF surface proof for Phase 05''s targeted probes.'
+  when:
+    flags:
+      upload: true
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-UPLOAD-012
+  phase: 4
+  family: upload
+  title: Classify the upload verdicts per entry point
+  prompt: 'Record the upload register: per endpoint, validation model, surviving
+
+    shapes, landing paths, serving context, and verdicts. The serving context line
+
+    decides most of the family''s real severity.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-LFI-001
+  phase: 4
+  family: lfi
+  title: Test path traversal in file-reference parameters
+  prompt: 'For parameters that reference files (templates, includes, languages,
+
+    themes), test traversal sequences with the app''s own known files as targets
+
+    (its static assets, its license file) and record whether foreign-path content
+
+    returns. Served foreign file is the finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-LFI-002
+  phase: 4
+  family: lfi
+  title: Test encoding-bypass shapes only where filters block
+  prompt: 'Where traversal is filtered, test the exact filter''s gaps (double
+
+    encoding, overlong UTF-8, backslash variants per stack) with one probe each.
+
+    Record which shapes pass the filter — filter evidence first, shape second.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-LFI-003
+  phase: 4
+  family: lfi
+  title: Test file-wrapper schemes where the stack allows
+  prompt: 'Where PHP-adjacent wrappers are plausible (php://, zip://, data://), test
+
+    the wrapper shapes against file-reference parameters with harmless payloads
+
+    (filter chains only with stack evidence). Wrapper behavior is the finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-98
+  sets: []
+- id: P04-LFI-004
+  phase: 4
+  family: lfi
+  title: Test remote file inclusion only where the program permits callbacks
+  prompt: 'Where include-parameters exist and the program allows external callbacks,
+
+    test the remote shape with the run''s controlled host and record callbacks.
+
+    Without callback permission, record ''skipped — no callback channel''.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-98
+  sets: []
+- id: P04-LFI-005
+  phase: 4
+  family: lfi
+  title: Test log-poisoning-adjacent chains only with code evidence
+  prompt: 'Where the code map shows user input reaching logs AND an include of those
+
+    logs is plausible, test the chain with the harmless marker. The chain needs both
+
+    links evidenced — record which links exist.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-98
+  sets: []
+- id: P04-LFI-006
+  phase: 4
+  family: lfi
+  title: Test second-order file inclusion via stored paths
+  prompt: 'Where stored values feed file references (saved themes, imported
+
+    configs), plant traversal-shaped stored values and trigger the consuming render.
+
+    Record whether the foreign path serves.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-LFI-007
+  phase: 4
+  family: lfi
+  title: Test archive/backup retrieval paths
+  prompt: 'Where the app exposes retrieval of generated files (exports, reports),
+
+    test path manipulation on the retrieval parameter. Foreign-file return is the
+
+    finding with the served content hash.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-LFI-008
+  phase: 4
+  family: lfi
+  title: Test client-side asset path manipulation
+  prompt: 'Where the SPA loads assets by parameter (lang, theme), test traversal
+
+    shapes in the asset path and record server responses. Served foreign files via
+
+    asset paths are the finding.'
+  when:
+    flags:
+      spa: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-22
+  sets: []
+- id: P04-LFI-009
+  phase: 4
+  family: lfi
+  title: Test filename-based information disclosure on error paths
+  prompt: 'Where include errors echo paths, record the absolute paths leaked —
+
+    internal structure disclosure is context for every other file-family probe.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-LFI-010
+  phase: 4
+  family: lfi
+  title: Classify the file-inclusion verdicts
+  prompt: 'Record the LFI register: parameters, shapes tested, served-file proofs,
+
+    honest passes. A traversal that the filter blocks is recorded as blocked, with
+
+    the filter''s behavior noted.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-HEADERI-001
+  phase: 4
+  family: headeri
+  title: Test CRLF injection in reflected headers
+  prompt: 'For every user-controlled value that lands in a response header (from the
+
+    header baseline and register), test CRLF shapes (%0d%0a) and record whether the
+
+    header splits (observable via Set-Cookie injection into the response). Split
+
+    headers are the finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-113
+  sets: []
+- id: P04-HEADERI-002
+  phase: 4
+  family: headeri
+  title: Test response header injection via the redirector
+  prompt: 'On redirect endpoints, test the destination''s header context (Location
+
+    value shapes) and record whether extra headers land. Set-Cookie via redirect
+
+    headers is the classic proof.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-113
+  sets: []
+- id: P04-HEADERI-003
+  phase: 4
+  family: headeri
+  title: Test Content-Disposition filename injection
+  prompt: 'Where downloads carry user-named files, test header-shape tokens in the
+
+    filename and record whether the header breaks. Broken disposition headers are
+
+    the finding.'
+  when:
+    flags:
+      upload: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-113
+  sets: []
+- id: P04-HEADERI-004
+  phase: 4
+  family: headeri
+  title: Test host-header influenced link generation
+  prompt: 'Where emails/pages build links from the Host header, send a foreign Host
+
+    and record the generated links (via the operator''s mail access for reset emails).
+
+    Foreign-host links are the poisoning candidate — the reset-poisoning probe uses
+
+    exactly this.'
+  when:
+    flags:
+      mail_feature: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-639
+  sets: []
+- id: P04-HEADERI-005
+  phase: 4
+  family: headeri
+  title: Test password-reset host-header poisoning
+  prompt: 'Where reset emails take the host from headers, send a reset with a
+
+    foreign Host header and record the link''s host from the mail evidence the
+
+    operator provides. Poisoned links are the finding — the mail content is the
+
+    evidence.'
+  when:
+    flags:
+      mail_feature: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-640
+  sets: []
+- id: P04-HEADERI-006
+  phase: 4
+  family: headeri
+  title: Test X-Forwarded-Host and derived-URL handling
+  prompt: 'Test X-Forwarded-Host/X-Forwarded-Proto influence on generated URLs and
+
+    record which headers the app trusts for URL building. Trusted forwarding headers
+
+    without edge sanitization are the finding.'
+  when:
+    flags:
+      webapp: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-639
+  sets: []
+- id: P04-HEADERI-007
+  phase: 4
+  family: headeri
+  title: Test cache-key poisoning via header variations
+  prompt: 'Where a cache layer exists, send the same URL with varying headers and
+
+    record whether responses differ per header (header in key but reflected). A
+
+    reflected header in a cached response is the poisoning candidate for Phase 08''s
+
+    targeted probes.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-444
+  sets: []
+- id: P04-HEADERI-008
+  phase: 4
+  family: headeri
+  title: Test header injection into downstream services
+  prompt: 'Where the app forwards headers downstream (proxies, internal calls), test
+
+    hop-by-hop header injection and internal-header spoofing (X-Internal-*, X-User-*).
+
+    Accepted internal headers are the finding with the response evidence.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-113
+  sets: []
+- id: P04-HEADERI-009
+  phase: 4
+  family: headeri
+  title: Test SMTP header injection in mail features
+  prompt: 'Where user values reach email headers (names, subjects), test header-
+
+    shape tokens in those values and record whether the mail structure breaks
+
+    (from the operator''s mail evidence). Broken mail structure is the finding.'
+  when:
+    flags:
+      mail_feature: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-93
+  sets: []
+- id: P04-HEADERI-010
+  phase: 4
+  family: headeri
+  title: Classify the header-injection verdicts
+  prompt: 'Record the header register: every tested header context, split/poisoning
+
+    proofs, and passes. The reset-poisoning and cache candidates carry their mail/
+
+    cache evidence forward to the chaining phase.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-XXE-001
+  phase: 4
+  family: xxe
+  title: Enumerate XML-accepting endpoints
+  prompt: 'From content-type probes and the register, record every endpoint that
+
+    accepts XML and its parser behavior on malformed input (error shapes reveal the
+
+    parser). The parser identity is the probe set''s basis.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-XXE-002
+  phase: 4
+  family: xxe
+  title: Test external entity resolution with a harmless canary
+  prompt: 'Where XML is accepted, send an external-entity canary pointing at the
+
+    run''s controlled callback host (where permitted) and record callbacks. Callback
+
+    arrival is the XXE proof; no callback channel means the in-band file canary
+
+    (the app''s own license/robots content) decides.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-611
+  sets: []
+- id: P04-XXE-003
+  phase: 4
+  family: xxe
+  title: Test in-band XXE with the app's own files as canaries
+  prompt: 'Where callbacks are not permitted, test entities referencing the app''s
+
+    own public files (robots.txt, known assets) and record whether content surfaces
+
+    in responses or errors. Surfaced foreign content is the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-611
+  sets: []
+- id: P04-XXE-004
+  phase: 4
+  family: xxe
+  title: Test parameter-entity and OOB variants where canaries fire
+  prompt: 'Where basic entities resolve, test parameter entities and the OOB
+
+    shapes with the controlled host, per the parser''s version evidence. Record the
+
+    exact shapes that landed.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-611
+  sets: []
+- id: P04-XXE-005
+  phase: 4
+  family: xxe
+  title: Test XInclude and SOAP-adjacent parsers where present
+  prompt: 'Where XInclude-capable parsers or SOAP endpoints appear, test the
+
+    respective include shapes with the app''s own files as canaries. Record per
+
+    surface.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-611
+  sets: []
+- id: P04-XXE-006
+  phase: 4
+  family: xxe
+  title: Classify the XXE verdicts
+  prompt: 'Record the XXE register: endpoints, parsers, canary results, honest
+
+    passes. XXE claims carry the canary evidence — surfaced content or callback
+
+    log — nothing else.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P04-EXPR-001
+  phase: 4
+  family: expr
+  title: Detect expression-language surfaces from the stack
+  prompt: 'From the framework evidence (Spring, Struts, JSF-adjacent), name the
+
+    expression languages plausibly in play and where user input reaches expression
+
+    contexts (search sort expressions, report builders, view params). Record the
+
+    surface list.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-917
+  sets: []
+- id: P04-EXPR-002
+  phase: 4
+  family: expr
+  title: Test expression evaluation with safe arithmetic markers
+  prompt: 'On the named surfaces, send the language''s arithmetic marker (7*7
+
+    shapes) and record whether evaluation surfaces. Surfaced evaluation is the EL
+
+    injection proof — the full RCE shapes wait for this proof.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-917
+  sets: []
+- id: P04-EXPR-003
+  phase: 4
+  family: expr
+  title: Test property-navigation reads where evaluation lands
+  prompt: 'Where evaluation is proven, test read-only property navigation (class
+
+    names, environment property shapes) and record what surfaces. Read access is
+
+    the finding; destructive shapes are never sent.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-917
+  sets: []
+- id: P04-EXPR-004
+  phase: 4
+  family: expr
+  title: Test OGNL/Spring-specific shapes against version evidence
+  prompt: 'Where the framework version evidence names known-vulnerable ranges, test
+
+    the version-appropriate shapes with safe markers only. Record the version and
+
+    the marker result — CVE references come from the knowledge base, not memory.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools:
+  - kb
+  refs: CWE-917
+  sets: []
+- id: P04-EXPR-005
+  phase: 4
+  family: expr
+  title: Classify the expression-language verdicts
+  prompt: 'Record the EL register: surfaces, markers, proofs, version evidence,
+
+    passes. The chain never sends destructive expression payloads — the read
+
+    proofs carry the finding.'
+  when:
+    flags:
+      params: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []

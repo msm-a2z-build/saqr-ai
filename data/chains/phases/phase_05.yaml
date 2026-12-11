@@ -1,0 +1,1766 @@
+phase: 5
+name: Logic and State
+goal: IDOR, business rules, races, SSRF, CSRF, mass assignment, and workflow state machines — the server's
+  own rules tested against the code map's declared model.
+steps:
+- id: P05-IDOR-001
+  phase: 5
+  family: idor
+  title: Build the object-id inventory from the provided accounts' data
+  prompt: 'With the provided accounts, enumerate the object ids each account owns or
+
+    can see (lists, exports, API responses). Record the id shapes: sequential,
+
+    GUID, slug. Sequential shapes define the probe space; GUID shapes note where
+
+    ids leak (Phase 02''s register).'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-002
+  phase: 5
+  family: idor
+  title: Probe sequential-id object reads across accounts
+  prompt: 'For each object type with sequential ids, request adjacent ids with each
+
+    provided account and record which foreign objects return with real content.
+
+    Every returned foreign object is the IDOR finding with both requests as
+
+    evidence.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-639
+  sets: []
+- id: P05-IDOR-003
+  phase: 5
+  family: idor
+  title: Probe sequential-id object writes across accounts
+  prompt: 'For each writable object type, attempt modification of a foreign object
+
+    with a harmless field change, then revert. Acceptance that persists is the
+
+    finding — the before/after responses are the evidence.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-639
+  sets: []
+- id: P05-IDOR-004
+  phase: 5
+  family: idor
+  title: Probe deletion authorization across accounts
+  prompt: 'For deletable object types, attempt foreign-object deletion via the
+
+    API shape, observing the response (and NOT confirming destructive deletion on
+
+    production data — a 200 to a dry-run-shaped request is recorded, destructive
+
+    confirmation is not).'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-005
+  phase: 5
+  family: idor
+  title: Probe leaked-GUID object access
+  prompt: 'For GUID-keyed objects whose ids leaked (from lists, error messages,
+
+    exports), request the leaked foreign GUIDs with the other account. Returned
+
+    foreign content is the finding — the leak source and the access request are
+
+    both evidence.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-006
+  phase: 5
+  family: idor
+  title: Probe export/download references across accounts
+  prompt: 'For export/download endpoints, test the other account''s references
+
+    (ids, tokens, file names). Served foreign exports are the finding — exports
+
+    often carry whole-account data, so the impact statement is bigger.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-007
+  phase: 5
+  family: idor
+  title: Probe message/attachment references across accounts
+  prompt: 'For messaging/attachment surfaces, test cross-account references (ids
+
+    in URLs, attachment tokens). Served foreign attachments are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-008
+  phase: 5
+  family: idor
+  title: Probe per-object sharing tokens across accounts
+  prompt: 'Where objects have share tokens, record token entropy (from the
+
+    randomness inventory) and test whether shared-token access exceeds the shared
+
+    scope (unshared objects of the same owner via token tampering).'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-009
+  phase: 5
+  family: idor
+  title: Probe cross-role object access (admin-shaped data as user)
+  prompt: 'With role-differentiated accounts, test whether user-level requests to
+
+    admin-owned objects return content (the vertical/horizontal intersection).
+
+    Returned admin data at user privilege is the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-010
+  phase: 5
+  family: idor
+  title: Probe object access via bulk endpoints
+  prompt: 'For bulk/list operations accepting multiple ids, test foreign ids
+
+    inside the bulk payload. Bulk handlers often skip per-item authorization —
+
+    per-item foreign returns are the finding.'
+  when:
+    flags:
+      accounts: true
+      api: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-011
+  phase: 5
+  family: idor
+  title: Probe object access on mobile-API shapes
+  prompt: 'Repeat the cross-account probes on the mobile surface with mobile auth
+
+    (acceptance matrix). Per-surface verdicts — mobile surfaces skipping web
+
+    checks are the finding.'
+  when:
+    flags:
+      mobile_api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-012
+  phase: 5
+  family: idor
+  title: Probe object access through pagination manipulation
+  prompt: 'On paginated lists, test whether pagination parameters (offset, cursor)
+
+    reveal foreign objects beyond the account''s scope. Foreign rows in lists are
+
+    the finding — filter-absence per Phase 03''s data-level tests.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-013
+  phase: 5
+  family: idor
+  title: Probe object access via search across accounts
+  prompt: 'On search endpoints, test whether foreign objects appear in results for
+
+    the low account when queried by exact ids/titles. Foreign objects in search
+
+    results are the finding.'
+  when:
+    flags:
+      search: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-014
+  phase: 5
+  family: idor
+  title: Probe object access via GraphQL resolvers
+  prompt: 'Where GraphQL exists, query shared types with foreign ids from the low
+
+    account. Returned foreign nodes are the resolver-level finding — the operation
+
+    list from Phase 02 supplies the queries.'
+  when:
+    flags:
+      graphql: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-015
+  phase: 5
+  family: idor
+  title: Probe reference-id tampering in workflow actions
+  prompt: 'For workflow actions (approve, assign, transfer) that take object
+
+    references, test foreign references in the action payload. Actions applied to
+
+    foreign objects are the finding — the state change is the evidence.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-016
+  phase: 5
+  family: idor
+  title: Probe file-reference IDOR in previews and thumbnails
+  prompt: 'For preview/thumbnail endpoints that take file ids, test foreign file
+
+    references. Served foreign previews are the finding — previews sometimes skip
+
+    the checks the download path has.'
+  when:
+    flags:
+      upload: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-017
+  phase: 5
+  family: idor
+  title: Probe audit/log endpoints for cross-account data
+  prompt: 'For audit/log/history endpoints, test cross-account references in
+
+    queries. Foreign audit rows are the finding — audit trails often leak other
+
+    users'' activity.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-018
+  phase: 5
+  family: idor
+  title: Probe notification/reference endpoints for cross-account data
+  prompt: 'For notifications and activity feeds, test whether foreign events leak
+
+    ids and content (per-user filtering absence). Foreign events are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-IDOR-019
+  phase: 5
+  family: idor
+  title: Record the IDOR verdict matrix
+  prompt: 'Record the IDOR register: object types × accounts × verdicts, each
+
+    verdict with its request pair. The matrix is the phase''s product — chaining
+
+    steps use it to build the multi-step exploits.'
+  when:
+    flags:
+      accounts: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-001
+  phase: 5
+  family: logic
+  title: Inventory the money-touching flows from the code map
+  prompt: 'List every flow with money attached (checkout, subscription, refund,
+
+    coupon, invoice, credit) from the code map''s business-rule inventory. Each
+
+    flow gets its rule set recorded: what the code says must hold. The probes
+
+    below attack exactly these rules.'
+  when:
+    flags:
+      payment: true
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-002
+  phase: 5
+  family: logic
+  title: Test price tampering on client-supplied amounts
+  prompt: 'Where amounts come from the client (API bodies, hidden fields), test a
+
+    harmless modified amount on a sandbox/test purchase path only (per operator
+
+    permission) and record whether the server honors the client value. Honored
+
+    client amounts are the finding — production purchases are NOT made.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-003
+  phase: 5
+  family: logic
+  title: Test quantity and unit manipulation
+  prompt: 'Test negative quantities, zero, fractional units, and overflow values
+
+    in cart/update flows (sandbox paths), and record server acceptance and
+
+    computed totals. Accepted negative quantities are the finding.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-004
+  phase: 5
+  family: logic
+  title: Test coupon and discount stacking
+  prompt: 'Apply coupons in combinations (multiple codes, reuse after removal,
+
+    expired code replay) and record what the server accepts. Accepted invalid
+
+    combinations are the finding with the final totals as evidence.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-005
+  phase: 5
+  family: logic
+  title: Test currency and rounding logic
+  prompt: 'Where currency selection exists, test switching currency mid-flow and
+
+    rounding behaviors (fractions at boundaries). Recorded computations that
+
+    contradict the code map''s stated rules are the finding.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-006
+  phase: 5
+  family: logic
+  title: Test the refund/void state machine
+  prompt: 'Test refund flows'' states (refund after refund, void after refund,
+
+    partial-then-full) with sandbox transactions only, and record what the server
+
+    accepts. Accepted impossible states are the finding.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-007
+  phase: 5
+  family: logic
+  title: Test quota and limit enforcement
+  prompt: 'From the rule inventory, test every limit (API quotas, upload counts,
+
+    invitation limits, free-tier caps) at and beyond its boundary with the test
+
+    account, recording where enforcement actually happens. Absent enforcement is
+
+    the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-008
+  phase: 5
+  family: logic
+  title: Test entitlement gates on features
+  prompt: 'For plan-gated features, test direct endpoint access with a free-tier
+
+    account (the UI''s gate vs the server''s gate). Server-side missing gates are
+
+    the finding — the matrix''s feature list defines the probes.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-009
+  phase: 5
+  family: logic
+  title: Test workflow state-machine bypasses
+  prompt: 'For multi-step workflows (onboarding, KYC, approvals), test skipping
+
+    and reordering steps by direct endpoint access. Accepted out-of-order states
+
+    are the finding with the state trace.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-010
+  phase: 5
+  family: logic
+  title: Test approval flows for self-approval
+  prompt: 'Where approvals exist (org admin approving member actions), test
+
+    self-approval shapes (the same account approving its own request) where the
+
+    role model permits. Accepted self-approval is the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-011
+  phase: 5
+  family: logic
+  title: Test duplicate-resource creation races (honest single-run)
+  prompt: 'Test whether the server accepts duplicate creations (same email
+
+    register, same unique slug) via sequential attempts, recording dedup
+
+    behavior. Race-based duplicates are Phase RACE''s probes; this step records
+
+    sequential dedup truth.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-012
+  phase: 5
+  family: logic
+  title: Test transfer/invite ownership semantics
+  prompt: 'For transfers and invites, test transferring to nonexistent users,
+
+    inviting yourself across orgs, and re-inviting revoked members. Accepted
+
+    invalid transfers are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-013
+  phase: 5
+  family: logic
+  title: Test trial/plan boundary manipulation
+  prompt: 'Where trials exist, test trial-extension shapes (re-register under the
+
+    same identity markers the app uses) ONLY via observations of server-tracked
+
+    identity (no disposable identity farming without operator permission). Recorded
+
+    server-trust facts are the finding basis.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-014
+  phase: 5
+  family: logic
+  title: Test comment/vote/interaction limits
+  prompt: 'For interaction features, test rate/limit enforcement (votes, reactions,
+
+    repeated actions) with bounded counts, recording where limits actually apply.
+
+    Absent server-side limits are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-015
+  phase: 5
+  family: logic
+  title: Test order/status transitions client-side control
+  prompt: 'Where order states move via client calls (cancel, ship), test calling
+
+    out-of-model transitions directly. Accepted invalid transitions are the
+
+    finding with the state trace.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-016
+  phase: 5
+  family: logic
+  title: Test multi-currency/tax computation consistency
+  prompt: 'Where tax/fees compute server-side, test edge inputs (addresses that
+
+    flip rates, quantities at boundaries) and record computations that contradict
+
+    the stated rules. Contradictions are the finding.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-017
+  phase: 5
+  family: logic
+  title: Test gift/credit balance flows
+  prompt: 'Where balances exist (credits, gift cards), test negative-value
+
+    applications, balance-then-cancel flows, and balance stacking. Accepted
+
+    balance-increasing invalid flows are the finding.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-018
+  phase: 5
+  family: logic
+  title: Test subscription tier downgrade data retention
+  prompt: 'Test what remains accessible after downgrade (sandbox plan changes):
+
+    features that should gate but don''t are the finding — the entitlement matrix
+
+    defines what should gate.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-019
+  phase: 5
+  family: logic
+  title: Test cancellation-then-consume flows
+  prompt: 'Test consuming a resource then cancelling the transaction that bought
+
+    it (sandbox paths): accepted consume-then-cancel is the finding with the
+
+    timeline as evidence.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-020
+  phase: 5
+  family: logic
+  title: Test email/username uniqueness enforcement
+  prompt: 'Test registration with case-variant, plus-addressed, and
+
+    unicode-confusable duplicates of existing names. Accepted near-duplicates that
+
+    defeat the uniqueness rule are the finding.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-021
+  phase: 5
+  family: logic
+  title: Test role-assignment through invite flows
+  prompt: 'Where invites carry roles, test invite payloads with elevated roles
+
+    (invite as admin from a member account). Accepted elevation via invite is the
+
+    finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-022
+  phase: 5
+  family: logic
+  title: Test API-rate-limit quota accounting
+  prompt: 'Record whether quota accounting is per-key, per-user, per-IP, or
+
+    absent, by observing quota headers/errors under bounded bursts. Per-IP-only
+
+    accounting for per-user limits is the finding.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets:
+  - rate_limit
+- id: P05-LOGIC-023
+  phase: 5
+  family: logic
+  title: Test file-export data completeness versus entitlement
+  prompt: 'Test whether exports include data the account should not see (fields
+
+    trimmed in UI but full in export). Full-data exports to under-privileged
+
+    accounts are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-024
+  phase: 5
+  family: logic
+  title: Test business-logic bypass via parameter echoing
+  prompt: 'Where the app echoes parameters into state (status updates by string),
+
+    test alternative value shapes (case, synonyms, numeric vs string). Accepted
+
+    alternative shapes that change state are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-LOGIC-025
+  phase: 5
+  family: logic
+  title: Record the business-logic findings with rule references
+  prompt: 'Record the logic register: rule (from code map), probe, verdict,
+
+    evidence. Every finding cites the rule it broke — that citation is what makes
+
+    logic findings real to the triager.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-001
+  phase: 5
+  family: race
+  title: Identify the race-susceptible state operations
+  prompt: 'From the rule inventory, name the operations where double-execution
+
+    matters (redeem, withdraw, vote, OTP consume, coupon apply, invite accept).
+
+    Each is a candidate with its endpoint recorded.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-002
+  phase: 5
+  family: race
+  title: Test bounded parallel requests on the top candidate
+  prompt: 'For the top candidate, send a small parallel burst (3-5 requests, one
+
+    state-changing payload each, rate rules respected) and record how many
+
+    succeeded. Multiple successes on a once-only operation is the finding — the
+
+    burst size and the success count are the evidence.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-003
+  phase: 5
+  family: race
+  title: Test single-packet-style parallelism where the edge allows
+  prompt: 'Where the edge coalesces sequential requests, test whether parallel
+
+    connections still interleave (bounded burst again), recording success counts.
+
+    This distinguishes true atomicity from sequential-only defenses.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-004
+  phase: 5
+  family: race
+  title: Test OTP/coupon consume race specifically
+  prompt: 'For once-only codes, race the consume endpoint with a small burst and
+
+    record multi-acceptance. Multi-accepted single-use codes are the finding.'
+  when:
+    flags:
+      mfa: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-005
+  phase: 5
+  family: race
+  title: Test balance-deduction ordering
+  prompt: 'For balance-consuming operations, race two bounded operations that
+
+    together exceed the balance and record whether both land. Both-landing is the
+
+    finding — sandbox balances only.'
+  when:
+    flags:
+      payment: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-006
+  phase: 5
+  family: race
+  title: Test limit-reset races on quota endpoints
+  prompt: 'At a quota boundary, race the boundary-crossing request with the
+
+    reset/refresh behavior and record over-quota acceptance. Over-quota acceptance
+
+    is the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-007
+  phase: 5
+  family: race
+  title: Test registration uniqueness races
+  prompt: 'Race duplicate registrations for the same unique identifier (harmless
+
+    name) and record whether multiple accounts land. Multiple lands are the
+
+    finding.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-008
+  phase: 5
+  family: race
+  title: Test file-upload name collision races
+  prompt: 'Race same-name uploads and record whether mixed-content collisions
+
+    land (one account''s content under another''s name). Landed collisions are the
+
+    finding.'
+  when:
+    flags:
+      upload: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-009
+  phase: 5
+  family: race
+  title: Test workflow-state transition races
+  prompt: 'Race opposing transitions (cancel while approving) and record the
+
+    final states. Inconsistent final states are the finding — the state machine''s
+
+    rules say which are impossible.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-RACE-010
+  phase: 5
+  family: race
+  title: Record the race findings with burst methodology
+  prompt: 'Record the race register: operation, burst methodology, success counts,
+
+    and the state evidence. Every finding states its bounded methodology — the
+
+    honesty of the burst is what makes the finding credible.'
+  when:
+    flags:
+      accounts: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-SSRF-001
+  phase: 5
+  family: ssrf
+  title: Inventory the outbound-request surfaces
+  prompt: 'From the sink inventory and feature map, list every feature the server
+
+    fetches on behalf of user input: URL previews, imports, webhooks, avatars,
+
+    integrations, callback validators. Each is a probe target with its parameter
+
+    recorded.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-002
+  phase: 5
+  family: ssrf
+  title: Establish the callback channel the program permits
+  prompt: 'Record the callback channel this run may use (operator-provided
+
+    listener, permitted public endpoint). Without a permitted channel, the blind
+
+    probes below record ''skipped — no callback channel'' honestly.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-SSRF-003
+  phase: 5
+  family: ssrf
+  title: Test basic external callback on each surface
+  prompt: 'For each surface, send the run''s permitted callback URL and record
+
+    callbacks with their source IPs. Callback arrival is the SSRF surface proof —
+
+    the source IP tells whether the server or an edge fetched.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-004
+  phase: 5
+  family: ssrf
+  title: Test scheme handling on fetch parameters
+  prompt: 'On each surface, test scheme shapes (file://, gopher://, dict:// only
+
+    where the stack evidence suggests them) with safe targets, recording
+
+    accept/reject per scheme. Scheme acceptance narrows the exploit path.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-005
+  phase: 5
+  family: ssrf
+  title: Test IP-literal bypasses against the allowlist
+  prompt: 'Where host validation exists, test the documented shapes: decimal IP,
+
+    octal, IPv6-mapped, DNS-names-that-resolve-internal (only with operator
+
+    permission for internal-adjacent targets). Behavior differences are recorded
+
+    without touching real internal services.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-006
+  phase: 5
+  family: ssrf
+  title: Test redirect-following as the bypass
+  prompt: 'Where direct targets are blocked, test the redirect shape: callback
+
+    host that 302s to an internal-named address, recording whether the server
+
+    follows. Followed redirects are the finding — the callback log is the
+
+    evidence.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-007
+  phase: 5
+  family: ssrf
+  title: Test DNS-rebinding susceptibility with the code's own checks
+  prompt: 'Where validation is name-based without pinning (from the sink
+
+    verdicts), record the rebinding susceptibility with the code evidence — the
+
+    live rebinding test runs only with the operator''s explicit permission.
+
+    Code-grounded susceptibility is the honest finding here.'
+  when:
+    flags:
+      code: true
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-SSRF-008
+  phase: 5
+  family: ssrf
+  title: Test metadata endpoints only via the code's own evidence
+  prompt: 'Where the target''s cloud evidence exists, record which metadata
+
+    addresses the outbound code could reach — live metadata requests happen ONLY
+
+    with explicit operator permission, because they are the real credentials''
+
+    surface. The code-grounded record is the finding basis.'
+  when:
+    flags:
+      cloud: true
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-009
+  phase: 5
+  family: ssrf
+  title: Test blind SSRF via timing differentials
+  prompt: 'Where callbacks cannot fire, test timing differentials (resolvable
+
+    names vs unresolvable, allowed vs blocked ports) with bounded counts and
+
+    record repeatable differences. Repeatable timing differences are the blind
+
+    SSRF evidence.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-010
+  phase: 5
+  family: ssrf
+  title: Test SSRF via file-upload URL fields
+  prompt: 'Where uploads accept remote URLs, test the callback shape per the
+
+    upload register''s import surfaces. Callback arrival through upload-fetch is
+
+    the finding.'
+  when:
+    flags:
+      upload: true
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-011
+  phase: 5
+  family: ssrf
+  title: Test SSRF via webhook validation features
+  prompt: 'Where webhook validators exist (the feature that ''checks'' a URL),
+
+    test the callback shape and internal-named shapes with permission. The
+
+    validator itself fetching attacker URLs is the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-012
+  phase: 5
+  family: ssrf
+  title: Test SSRF via document/media importers
+  prompt: 'Where importers fetch documents (RSS, CSV-by-URL, media), test
+
+    callback shapes and redirect shapes per surface. Per-surface verdicts
+
+    recorded.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-013
+  phase: 5
+  family: ssrf
+  title: Test partial SSRF via response surfacing
+  prompt: 'Where fetch results surface in responses (previews render content),
+
+    test internal-address shapes only with operator permission, and record the
+
+    surfaced content boundaries. Surfaced internal responses are the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-014
+  phase: 5
+  family: ssrf
+  title: Test fragment/query manipulation past validators
+  prompt: 'Where validators parse and re-join URLs, test fragment/query tricks
+
+    (@ in host, # splits, ? splits) that change the actual resolved host while
+
+    passing validation. Resolved-host differences (from callback logs) are the
+
+    finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-015
+  phase: 5
+  family: ssrf
+  title: Test port-scan behavior via fetch timing only with permission
+  prompt: 'Where SSRF is proven on a surface, record whether port differences are
+
+    observable via timing (bounded, 2-3 ports, operator permission). Timing-
+
+    observable port states extend the finding''s impact statement.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-016
+  phase: 5
+  family: ssrf
+  title: Test SSRF through redirect chains of the target's own open redirects
+  prompt: 'Where the header register found open-redirect candidates, chain them:
+
+    callback → target''s own redirector → internal shape, recording whether the
+
+    chain lands. Chained landing via the target''s own redirectors is the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-017
+  phase: 5
+  family: ssrf
+  title: Test request-smuggling-adjacent fetch manipulation
+  prompt: 'Where the stack evidence suggests H2/H1 desync potential (from Phase
+
+    01''s protocol notes), record the susceptibility with its evidence — live
+
+    smuggling probes run only with explicit permission since they touch the
+
+    edge''s integrity.'
+  when:
+    flags:
+      cache: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-444
+  sets: []
+- id: P05-SSRF-018
+  phase: 5
+  family: ssrf
+  title: Test PDF/image generator URL fetching
+  prompt: 'Where converters fetch URLs (PDF from URL, og-image generators), test
+
+    callback shapes per the surface. Callback arrival through converters is the
+
+    finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-918
+  sets: []
+- id: P05-SSRF-019
+  phase: 5
+  family: ssrf
+  title: Test webhook egress restrictions honestly
+  prompt: 'Record which destinations the webhook feature allows/rejects (public
+
+    IPs, internal ranges, localhost shapes) with bounded tests. The restriction
+
+    matrix is the record — unrestricted egress is the finding.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-SSRF-020
+  phase: 5
+  family: ssrf
+  title: Test callback data exfil boundaries
+  prompt: 'Where callbacks fire, record what the request carries (headers, body
+
+    secrets like signed URLs). Leaked internal data in callbacks is the finding —
+
+    the callback log is the evidence.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-SSRF-021
+  phase: 5
+  family: ssrf
+  title: Record the SSRF verdict matrix with channel evidence
+  prompt: 'Record the SSRF register: surfaces, probes, callback evidence, timing
+
+    evidence, code-grounded susceptibilities, and the permission boundaries that
+
+    were respected. The matrix feeds the chaining phase''s exploit designs.'
+  when:
+    flags:
+      webhook: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-CSRF-001
+  phase: 5
+  family: csrf
+  title: Test CSRF token enforcement on state-changing endpoints
+  prompt: 'For each state-changing endpoint, send the request without the CSRF
+
+    token (and with an invalid token) and record acceptance. Acceptance without a
+
+    token is the finding — the exact request is the evidence.'
+  when:
+    flags:
+      forms: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-352
+  sets: []
+- id: P05-CSRF-002
+  phase: 5
+  family: csrf
+  title: Test CSRF token binding to the session
+  prompt: 'Where tokens exist, test whether a token from session A works in
+
+    session B (two provided accounts). Session-independent tokens are the
+
+    finding.'
+  when:
+    flags:
+      forms: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-CSRF-003
+  phase: 5
+  family: csrf
+  title: Test Referer/Origin-based enforcement only
+  prompt: 'Where enforcement is Referer/Origin checks, test missing headers,
+
+    foreign origins, and origin-shaped lookalikes. Accepted foreign-origin
+
+    requests are the finding.'
+  when:
+    flags:
+      forms: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-CSRF-004
+  phase: 5
+  family: csrf
+  title: Test CSRF on JSON endpoints
+  prompt: 'Test whether JSON state-changing endpoints require tokens or CORS
+
+    enforcement (cross-site form posts with text/plain shapes). Accepted text/plain
+
+    JSON posts are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-CSRF-005
+  phase: 5
+  family: csrf
+  title: Test CSRF on logout and preference flips
+  prompt: 'For low-sensitivity state changes (logout, theme), test cross-site
+
+    shapes and record acceptance. Low-severity CSRF is recorded honestly at low
+
+    severity.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-CSRF-006
+  phase: 5
+  family: csrf
+  title: Test SameSite cookie coverage for cross-site posts
+  prompt: 'From the cookie attribute record, compute which state-changing
+
+    endpoints a cross-site POST reaches (cookies attached per SameSite). Reached
+
+    endpoints without token enforcement are the CSRF findings.'
+  when:
+    flags:
+      cookies: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-352
+  sets: []
+- id: P05-CSRF-007
+  phase: 5
+  family: csrf
+  title: Test login-CSRF and session-pinning shapes
+  prompt: 'Test cross-site login posts (from the auth flow map) and record
+
+    whether the session pins to the attacker''s credentials. Pinned victims are
+
+    the finding.'
+  when:
+    flags:
+      auth: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: CWE-352
+  sets: []
+- id: P05-CSRF-008
+  phase: 5
+  family: csrf
+  title: Record the CSRF verdict matrix
+  prompt: 'Record the CSRF register: endpoints, enforcement model, bypasses,
+
+    honest passes. Every finding names the enforcement gap it used.'
+  when:
+    flags:
+      forms: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-MASS-001
+  phase: 5
+  family: mass
+  title: Compare UI-sent fields against API-accepted fields
+  prompt: 'For each update/create endpoint, record the fields the UI sends versus
+
+    the fields the serializer accepts (from docs/code). Extra-accepted fields are
+
+    the mass-assignment candidate list.'
+  when:
+    flags:
+      api: true
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-MASS-002
+  phase: 5
+  family: mass
+  title: Test extra-field acceptance on registration
+  prompt: 'Register (test account) with extra fields (role, is_admin, verified,
+
+    plan) and record whether the server applies them. Applied elevation fields
+
+    are the finding — the account''s subsequent state is the evidence.'
+  when:
+    flags:
+      auth: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-915
+  sets: []
+- id: P05-MASS-003
+  phase: 5
+  family: mass
+  title: Test extra-field acceptance on profile/settings updates
+  prompt: 'As the test account, PATCH profile/settings with extra fields and
+
+    record application. Applied fields are the finding per field.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: CWE-915
+  sets: []
+- id: P05-MASS-004
+  phase: 5
+  family: mass
+  title: Test extra-field acceptance on object creation
+  prompt: 'For object creation endpoints, test extra fields (owner_id, org_id,
+
+    status) and record application. Applied ownership fields are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: CWE-915
+  sets: []
+- id: P05-MASS-005
+  phase: 5
+  family: mass
+  title: Test nested-object injection in accepted bodies
+  prompt: 'Where serializers accept nested objects, test nested owner/permission
+
+    shapes and record application. Applied nested elevations are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-MASS-006
+  phase: 5
+  family: mass
+  title: Test field acceptance through different content types
+  prompt: 'Repeat the extra-field probes across accepted content types (form vs
+
+    JSON) — serializers differ per parser. Applied fields via the alternate
+
+    parser are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-MASS-007
+  phase: 5
+  family: mass
+  title: Test batch/bulk payloads for field merging
+  prompt: 'Where bulk endpoints accept arrays, test per-item extra fields and
+
+    record application. Applied per-item fields are the finding.'
+  when:
+    flags:
+      api: true
+      accounts: true
+  accounts: true
+  account_kind: api
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-MASS-008
+  phase: 5
+  family: mass
+  title: Record the mass-assignment verdicts
+  prompt: 'Record the mass-assignment register: endpoints, applied fields,
+
+    evidence. The register feeds the chaining phase — applied elevation fields
+
+    are chain material.'
+  when:
+    flags:
+      api: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-001
+  phase: 5
+  family: workflow
+  title: Map the state machines the code declares
+  prompt: 'From the code map, record each workflow''s declared states and
+
+    transitions (order flows, KYC, approvals, subscriptions). The declared model
+
+    is what the probes below test against.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-002
+  phase: 5
+  family: workflow
+  title: Test skipped-step acceptance on each workflow
+  prompt: 'For each workflow, attempt the final state call without intermediate
+
+    steps. Accepted skips are the finding with the state trace.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-003
+  phase: 5
+  family: workflow
+  title: Test reversed-step acceptance
+  prompt: 'Attempt transitions in the wrong order (consume before pay, approve
+
+    before submit). Accepted reversals are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-004
+  phase: 5
+  family: workflow
+  title: Test state conflicts between parallel sessions
+  prompt: 'From two sessions of the same account, drive opposing states and
+
+    record the final state and any data corruption visible. Corrupting finals are
+
+    the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-005
+  phase: 5
+  family: workflow
+  title: Test workflow ownership across users
+  prompt: 'Test whether another account can drive a workflow''s transitions on
+
+    objects it does not own (the IDOR matrix''s write rows apply here). Applied
+
+    foreign transitions are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-006
+  phase: 5
+  family: workflow
+  title: Test retry/replay of completed transitions
+  prompt: 'Replay completed transitions (idempotency check) and record
+
+    double-effects. Double-applied effects are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-007
+  phase: 5
+  family: workflow
+  title: Test cancellation semantics across dependencies
+  prompt: 'Cancel a parent resource and test whether children remain accessible
+
+    (orphaned access). Accessible orphans are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-008
+  phase: 5
+  family: workflow
+  title: Test cross-feature state assumptions
+  prompt: 'Where features assume other features'' states (exports assuming paid
+
+    plan, integrations assuming verified email), test the assumption directly.
+
+    Broken assumptions with real effects are the finding.'
+  when:
+    flags:
+      accounts: true
+  accounts: true
+  account_kind: web
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-009
+  phase: 5
+  family: workflow
+  title: Test time-based state manipulation
+  prompt: 'Where states depend on time (trial expiry, token windows), test
+
+    server-trust boundaries honestly (no clock manipulation of the operator''s
+
+    production data) — recorded as code-grounded susceptibilities where the code
+
+    map shows the trust.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
+- id: P05-WORKFLOW-010
+  phase: 5
+  family: workflow
+  title: Record the workflow verdicts against the declared model
+  prompt: 'Record the workflow register: workflow, declared transition, probe,
+
+    verdict. The declared-model citations make these findings real to triagers.'
+  when:
+    flags:
+      code: true
+  accounts: false
+  account_kind: ''
+  tools: []
+  refs: ''
+  sets: []
