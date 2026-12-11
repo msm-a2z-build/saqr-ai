@@ -36,15 +36,20 @@ def default_registry():
     from ..tools.http_tool import HttpGetTool, HttpSendTool
     from ..tools.kb_tool import CveLookupTool, CveSearchTool
     from ..tools.mobile_tool import MobileAuditTool
-    from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool
+    from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool, JsEndpointsTool, \
+        SurfaceGraphTool, TechFingerprintTool
     from ..tools.registry import ToolRegistry
+    from ..tools.research_tools import CodeScanTool, CveVariantsTool, FuzzProbeTool
+    from ..tools.skill_tool import SkillRunTool
 
     from ..security.tool import SecurityScanTool
 
     return ToolRegistry([HttpGetTool(), HttpSendTool(), FsReadTool(), FsWriteTool(),
                          RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool(),
                          HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool(),
-                         CveSearchTool(), CveLookupTool()])
+                         CveSearchTool(), CveLookupTool(), SkillRunTool(),
+                         JsEndpointsTool(), TechFingerprintTool(), SurfaceGraphTool(),
+                         CveVariantsTool(), CodeScanTool(), FuzzProbeTool()])
 
 
 def approval_callback(db: Database, user: User, run_id: str, timeout: float = 300.0):

@@ -18,6 +18,9 @@ import httpx
 
 CWE_CSV_URL = "https://cwe.mitre.org/data/csv/1000.csv.zip"
 NVD_CVES_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
+#: CISA's Known Exploited Vulnerabilities catalog: one JSON document, no key, no rate window
+KEV_URL = ("https://www.cisa.gov/sites/default/files/feeds/"
+           "known_exploited_vulnerabilities.json")
 #: the public tier's real window: 5 requests, then wait. An NVD_API_KEY relaxes it to 50.
 PUBLIC_WINDOW_SECONDS = 32.0
 PUBLIC_PAGE_MAX = 2000
@@ -183,3 +186,42 @@ def fetch_nvd(store, total_target: int | None = None, max_pages: int | None = No
     return {"pages": pages_done, "records": records_landed,
             "next_start": int(store.get_meta("nvd_next_start", "0")),
             "total": int(store.get_meta("nvd_total", "0")), "stopped_because": stop_reason}
+
+
+def fetch_kev(store, timeout: float = 60.0) -> dict:
+    """CISA's KEV catalog into the store: the vulnerabilities confirmed exploited in the wild.
+
+    The feed is one JSON document with its own `dateReleased` and `count`; the store's rows
+    carry exactly what CISA publishes about each entry, and the meta table records which feed
+    date this store reflects, so a reader can say how fresh its exploitation facts are.
+    """
+    with httpx.Client(timeout=timeout, trust_env=False,
+                      headers={"user-agent": USER_AGENT}, follow_redirects=True) as client:
+        response = client.get(KEV_URL)
+    if response.status_code >= 400:
+        raise RuntimeError("kev feed fetch failed: http " + str(response.status_code))
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise RuntimeError("kev feed returned a non-json document") from exc
+    records = []
+    for item in data.get("vulnerabilities") or []:
+        cve_id = str(item.get("cveID") or "").strip().upper()
+        if not cve_id:
+            continue
+        records.append({
+            "cve_id": cve_id,
+            "title": str(item.get("title") or ""),
+            "date_added": str(item.get("dateAdded") or ""),
+            "due_date": str(item.get("dueDate") or ""),
+            "required_action": str(item.get("requiredAction") or ""),
+            "known_ransomware": str(item.get("knownRansomwareCampaignUse") or "Unknown"),
+            "notes": str(item.get("notes") or ""),
+        })
+    landed = store.put_kev_page(records)
+    store.set_meta("kev_source", KEV_URL)
+    store.set_meta("kev_date_released", str(data.get("dateReleased") or ""))
+    store.set_meta("kev_fetched_at", time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+    store.set_meta("kev_count", str(landed))
+    return {"records": landed, "date_released": str(data.get("dateReleased") or ""),
+            "catalog_version": str(data.get("catalogVersion") or "")}

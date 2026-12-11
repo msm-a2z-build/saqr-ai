@@ -227,6 +227,10 @@ export const runDetail = (id: string) =>
 export const runAudit = (id: string) =>
   get<{ audit: AuditEntry[] }>(`/api/runs/${encodeURIComponent(id)}/audit`);
 
+/** The live push for one run: status, items and audit rows over one open connection. */
+export const runStreamUrl = (id: string) =>
+  `${BASE}/api/runs/${encodeURIComponent(id)}/stream`;
+
 export const executeRun = (id: string) =>
   post<{ run_id: string; task_id: string; status: string }>(
     `/api/runs/${encodeURIComponent(id)}/execute`,
@@ -535,12 +539,21 @@ export type KbCve = {
   cvss_score: number | null;
   severity: string;
   cwe_ids: string[];
+  known_exploited?: boolean;
 };
 
 export type KbCveDetail = KbCve & {
   modified: string | null;
   cvss_vector: string | null;
   references: string[];
+  kev?: {
+    cve_id: string;
+    title: string;
+    date_added: string;
+    due_date: string;
+    required_action: string;
+    known_ransomware: string;
+  };
 };
 
 export type KbCwe = {
@@ -569,6 +582,34 @@ export const kbCve = (id: string) =>
 
 export const kbCwe = (id: string) =>
   get<KbCwe>(`/api/kb/cwe/${encodeURIComponent(id)}`);
+
+/* ---- CISA's known-exploited catalog ------------------------------------
+   What CISA publishes about exploitation in the wild, as this store holds it,
+   with the feed's own date. An unloaded catalog is a 404 with the reason. */
+
+export type KevEntry = {
+  cve_id: string;
+  title: string;
+  date_added: string;
+  due_date: string;
+  known_ransomware: string;
+};
+
+export type KevList = {
+  entries: KevEntry[];
+  total: number;
+  date_released: string;
+  fetched_at: string;
+  note: string;
+};
+
+export const kbKev = (params: { limit?: number; ransomware?: boolean } = {}) => {
+  const query = new URLSearchParams();
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.ransomware) query.set("ransomware", "true");
+  const suffix = query.toString();
+  return get<KevList>(`/api/kb/kev${suffix ? `?${suffix}` : ""}`);
+};
 
 /* ---- skills ------------------------------------------------------------
    The runnable skills directory: what is installed, what each skill needs, and
@@ -603,6 +644,44 @@ export type Agent = {
 export const listAgents = () => get<{ agents: Agent[]; problems?: (string | Record<string, unknown>)[] }>(
   "/api/agents",
 );
+
+/* ---- the run's surface --------------------------------------------------
+   The run's own record as a graph: hosts, paths, facts, findings, and the
+   exchanges that connect them. Only what the run recorded is in it. */
+
+export type SurfaceNode = {
+  id: string;
+  kind: string;
+  label: string;
+  host?: string;
+  severity?: string;
+};
+
+export type SurfaceEdge = {
+  source: string;
+  target: string;
+  kind: string;
+  method?: string;
+  status?: number;
+  url?: string;
+  exchange_id?: string;
+  refused?: boolean;
+  statement?: string;
+  fact_id?: string;
+  finding_id?: string;
+};
+
+export type SurfaceGraph = {
+  run_id: string;
+  node_count: number;
+  edge_count: number;
+  nodes: SurfaceNode[];
+  edges: SurfaceEdge[];
+  store?: string;
+};
+
+export const runSurface = (id: string) =>
+  get<SurfaceGraph>(`/api/runs/${encodeURIComponent(id)}/surface`);
 
 /* ---- run reports -------------------------------------------------------
    The report endpoint answers with a document, not JSON: markdown or html as

@@ -359,6 +359,69 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(status, payload)
         return payload
 
+    @app.get("/api/runs/{run_id}/stream")
+    def run_stream(run_id: str, user: User = Depends(session)) -> StreamingResponse:
+        """The run, pushed the moment it moves: status, items, audit rows, one open connection.
+
+        The stream tails the database, not the queue, so whatever writes the run — the worker,
+        the brain loop, the orchestrator — arrives here the same way. It opens with a full
+        snapshot (the status first, then every item and audit row already on record) and then
+        emits only what is new. It ends when the run reaches a settled status, or after
+        `SAQR_STREAM_MAX` seconds (default 900); `EventSource` reconnects on its own after that.
+        """
+        from ..db.runs import NotFound
+
+        try:
+            api.runs.get(user, run_id)  # 404 before the stream opens, never inside it
+        except NotFound:
+            fail(404, {"error": "no such run"})
+
+        settled = {"done", "failed", "canceled", "stopped", "completed", "error"}
+        max_seconds = float(os.environ.get("SAQR_STREAM_MAX", "") or 900)
+
+        def events():
+            def sse(event: str, data: dict) -> bytes:
+                return ("event: " + event + "\ndata: " +
+                        json.dumps(data, ensure_ascii=False, default=str) + "\n\n").encode("utf-8")
+
+            seen_items = 0
+            seen_audit = 0
+            last_status = ""
+            last_chain: dict | None = None
+            deadline = time.time() + max_seconds
+            while True:
+                try:
+                    run = api.runs.get(user, run_id)
+                    items = api.runs.items(user, run_id)
+                    audit = api.runs.audit_for(user, run_id)
+                except NotFound:
+                    yield sse("run.gone", {"error": "the run is no longer visible"})
+                    return
+                status = str(run.get("status", ""))
+                if status != last_status:
+                    yield sse("run.status", {"status": status, "goal": run.get("goal", "")})
+                    last_status = status
+                for item in items[seen_items:]:
+                    yield sse("run.item", item)
+                seen_items = len(items)
+                # audit_for ends with a chain summary that is not an entry; it travels separately
+                entries = [a for a in audit if "action" in a]
+                chain = next((a for a in audit if "chain_ok" in a), None)
+                for entry in entries[seen_audit:]:
+                    yield sse("run.audit", entry)
+                seen_audit = len(entries)
+                if chain is not None and chain != last_chain:
+                    yield sse("run.chain", chain)
+                    last_chain = chain
+                if status in settled or time.time() > deadline:
+                    yield sse("run.end", {"status": status})
+                    return
+                time.sleep(0.5)
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"cache-control": "no-store",
+                                          "x-accel-buffering": "no"})
+
     @app.get("/api/runs/{run_id}/report")
     def run_report(run_id: str, format: Literal["md", "html", "pdf"] = "md",
                    lang: Literal["en", "ar"] = "en", engagement: str = "",
@@ -422,6 +485,44 @@ def create_app(db: Database, router=None) -> FastAPI:
         except Refused as exc:
             raise HTTPException(status_code=409, detail=redact(str(exc))) from exc
 
+    @app.get("/api/runs/{run_id}/surface")
+    def run_surface(run_id: str, user: User = Depends(session)) -> dict:  # noqa: ARG001
+        """The run's own record, as the graph it makes: hosts, paths, facts, findings.
+
+        The store is found the way the report route finds it, restored with its chain
+        verified on the way in, and the graph is built only from what this run recorded —
+        a node that is not in the evidence is not in the graph.
+        """
+        from ..tools.recon_tool import surface_from_store
+        from ..evidence.store import EvidenceStore
+
+        candidates: list[tuple[Path, Path]] = []
+        for root in (Path.home() / ".nawa" / "runs" / run_id / "evidence",
+                     REPO / "runs" / run_id / "evidence"):
+            source = root / "engine-evidence.json"
+            if source.is_file():
+                candidates.append((root, source))
+        if not candidates:
+            raise HTTPException(status_code=404,
+                                detail="this run has no evidence store yet; run it in engine "
+                                       "mode first")
+        errors: list[str] = []
+        store = None
+        source_used = None
+        for root, source in candidates:
+            try:
+                store = EvidenceStore.restore(root, source)
+                source_used = source
+                break
+            except Exception as exc:  # noqa: BLE001 - a store that will not restore says why
+                errors.append(str(exc))
+        if store is None:
+            raise HTTPException(status_code=409,
+                                detail=redact("the store did not restore: " + "; ".join(errors)))
+        graph = surface_from_store(store, run_id)
+        graph["store"] = str(source_used)
+        return graph
+
     @app.post("/api/runs/{run_id}/execute", status_code=202)
     def execute_run(run_id: str, body: ExecuteBody | None = None,
                     user: User = Depends(session)) -> dict:
@@ -465,6 +566,7 @@ def create_app(db: Database, router=None) -> FastAPI:
 
     @app.get("/api/kb/cve/search")
     def kb_cve_search(q: str = "", severity: str = "", cwe: str = "", limit: int = 20,
+                      exploited: bool = False,
                       user: User = Depends(session)) -> dict:  # noqa: ARG001
         from ..knowledge.store import KnowledgeStore
 
@@ -474,14 +576,44 @@ def create_app(db: Database, router=None) -> FastAPI:
             raise HTTPException(status_code=404, detail="no knowledge base is built yet")
         store = KnowledgeStore(path)
         try:
-            rows = store.search_cve(q, severity=severity, cwe_id=cwe, limit=limit)
+            rows = store.search_cve(q, severity=severity, cwe_id=cwe, limit=limit,
+                                    exploited_only=exploited)
             counts = store.status()
         finally:
             store.close()
         return {"query": q, "results": rows,
                 "coverage": {"cve_count": counts["cve_count"],
+                             "kev_count": counts.get("kev_count", 0),
+                             "kev_date_released": counts.get("kev_date_released", ""),
                              "last_page_at": counts["last_page_at"],
                              "complete": counts["complete"]}}
+
+    @app.get("/api/kb/kev")
+    def kb_kev(limit: int = 50, ransomware: bool = False,
+               user: User = Depends(session)) -> dict:  # noqa: ARG001
+        """CISA's known-exploited catalog as this store holds it, with the feed's own date."""
+        from ..knowledge.store import KnowledgeStore
+
+        path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                    (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="no knowledge base is built yet")
+        store = KnowledgeStore(path)
+        try:
+            rows = store.kev_list(limit=limit, ransomware_only=ransomware)
+            released = store.get_meta("kev_date_released")
+            fetched_at = store.get_meta("kev_fetched_at")
+            count = store.kev_count()
+        finally:
+            store.close()
+        if not released:
+            raise HTTPException(status_code=404,
+                                detail="the KEV catalog is not loaded; the operator runs "
+                                       "scripts/kb_refresh.py")
+        return {"entries": rows, "total": count, "date_released": released,
+                "fetched_at": fetched_at,
+                "note": "CISA's catalog: vulnerabilities confirmed exploited in the wild, "
+                        "as the feed published it on " + released}
 
     @app.get("/api/kb/cve/{cve_id}")
     def kb_cve(cve_id: str, user: User = Depends(session)) -> dict:  # noqa: ARG001

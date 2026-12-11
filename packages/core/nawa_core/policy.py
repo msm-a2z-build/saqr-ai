@@ -30,6 +30,10 @@ CAPABILITY_RULES: dict[str, Decision] = {
     # reading a mobile package is a file read with consequences (findings, and the package may be
     # a client's unreleased build), so the exact path is approved every time
     "security:mobile": "ask",
+    # a runnable skill is a compound procedure: several requests in one call, so a person approves
+    # the skill run by name, the way a scan is approved. The scope is still re-checked per inner
+    # request by the tool itself, and the egress guard per byte
+    "skill.run": "ask",
 }
 
 

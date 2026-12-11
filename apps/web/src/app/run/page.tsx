@@ -12,6 +12,7 @@ import {
   executeRun,
   runAudit,
   runDetail,
+  runStreamUrl,
   type AuditEntry,
   type Run,
   type RunItem,
@@ -46,6 +47,10 @@ function RunDetail() {
   const [error, setError] = useState("");
   const [queueing, setQueueing] = useState(false);
   const [reload, setReload] = useState(0);
+  const [streamActive, setStreamActive] = useState(false);
+  const [streamFailed, setStreamFailed] = useState(false);
+  const [chainOk, setChainOk] = useState<boolean | null>(null);
+  const [liveStatus, setLiveStatus] = useState("");
 
   useEffect(() => {
     if (!runId) {
@@ -59,6 +64,7 @@ function RunDetail() {
         if (!alive) return;
         setRun(detail.run);
         setItems(detail.items);
+        setLiveStatus("");
         const trail = await runAudit(runId);
         if (alive) setAudit(trail.audit);
       } catch (err) {
@@ -70,12 +76,69 @@ function RunDetail() {
     };
   }, [runId, reload]);
 
-  // while the worker has it, keep reading until the status settles
+  // the live push: one open connection carries the status, the items and the audit trail the
+  // moment they land, from the worker, the brain loop or the orchestrator alike
+  useEffect(() => {
+    if (!runId) return;
+    if (typeof EventSource === "undefined") {
+      setStreamFailed(true);
+      return;
+    }
+    const source = new EventSource(runStreamUrl(runId));
+    const parse = (event: MessageEvent) => JSON.parse(String(event.data)) as Record<string, unknown>;
+    source.onopen = () => {
+      // the stream opens with a full snapshot of its own, so the first-paint REST copy is dropped
+      setStreamActive(true);
+      setStreamFailed(false);
+      setItems([]);
+      setAudit([]);
+      setChainOk(null);
+    };
+    source.addEventListener("run.status", (event) => {
+      const data = parse(event as MessageEvent);
+      setLiveStatus(String(data.status ?? ""));
+      setRun((prev) => (prev ? { ...prev, status: String(data.status ?? prev.status) } : prev));
+    });
+    source.addEventListener("run.item", (event) => {
+      const item = parse(event as MessageEvent) as unknown as RunItem;
+      setItems((prev) => (prev.some((x) => x.id === item.id) ? prev : [...prev, item]));
+    });
+    source.addEventListener("run.audit", (event) => {
+      const entry = parse(event as MessageEvent) as unknown as AuditEntry;
+      setAudit((prev) => [...prev, entry]);
+    });
+    source.addEventListener("run.chain", (event) => {
+      const data = parse(event as MessageEvent);
+      setChainOk(typeof data.chain_ok === "boolean" ? data.chain_ok : null);
+    });
+    source.addEventListener("run.end", () => {
+      source.close();
+      setStreamActive(false);
+      // the settled truth comes from the record once more, so nothing the stream missed stays missed
+      setReload((value) => value + 1);
+    });
+    source.addEventListener("run.gone", () => {
+      source.close();
+      setStreamActive(false);
+    });
+    source.onerror = () => {
+      source.close();
+      setStreamActive(false);
+      setStreamFailed(true);
+    };
+    return () => {
+      source.close();
+      setStreamActive(false);
+    };
+  }, [runId]);
+
+  // the fallback: only when no stream is running does the reader poll while the worker has the run
   useEffect(() => {
     if (!run || (run.status !== "queued" && run.status !== "running")) return;
+    if (streamActive || !streamFailed) return;
     const timer = setTimeout(() => setReload((value) => value + 1), 2000);
     return () => clearTimeout(timer);
-  }, [run]);
+  }, [run, streamActive, streamFailed]);
 
   const queue = async () => {
     setQueueing(true);
@@ -90,7 +153,11 @@ function RunDetail() {
     }
   };
 
-  const summary = audit.find((entry) => typeof entry.chain_ok === "boolean");
+  const status = run ? liveStatus || run.status : "";
+
+  const summary = chainOk !== null
+    ? { chain_ok: chainOk }
+    : audit.find((entry) => typeof entry.chain_ok === "boolean");
 
   return (
     <div className="page">
@@ -107,16 +174,16 @@ function RunDetail() {
             <>
               <Status
                 tone={
-                  run.status === "completed" || run.status === "done"
+                  status === "completed" || status === "done"
                     ? "ok"
-                    : run.status === "running" || run.status === "queued"
+                    : status === "running" || status === "queued"
                       ? "acc"
-                      : run.status === "failed"
+                      : status === "failed"
                         ? "bad"
                         : "neutral"
                 }
               >
-                {run.status}
+                {status}
               </Status>
               <span className="pill mono" title={run.id}>
                 {run.id.slice(0, 12)}
@@ -124,7 +191,7 @@ function RunDetail() {
               <span className="pill mono">{run.created_at}</span>
             </>
           ) : null}
-          {run && run.status !== "running" ? (
+          {run && status !== "running" ? (
             <button className="btn" onClick={queue} disabled={queueing}>
               {queueing ? "…" : "Run it on a worker"}
             </button>

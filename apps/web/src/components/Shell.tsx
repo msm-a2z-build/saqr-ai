@@ -163,16 +163,19 @@ function Sidebar() {
         {link("/models", "nav.models")}
         {link("/security", "nav.security")}
         {link("/scopes", "nav.scopes")}
+        {link("/bugbounty", "nav.bugbounty")}
         {link("/console", "nav.console")}
         {link("/knowledge", "nav.knowledge")}
         {link("/reports", "nav.reports")}
         {link("/skills", "nav.skills")}
         {link("/agents", "nav.agents")}
+        {link("/tools", "nav.tools")}
         {link("/users", "nav.users")}
       </nav>
 
       <nav className="navgroup">
         <span className="label">{t("nav.group.machine")}</span>
+        {link("/recon", "nav.recon")}
         {link("/chat", "nav.chat")}
         {link("/terminal", "nav.terminal")}
         {link("/shell", "nav.shell")}

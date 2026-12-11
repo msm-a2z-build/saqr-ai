@@ -210,3 +210,135 @@ def test_the_skills_route_lists_the_runnable_directory(client):
         "route reads the directory as it is, empty or not"
     for skill in body["skills"]:
         assert skill["status"] == "runnable" and "id" in skill
+
+
+# ---- CISA's KEV catalog ---------------------------------------------------------------
+
+KEV_FIXTURE = {
+    "dateReleased": "2026-12-10T00:00:00.0000Z",
+    "catalogVersion": "test-1",
+    "count": 2,
+    "vulnerabilities": [
+        {"cveID": "CVE-9999-0002", "title": "the reflected XSS is exploited in the wild",
+         "dateAdded": "2026-12-01", "dueDate": "2026-12-22",
+         "requiredAction": "apply the vendor patch",
+         "knownRansomwareCampaignUse": "Known", "notes": "https://example.test/kev-note"},
+        {"cveID": "CVE-9999-0003", "title": "the sql injection is exploited",
+         "dateAdded": "2026-11-20", "dueDate": "2026-12-11",
+         "requiredAction": "apply the vendor patch",
+         "knownRansomwareCampaignUse": "Unknown", "notes": ""},
+    ],
+}
+
+
+def test_kev_rows_round_trip_and_flag_the_records(kb):
+    from nawa_core.knowledge.sources import fetch_kev
+
+    class _FakeResponse:
+        status_code = 200
+
+        def json(self):
+            return KEV_FIXTURE
+
+    import nawa_core.knowledge.sources as sources
+
+    class _FakeClient:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, *a, **k):
+            return _FakeResponse()
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(sources.httpx, "Client", _FakeClient)
+    try:
+        result = fetch_kev(kb)
+    finally:
+        monkey.undo()
+    assert result["records"] == 2
+    assert result["date_released"] == "2026-12-10T00:00:00.0000Z"
+
+    # the flag is CISA's own fact, travelling with the record it belongs to
+    record = kb.get_cve("CVE-9999-0002")
+    assert record["known_exploited"] is True
+    assert record["kev"]["known_ransomware"] == "Known"
+    assert record["kev"]["date_added"] == "2026-12-01"
+    assert kb.get_cve("CVE-9999-0001")["known_exploited"] is False
+
+    # a search that asks for exploited records narrows to the catalog, never widens
+    rows = kb.search_cve("reflected input", exploited_only=True)
+    assert [r["id"] for r in rows] == ["CVE-9999-0002"]
+    assert rows[0]["known_exploited"] is True
+
+    listing = kb.kev_list(limit=10)
+    assert len(listing) == 2 and listing[0]["cve_id"] == "CVE-9999-0002"
+    assert kb.kev_list(ransomware_only=True)[0]["cve_id"] == "CVE-9999-0002"
+    status = kb.status()
+    assert status["kev_count"] == 2 and status["kev_date_released"].startswith("2026-12-10")
+
+
+def test_a_store_without_the_kev_catalog_says_so(kb):
+    assert kb.kev_count() == 0
+    assert kb.get_cve("CVE-9999-0002")["known_exploited"] is False
+
+
+def test_the_kev_route_serves_the_catalog_with_its_own_date(tmp_path, kb):
+    from nawa_core.knowledge.sources import fetch_kev
+
+    kb.put_kev_page([
+        {"cve_id": "CVE-9999-0002", "title": "exploited", "date_added": "2026-12-01",
+         "due_date": "2026-12-22", "required_action": "patch",
+         "known_ransomware": "Known", "notes": ""}])
+    kb.set_meta("kev_date_released", "2026-12-10")
+    kb.set_meta("kev_fetched_at", "2026-12-11T00:00:00+0000")
+
+    os.environ["SAQR_KB_PATH"] = str(tmp_path / "kb.sqlite")
+    db = Database(":memory:")
+    db.migrate()
+    Accounts(db).create_user("owner@example.com", "owner password 1", "owner")
+    app = create_app(db)
+    client = TestClient(app)
+    headers = {"authorization": "Bearer " + client.post(
+        "/api/login", json={"email": "owner@example.com",
+                            "password": "owner password 1"}).json()["token"]}
+    try:
+        response = client.get("/api/kb/kev", params={"ransomware": "true"}, headers=headers)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["total"] == 1
+        assert body["entries"][0]["cve_id"] == "CVE-9999-0002"
+        assert body["date_released"] == "2026-12-10"
+        # the search route carries the coverage with it
+        search = client.get("/api/kb/cve/search",
+                            params={"q": "reflected", "exploited": "true"}, headers=headers)
+        assert [r["id"] for r in search.json()["results"]] == ["CVE-9999-0002"]
+        assert search.json()["coverage"]["kev_count"] == 1
+        assert search.json()["coverage"]["kev_date_released"] == "2026-12-10"
+    finally:
+        os.environ.pop("SAQR_KB_PATH", None)
+        db.close()
+
+
+def test_the_kev_route_refuses_a_catalog_that_was_never_loaded(tmp_path, kb):
+    os.environ["SAQR_KB_PATH"] = str(tmp_path / "kb.sqlite")
+    db = Database(":memory:")
+    db.migrate()
+    Accounts(db).create_user("owner@example.com", "owner password 1", "owner")
+    app = create_app(db)
+    client = TestClient(app)
+    headers = {"authorization": "Bearer " + client.post(
+        "/api/login", json={"email": "owner@example.com",
+                            "password": "owner password 1"}).json()["token"]}
+    try:
+        response = client.get("/api/kb/kev", headers=headers)
+        assert response.status_code == 404
+        assert "kb_refresh" in response.json()["error"]
+    finally:
+        os.environ.pop("SAQR_KB_PATH", None)
+        db.close()

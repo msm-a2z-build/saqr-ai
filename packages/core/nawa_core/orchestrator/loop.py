@@ -24,7 +24,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..agents.registry import AgentProfile, get_agent, UnknownAgent
-from ..engine.plan import Plan, PlanError
+from ..engine.plan import Plan, PlanError, Task
 from .matcher import AgentMatcher, Assignment
 
 CRITICAL = "critical"
@@ -39,6 +39,7 @@ class OrchestratorRound:
     reason: str
     assignments: list[dict] = field(default_factory=list)
     tasks: int = 0
+    skipped: list[dict] = field(default_factory=list)
     findings: int = 0
     critical: list[str] = field(default_factory=list)
     spend_cents: float = 0.0
@@ -47,6 +48,7 @@ class OrchestratorRound:
     def to_dict(self) -> dict:
         return {"round": self.index, "decision": self.decision, "reason": self.reason,
                 "assignments": self.assignments, "tasks": self.tasks,
+                "skipped": self.skipped,
                 "findings": self.findings, "critical": self.critical,
                 "spend_cents": round(self.spend_cents, 4), "ts": self.ts}
 
@@ -156,6 +158,7 @@ class OrchestratorLoop:
                                        assignments=[a.to_dict() for a in assignments],
                                        tasks=len(plan.tasks))
             result = self._execute(run_id, goal, plan, scope, assignments, index)
+            round_.skipped = list(getattr(self, "_last_skips", []) or [])
             if result is not None:
                 results.append(result)
             proven = self._proven_critical()
@@ -201,9 +204,12 @@ class OrchestratorLoop:
                  assignments: list[Assignment], index: int):
         """The round's plan on the engine, task by task, each under its assigned profile.
 
-        A plan task that names an unknown or planned agent runs on the generic worker — the
-        assignment already recorded why. An agent the engine refuses mid-round does not kill
-        the round: the failure is in the record, and the remaining tasks still run.
+        A dependency is a promise about execution, not a sorting hint: a task whose dependency
+        failed or was skipped is itself skipped, with the reason on the round's record, so a
+        dependent never runs on top of work that did not happen. A plan task that names an
+        unknown or planned agent runs on the generic worker — the assignment already recorded
+        why. An agent the engine refuses mid-round does not kill the round: the failure is in
+        the record, and the remaining independent tasks still run.
         """
         ordered = plan.order()
         profiles: dict[str, AgentProfile | None] = {}
@@ -218,15 +224,42 @@ class OrchestratorLoop:
         # one engine execution per task keeps each agent's bounds its own: the spec the model
         # sees is filtered to the profile's tools, and the policy refuses the rest
         results = []
+        outcome: dict[str, str] = {}       # task id -> done | failed | skipped
+        skips: list[dict] = []
         for task in ordered:
-            single = Plan(goal=goal, tasks=[task])
+            blocked = [dep for dep in task.depends_on if outcome.get(dep) != "done"]
+            if blocked:
+                outcome[task.id] = "skipped"
+                skips.append({"task": task.id, "title": task.title,
+                              "why": "depends on " + ", ".join(blocked) +
+                                     ", which did not complete",
+                              "blocked_by": blocked})
+                continue
+            single = Plan(goal=goal, tasks=[Task(
+                id=task.id, title=task.title, acceptance=task.acceptance,
+                depends_on=[], role=task.role, max_steps=task.max_steps,
+                needs=task.needs, agent=task.agent)])
+            # the plan's own validation refuses a dependency that is not in the plan, so the
+            # single-task plan carries none: the readiness gate above already decided whether
+            # this task may run, and re-checking it here would refuse every dependent task
             self.engine.agent = profiles.get(task.id) or None
             try:
                 result = self.engine.execute(f"{run_id}-r{index}-{task.id}", goal, single, scope)
                 results.append(result)
-            except Exception:      # noqa: BLE001 - a failed task is the record's, not a crash
+                # the task's own verdict decides its dependents' fate: a task the verifier
+                # did not pass is not "done", no matter that no exception escaped
+                rows = getattr(result, "tasks", None) or []
+                status = str(getattr(rows[-1], "status", "passed")) if rows else "passed"
+                outcome[task.id] = "done" if status == "passed" else "failed"
+            except Exception as exc:  # noqa: BLE001 - a failed task is the record's, not a crash
+                outcome[task.id] = "failed"
+                audit = getattr(self.engine, "audit", None)
+                if audit is not None:
+                    audit.append("orchestrator.task_error", "task", task.id,
+                                 {"why": type(exc).__name__ + ": " + str(exc)[:200]})
                 continue
         self.engine.agent = None
+        self._last_skips = skips
         return results[0] if len(results) == 1 else results
 
     def _record(self, run_id: str, round_: OrchestratorRound) -> None:

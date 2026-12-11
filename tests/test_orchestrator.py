@@ -237,3 +237,54 @@ def test_orchestrator_mode_runs_through_the_worker_and_records_the_rounds(tmp_pa
               if item["kind"] == "orchestrator.round"]
     assert rounds[0]["payload"]["assignments"], "the assignment with its reasoning is on the record"
     assert RunStore(db).get(user, run["id"])["status"] == "done"
+
+
+# ---- dependencies are execution promises, not sorting hints ---------------------------------
+
+def _multi_plan():
+    return Plan(goal="prove what the staging host exposes", tasks=[
+        Task(id="t1", title="prove the host", acceptance="evidence of the exposure is recorded"),
+        Task(id="t2", title="exploit what t1 proved", acceptance="a finding cites a fact",
+             depends_on=["t1"]),
+        Task(id="t3", title="independent sweep", acceptance="done"),
+        Task(id="t4", title="report on t2's work", acceptance="done", depends_on=["t2"]),
+    ])
+
+
+def test_a_dependency_that_failed_skips_its_dependents_and_says_so(tmp_path):
+    # t1's acceptance demands evidence and its script records none, so it fails; t2 and t4
+    # must not run on top of work that did not happen
+    engine, audit = _engine(tmp_path, [{"final": "nothing came of it"}], [Quiet()])
+    planner = Planner([_multi_plan()])
+
+    outcome = OrchestratorLoop(engine, planner, max_rounds=1).run("r1", "prove it", _scope())
+
+    round_ = outcome.rounds[0]
+    skipped = {row["task"]: row for row in round_.skipped}
+    assert set(skipped) == {"t2", "t4"}, "the dependents of a failed task do not run"
+    assert "t1" in skipped["t2"]["blocked_by"]
+    assert skipped["t2"]["why"].startswith("depends on")
+    # the skip is transitive: t4 hangs off t2, which never ran
+    assert "t2" in skipped["t4"]["blocked_by"]
+    # the independent task ran regardless
+    assert round_.tasks == 4
+    # the round's audit row carries the skips, so a reader sees why work did not happen
+    recorded = [event for event in audit.events if event.action == "orchestrator.round"]
+    assert recorded and recorded[-1].payload["skipped"] == round_.skipped
+
+
+def test_a_dependency_that_passed_lets_its_dependent_run(tmp_path):
+    engine, _audit = _engine(tmp_path, [{"tool": "flag"}, {"final": "recorded"},
+                                        {"final": "reported"}], [Flag()])
+    plan = Plan(goal="prove what the staging host exposes", tasks=[
+        Task(id="t1", title="prove the host", acceptance="a finding cites a fact"),
+        Task(id="t2", title="write the report", acceptance="done", depends_on=["t1"]),
+    ])
+    planner = Planner([plan])
+
+    outcome = OrchestratorLoop(engine, planner, max_rounds=1).run("r1", "prove it", _scope())
+
+    round_ = outcome.rounds[0]
+    assert round_.skipped == [], "a passed dependency holds its dependents to the run"
+    results = outcome.results[0] if isinstance(outcome.results[0], list) else outcome.results
+    assert len(results) == 2, "both tasks executed, in dependency order"

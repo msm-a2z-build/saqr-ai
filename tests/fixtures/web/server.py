@@ -48,7 +48,8 @@ class Handler(BaseHTTPRequestHandler):
             link = ""
             if "saqr-probe" in host:
                 link = '<a href="http://' + host + '/login">sign in</a>'
-            body = ("<html><body><h1>fixture</h1>" + link + "</body></html>").encode()
+            body = ("<html><body><h1>fixture</h1>" + link +
+                    '<script src="/js/app.js"></script></body></html>').encode()
             self._send(200, body, [("Content-Type", "text/html"),
                                    ("X-Frame-Options", "SAMEORIGIN")])
             return
@@ -86,6 +87,49 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/actuator/env":
             # refused, which is not exposure: a 403 must not be reported as an exposed path
             self._send(403, b"forbidden")
+            return
+
+        if path == "/echo":
+            # echoes the query parameter the way an application would, so the bounded probe
+            # has a real reflection to compare against
+            x = (parse_qs(parts.query).get("x") or [""])[0]
+            self._send(200, ("you said: " + x).encode(), [("Content-Type", "text/plain")])
+            return
+
+        if path == "/magic":
+            # a template expression the server evaluates and an error it raises on one class:
+            # exactly what a bounded probe is supposed to notice, on purpose
+            x = (parse_qs(parts.query).get("x") or [""])[0]
+            if x.startswith("%s"):
+                self._send(500, b"internal error", [("Content-Type", "text/plain")])
+                return
+            if x == "{{7*7}}":
+                self._send(200, b"the answer is 49", [("Content-Type", "text/plain")])
+                return
+            self._send(200, ("you said: " + x).encode(), [("Content-Type", "text/plain")])
+            return
+
+        if path == "/session":
+            # a response that declares its own stack, so the fingerprint tool reads a real answer
+            self._send(200, b"<html><body>welcome to the wp-content powered app</body></html>",
+                       [("Content-Type", "text/html"),
+                        ("X-Powered-By", "PHP/8.2.0"),
+                        ("Set-Cookie", "PHPSESSID=fixture-session; Path=/")])
+            return
+
+        if path == "/js/app.js":
+            # the client's own code naming endpoints a hunter would never guess, plus strings
+            # shaped like credentials (fixture values; the tool calls them signals, not secrets)
+            host = host or ""
+            body = (
+                "const BASE = \"\n"
+                "fetch(BASE + \"/api/v2/users\");\n"
+                "fetch(BASE + \"/api/internal/debug?verbose=1\");\n"
+                "axios.post(\"http://" + host + "/api/v2/export\");\n"
+                "const AWS_KEY = \"AKIAIOSFODNN7EXAMPLE\";\n"
+                "const TOKEN = \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmaXh0dXJlIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\";\n"
+            ).encode()
+            self._send(200, body, [("Content-Type", "application/javascript")])
             return
 
         if path == "/api/data":

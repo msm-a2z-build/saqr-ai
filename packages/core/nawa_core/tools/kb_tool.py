@@ -30,6 +30,8 @@ _SEARCH_PARAMS = {
         "query": {"type": "string", "description": "what to look for, e.g. product, weakness, error signature"},
         "severity": {"type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
         "cwe": {"type": "string", "description": "narrow the search to one CWE id, e.g. CWE-79"},
+        "exploited": {"type": "boolean",
+                      "description": "only records in CISA's KEV catalog (exploited in the wild)"},
         "limit": {"type": "integer", "description": "how many results (1-100, default 10)"},
     },
     "required": ["query"],
@@ -68,16 +70,18 @@ class CveSearchTool:
             rows = store.search_cve(str(call.args.get("query") or ""),
                                     severity=str(call.args.get("severity") or ""),
                                     cwe_id=str(call.args.get("cwe") or ""),
+                                    exploited_only=bool(call.args.get("exploited")),
                                     limit=int(call.args.get("limit") or 10))
         finally:
             store.close()
         if not rows:
             return ToolResult(ok=True, output={"results": [], "coverage": {
-                "cve_count": status["cve_count"], "last_page_at": status["last_page_at"]},
+                "cve_count": status["cve_count"], "kev_count": status.get("kev_count", 0),
+                "last_page_at": status["last_page_at"]},
                 "note": "no record matched; this is an empty answer, not a clean bill of health"})
         return ToolResult(ok=True, output={"results": rows, "coverage": {
-            "cve_count": status["cve_count"], "last_page_at": status["last_page_at"],
-            "complete": status["complete"]}})
+            "cve_count": status["cve_count"], "kev_count": status.get("kev_count", 0),
+            "last_page_at": status["last_page_at"], "complete": status["complete"]}})
 
 
 class CveLookupTool:

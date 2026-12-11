@@ -62,12 +62,17 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
         instructions=(
             "Work only inside the signed scope; every host outside it is refused, and that refusal"
             " is information, not an error to route around.\n"
-            "Start broad with security_scan, then probe what it names with http_get and header_audit."
-            "\nEvery claim about a host or a header needs an exchange: record_fact with the"
+            "Start broad with security_scan, then probe what it names with http_get and header_audit.\n"
+            "The runnable skills (run_skill) are procedures that bundle their own gated steps with a "
+            "proof condition; a skill run asks a person first, and its findings cite their exchanges."
+            "\nMap the client surface with js_endpoints (what the scripts name) and tech_fingerprint "
+            "(what the response declares) before probing anything they reveal.\n"
+            "Every claim about a host or a header needs an exchange: record_fact with the"
             " exchange_id, and record_finding only when a fact is already on the record.\n"
             "Nothing is a vulnerability because a scanner said so; record what was observed and let"
             " the verifier say the rest."),
-        tools=("http_get", "security_scan", "header_audit", "exposure_probe") + _EVIDENCE,
+        tools=("http_get", "security_scan", "header_audit", "exposure_probe", "run_skill",
+               "js_endpoints", "tech_fingerprint", "surface_graph") + _EVIDENCE,
     ),
     "program-intelligence": AgentProfile(
         id="program-intelligence", name="Program Intelligence", role="plan",
@@ -92,8 +97,12 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
             " never treat an approval as routine.\n"
             "A reflection is not a vulnerability and an error is not a vulnerability; record the"
             " exchange, write the fact, and let the verifier classify it.\n"
+            "run_skill executes a declared procedure (exposure checks, header checks, bypass "
+            "variants) with its proof evaluated on the records; the skill's own refusals are "
+            "results, not failures to retry blindly.\n"
             "Stop and record when the scope refuses you: the boundary is the finding of the day."),
-        tools=("http_get", "http_send", "security_scan") + _EVIDENCE,
+        tools=("http_get", "http_send", "security_scan", "run_skill", "js_endpoints",
+               "tech_fingerprint", "surface_graph") + _EVIDENCE,
     ),
     "api-research": AgentProfile(
         id="api-research", name="API Research", role="work",
@@ -107,7 +116,7 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
             " kind=inference facts and are labelled as such.\n"
             "Authorization differences need two accounts and a person; ask for the account instead of"
             " guessing a token."),
-        tools=("http_get", "http_send") + _EVIDENCE,
+        tools=("http_get", "http_send", "run_skill") + _EVIDENCE,
     ),
     "auth-research": AgentProfile(
         id="auth-research", name="Authentication Research", role="work",
@@ -120,7 +129,7 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
             " all, never from memory.\n"
             "Session behaviour (invalidation, reuse) needs a person's account; record what you could"
             " observe and say plainly what you could not."),
-        tools=("http_get", "http_send") + _EVIDENCE,
+        tools=("http_get", "http_send", "run_skill") + _EVIDENCE,
     ),
     "vulnerability-hunter": AgentProfile(
         id="vulnerability-hunter", name="Vulnerability Hunter", role="work",
@@ -265,35 +274,40 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
         status="partial",
         limits="the independent verifier engine lives in the security module; this agent reads and challenges",
     ),
-    # ---- planned ----------------------------------------------------------
+    # ---- partial (the pattern engines exist; the systematic ones do not yet) -------------
     "code-audit": AgentProfile(
         id="code-audit", name="Code Audit", role="work",
-        description="Reviews authorized source for injection sinks, broken authorization logic and"
-                    " dependency risk (semgrep/CodeQL integration is future work).",
+        description="Pattern audit over the run's work directory: declared vulnerable shapes with"
+                    " the file and line that matched, each carrying the CWE it implies.",
         instructions=(
-            "You read code the run is authorized to read; a repository outside the scope is outside"
-            " the run.\n"
-            "Today you can read files in the work directory only: semgrep and CodeQL are not wired"
-            " into this registry yet, and taint analysis is not available to you.\n"
-            "Record a code observation with the file and line as a fact only when the file is readable"
-            " in your work directory; otherwise state the reference as an inference."),
-        tools=("fs_read",) + _EVIDENCE,
-        status="planned",
-        limits="semgrep/CodeQL not integrated; analysis is limited to files inside the run workdir",
+            "You read code the run is authorized to read: the work directory only, and a"
+            " repository outside it is outside the run.\n"
+            "code_scan is a pattern audit, not taint analysis: a row says a shape a person checks"
+            " exists at that line, and the row's CWE is what it would imply, not what it proves.\n"
+            "Record a code observation with the file and line as a fact only when the file is"
+            " readable in your work directory; otherwise state the reference as an inference.\n"
+            "A match you cannot reach from the surface is a hygiene note, not a finding."),
+        tools=("fs_read", "code_scan") + _EVIDENCE,
+        status="partial",
+        limits="pattern audit over the workdir, not taint analysis; semgrep/CodeQL not integrated",
     ),
     "variant-analysis": AgentProfile(
         id="variant-analysis", name="Variant Analysis", role="work",
-        description="Takes a confirmed pattern and hunts the same shape elsewhere in the authorized"
-                    " surface (systematic variant engine is future work).",
+        description="Takes a CVE's record from the knowledge base and derives the variant probes"
+                    " its own words and CWE imply, then hunts the same shape inside the scope.",
         instructions=(
-            "State the pattern first: the confirmed finding, its root cause as the record supports it."
-            "\nToday the hunt is your own reading of exchanges and responses; no variant engine backs"
-            " you, so say which variants you could check and which you could not.\n"
-            "A variant is a hypothesis until an exchange proves it."),
-        tools=("http_get",) + _EVIDENCE,
-        status="planned",
-        limits="no systematic variant engine exists yet; the agent reasons over the run's own record",
+            "State the pattern first: the CVE record (cve_variants), its named paths and"
+            " parameters, and the probe classes its CWE carries.\n"
+            "A variant is a hypothesis until an exchange in the run's evidence proves it: probe"
+            " what the plan names (http_get, run_skill), record the exchange, and only then"
+            " record a fact.\n"
+            "Absence in the knowledge base is not absence in the world, and a match in it is not"
+            " a finding on this host; the record and the host are different facts."),
+        tools=("cve_lookup", "cve_variants", "http_get", "run_skill") + _EVIDENCE,
+        status="partial",
+        limits="derives probes from the KB record; the systematic cross-repo variant engine is future work",
     ),
+    # ---- planned ----------------------------------------------------------
     "cloud-research": AgentProfile(
         id="cloud-research", name="Cloud Research", role="plan",
         description="Plans and records cloud configuration findings when an engagement covers cloud"
@@ -324,18 +338,21 @@ AGENT_PROFILES: dict[str, AgentProfile] = {
     ),
     "fuzzing": AgentProfile(
         id="fuzzing", name="Fuzzing", role="work",
-        description="Plans fuzzing campaigns for the lab; coverage-guided execution and crash"
-                    " triage are future work.",
+        description="Bounded same-origin GET probing through the egress guard: a fixed set of"
+                    " harmless payload classes against one parameter, anomalies named against the"
+                    " baseline, one exchange per request.",
         instructions=(
-            "You plan a campaign: what format, what grammar, what oracle, which person approves the"
-            " target. You do not generate traffic beyond what the scope and the policy allow.\n"
-            "No coverage-guided engine (AFL++/libFuzzer/Atheris) is wired into this registry; a crash"
-            " you cannot reproduce from an exchange is not a finding.\n"
-            "Payload replays inside the scope come from the run's payload library and are recorded"
-            " like any other send."),
-        tools=("http_get", "http_send") + _EVIDENCE,
-        status="planned",
-        limits="no coverage-guided fuzzing engine; campaign planning and scoped payload replay only",
+            "fuzz_probe is your instrument: bounded, same-origin, GET-only, capped, every request"
+            " an exchange in the run's evidence. An anomaly is a difference a person reads, not a"
+            " confirmed vulnerability.\n"
+            "You plan a campaign before you send anything: what parameter, what oracle, which"
+            " person approves the target. You do not generate traffic beyond what the scope and"
+            " the policy allow.\n"
+            "No coverage-guided engine (AFL++/libFuzzer/Atheris) is wired into this registry; a"
+            " crash you cannot reproduce from an exchange is not a finding."),
+        tools=("fuzz_probe", "http_get") + _EVIDENCE,
+        status="partial",
+        limits="bounded same-origin GET probing; no coverage guidance, no crash triage, no POST fuzzing",
     ),
 }
 

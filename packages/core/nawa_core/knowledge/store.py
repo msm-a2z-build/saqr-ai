@@ -37,6 +37,16 @@ CREATE TABLE IF NOT EXISTS cve_cwe (
     PRIMARY KEY (cve_id, cwe_id)
 );
 CREATE INDEX IF NOT EXISTS cve_cwe_cwe ON cve_cwe(cwe_id);
+CREATE TABLE IF NOT EXISTS kev (
+    cve_id           TEXT PRIMARY KEY,
+    title            TEXT NOT NULL DEFAULT '',
+    date_added       TEXT NOT NULL DEFAULT '',
+    due_date         TEXT NOT NULL DEFAULT '',
+    required_action  TEXT NOT NULL DEFAULT '',
+    known_ransomware TEXT NOT NULL DEFAULT '',
+    notes            TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS kev_date ON kev(date_added);
 """
 
 FTS = """
@@ -127,12 +137,19 @@ class KnowledgeStore:
             " cwe_ids, references_json FROM cve WHERE id=?", (cve_id.upper(),)).fetchone()
         if not row:
             return None
-        return {"id": row[0], "published": row[1], "modified": row[2], "description": row[3],
+        record = {"id": row[0], "published": row[1], "modified": row[2], "description": row[3],
                 "cvss_score": row[4], "cvss_vector": row[5], "severity": row[6],
                 "cwe_ids": json.loads(row[7]), "references": json.loads(row[8])}
+        kev = self.kev_record(cve_id.upper())
+        # what the catalog says about exploitation is a fact from CISA's feed, never this store's
+        # guess: the flag is the feed's own, with the date it was added
+        record["known_exploited"] = kev is not None
+        if kev:
+            record["kev"] = kev
+        return record
 
     def search_cve(self, query: str, severity: str = "", cwe_id: str = "",
-                   limit: int = 20) -> list[dict]:
+                   limit: int = 20, exploited_only: bool = False) -> list[dict]:
         """Full-text search first; a severity or CWE filter narrows the results, never widens."""
         query = query.strip()
         if not query:
@@ -147,11 +164,14 @@ class KnowledgeStore:
         if cwe_id:
             sql += " AND c.id IN (SELECT cve_id FROM cve_cwe WHERE cwe_id=?)"
             params.append(cwe_id.upper())
+        if exploited_only:
+            sql += " AND c.id IN (SELECT cve_id FROM kev)"
         sql += " ORDER BY c.cvss_score DESC, c.published DESC LIMIT ?"
         params.append(max(1, min(int(limit), 100)))
         rows = self._conn.execute(sql, params).fetchall()
         return [{"id": r[0], "published": r[1], "description": r[2], "cvss_score": r[3],
-                 "severity": r[4], "cwe_ids": json.loads(r[5])} for r in rows]
+                 "severity": r[4], "cwe_ids": json.loads(r[5]),
+                 "known_exploited": self.is_kev(r[0])} for r in rows]
 
     def cves_for_cwe(self, cwe_id: str, limit: int = 20) -> list[dict]:
         rows = self._conn.execute(
@@ -162,6 +182,51 @@ class KnowledgeStore:
         return [{"id": r[0], "published": r[1], "description": r[2], "cvss_score": r[3],
                  "severity": r[4]} for r in rows]
 
+    # ---- KEV: CISA's catalog of vulnerabilities exploited in the wild -------------------
+    def put_kev_page(self, records: list[dict]) -> int:
+        """One KEV feed, one transaction. A CVE that left the catalog keeps its history out:
+        the feed is authoritative about what is exploited now."""
+        with self._conn:
+            self._conn.execute("DELETE FROM kev")
+            for record in records:
+                self._conn.execute(
+                    "INSERT INTO kev(cve_id, title, date_added, due_date, required_action,"
+                    " known_ransomware, notes) VALUES(?,?,?,?,?,?,?)"
+                    " ON CONFLICT(cve_id) DO UPDATE SET title=excluded.title,"
+                    " date_added=excluded.date_added, due_date=excluded.due_date,"
+                    " required_action=excluded.required_action,"
+                    " known_ransomware=excluded.known_ransomware, notes=excluded.notes",
+                    (record["cve_id"], record["title"], record["date_added"],
+                     record["due_date"], record["required_action"],
+                     record["known_ransomware"], record["notes"]))
+        return len(records)
+
+    def kev_count(self) -> int:
+        return self._conn.execute("SELECT COUNT(*) FROM kev").fetchone()[0]
+
+    def is_kev(self, cve_id: str) -> bool:
+        return self._conn.execute("SELECT 1 FROM kev WHERE cve_id=?",
+                                  (cve_id.upper(),)).fetchone() is not None
+
+    def kev_record(self, cve_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT cve_id, title, date_added, due_date, required_action, known_ransomware"
+            ", notes FROM kev WHERE cve_id=?", (cve_id.upper(),)).fetchone()
+        if not row:
+            return None
+        return {"cve_id": row[0], "title": row[1], "date_added": row[2], "due_date": row[3],
+                "required_action": row[4], "known_ransomware": row[5], "notes": row[6]}
+
+    def kev_list(self, limit: int = 50, ransomware_only: bool = False) -> list[dict]:
+        sql = ("SELECT cve_id, title, date_added, due_date, known_ransomware FROM kev")
+        params: list = []
+        if ransomware_only:
+            sql += " WHERE known_ransomware='Known'"
+        sql += " ORDER BY date_added DESC LIMIT ?"
+        params.append(max(1, min(int(limit), 500)))
+        return [{"cve_id": r[0], "title": r[1], "date_added": r[2], "due_date": r[3],
+                 "known_ransomware": r[4]} for r in self._conn.execute(sql, params).fetchall()]
+
     # ---- the whole picture ----------------------------------------------
     def status(self) -> dict:
         cwe_count = self._conn.execute("SELECT COUNT(*) FROM cwe").fetchone()[0]
@@ -170,6 +235,9 @@ class KnowledgeStore:
             "SELECT severity, COUNT(*) FROM cve GROUP BY severity").fetchall())
         return {"path": str(self.path), "cwe_count": cwe_count, "cve_count": cve_count,
                 "by_severity": by_severity,
+                "kev_count": self.kev_count(),
+                "kev_date_released": self.get_meta("kev_date_released"),
+                "kev_fetched_at": self.get_meta("kev_fetched_at"),
                 "nvd_total": self.get_meta("nvd_total"),
                 "fetched_pages": self.get_meta("fetched_pages", "0"),
                 "last_page_at": self.get_meta("last_page_at"),

@@ -16,12 +16,14 @@ import {
   ApiError,
   kbCve,
   kbCwe,
+  kbKev,
   kbSearch,
   kbStatus,
   type KbCve,
   type KbCveDetail,
   type KbCwe,
   type KbStatus,
+  type KevList,
 } from "@/lib/api";
 
 const SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
@@ -60,11 +62,21 @@ export default function KnowledgePage() {
   const [cweLoading, setCweLoading] = useState(false);
   const [cweError, setCweError] = useState("");
 
+  const [kev, setKev] = useState<KevList | null>(null);
+
   const load = useCallback(async () => {
     setBusy(true);
     setStatusError("");
     try {
-      setStatus(await kbStatus());
+      const state = await kbStatus();
+      setStatus(state);
+      if (state.kev_count > 0) {
+        kbKev({ limit: 50 })
+          .then((list) => setKev(list))
+          .catch(() => setKev(null));
+      } else {
+        setKev(null);
+      }
     } catch (err) {
       setStatus(null);
       setStatusError(
@@ -175,6 +187,10 @@ export default function KnowledgePage() {
             <div className="stat">
               <div className="k">{t("kb.status.pages")}</div>
               <div className="v">{status.fetched_pages}</div>
+            </div>
+            <div className="stat">
+              <div className="k">{t("kb.kev.count")}</div>
+              <div className="v">{status.kev_count ?? 0}</div>
             </div>
           </div>
           {severityCounts.length ? (
