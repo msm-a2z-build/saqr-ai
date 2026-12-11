@@ -21,6 +21,11 @@ NVD_CVES_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 #: CISA's Known Exploited Vulnerabilities catalog: one JSON document, no key, no rate window
 KEV_URL = ("https://www.cisa.gov/sites/default/files/feeds/"
            "known_exploited_vulnerabilities.json")
+#: CISA's own mirror of the same catalog on GitHub — the fallback when cisa.gov's CDN
+#: refuses a network the first host answers with 403. Both are official CISA publications
+#: of the same catalog; the meta table records which feed date the store reflects.
+KEV_MIRROR_URL = ("https://raw.githubusercontent.com/cisagov/kev-data/develop/"
+                  "known_exploited_vulnerabilities.json")
 #: the public tier's real window: 5 requests, then wait. An NVD_API_KEY relaxes it to 50.
 PUBLIC_WINDOW_SECONDS = 32.0
 PUBLIC_PAGE_MAX = 2000
@@ -198,6 +203,9 @@ def fetch_kev(store, timeout: float = 60.0) -> dict:
     with httpx.Client(timeout=timeout, trust_env=False,
                       headers={"user-agent": USER_AGENT}, follow_redirects=True) as client:
         response = client.get(KEV_URL)
+        if response.status_code >= 400:
+            # the catalog's own mirror, before the store goes without exploitation facts
+            response = client.get(KEV_MIRROR_URL)
     if response.status_code >= 400:
         raise RuntimeError("kev feed fetch failed: http " + str(response.status_code))
     try:

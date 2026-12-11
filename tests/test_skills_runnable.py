@@ -25,14 +25,116 @@ def _skill(**changes):
 def test_the_shipped_skills_load_and_lint_clean():
     rows = runnable.discover(SKILLS)
     names = [row["skill"].name for row in rows if row["skill"]]
-    assert names == ["access-bypass", "api-spec-exposure", "backup-files", "contract-triage",
-                     "cookie-flags", "cors-reflect", "crossdomain-policy", "directory-listing",
-                     "ds-store", "exposed-paths", "git-exposure", "host-header-reflect",
-                     "host-triage", "http-methods", "nmap-service-scan", "nuclei-safe-scan",
-                     "open-redirect", "phpinfo-exposure", "security-headers",
-                     "server-status-exposure", "source-map", "stack-trace", "transport",
-                     "version-banner"], rows
+    assert names == ["access-bypass", "admin-surface", "api-spec-exposure", "backup-files",
+                     "contract-triage", "cookie-flags", "cors-reflect", "crossdomain-policy",
+                     "directory-listing", "ds-store", "exposed-paths", "git-exposure",
+                     "graphql-introspection", "host-header-reflect", "host-triage",
+                     "http-methods", "nmap-service-scan", "nuclei-safe-scan", "open-redirect",
+                     "path-traversal", "phpinfo-exposure", "security-headers",
+                     "server-status-exposure", "session-cookie-unauth", "source-map",
+                     "spring-actuator", "sql-error-signatures", "ssti-arithmetic",
+                     "stack-trace", "subdomain-perimeter", "transport", "version-banner",
+                     "webdav-methods", "xss-reflection"], rows
     assert all(row["problem"] == "" for row in rows), rows
+
+
+def _fake_fetch(status=200, body="ok"):
+    calls = []
+
+    def fetch(url, headers=None, method="GET"):
+        calls.append({"url": url, "headers": headers, "method": method})
+        return {"status": status, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": {}, "exchange_id": len(calls)}
+    return fetch, calls
+
+
+def test_ssti_arithmetic_needs_both_the_answer_and_the_baseline_guard():
+    skill = runnable.load(SKILLS / "ssti-arithmetic.yaml")
+
+    calls = []
+
+    def eval_fetch(url, headers=None, method="GET"):
+        calls.append(url)
+        body = "hello saqr-probe"
+        if "8*8" in url:
+            body = "hello 64"
+        elif "7*7" in url:
+            body = "hello 49"
+        elif "7*'7'" in url:
+            body = "hello 7777777"
+        return {"status": 200, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": [], "evidence_id": len(calls),
+                "body_sha256": "hash-" + str(len(calls))}
+
+    # the engine answered 64 on the request that carried {{8*8}}, and the clean page held neither
+    result = runnable.run(skill, {"target": "https://lab.test", "param": "name"}, fetch=eval_fetch)
+    assert result["findings"], result["compare_why"]
+    finding = result["findings"][0]
+    assert finding["evidence"]["step"] == "jinja-eight"
+    assert finding["evidence_ids"], "the finding quotes the exchange that proves it"
+
+    def precomputed_fetch(url, headers=None, method="GET"):
+        # the number 64 was already on the clean page, so it is the page's word
+        return {"status": 200, "resp_body": "welcome, visitor 64", "body_bytes": 18,
+                "resp_headers": [], "evidence_id": 1, "body_sha256": "hash-1"}
+    result2 = runnable.run(skill, {"target": "https://lab.test", "param": "name"},
+                           fetch=precomputed_fetch)
+    assert not result2["findings"], result2["compare_why"]
+    assert "already there" in result2["compare_why"]
+
+    def echo_fetch(url, headers=None, method="GET"):
+        # the page echoes the braces verbatim: reflection without evaluation
+        from urllib.parse import unquote
+        return {"status": 200, "resp_body": "you asked " + unquote(url), "body_bytes": 20,
+                "resp_headers": [], "evidence_id": 2, "body_sha256": "hash-2"}
+    result3 = runnable.run(skill, {"target": "https://lab.test", "param": "name"}, fetch=echo_fetch)
+    assert not result3["findings"], result3["compare_why"]
+
+
+def test_admin_surface_compares_against_the_404_baseline():
+    skill = runnable.load(SKILLS / "admin-surface.yaml")
+    answers = {"https://lab.test/saqr-no-such-path-probe": 404,
+               "https://lab.test/admin": 200,
+               "https://lab.test/wp-admin/": 404}
+    state = {}
+
+    def fetch(url, headers=None, method="GET"):
+        state["n"] = state.get("n", 0) + 1
+        status = answers.get(url, 404)
+        body = "admin login" if status == 200 else "not found"
+        return {"status": status, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": {}, "exchange_id": state["n"]}
+    result = runnable.run(skill, {"target": "https://lab.test"}, fetch=fetch)
+    titles = " ".join(f["title"] for f in result["findings"])
+    assert "/admin answered 200 where the baseline answered 404" in titles
+    assert not any("wp-admin" in f["title"] for f in result["findings"])
+
+
+def test_sql_error_signatures_quote_the_database_words_not_the_baseline():
+    skill = runnable.load(SKILLS / "sql-error-signatures.yaml")
+
+    def error_fetch(url, headers=None, method="GET"):
+        broken = "'" in url or "%27" in url or "%22" in url
+        body = ("you have an error in your SQL syntax near saqr''"
+                if broken else "search results for saqr-probe")
+        return {"status": 200, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": {}, "exchange_id": len(body)}
+    result = runnable.run(skill, {"target": "https://lab.test/search", "param": "q"},
+                          fetch=error_fetch)
+    assert result["findings"], result["compare_why"]
+    assert "SQL syntax" in result["findings"][0]["fact"]
+    assert result["findings"][0]["evidence"]["step"] == "broken-quote"
+
+    def loud_baseline_fetch(url, headers=None, method="GET"):
+        # the words sit on every page the site serves: not this request's doing
+        body = "MySQL documentation links (you have an error in your SQL syntax is our blog post)"
+        return {"status": 200, "resp_body": body, "body_bytes": len(body),
+                "resp_headers": {}, "exchange_id": len(body)}
+    baseline_result = runnable.run(skill, {"target": "https://lab.test/search", "param": "q"},
+                                   fetch=loud_baseline_fetch)
+    assert not baseline_result["findings"], baseline_result["compare_why"]
+    assert "already" in baseline_result["compare_why"] or "not a hit" in baseline_result["compare_why"] \
+        or baseline_result["compare_why"] != ""
 
 
 def test_a_skill_that_uses_a_tool_it_did_not_declare_is_refused():

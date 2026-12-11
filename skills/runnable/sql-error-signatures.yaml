@@ -1,0 +1,69 @@
+# A skill that runs: error-based SQL injection reconnaissance, as steps and a proof it can fail.
+#
+# The imported corpus describes error-based SQLi as prose. Prose cannot be checked, so this is the
+# same technique as procedure: one clean request as the baseline, then the same parameter asked with
+# a single quote and with a numeric-broken shape. A response carrying a database error signature is
+# recorded; the finding quotes the signature line. No payload here writes anything: every step is a
+# GET whose only difference is the parameter's value.
+#
+# Every request goes through the signed scope gate. A target that never prints a database error
+# raises nothing, and that is the honest outcome: absence of visible errors is not absence of SQLi.
+
+name: sql-error-signatures
+version: 1
+domain: web
+description: >
+  Ask one parameter for a clean answer, then for the answers a broken quote and a broken number
+  produce, and look for the database's own error words in what comes back.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the endpoint to probe, for example https://host/search
+  - name: param
+    kind: name
+    required: false
+    default: q
+    help: the query parameter to vary, for example q
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}?{param}=saqr-probe"}
+  - id: broken-quote
+    tool: http
+    args: {url: "{target}?{param}=saqr'"}
+  - id: broken-number
+    tool: http
+    args: {url: "{target}?{param}=1%27"}
+  - id: double-quote
+    tool: http
+    args: {url: "{target}?{param}=saqr%22"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: baseline
+  severity: medium
+  markers:
+    - "SQL syntax"
+    - "MySQL"
+    - "MariaDB"
+    - "PostgreSQL"
+    - "SQLite"
+    - "ORA-"
+    - "Microsoft OLE DB"
+    - "Unclosed quotation mark"
+    - "ODBC SQL Server Driver"
+    - "psql:"
+    - "org.postgresql.util"
+
+notes: >
+  A finding is a database's own error words in a recorded response, quoted verbatim. The rule reads
+  every response the baseline did not produce, so a signature already on the clean page is not
+  called this request's doing. Signatures name the DBMS and often the query line; neither is a
+  proof of injection by itself, and the finding's severity stays at medium until the evidence
+  carries an actual query failure the payload's shape caused.

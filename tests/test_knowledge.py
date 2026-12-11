@@ -283,6 +283,42 @@ def test_kev_rows_round_trip_and_flag_the_records(kb):
     assert status["kev_count"] == 2 and status["kev_date_released"].startswith("2026-12-10")
 
 
+def test_the_kev_catalog_falls_back_to_cisas_own_mirror(kb):
+    """cisa.gov's CDN refuses this network with 403; CISA's mirror of the same
+    catalog answers. The store still gets the exploitation facts either way."""
+    from nawa_core.knowledge.sources import fetch_kev
+
+    import nawa_core.knowledge.sources as sources
+
+    class _RefusedThenMirror:
+        def __init__(self, *a, **k):
+            self._calls = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, *a, **k):
+            self._calls += 1
+            if str(url) == sources.KEV_URL:
+                return type("_R", (), {"status_code": 403})()
+            assert str(url) == sources.KEV_MIRROR_URL
+            return type("_R", (), {"status_code": 200,
+                                   "json": lambda self: KEV_FIXTURE})()
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(sources.httpx, "Client", _RefusedThenMirror)
+    try:
+        result = fetch_kev(kb)
+    finally:
+        monkey.undo()
+    assert result["records"] == 2
+    assert kb.kev_count() == 2
+    assert kb.get_cve("CVE-9999-0002")["known_exploited"] is True
+
+
 def test_a_store_without_the_kev_catalog_says_so(kb):
     assert kb.kev_count() == 0
     assert kb.get_cve("CVE-9999-0002")["known_exploited"] is False

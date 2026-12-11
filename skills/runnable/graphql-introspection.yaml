@@ -1,0 +1,54 @@
+# A skill that runs: GraphQL introspection exposure, as steps and a proof it can fail.
+#
+# Introspection is a read-only query the schema answers with itself: the types, the fields, the
+# relationships. An introspection endpoint left open on production hands a stranger the whole API
+# map the owner did not publish. The skill asks the two endpoint shapes a GraphQL service usually
+# lives on, then asks without the query as the baseline the comparison needs.
+#
+# Every request goes through the signed scope gate, and nothing here mutates: introspection is a
+# read the schema either answers or refuses.
+
+name: graphql-introspection
+version: 1
+domain: api
+description: >
+  Ask the two usual GraphQL endpoint paths for the schema by introspection and compare with the
+  same paths asked for nothing.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example https://host
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}/graphql?query={}"}
+  - id: graphql-introspect
+    tool: http
+    args: {url: "{target}/graphql?query={__schema%7Btypes%7Bname%7D%7D}"}
+  - id: api-introspect
+    tool: http
+    args: {url: "{target}/api/graphql?query={__schema%7Btypes%7Bname%7D%7D}"}
+  - id: graphql-root
+    tool: http
+    args: {url: "{target}/graphql"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: baseline
+  severity: medium
+  markers:
+    - "__schema"
+    - "queryType"
+    - "subscriptionType"
+
+notes: >
+  A finding is the schema's own words (__schema, queryType) in a recorded introspection answer. The
+  GET shape is deliberate: it works where POST bodies are the only documented path too, since most
+  GraphQL servers accept query as a URL parameter, and it keeps every step a read. A server that
+  blocks introspection ("introspection disabled") raises nothing, which is the honest outcome.

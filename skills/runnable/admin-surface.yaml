@@ -1,0 +1,59 @@
+# A skill that runs: administrative surface discovery, as steps and a proof it can fail.
+#
+# The technique: a 404 baseline, then the paths an administrative interface usually lives on. A
+# variant that answers below 400 where the baseline answered 404 has found something that exists,
+# and the finding quotes its response head. Nothing is logged into, nothing is brute-forced: this
+# is one GET per path, the volume a careful manual tester sends.
+#
+# Every request goes through the signed scope gate.
+
+name: admin-surface
+version: 1
+domain: web
+description: >
+  Take a 404 baseline and ask for the usual administrative paths; a path that answers with the
+  baseline refusing and the variant not is a surface that exists.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example https://host
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}/saqr-no-such-path-probe"}
+  - id: admin
+    tool: http
+    args: {url: "{target}/admin"}
+  - id: wp-admin
+    tool: http
+    args: {url: "{target}/wp-admin/"}
+  - id: tomcat-manager
+    tool: http
+    args: {url: "{target}/manager/html"}
+  - id: phpmyadmin
+    tool: http
+    args: {url: "{target}/phpmyadmin/"}
+  - id: joomla-admin
+    tool: http
+    args: {url: "{target}/administrator/"}
+  - id: admin-php
+    tool: http
+    args: {url: "{target}/admin.php"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: status_bypass
+  baseline: baseline
+  severity: medium
+  check_id: web-admin-surface
+
+notes: >
+  The runner's status comparison carries this skill: the baseline must answer 400 or above, and
+  every variant below that is a finding with both statuses quoted. A login page answering 200 is a
+  lead, not a break-in - the fact line says the path answered and stops there, because what the
+  surface would yield is a question for the next step of the engagement, not a claim.

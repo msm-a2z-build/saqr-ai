@@ -1,0 +1,34 @@
+# A skill that runs: the subdomain perimeter, as the source's own records and a proof it ran.
+#
+# The technique: passive enumeration of the subdomains a certificate-transparency and passive-DNS
+# corpus holds for the target's domain. The records are the enumeration's own rows; every row is a
+# host name the sources answered with. Nothing here sends a packet to the target: enumeration is
+# the reading of public corpora, and the scope gate still names what the run may touch next.
+#
+# The dispatcher asks the scope gate before the tool runs, as with every other tool step.
+
+name: subdomain-perimeter
+version: 1
+domain: recon
+description: >
+  Enumerate the target's subdomain perimeter from passive sources and carry the rows as records.
+
+inputs:
+  - name: target
+    kind: domain
+    required: true
+    help: the authorized domain, for example example.com
+
+steps:
+  - id: passive-enum
+    tool: subfinder
+    args: {domain: "{target}"}
+
+proof: {kind: records, record_kind: host, min: 1}
+allowed_tools: [subfinder]
+
+notes: >
+  The proof is one host record or more from the enumeration itself. Zero rows is a real answer the
+  record carries - a domain whose perimeter the passive corpora do not hold is not a failure of the
+  skill, and the run's record says the sources answered with nothing. The rows are names, not
+  judgements: which of them answer and serve is the httpx step of a later phase.

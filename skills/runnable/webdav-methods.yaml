@@ -1,0 +1,46 @@
+# A skill that runs: WebDAV surface recognition, as steps and a proof it can fail.
+#
+# The technique: OPTIONS the root and read what the server declares it can do. A DAV header or an
+# Allow line carrying write methods means the server advertises a writable collection surface -
+# the fact is the header the record holds. Nothing here writes: OPTIONS is the read of methods.
+#
+# Every request goes through the signed scope gate.
+
+name: webdav-methods
+version: 1
+domain: web
+description: >
+  OPTIONS the site root and read the DAV and Allow headers for the methods a writable collection
+  would advertise.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example https://host
+
+steps:
+  - id: options-root
+    tool: http
+    args: {url: "{target}/", method: "OPTIONS"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: header_check
+  step: options-root
+  mode: contains
+  severity: medium
+  check_id: web-dav-methods
+  headers:
+    - name: dav
+      values: ["1", "2"]
+    - name: allow
+      values: ["PROPFIND", "PUT", "DELETE", "MKCOL"]
+
+notes: >
+  A finding is the server's own declared method list, quoted from the response. The DAV class
+  header and write methods in Allow are recorded separately, because each is its own fact. A
+  server that answers OPTIONS with GET, POST, HEAD only raises nothing - the honest outcome - and
+  a proxy that strips OPTIONS before the origin sees it is a limit this skill cannot see past.

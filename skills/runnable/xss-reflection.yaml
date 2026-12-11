@@ -1,0 +1,64 @@
+# A skill that runs: reflected cross-site scripting reconnaissance, as steps and a proof it can
+# fail - reflection without encoding, shown by a marker that comes back verbatim.
+#
+# The technique: a marker shaped like an HTML element, sent in the shapes a page's output contexts
+# take (raw, after a quote, after a tag close). A response carrying the marker verbatim is the
+# record; the finding quotes the line the marker sits on. The skill does not claim execution: a
+# browser is not in this loop, and the title says reflection, not execution.
+#
+# Every request goes through the signed scope gate, and the marker is inert by construction.
+
+name: xss-reflection
+version: 1
+domain: web
+description: >
+  Send an inert element-shaped marker in one parameter's output shapes and read whether the page
+  echoes it verbatim, without encoding.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the endpoint to probe, for example https://host/search
+  - name: param
+    kind: name
+    required: false
+    default: q
+    help: the parameter whose value the page echoes, for example q
+  - name: marker
+    kind: text
+    required: false
+    default: "<svg src=saqr-probe>"
+    help: the inert marker to send
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}?{param}=saqr-probe"}
+  - id: raw
+    tool: http
+    args: {url: "{target}?{param}={marker}"}
+  - id: after-quote
+    tool: http
+    args: {url: "{target}?{param}=%22%3E{marker}"}
+  - id: single-quote
+    tool: http
+    args: {url: "{target}?{param}=%27%3E{marker}"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: raw
+  marker: "{marker}"
+  severity: medium
+  title: "The page echoed the element-shaped marker verbatim, with no encoding"
+
+notes: >
+  The rule is the runner's reflection comparison: the marker must be in the raw step's body and
+  must not have been in the baseline's, so a page that discusses SVG markup in prose is not called
+  this request's doing. The after-quote and single-quote steps ride in the record for a reader who
+  wants to see which context the page did not encode. Verbatim reflection is the fact; what a
+  browser would do with it is the inference the finding states, and no further.

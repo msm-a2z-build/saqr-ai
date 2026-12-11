@@ -1,0 +1,62 @@
+# A skill that runs: Spring Boot actuator exposure, as steps and a proof it can fail.
+#
+# The actuator is the operator's door into the JVM: environment with secrets, heap dumps with
+# everything in memory, the route map. Open on production it is the whole recon half of the
+# engagement done by one GET. The skill asks the usual paths and looks for the actuator's own JSON
+# shapes in the answers, which no ordinary page carries.
+#
+# Every request goes through the signed scope gate, and every step is a read.
+
+name: spring-actuator
+version: 1
+domain: web
+description: >
+  Probe the usual actuator paths and recognise the actuator by its own JSON shapes, not by the
+  path's name.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example https://host
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}/"}
+  - id: actuator-root
+    tool: http
+    args: {url: "{target}/actuator"}
+  - id: actuator-env
+    tool: http
+    args: {url: "{target}/actuator/env"}
+  - id: actuator-heapdump
+    tool: http
+    args: {url: "{target}/actuator/heapdump"}
+  - id: actuator-mappings
+    tool: http
+    args: {url: "{target}/actuator/mappings"}
+  - id: legacy-env
+    tool: http
+    args: {url: "{target}/env"}
+  - id: legacy-heapdump
+    tool: http
+    args: {url: "{target}/heapdump"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_marker
+  baseline: baseline
+  severity: high
+  markers:
+    - "propertySources"
+    - "_links\":{\"self\""
+    - '"whitelabel":"'
+
+notes: >
+  The markers are the actuator's JSON: the env endpoint's propertySources, the base endpoint's
+  links object. A page that merely says health somewhere raises nothing. The heapdump probe is a
+  read; if it answers 200 the fact is the status the record holds, and the finding names the path
+  the dump lives on rather than pretending to know what was in the heap.

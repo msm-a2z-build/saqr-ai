@@ -1,0 +1,60 @@
+# A skill that runs: server-side template injection reconnaissance, as steps and a proof it can fail.
+#
+# The technique: a template engine that evaluates a parameter evaluates arithmetic. The skill sends
+# two different sums in the same parameter shape and looks for their answers. One reflected number
+# can be a coincidence of the page (a count, a year); both answers, on the requests that carried
+# them, is the engine's own arithmetic. The rule names the second sum's answer, and the first step
+# exists so the record carries the pair.
+#
+# Every request goes through the signed scope gate. A page that echoes the braces verbatim and
+# never computes raises nothing: reflection without evaluation is a different, weaker finding.
+
+name: ssti-arithmetic
+version: 1
+domain: web
+description: >
+  Send 7*7 and 8*8 as template expressions in one parameter and read whether the engine answers
+  49 and 64 where the expressions went.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the endpoint to probe, for example https://host/hello
+  - name: param
+    kind: name
+    required: false
+    default: name
+    help: the parameter the template engine renders, for example name
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}?{param}=saqr-probe"}
+  - id: jinja-seven
+    tool: http
+    args: {url: "{target}?{param}={{7*7}}"}
+  - id: jinja-eight
+    tool: http
+    args: {url: "{target}?{param}={{8*8}}"}
+  - id: brace-eval
+    tool: http
+    args: {url: "{target}?{param}={{7*'7'}}"}
+
+proof: {kind: records, record_kind: http, min: 2}
+allowed_tools: [http]
+
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: jinja-eight
+  marker: "64"
+  severity: high
+  title: "The template engine computed the expression the parameter carried ({{8*8}} answered 64)"
+
+notes: >
+  The finding fires only when 64 - the answer to the expression this exact request carried - is in
+  the response body and was not in the baseline's. The jinja-seven step's 49 rides in the record as
+  the second witness; a reader who doubts 64 checks 49 on the request before it. A page that
+  contains 64 by coincidence (a count, a checksum) is the false-positive this skill accepts and its
+  fact line quotes both the request and the answer, so a reader can re-send and see.

@@ -1,0 +1,44 @@
+# A skill that runs: session cookie issuance to an anonymous request, as steps and a proof.
+#
+# The technique: GET the root with no credentials and read the Set-Cookie the server hands back.
+# A session identifier issued before any authentication is a session-fixation lead and a session
+# store the anonymous traffic fills. The fact is the cookie name in the recorded header; the skill
+# stops at the fact and names no exploit.
+#
+# Every request goes through the signed scope gate.
+
+name: session-cookie-unauth
+version: 1
+domain: web
+description: >
+  GET the site root anonymous and read which session cookie the server issues before any login.
+
+inputs:
+  - name: target
+    kind: url
+    required: true
+    help: the site root, for example https://host
+
+steps:
+  - id: baseline
+    tool: http
+    args: {url: "{target}/"}
+
+proof: {kind: records, record_kind: http, min: 1}
+allowed_tools: [http]
+
+rule:
+  kind: header_check
+  step: baseline
+  mode: contains
+  severity: info
+  check_id: web-session-cookie-unauth
+  header: set-cookie
+  values: ["PHPSESSID", "JSESSIONID", "ASP.NET_SessionId", "connect.sid", "laravel_session",
+           "sessionid", "SESSION"]
+
+notes: >
+  A finding is a known session-cookie name in the Set-Cookie an anonymous request received, quoted
+  from the record. The severity is info on purpose: issuing a session to an anonymous visitor is
+  how most frameworks work, and the finding exists so the chain's session steps know which cookie
+  name to carry, not as a defect claim by itself.
