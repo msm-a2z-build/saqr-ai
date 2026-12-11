@@ -392,10 +392,15 @@ def create_app(db: Database, router=None) -> FastAPI:
         return payload
 
     @app.post("/api/logout", response_model=OkOut)
-    def logout(request: Request) -> dict:
+    def logout(request: Request, user: User = Depends(session)) -> dict:
+        """End the caller's session. The session dependency makes an unauthenticated
+        call a 401 before any logout logic runs, and the cookie session — which the
+        bearer-only version could never end — ends here too."""
         header = request.headers.get("authorization", "")
-        if header.lower().startswith("bearer "):
-            api.accounts.logout(header[7:].strip())
+        token = (header[7:].strip() if header.lower().startswith("bearer ")
+                 else request.cookies.get("nawa_session", ""))
+        if token:
+            api.accounts.logout(token)
         return {"ok": True}
 
     @app.get("/api/me", response_model=MeOut)

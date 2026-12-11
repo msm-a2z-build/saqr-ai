@@ -133,7 +133,15 @@ class SkillRunTool:
         def web3_dispatch(step_call: dict, web3_target: str) -> dict:
             from ..security import web3
 
-            return web3.run_step({"args": dict((step_call or {}).get("args") or {})}, web3_target)
+            # the run's own gate goes with the dispatch: web3 intel sends its
+            # bytes through the same scope this run signed, and sends nothing
+            # without one
+            web3.EGRESS = ctx.egress
+            try:
+                return web3.run_step({"args": dict((step_call or {}).get("args") or {})},
+                                     web3_target)
+            finally:
+                web3.EGRESS = None
 
         tool_dispatch = self._dispatcher(ctx, inputs.get("target") or "")
         if tool_dispatch is None:

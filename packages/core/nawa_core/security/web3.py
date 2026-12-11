@@ -21,8 +21,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import urllib.error
-import urllib.request
 from collections import Counter
 
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
@@ -80,40 +78,85 @@ def is_address_target(text: str) -> bool:
 
 #: set by a caller that keeps evidence: called with the record of each read, returns an exchange id
 RECORDER = None
+#: the run's gate, set by the caller that owns it. Web3 intel sends traffic; a
+#: module that opens sockets on its own authority is a hole, not a tool — so
+#: `_http` refuses when no gate has been handed over, and every byte it sends
+#: goes out through the gate the run signed.
+EGRESS = None
+
+
+class _GateAdapter:
+    """Both gate shapes the platform has, one interface web3 uses.
+
+    `EgressGuard.fetch(method, url, headers, content)` answers an EgressResponse;
+    the vendored `GatedClient.fetch(url, method, extra_headers)` answers a record
+    dict and raises Blocked on refusal. The adapter reads the callee's own
+    signature to tell them apart, and normalizes both to one dict."""
+
+    def __init__(self, guard) -> None:
+        self._guard = guard
+
+    def send(self, method: str, url: str, headers: dict, content: bytes | None) -> dict:
+        import inspect
+
+        fetch = self._guard.fetch
+        params = list(inspect.signature(fetch).parameters)
+        if params and params[0] == "method":
+            resp = fetch(method, url, headers=headers, content=content)
+            return {"ok": bool(getattr(resp, "ok", True)),
+                    "status": int(getattr(resp, "status", 0) or 0),
+                    "text": getattr(resp, "text", "") or "",
+                    "sha256": getattr(resp, "body_sha256", "") or "",
+                    "refused_reason": getattr(resp, "refused_reason", None)}
+        rec = fetch(url, method=method, extra_headers=headers or None)
+        text = str(rec.get("resp_body", "") or "")
+        return {"ok": True, "status": int(rec.get("status", 0) or 0),
+                "text": text,
+                "sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest(),
+                "refused_reason": None}
 
 
 def _http(url: str, payload: dict | None = None) -> dict:
-    """One GET, or one POST when a payload is given. Returns status, body and a hash of the bytes."""
-    data = None
+    """One gated GET, or one gated POST when a payload is given.
+
+    Every byte leaves through the run's gate — scope re-verified, private space
+    refused, exchanges recorded — and a run without a gate sends nothing: the
+    refusal is the answer, not a crash and not a silent fallthrough to a raw
+    socket."""
+    if EGRESS is None:
+        raise Web3Error("no egress guard: web3 intel sends traffic, and this run has not "
+                        "handed the module a gate — the refusal is the answer")
+    method = "POST" if payload is not None else "GET"
     headers = {"accept": "application/json", "user-agent": "saqr-ai/web3-intel"}
-    if payload is not None:
-        data = json.dumps(payload).encode("utf-8")
-        headers["content-type"] = "application/json"
-    request = urllib.request.Request(url, data=data, headers=headers,
-                                     method="POST" if data else "GET")
+    content = json.dumps(payload).encode("utf-8") if payload is not None else None
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            raw = response.read()
-            status = response.status
-    except urllib.error.HTTPError as exc:  # a 404 from Sourcify is an answer, not a failure
-        raw = exc.read() or b""
-        status = exc.code
-    except (urllib.error.URLError, OSError) as exc:
-        raise Web3Error("could not reach " + url + ": " + str(exc))
+        r = _GateAdapter(EGRESS).send(method, url, headers, content)
+    except Web3Error:
+        raise
+    except Exception as exc:  # noqa: BLE001 - Blocked and its friends: the gate's answer
+        why = getattr(exc, "reason", None) or getattr(getattr(exc, "decision", None),
+                                                      "reason", None) or str(exc)
+        raise Web3Error("the gate refused " + method + " " + url + ": " +
+                        type(exc).__name__ + ": " + str(why)[:200])
+    if not r["ok"]:
+        raise Web3Error("the gate refused " + method + " " + url + ": " +
+                        str(r.get("refused_reason") or "no response"))
+    text = r["text"]
+    status = r["status"]
     try:
-        body = json.loads(raw.decode("utf-8"))
+        body = json.loads(text)
     except (UnicodeDecodeError, json.JSONDecodeError):
-        body = {"_raw": raw.decode("utf-8", "replace")[:2000]}
-    text = raw.decode("utf-8", "replace")
-    answer = {"status": status, "body": body, "sha256": hashlib.sha256(raw).hexdigest(),
-              "url": url, "method": "POST" if data else "GET", "raw_text": text}
+        body = {"_raw": text[:2000]}
+    sha = r["sha256"] or hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+    answer = {"status": status, "body": body, "sha256": sha,
+              "url": url, "method": method, "raw_text": text}
     if RECORDER is not None:
         answer["exchange_id"] = RECORDER({
-            "method": answer["method"], "url": url, "status": status,
+            "method": method, "url": url, "status": status,
             "req_headers": sorted(headers.items()),
-            "req_body": data.decode("utf-8") if data else None,
+            "req_body": content.decode("utf-8") if content else None,
             "resp_headers": [], "resp_body": text,
-            "body_bytes": len(raw), "final_url": url,
+            "body_bytes": len(text), "final_url": url,
             "tls": {}, "note": "web3 intel read",
         })
     return answer

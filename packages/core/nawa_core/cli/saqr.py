@@ -1191,6 +1191,9 @@ def cmd_skill(args) -> int:
             return exchange_id
 
         web3_intel.RECORDER = record
+        # the CLI's own gate goes with the module: no gate, no bytes, the same
+        # contract the tool layer honors
+        web3_intel.EGRESS = client
 
         def dispatch(step: dict, target_text: str) -> dict:
             return web3_intel.run_step(step, target_text)
@@ -1220,6 +1223,7 @@ def cmd_skill(args) -> int:
             from nawa_core.security import web3 as web3_intel
 
             web3_intel.RECORDER = None
+            web3_intel.EGRESS = None
     stored = _store_findings(store, engagement_id, result["findings"])
     say()
     say("steps " + str(result["ran"]) + " of " + str(result["total_steps"]) + " ran")

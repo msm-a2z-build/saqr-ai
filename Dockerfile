@@ -23,6 +23,13 @@ COPY config ./config
 # the methodology chain is runtime data: the chain API loads data/chains/phases at the
 # first walk, and an image without it refuses every /api/chain/start with a load error.
 COPY data/chains ./data/chains
+# the knowledge base is runtime data too: the CVE/CWE store the kb tools and the
+# research tools read; without it every /api/kb answer is a 404 the code then has
+# to explain to the user instead of a record it could have shown.
+COPY data/knowledge ./data/knowledge
+# the runnable skills are runtime code-as-data: the skill tool and /api/skills load
+# them from skills/runnable; an image without them runs a brain with no hands.
+COPY skills/runnable ./skills/runnable
 
 RUN useradd --create-home --uid 10001 saqr && mkdir -p /data /secrets \
     && chown -R saqr:saqr /data /secrets /app
