@@ -1,0 +1,40 @@
+# A skill that runs: api-graphql-voyager, produced by the skill compiler.
+#
+# note: flags visualization exposure only; it does not fetch or map the schema.
+name: api-graphql-voyager
+version: 1
+domain: web
+description: Detects a GraphQL Voyager schema visualization page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/voyager'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - GraphQL Voyager
+  check_id: web-api-graphql-voyager
+  severity: medium
+notes: 'note: flags visualization exposure only; it does not fetch or map the schema.'

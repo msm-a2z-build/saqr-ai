@@ -1,0 +1,49 @@
+# A skill that runs: cms-contao-login, produced by the skill compiler.
+#
+# Refuses to claim Contao credentials were obtained; the raise only identifies the Contao backend.
+name: cms-contao-login
+version: 1
+domain: web
+description: Ask for the Contao backend login and raise when it answers with Contao's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/contao'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/contao/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/contao/index.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Contao
+  - contao
+  check_id: web-cms-contao-login
+  severity: low
+notes: Refuses to claim Contao credentials were obtained; the raise only identifies the Contao backend.

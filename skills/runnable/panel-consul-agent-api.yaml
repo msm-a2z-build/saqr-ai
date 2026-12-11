@@ -1,0 +1,51 @@
+# A skill that runs: panel-consul-agent-api, produced by the skill compiler.
+#
+# Refuses to claim secrets in the KV store were read; the raise only proves the agent document answered and prints agent and datacenter details.
+name: panel-consul-agent-api
+version: 1
+domain: web
+description: Ask for the Consul agent documents and raise when they answer anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v1/agent/self'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/v1/catalog/nodes'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/v1/kv/?recurse'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"DebugConfig"'
+  - '"Version"'
+  - '"NodeMeta"'
+  check_id: web-panel-consul-agent-api
+  severity: medium
+notes: Refuses to claim secrets in the KV store were read; the raise only proves the agent document answered
+  and prints agent and datacenter details.

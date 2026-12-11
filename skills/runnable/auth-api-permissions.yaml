@@ -1,0 +1,40 @@
+# A skill that runs: auth-api-permissions, produced by the skill compiler.
+#
+# note: permission names are not privilege escalation.
+name: auth-api-permissions
+version: 1
+domain: web
+description: Permissions endpoint exposes the permission matrix anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/permissions'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"permissions":'
+  check_id: web-auth-api-permissions
+  severity: medium
+notes: 'note: permission names are not privilege escalation.'

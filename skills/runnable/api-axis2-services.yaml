@@ -1,0 +1,44 @@
+# A skill that runs: api-axis2-services, produced by the skill compiler.
+#
+# note: flags service listing exposure only; it does not invoke listed services.
+name: api-axis2-services
+version: 1
+domain: web
+description: Detects an Apache Axis2 service listing page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/services/listServices'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/axis2/services/listServices'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Available services
+  check_id: web-api-axis2-services
+  severity: medium
+notes: 'note: flags service listing exposure only; it does not invoke listed services.'

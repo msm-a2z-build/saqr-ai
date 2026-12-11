@@ -1,0 +1,41 @@
+# A skill that runs: console-spark-api, produced by the skill compiler.
+#
+# note: the app list is a fingerprint of an unauth master; the work it names is a person's follow-up.
+name: console-spark-api
+version: 1
+domain: web
+description: Ask the Spark standalone API and raise it when the application list answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v1/applications'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - value: action
+  - applications
+  check_id: web-console-spark-api
+  severity: medium
+notes: 'note: the app list is a fingerprint of an unauth master; the work it names is a person''s follow-up.'

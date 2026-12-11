@@ -1,0 +1,40 @@
+# A skill that runs: cloud-hg-config, produced by the skill compiler.
+#
+# note: flags repository exposure only; it does not clone the repository.
+name: cloud-hg-config
+version: 1
+domain: web
+description: Detects an exposed Mercurial .hg/hgrc configuration.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.hg/hgrc'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '[paths]'
+  check_id: web-cloud-hg-config
+  severity: medium
+notes: 'note: flags repository exposure only; it does not clone the repository.'

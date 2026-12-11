@@ -1,0 +1,40 @@
+# A skill that runs: cloud-registry-catalog, produced by the skill compiler.
+#
+# note: flags registry exposure only; it does not pull image layers.
+name: cloud-registry-catalog
+version: 1
+domain: web
+description: Detects an open Docker Registry v2 catalog endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v2/_catalog'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"repositories":'
+  check_id: web-cloud-registry-catalog
+  severity: medium
+notes: 'note: flags registry exposure only; it does not pull image layers.'

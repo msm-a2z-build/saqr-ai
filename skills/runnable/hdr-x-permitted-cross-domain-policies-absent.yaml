@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-permitted-cross-domain-policies-absent, produced by the skill compiler.
+#
+# Flash is dead; refuses to claim impact and is kept for legacy estate audits only.
+name: hdr-x-permitted-cross-domain-policies-absent
+version: 1
+domain: web
+description: Checks whether X-Permitted-Cross-Domain-Policies is missing on estates that still serve Flash-era
+  crossdomain files.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-permitted-cross-domain-policies-absent
+  severity: low
+  headers:
+  - name: X-Permitted-Cross-Domain-Policies
+notes: Flash is dead; refuses to claim impact and is kept for legacy estate audits only.

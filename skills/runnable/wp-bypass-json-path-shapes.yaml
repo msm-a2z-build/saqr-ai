@@ -1,0 +1,52 @@
+# A skill that runs: wp-bypass-json-path-shapes, produced by the skill compiler.
+#
+# Honesty note: most servers normalize these shapes; a hit marks an incomplete filter, and the probe stays on public read-only routes.
+name: wp-bypass-json-path-shapes
+version: 1
+domain: web
+description: Checks whether case-sensitive or normalizing filters can be routed around with mixed-case,
+  trailing-slash and doubled-slash JSON paths.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: lower
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: mixed
+  tool: http
+  args:
+    url: '{target}{path}/WP-JSON/wp/v2/users'
+- id: slash
+  tool: http
+  args:
+    url: '{target}{path}/wp-json/wp/v2/users/'
+- id: double
+  tool: http
+  args:
+    url: '{target}{path}//wp-json/wp/v2/users'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-json-path-shapes
+  severity: medium
+notes: 'Honesty note: most servers normalize these shapes; a hit marks an incomplete filter, and the probe
+  stays on public read-only routes.'

@@ -1,0 +1,50 @@
+# A skill that runs: js-fp-sourcemapping-comment, produced by the skill compiler.
+#
+# Refuses to claim code compromise; the exposure hands over build artifacts that a person must read and rate before it becomes a finding.
+name: js-fp-sourcemapping-comment
+version: 1
+domain: web
+description: Fetches the main bundles and raises for a sourceMappingURL comment, proving a sibling map
+  is advertised and likely fetchable.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/main.js'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/app.js'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/bundle.js'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - sourceMappingURL
+  check_id: web-js-fp-sourcemapping-comment
+  severity: medium
+notes: Refuses to claim code compromise; the exposure hands over build artifacts that a person must read
+  and rate before it becomes a finding.

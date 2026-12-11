@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-detected-runtime-absent, produced by the skill compiler.
+#
+# Refuses to claim impact; runtime disclosure is fingerprinting only.
+name: hdr-x-detected-runtime-absent
+version: 1
+domain: web
+description: Checks whether X-DetectedRuntime or similar runtime-detection headers are present when they
+  should be absent.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-detected-runtime-absent
+  severity: low
+  headers:
+  - name: X-DetectedRuntime
+notes: Refuses to claim impact; runtime disclosure is fingerprinting only.

@@ -1,0 +1,50 @@
+# A skill that runs: console-citrix-storefront, produced by the skill compiler.
+#
+# note: the portal answering is a fingerprint.
+name: console-citrix-storefront
+version: 1
+domain: web
+description: Ask for the Citrix StoreFront/Gateway endpoints and raise those that answer.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/Citrix/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/vpn/index.html'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/logon/LogonPoint/index.html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Citrix
+  - StoreFront
+  - Citrix Gateway
+  check_id: web-console-citrix-storefront
+  severity: low
+notes: 'note: the portal answering is a fingerprint.'

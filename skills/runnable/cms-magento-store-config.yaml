@@ -1,0 +1,48 @@
+# A skill that runs: cms-magento-store-config, produced by the skill compiler.
+#
+# Refuses to claim customer or payment data was exposed; the endpoint returns store structure only, and the raise proves nothing beyond that it answered.
+name: cms-magento-store-config
+version: 1
+domain: web
+description: Ask for the Magento 2 REST store configuration document and raise when it answers without
+  credentials.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rest/default/V1/store/storeConfigs'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/rest/all/V1/store/storeConfigs'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - website_id
+  - store_code
+  - storeConfigs
+  check_id: web-cms-magento-store-config
+  severity: medium
+notes: Refuses to claim customer or payment data was exposed; the endpoint returns store structure only,
+  and the raise proves nothing beyond that it answered.

@@ -1,0 +1,49 @@
+# A skill that runs: cms-e107-admin, produced by the skill compiler.
+#
+# Refuses to claim e107 admin access; the raise only identifies the admin surface.
+name: cms-e107-admin
+version: 1
+domain: web
+description: Ask for the e107 admin area and raise when it answers with e107's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/e107_admin/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/e107_admin/admin.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/e107_login.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - e107
+  - e107_admin
+  check_id: web-cms-e107-admin
+  severity: low
+notes: Refuses to claim e107 admin access; the raise only identifies the admin surface.

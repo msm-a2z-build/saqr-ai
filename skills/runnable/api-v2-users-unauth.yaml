@@ -1,0 +1,49 @@
+# A skill that runs: api-v2-users-unauth, produced by the skill compiler.
+#
+# note: a user list answering anonymously is exposure; the rule fires on user-shaped JSON keys.
+name: api-v2-users-unauth
+version: 1
+domain: web
+description: Ask the common v2 user listing endpoints and raise any that answer without auth.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v2/users'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/v2/users.json'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/rest/v2/users'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - value: email
+  - value: username
+  check_id: web-api-v2-users-unauth
+  severity: high
+notes: 'note: a user list answering anonymously is exposure; the rule fires on user-shaped JSON keys.'

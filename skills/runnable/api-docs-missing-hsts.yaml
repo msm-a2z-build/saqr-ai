@@ -1,0 +1,37 @@
+# A skill that runs: api-docs-missing-hsts, produced by the skill compiler.
+#
+# note: reports header absence only; it does not downgrade or intercept traffic.
+name: api-docs-missing-hsts
+version: 1
+domain: web
+description: Checks whether discovered API documentation responses lack Strict-Transport-Security.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-api-docs-missing-hsts
+  severity: low
+  headers:
+  - name: Strict-Transport-Security
+notes: 'note: reports header absence only; it does not downgrade or intercept traffic.'

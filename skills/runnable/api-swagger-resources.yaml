@@ -1,0 +1,40 @@
+# A skill that runs: api-swagger-resources, produced by the skill compiler.
+#
+# note: flags resource listing exposure only; it does not call listed resources.
+name: api-swagger-resources
+version: 1
+domain: web
+description: Detects a Swagger resource listing under /swagger/resources.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/swagger/resources'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"swaggerVersion":'
+  check_id: web-api-swagger-resources
+  severity: medium
+notes: 'note: flags resource listing exposure only; it does not call listed resources.'

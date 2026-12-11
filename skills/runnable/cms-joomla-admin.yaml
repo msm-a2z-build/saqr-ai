@@ -1,0 +1,52 @@
+# A skill that runs: cms-joomla-admin, produced by the skill compiler.
+#
+# Refuses to claim Joomla credentials or sessions were obtained; a public admin login page is an exposed surface, not a breach.
+name: cms-joomla-admin
+version: 1
+domain: web
+description: Ask for the Joomla administrator entry points and raise when one answers with Joomla's own
+  login or administration strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/administrator/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/administrator/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/administrator/index.php?option=com_login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Joomla
+  - com_login
+  - joomla.min.css
+  check_id: web-cms-joomla-admin
+  severity: low
+notes: Refuses to claim Joomla credentials or sessions were obtained; a public admin login page is an
+  exposed surface, not a breach.

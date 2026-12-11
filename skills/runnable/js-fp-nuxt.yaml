@@ -1,0 +1,46 @@
+# A skill that runs: js-fp-nuxt, produced by the skill compiler.
+#
+# Refuses to claim code compromise; the exposure hands over build artifacts that a person must read and rate before it becomes a finding.
+name: js-fp-nuxt
+version: 1
+domain: web
+description: Fetches Nuxt entry assets and raises for map fingerprints under the _nuxt build directory.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/_nuxt/entry.js.map'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/_nuxt/entry.js'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"sources":'
+  - sourceMappingURL
+  check_id: web-js-fp-nuxt
+  severity: medium
+notes: Refuses to claim code compromise; the exposure hands over build artifacts that a person must read
+  and rate before it becomes a finding.

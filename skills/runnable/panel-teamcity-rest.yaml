@@ -1,0 +1,47 @@
+# A skill that runs: panel-teamcity-rest, produced by the skill compiler.
+#
+# Refuses to claim build configs or secrets were read; the raise only proves the REST document answered anonymously and prints the server version.
+name: panel-teamcity-rest
+version: 1
+domain: web
+description: Ask for the TeamCity REST server document and raise when it answers anonymously with the
+  server's own JSON shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/app/rest/server'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/app/rest/projects'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - teamcityVersion
+  - projects
+  check_id: web-panel-teamcity-rest
+  severity: medium
+notes: Refuses to claim build configs or secrets were read; the raise only proves the REST document answered
+  anonymously and prints the server version.

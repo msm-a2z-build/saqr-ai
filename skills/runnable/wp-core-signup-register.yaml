@@ -1,0 +1,46 @@
+# A skill that runs: wp-core-signup-register, produced by the skill compiler.
+#
+# Honesty note: open registration is a policy decision, not a defect; the probe never submits the form.
+name: wp-core-signup-register
+version: 1
+domain: web
+description: Asks whether user registration is open at wp-login.php?action=register and wp-signup.php
+  on multisite, which changes the site's attack surface.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-login.php?action=register'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wp-signup.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Register For This Site
+  check_id: web-wp-core-signup-register
+  severity: low
+notes: 'Honesty note: open registration is a policy decision, not a defect; the probe never submits the
+  form.'

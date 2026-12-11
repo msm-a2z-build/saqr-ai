@@ -1,0 +1,41 @@
+# A skill that runs: cloud-f5-block, produced by the skill compiler.
+#
+# note: fingerprints the rejection only; it does not decode BIGip cookies.
+name: cloud-f5-block
+version: 1
+domain: web
+description: Detects an F5 BIG-IP request-rejection response.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - The requested URL was rejected
+  - BIGipServer
+  check_id: web-cloud-f5-block
+  severity: low
+notes: 'note: fingerprints the rejection only; it does not decode BIGip cookies.'

@@ -1,0 +1,53 @@
+# A skill that runs: console-tomcat-examples, produced by the skill compiler.
+#
+# note: default docs are a fingerprint of an unhardened image, not a break.
+name: console-tomcat-examples
+version: 1
+domain: web
+description: Ask for the Tomcat default applications a hardened deployment removes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/examples/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/examples/jsp/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/examples/servlets/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/docs/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Apache Tomcat Examples
+  - Apache Tomcat Documentation
+  check_id: web-console-tomcat-examples
+  severity: low
+notes: 'note: default docs are a fingerprint of an unhardened image, not a break.'

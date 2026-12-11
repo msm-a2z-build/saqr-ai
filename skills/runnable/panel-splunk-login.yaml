@@ -1,0 +1,45 @@
+# A skill that runs: panel-splunk-login, produced by the skill compiler.
+#
+# Refuses to claim Splunk data or credentials were obtained; the raise only identifies Splunk.
+name: panel-splunk-login
+version: 1
+domain: web
+description: Ask for the Splunk sign-in surface and raise when it answers with Splunk's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/en-US/account/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/en-US/app/launcher/home'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Splunk
+  - splunk
+  check_id: web-panel-splunk-login
+  severity: low
+notes: Refuses to claim Splunk data or credentials were obtained; the raise only identifies Splunk.

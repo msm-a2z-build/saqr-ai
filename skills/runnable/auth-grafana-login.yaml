@@ -1,0 +1,41 @@
+# A skill that runs: auth-grafana-login, produced by the skill compiler.
+#
+# note: login page is not anonymous dashboard access.
+name: auth-grafana-login
+version: 1
+domain: web
+description: Grafana login page exposes the dashboard auth flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Grafana
+  - grafana
+  check_id: web-auth-grafana-login
+  severity: medium
+notes: 'note: login page is not anonymous dashboard access.'

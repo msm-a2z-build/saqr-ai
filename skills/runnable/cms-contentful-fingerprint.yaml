@@ -1,0 +1,47 @@
+# A skill that runs: cms-contentful-fingerprint, produced by the skill compiler.
+#
+# Refuses to claim the site is built with any particular framework; Contentful is a headless backend and the marker is its asset domain only.
+name: cms-contentful-fingerprint
+version: 1
+domain: web
+description: Read the site root and raise when the page pulls assets from Contentful's own delivery domains.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/sitemap.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - contentful
+  - ctfassets
+  - ctfassets.net
+  check_id: web-cms-contentful-fingerprint
+  severity: low
+notes: Refuses to claim the site is built with any particular framework; Contentful is a headless backend
+  and the marker is its asset domain only.

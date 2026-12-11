@@ -1,0 +1,41 @@
+# A skill that runs: cms-gitea-api-version, produced by the skill compiler.
+#
+# Refuses to claim a specific Gitea release beyond the JSON printed; the raise only proves the endpoint answers anonymously.
+name: cms-gitea-api-version
+version: 1
+domain: web
+description: Ask for the Gitea version API and raise when it answers without credentials.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v1/version'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - version
+  check_id: web-cms-gitea-api-version
+  severity: low
+notes: Refuses to claim a specific Gitea release beyond the JSON printed; the raise only proves the endpoint
+  answers anonymously.

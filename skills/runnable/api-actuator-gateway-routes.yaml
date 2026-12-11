@@ -1,0 +1,40 @@
+# A skill that runs: api-actuator-gateway-routes, produced by the skill compiler.
+#
+# note: flags route exposure only; it does not add or modify gateway routes.
+name: api-actuator-gateway-routes
+version: 1
+domain: web
+description: Detects the Spring Cloud Gateway routes Actuator endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/gateway/routes'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"route_id"'
+  check_id: web-api-actuator-gateway-routes
+  severity: high
+notes: 'note: flags route exposure only; it does not add or modify gateway routes.'

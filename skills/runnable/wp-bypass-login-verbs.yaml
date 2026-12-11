@@ -1,0 +1,50 @@
+# A skill that runs: wp-bypass-login-verbs, produced by the skill compiler.
+#
+# Honesty note: verb comparison shows throttling scope only; the probe submits no credentials and posts no form fields.
+name: wp-bypass-login-verbs
+version: 1
+domain: web
+description: Checks whether wp-login throttling keys on POST so GET or HEAD still render the form, showing
+  whether the rate limit covers page loads at all.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: get
+  tool: http
+  args:
+    url: '{target}{path}/wp-login.php'
+- id: head
+  tool: http
+  args:
+    url: '{target}{path}/wp-login.php'
+    method: HEAD
+- id: post
+  tool: http
+  args:
+    url: '{target}{path}/wp-login.php'
+    method: POST
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-login-verbs
+  severity: low
+notes: 'Honesty note: verb comparison shows throttling scope only; the probe submits no credentials and
+  posts no form fields.'

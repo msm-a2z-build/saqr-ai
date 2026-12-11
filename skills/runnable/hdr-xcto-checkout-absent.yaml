@@ -1,0 +1,37 @@
+# A skill that runs: hdr-xcto-checkout-absent, produced by the skill compiler.
+#
+# Refuses to claim MIME confusion on /checkout; nosniff is defense-in-depth, not a fix.
+name: hdr-xcto-checkout-absent
+version: 1
+domain: web
+description: 'Checks whether X-Content-Type-Options: nosniff is missing on /checkout.'
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-xcto-checkout-absent
+  severity: low
+  headers:
+  - name: X-Content-Type-Options
+notes: Refuses to claim MIME confusion on /checkout; nosniff is defense-in-depth, not a fix.

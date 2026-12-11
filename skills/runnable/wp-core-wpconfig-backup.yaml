@@ -1,0 +1,76 @@
+# A skill that runs: wp-core-wpconfig-backup, produced by the skill compiler.
+#
+# Honesty note: the probe reads files only, stores no credential values and never connects to the database; a 404 means undetected, not secure.
+name: wp-core-wpconfig-backup
+version: 1
+domain: web
+description: Asks whether editor or migration leftovers of wp-config.php sit readable under common backup
+  names; any hit discloses database credentials in plaintext.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-config.php.bak'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wp-config.php~'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/wp-config.php.old'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/wp-config.php.save'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/wp-config.php.swp'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/wp-config.php.orig'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/wp-config.bak'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/wp-config.txt'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/wp-config.php_'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - DB_NAME
+  - DB_PASSWORD
+  - <?php
+  check_id: web-wp-core-wpconfig-backup
+  severity: critical
+notes: 'Honesty note: the probe reads files only, stores no credential values and never connects to the
+  database; a 404 means undetected, not secure.'

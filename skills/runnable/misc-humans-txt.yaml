@@ -1,0 +1,40 @@
+# A skill that runs: misc-humans-txt, produced by the skill compiler.
+#
+# note: team credit text is not personnel data theft.
+name: misc-humans-txt
+version: 1
+domain: web
+description: humans.txt leaks team names and roles.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/humans.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - TEAM
+  check_id: web-misc-humans-txt
+  severity: low
+notes: 'note: team credit text is not personnel data theft.'

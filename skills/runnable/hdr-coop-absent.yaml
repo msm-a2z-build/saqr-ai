@@ -1,0 +1,39 @@
+# A skill that runs: hdr-coop-absent, produced by the skill compiler.
+#
+# Refuses to claim tabnabbing; opener access needs an attacker-controlled link target and a user click.
+name: hdr-coop-absent
+version: 1
+domain: web
+description: Checks whether Cross-Origin-Opener-Policy is missing, keeping window.opener references and
+  cross-origin window channels alive.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-coop-absent
+  severity: low
+  headers:
+  - name: Cross-Origin-Opener-Policy
+notes: Refuses to claim tabnabbing; opener access needs an attacker-controlled link target and a user
+  click.

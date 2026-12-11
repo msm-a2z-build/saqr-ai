@@ -1,0 +1,40 @@
+# A skill that runs: misc-browserconfig-xml, produced by the skill compiler.
+#
+# note: tile config is public by design.
+name: misc-browserconfig-xml
+version: 1
+domain: web
+description: Browserconfig file leaks tile configuration.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/browserconfig.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <browserconfig
+  check_id: web-misc-browserconfig-xml
+  severity: low
+notes: 'note: tile config is public by design.'

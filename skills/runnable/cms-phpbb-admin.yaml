@@ -1,0 +1,55 @@
+# A skill that runs: cms-phpbb-admin, produced by the skill compiler.
+#
+# Refuses to claim phpBB moderator access; the raise only identifies the phpBB surface.
+name: cms-phpbb-admin
+version: 1
+domain: web
+description: Ask for the phpBB administration control panel and board entry points and raise when one
+  answers with phpBB's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/adm/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/adm/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ucp.php?mode=login'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/index.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - phpBB
+  - phpbb
+  - ucp.php
+  check_id: web-cms-phpbb-admin
+  severity: low
+notes: Refuses to claim phpBB moderator access; the raise only identifies the phpBB surface.

@@ -1,0 +1,42 @@
+# A skill that runs: auth-2fa-gate, produced by the skill compiler.
+#
+# note: refuses to claim OTP bypass without response evidence.
+name: auth-2fa-gate
+version: 1
+domain: web
+description: 2FA challenge endpoint exposes one-time code entry.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/2fa'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 2FA
+  - two-factor
+  - 2fa
+  check_id: web-auth-2fa-gate
+  severity: medium
+notes: 'note: refuses to claim OTP bypass without response evidence.'

@@ -1,0 +1,40 @@
+# A skill that runs: auth-api-refresh, produced by the skill compiler.
+#
+# note: refuses to claim refresh fixation without reuse evidence.
+name: auth-api-refresh
+version: 1
+domain: web
+description: JWT refresh endpoint reveals token rotation shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/auth/refresh'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"access_token"'
+  check_id: web-auth-api-refresh
+  severity: medium
+notes: 'note: refuses to claim refresh fixation without reuse evidence.'

@@ -1,0 +1,40 @@
+# A skill that runs: auth-cognito-authorize, produced by the skill compiler.
+#
+# note: hosted UI is expected behavior.
+name: auth-cognito-authorize
+version: 1
+domain: web
+description: AWS Cognito hosted UI authorize endpoint exposes sign-in.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/oauth2/authorize'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - cognito
+  check_id: web-auth-cognito-authorize
+  severity: low
+notes: 'note: hosted UI is expected behavior.'

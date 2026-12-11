@@ -1,0 +1,40 @@
+# A skill that runs: panel-metabase-health, produced by the skill compiler.
+#
+# Refuses to claim data sources were read; the raise only proves the health endpoint answers.
+name: panel-metabase-health
+version: 1
+domain: web
+description: Ask for the Metabase health endpoint and raise when it answers anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/health'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"status"'
+  check_id: web-panel-metabase-health
+  severity: low
+notes: Refuses to claim data sources were read; the raise only proves the health endpoint answers.

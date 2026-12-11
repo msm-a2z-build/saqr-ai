@@ -1,0 +1,45 @@
+# A skill that runs: wp-cookie-logged-in-shape, produced by the skill compiler.
+#
+# Honesty note: cookie names are fingerprints only; the probe never captures, stores or replays session tokens.
+name: wp-cookie-logged-in-shape
+version: 1
+domain: web
+description: Asks whether the supplied path's Set-Cookie responses use the wordpress_logged_in_ hash-name
+  scheme, confirming the standard auth cookie shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /wp-login.php
+  help: Path whose Set-Cookie headers should be inspected, usually /wp-login.php
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: cookie_flags
+  step: baseline
+  check_id: web-wp-cookie-logged-in-shape
+  severity: low
+  flags:
+  - name: httponly
+    severity: low
+  - name: samesite
+    severity: low
+  - name: secure
+    schemes:
+    - https
+    severity: medium
+notes: 'Honesty note: cookie names are fingerprints only; the probe never captures, stores or replays
+  session tokens.'

@@ -1,0 +1,50 @@
+# A skill that runs: console-rails-info, produced by the skill compiler.
+#
+# note: the routes table names every endpoint the app serves; its presence means a dev-mode render leaked to production.
+name: console-rails-info
+version: 1
+domain: web
+description: Ask for the Rails development info endpoints a production app should not serve.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rails/info/routes'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/rails/info/properties'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/rails/info'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - rails/info
+  - Rails
+  check_id: web-console-rails-info
+  severity: high
+notes: 'note: the routes table names every endpoint the app serves; its presence means a dev-mode render
+  leaked to production.'

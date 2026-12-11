@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-version-absent, produced by the skill compiler.
+#
+# Build disclosure is a fingerprint; refuses to claim that the disclosed build is vulnerable.
+name: hdr-x-version-absent
+version: 1
+domain: web
+description: Checks whether X-Version is present when it should be absent, disclosing an application build
+  identifier.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-version-absent
+  severity: low
+  headers:
+  - name: X-Version
+notes: Build disclosure is a fingerprint; refuses to claim that the disclosed build is vulnerable.

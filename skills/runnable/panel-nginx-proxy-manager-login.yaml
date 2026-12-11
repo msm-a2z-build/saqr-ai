@@ -1,0 +1,51 @@
+# A skill that runs: panel-nginx-proxy-manager-login, produced by the skill compiler.
+#
+# Refuses to claim proxy hosts were read or changed; the raise only identifies the Nginx Proxy Manager surface.
+name: panel-nginx-proxy-manager-login
+version: 1
+domain: web
+description: Ask for the Nginx Proxy Manager login surface and raise when it answers with the product's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/#/dashboard'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Nginx Proxy Manager
+  - nginx-proxy-manager
+  check_id: web-panel-nginx-proxy-manager-login
+  severity: low
+notes: Refuses to claim proxy hosts were read or changed; the raise only identifies the Nginx Proxy Manager
+  surface.

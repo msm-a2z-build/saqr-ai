@@ -1,0 +1,41 @@
+# A skill that runs: auth-wp-login, produced by the skill compiler.
+#
+# note: login page is not xmlrpc exposure.
+name: auth-wp-login
+version: 1
+domain: web
+description: WordPress login page exposes the CMS authentication flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-login.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - wp-login.php
+  - wp-submit
+  check_id: web-auth-wp-login
+  severity: low
+notes: 'note: login page is not xmlrpc exposure.'

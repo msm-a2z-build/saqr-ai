@@ -1,0 +1,48 @@
+# A skill that runs: cms-ghost-frontend, produced by the skill compiler.
+#
+# Refuses to claim the whole site runs on Ghost; the marker is Ghost's generator meta, which a custom theme can omit.
+name: cms-ghost-frontend
+version: 1
+domain: web
+description: Ask for the blog front page and raise when Ghost's generator meta tag is served in the document
+  head.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/page/2/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - content="Ghost
+  - Ghost
+  - ghost
+  check_id: web-cms-ghost-frontend
+  severity: low
+notes: Refuses to claim the whole site runs on Ghost; the marker is Ghost's generator meta, which a custom
+  theme can omit.

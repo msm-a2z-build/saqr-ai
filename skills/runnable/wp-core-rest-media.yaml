@@ -1,0 +1,47 @@
+# A skill that runs: wp-core-rest-media, produced by the skill compiler.
+#
+# Honesty note: the probe lists public attachment metadata only; it never downloads uploads or claims private media was reached.
+name: wp-core-rest-media
+version: 1
+domain: web
+description: Asks whether the media REST route answers publicly, which lists attachment URLs and mime
+  types even for items the theme never links.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-json/wp/v2/media'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/?rest_route=/wp/v2/media'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - media_details
+  - mime_type
+  check_id: web-wp-core-rest-media
+  severity: low
+notes: 'Honesty note: the probe lists public attachment metadata only; it never downloads uploads or claims
+  private media was reached.'

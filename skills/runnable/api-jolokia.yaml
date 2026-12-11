@@ -1,0 +1,44 @@
+# A skill that runs: api-jolokia, produced by the skill compiler.
+#
+# note: flags bridge exposure only; it does not invoke MBean operations.
+name: api-jolokia
+version: 1
+domain: web
+description: Detects a Jolokia JMX-HTTP bridge at conventional paths.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/jolokia'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/jolokia/list'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"jolokia"'
+  check_id: web-api-jolokia
+  severity: high
+notes: 'note: flags bridge exposure only; it does not invoke MBean operations.'

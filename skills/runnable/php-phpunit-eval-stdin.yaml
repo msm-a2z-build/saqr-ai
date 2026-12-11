@@ -1,0 +1,42 @@
+# A skill that runs: php-phpunit-eval-stdin, produced by the skill compiler.
+#
+# note: the path answering means vendor was shipped to the web root; exploiting the eval is a person's follow-up.
+name: php-phpunit-eval-stdin
+version: 1
+domain: web
+description: Ask for the phpunit eval-stdin endpoint CVE-2017-9841 fingerprints on and raise the path
+  that answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - eval-stdin.php
+  check_id: web-php-phpunit-eval-stdin
+  severity: high
+notes: 'note: the path answering means vendor was shipped to the web root; exploiting the eval is a person''s
+  follow-up.'

@@ -1,0 +1,40 @@
+# A skill that runs: api-envoy-server-info, produced by the skill compiler.
+#
+# note: flags admin info exposure only; it does not match versions to CVEs.
+name: api-envoy-server-info
+version: 1
+domain: web
+description: Detects the Envoy admin /server_info endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/server_info'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"version":'
+  check_id: web-api-envoy-server-info
+  severity: low
+notes: 'note: flags admin info exposure only; it does not match versions to CVEs.'

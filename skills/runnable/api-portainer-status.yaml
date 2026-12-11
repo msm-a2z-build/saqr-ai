@@ -1,0 +1,40 @@
+# A skill that runs: api-portainer-status, produced by the skill compiler.
+#
+# note: flags endpoint exposure only; it does not authenticate to Portainer.
+name: api-portainer-status
+version: 1
+domain: web
+description: Detects the Portainer /api/status endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"Version":'
+  check_id: web-api-portainer-status
+  severity: medium
+notes: 'note: flags endpoint exposure only; it does not authenticate to Portainer.'

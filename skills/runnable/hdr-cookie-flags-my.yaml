@@ -1,0 +1,45 @@
+# A skill that runs: hdr-cookie-flags-my, produced by the skill compiler.
+#
+# Refuses to claim session theft; flag gaps matter only for genuine session tokens and a person must confirm which cookie is the session.
+name: hdr-cookie-flags-my
+version: 1
+domain: web
+description: Requests /my and raises when any session-like Set-Cookie issued there lacks Secure, HttpOnly,
+  or SameSite.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /my
+  help: Set Secure, HttpOnly, and SameSite=Lax or Strict on every session cookie issued at /my.
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: cookie_flags
+  step: baseline
+  check_id: web-hdr-cookie-flags-my
+  severity: low
+  flags:
+  - name: httponly
+    severity: low
+  - name: samesite
+    severity: low
+  - name: secure
+    schemes:
+    - https
+    severity: medium
+notes: Refuses to claim session theft; flag gaps matter only for genuine session tokens and a person must
+  confirm which cookie is the session.

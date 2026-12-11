@@ -1,0 +1,46 @@
+# A skill that runs: auth-bypass-roles-proxy-headers, produced by the skill compiler.
+#
+# note: role name exposure is not privilege escalation proof.
+name: auth-bypass-roles-proxy-headers
+version: 1
+domain: web
+description: Probes /api/roles with spoofed trusted-proxy headers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: xff
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-forwarded-for: 127.0.0.1
+- id: orig
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-original-url: /api/roles
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-roles-proxy-headers
+  severity: medium
+notes: 'note: role name exposure is not privilege escalation proof.'

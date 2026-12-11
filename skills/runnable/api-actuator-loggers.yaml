@@ -1,0 +1,40 @@
+# A skill that runs: api-actuator-loggers, produced by the skill compiler.
+#
+# note: flags logger exposure only; it does not change logging levels.
+name: api-actuator-loggers
+version: 1
+domain: web
+description: Detects the Actuator loggers management endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/loggers'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"loggers":'
+  check_id: web-api-actuator-loggers
+  severity: low
+notes: 'note: flags logger exposure only; it does not change logging levels.'

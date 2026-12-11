@@ -1,0 +1,40 @@
+# A skill that runs: api-hasura-console, produced by the skill compiler.
+#
+# note: flags console exposure only; it does not authenticate or mutate metadata.
+name: api-hasura-console
+version: 1
+domain: web
+description: Detects a Hasura console at /console.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/console'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - hasura
+  check_id: web-api-hasura-console
+  severity: medium
+notes: 'note: flags console exposure only; it does not authenticate or mutate metadata.'

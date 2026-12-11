@@ -1,0 +1,38 @@
+# A skill that runs: hdr-expect-ct-legacy, produced by the skill compiler.
+#
+# Expect-CT was deprecated in 2021; refuses to claim certificate-policy breakage from its absence.
+name: hdr-expect-ct-legacy
+version: 1
+domain: web
+description: Checks whether the deprecated Expect-CT header is absent on https responses for estates that
+  still document CT policy.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-expect-ct-legacy
+  severity: low
+  headers:
+  - name: Expect-CT
+notes: Expect-CT was deprecated in 2021; refuses to claim certificate-policy breakage from its absence.

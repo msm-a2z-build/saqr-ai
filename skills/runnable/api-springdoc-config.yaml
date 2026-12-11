@@ -1,0 +1,40 @@
+# A skill that runs: api-springdoc-config, produced by the skill compiler.
+#
+# note: flags config endpoint exposure only; it does not follow OAuth flows.
+name: api-springdoc-config
+version: 1
+domain: web
+description: Detects the springdoc swagger-config JSON with OAuth redirect metadata.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v3/api-docs/swagger-config'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"oauth2RedirectUrl"'
+  check_id: web-api-springdoc-config
+  severity: low
+notes: 'note: flags config endpoint exposure only; it does not follow OAuth flows.'

@@ -1,0 +1,39 @@
+# A skill that runs: hdr-x-aspnet-version-absent, produced by the skill compiler.
+#
+# Version disclosure is a fingerprint, not a break; refuses to claim exploitability without a matched CVE.
+name: hdr-x-aspnet-version-absent
+version: 1
+domain: web
+description: Checks whether X-AspNet-Version is present when it should be absent, naming the exact .NET
+  Framework build.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-aspnet-version-absent
+  severity: low
+  headers:
+  - name: X-AspNet-Version
+notes: Version disclosure is a fingerprint, not a break; refuses to claim exploitability without a matched
+  CVE.

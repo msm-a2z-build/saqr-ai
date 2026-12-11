@@ -1,0 +1,38 @@
+# A skill that runs: hdr-origin-agent-cluster-absent, produced by the skill compiler.
+#
+# Process-isolation hardening only; refuses to claim side-channel exposure from its absence.
+name: hdr-origin-agent-cluster-absent
+version: 1
+domain: web
+description: Checks whether Origin-Agent-Cluster is missing, keeping the site in the shared process model
+  instead of an origin-keyed one.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-origin-agent-cluster-absent
+  severity: low
+  headers:
+  - name: Origin-Agent-Cluster
+notes: Process-isolation hardening only; refuses to claim side-channel exposure from its absence.

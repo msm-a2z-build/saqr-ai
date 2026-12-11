@@ -1,0 +1,40 @@
+# A skill that runs: api-wk-jwks, produced by the skill compiler.
+#
+# note: flags key set exposure only; it does not forge or test tokens.
+name: api-wk-jwks
+version: 1
+domain: web
+description: Detects a JSON Web Key Set document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.well-known/jwks.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"keys":'
+  check_id: web-api-wk-jwks
+  severity: low
+notes: 'note: flags key set exposure only; it does not forge or test tokens.'

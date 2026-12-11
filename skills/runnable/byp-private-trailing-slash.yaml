@@ -1,0 +1,57 @@
+# A skill that runs: byp-private-trailing-slash, produced by the skill compiler.
+#
+# Verdict needs the baseline to be a real block: unmodified /private must answer 401/403 or redirect to login while a variant returns 200 with the protected body, and the report quotes both responses. Refuses to claim a bypass from soft redirects, empty bodies, or status-only differences.
+name: byp-private-trailing-slash
+version: 1
+domain: web
+description: Probes /private (a private path) with trailing-slash, dot-segment, double-slash and query-stub
+  rewrites that slip past naive path-prefix gates.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: v1
+  tool: http
+  args:
+    url: '{target}{path}/'
+- id: v2
+  tool: http
+  args:
+    url: '{target}{path}/.'
+- id: v3
+  tool: http
+  args:
+    url: '{target}{path}/./'
+- id: v4
+  tool: http
+  args:
+    url: '{target}{path}//'
+- id: v5
+  tool: http
+  args:
+    url: '{target}{path}?x=1'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-byp-private-trailing-slash
+  severity: medium
+notes: 'Verdict needs the baseline to be a real block: unmodified /private must answer 401/403 or redirect
+  to login while a variant returns 200 with the protected body, and the report quotes both responses.
+  Refuses to claim a bypass from soft redirects, empty bodies, or status-only differences.'

@@ -1,0 +1,40 @@
+# A skill that runs: api-swagger-v3-json, produced by the skill compiler.
+#
+# note: flags spec exposure only; it does not enumerate or test the documented endpoints.
+name: api-swagger-v3-json
+version: 1
+domain: web
+description: Detects an OpenAPI 3.x spec under the /swagger/v3/ convention.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/swagger/v3/swagger.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"openapi":"3'
+  check_id: web-api-swagger-v3-json
+  severity: medium
+notes: 'note: flags spec exposure only; it does not enumerate or test the documented endpoints.'

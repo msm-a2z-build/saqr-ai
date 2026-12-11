@@ -1,0 +1,41 @@
+# A skill that runs: auth-okta-login, produced by the skill compiler.
+#
+# note: hosted login is expected behavior.
+name: auth-okta-login
+version: 1
+domain: web
+description: Okta hosted sign-in page exposes org authentication.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/user/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Okta
+  - Sign In
+  check_id: web-auth-okta-login
+  severity: low
+notes: 'note: hosted login is expected behavior.'

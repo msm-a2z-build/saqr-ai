@@ -1,0 +1,50 @@
+# A skill that runs: dotnet-elmah, produced by the skill compiler.
+#
+# note: the error log answering exposes stack traces and sometimes credentials; the rule stops at the body it names.
+name: dotnet-elmah
+version: 1
+domain: web
+description: Ask for the ELMAH error log endpoint a production app should not expose.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/elmah.axd'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/elmah'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/elmah/detail'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - ELMAH
+  - Error Log for
+  check_id: web-dotnet-elmah
+  severity: high
+notes: 'note: the error log answering exposes stack traces and sometimes credentials; the rule stops at
+  the body it names.'

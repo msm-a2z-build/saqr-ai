@@ -1,0 +1,42 @@
+# A skill that runs: wp-reflect-return-param, produced by the skill compiler.
+#
+# Honesty note: absence is the expected hardened state; presence needs manual context review before calling it XSS.
+name: wp-reflect-return-param
+version: 1
+domain: web
+description: Does any theme or plugin echo a ?return= parameter back unescaped? The parameter is not core,
+  so reflection implicates active extension code.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}/?return=<svg onload=alert(1)>'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: <svg onload=alert(1)>
+  check_id: web-wp-reflect-return-param
+  severity: medium
+notes: 'Honesty note: absence is the expected hardened state; presence needs manual context review before
+  calling it XSS.'

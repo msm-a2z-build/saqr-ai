@@ -1,0 +1,51 @@
+# A skill that runs: cms-motioneye-served, produced by the skill compiler.
+#
+# Refuses to claim camera footage was captured; the raise only identifies the motionEye UI, and the snapshot raise only proves the route answers.
+name: cms-motioneye-served
+version: 1
+domain: web
+description: Ask for the motionEye web surface and camera snapshot route and raise when the UI answers
+  with motionEye's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/picture/1/current.jpg'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/config.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - motionEye
+  - motioneye
+  check_id: web-cms-motioneye-served
+  severity: low
+notes: Refuses to claim camera footage was captured; the raise only identifies the motionEye UI, and the
+  snapshot raise only proves the route answers.

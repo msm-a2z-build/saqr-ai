@@ -1,0 +1,39 @@
+# A skill that runs: hdr-xfo-manager-absent, produced by the skill compiler.
+#
+# Refuses to claim clickjacking on /manager; frameability needs a sensitive one-click action and a lure to matter.
+name: hdr-xfo-manager-absent
+version: 1
+domain: web
+description: Checks whether X-Frame-Options is missing on /manager, leaving the the management UI page
+  frameable by third parties.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-xfo-manager-absent
+  severity: medium
+  headers:
+  - name: X-Frame-Options
+notes: Refuses to claim clickjacking on /manager; frameability needs a sensitive one-click action and
+  a lure to matter.

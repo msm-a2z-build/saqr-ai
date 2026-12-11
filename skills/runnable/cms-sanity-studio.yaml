@@ -1,0 +1,51 @@
+# A skill that runs: cms-sanity-studio, produced by the skill compiler.
+#
+# Refuses to claim Sanity project data was read; the raise only identifies a served Sanity Studio bundle.
+name: cms-sanity-studio
+version: 1
+domain: web
+description: Ask for the Sanity Studio build surface and raise when it answers with Sanity's own asset
+  strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/studio/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/studio/index.html'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - sanity
+  - Sanity
+  check_id: web-cms-sanity-studio
+  severity: low
+notes: Refuses to claim Sanity project data was read; the raise only identifies a served Sanity Studio
+  bundle.

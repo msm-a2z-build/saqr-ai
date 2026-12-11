@@ -1,0 +1,40 @@
+# A skill that runs: auth-confluence-login, produced by the skill compiler.
+#
+# note: login page is expected behavior.
+name: auth-confluence-login
+version: 1
+domain: web
+description: Confluence login endpoint exposes wiki authentication.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login.action'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Confluence
+  check_id: web-auth-confluence-login
+  severity: low
+notes: 'note: login page is expected behavior.'

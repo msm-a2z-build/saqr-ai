@@ -1,0 +1,50 @@
+# A skill that runs: panel-node-red-editor, produced by the skill compiler.
+#
+# An unauthenticated editor can deploy flows, which is remote code execution by design; the raise only proves the editor answered and refuses to claim any flow was deployed or executed by this check.
+name: panel-node-red-editor
+version: 1
+domain: web
+description: Ask for the Node-RED editor surface and raise when it answers with Node-RED's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/red/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ui/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Node-RED
+  - node-red
+  check_id: web-panel-node-red-editor
+  severity: high
+notes: An unauthenticated editor can deploy flows, which is remote code execution by design; the raise
+  only proves the editor answered and refuses to claim any flow was deployed or executed by this check.

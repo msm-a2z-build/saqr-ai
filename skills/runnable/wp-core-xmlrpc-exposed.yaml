@@ -1,0 +1,42 @@
+# A skill that runs: wp-core-xmlrpc-exposed, produced by the skill compiler.
+#
+# Honesty note: an exposed xmlrpc.php is configuration surface, not a breach; the probe sends no RPC payloads and no credentials.
+name: wp-core-xmlrpc-exposed
+version: 1
+domain: web
+description: Asks whether the XML-RPC gateway answers publicly; a served xmlrpc.php confirms the RPC surface
+  (pingback, getUserBlogs) an attacker maps first.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/xmlrpc.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - XML-RPC server accepts POST requests only
+  check_id: web-wp-core-xmlrpc-exposed
+  severity: medium
+notes: 'Honesty note: an exposed xmlrpc.php is configuration surface, not a breach; the probe sends no
+  RPC payloads and no credentials.'

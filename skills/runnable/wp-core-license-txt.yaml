@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-license-txt, produced by the skill compiler.
+#
+# Honesty note: license text presence only identifies the web root; it proves nothing about the site's condition.
+name: wp-core-license-txt
+version: 1
+domain: web
+description: Asks whether /license.txt, the GPL text shipped in every WordPress distribution, answers,
+  confirming core files are served from this web root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/license.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - GNU General Public License
+  - WordPress - Web publishing software
+  check_id: web-wp-core-license-txt
+  severity: low
+notes: 'Honesty note: license text presence only identifies the web root; it proves nothing about the
+  site''s condition.'

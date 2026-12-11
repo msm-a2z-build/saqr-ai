@@ -1,0 +1,56 @@
+# A skill that runs: cms-mediawiki-version, produced by the skill compiler.
+#
+# Refuses to claim a specific MediaWiki release beyond what Special:Version printed; the raise only identifies MediaWiki.
+name: cms-mediawiki-version
+version: 1
+domain: web
+description: Ask for the MediaWiki version special page and API entry points and raise when one answers
+  with MediaWiki's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wiki/Special:Version'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/mw-config/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/w/index.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - MediaWiki
+  - wgArticleId
+  - mw-config
+  check_id: web-cms-mediawiki-version
+  severity: low
+notes: Refuses to claim a specific MediaWiki release beyond what Special:Version printed; the raise only
+  identifies MediaWiki.

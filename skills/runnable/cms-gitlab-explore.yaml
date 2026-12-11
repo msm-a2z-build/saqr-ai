@@ -1,0 +1,50 @@
+# A skill that runs: cms-gitlab-explore, produced by the skill compiler.
+#
+# Refuses to claim non-public projects were reached; the raise only proves the GitLab explore surface answered.
+name: cms-gitlab-explore
+version: 1
+domain: web
+description: Ask for the GitLab public explore pages and raise when one answers with GitLab's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/explore'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/public/projects'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/explore/groups'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - GitLab
+  - explore
+  check_id: web-cms-gitlab-explore
+  severity: low
+notes: Refuses to claim non-public projects were reached; the raise only proves the GitLab explore surface
+  answered.

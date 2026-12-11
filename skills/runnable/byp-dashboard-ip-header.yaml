@@ -1,0 +1,67 @@
+# A skill that runs: byp-dashboard-ip-header, produced by the skill compiler.
+#
+# Verdict needs the /dashboard baseline blocked (4xx) and a variant returning protected content, both quoted. Spoofed IP headers only work where the app trusts client-supplied forwarding headers; refuses to claim allowlist escape from a status change alone.
+name: byp-dashboard-ip-header
+version: 1
+domain: web
+description: Probes /dashboard (a post-auth dashboard) with spoofed client-IP headers so allowlist-by-IP
+  gates that trust proxy-supplied client headers may admit the probe.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: v1
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-forwarded-for: 127.0.0.1
+- id: v2
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-real-ip: 127.0.0.1
+- id: v3
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      source-ip: 127.0.0.1
+- id: v4
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-custom-ip-authorization: 127.0.0.1
+- id: v5
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      client-ip: 127.0.0.1
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-byp-dashboard-ip-header
+  severity: medium
+notes: Verdict needs the /dashboard baseline blocked (4xx) and a variant returning protected content,
+  both quoted. Spoofed IP headers only work where the app trusts client-supplied forwarding headers; refuses
+  to claim allowlist escape from a status change alone.

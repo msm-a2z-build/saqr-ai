@@ -1,0 +1,41 @@
+# A skill that runs: take-blogger, produced by the skill compiler.
+#
+# note: the skill fingerprints the unclaimed state; proving DNS control and claiming the subdomain is the person's job.
+name: take-blogger
+version: 1
+domain: web
+description: Fingerprints an unclaimed Blogger/blogspot site at the domain root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Sorry, the page you were looking for in this blog does not exist
+  check_id: web-take-blogger
+  severity: high
+notes: 'note: the skill fingerprints the unclaimed state; proving DNS control and claiming the subdomain
+  is the person''s job.'

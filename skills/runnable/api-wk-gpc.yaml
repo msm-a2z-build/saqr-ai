@@ -1,0 +1,40 @@
+# A skill that runs: api-wk-gpc, produced by the skill compiler.
+#
+# note: flags declaration exposure only; it does not interpret privacy policy.
+name: api-wk-gpc
+version: 1
+domain: web
+description: Detects a Global Privacy Control declaration file.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.well-known/gpc.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"gpc":'
+  check_id: web-api-wk-gpc
+  severity: low
+notes: 'note: flags declaration exposure only; it does not interpret privacy policy.'

@@ -1,0 +1,48 @@
+# A skill that runs: err-wordpress-db, produced by the skill compiler.
+#
+# note: failure page is not credential disclosure.
+name: err-wordpress-db
+version: 1
+domain: web
+description: WordPress DB connection failure leaks CMS identity.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/?x='''
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Error establishing a database connection
+  check_id: web-err-wordpress-db
+  severity: medium
+notes: 'note: failure page is not credential disclosure.'

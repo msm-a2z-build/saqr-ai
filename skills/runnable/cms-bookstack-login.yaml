@@ -1,0 +1,49 @@
+# A skill that runs: cms-bookstack-login, produced by the skill compiler.
+#
+# Refuses to claim BookStack books or credentials were obtained; the raise only identifies BookStack.
+name: cms-bookstack-login
+version: 1
+domain: web
+description: Ask for the BookStack login surface and raise when it answers with BookStack's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/books'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - BookStack
+  - bookstack
+  check_id: web-cms-bookstack-login
+  severity: low
+notes: Refuses to claim BookStack books or credentials were obtained; the raise only identifies BookStack.

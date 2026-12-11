@@ -1,0 +1,40 @@
+# A skill that runs: cloud-s3-region-redirect, produced by the skill compiler.
+#
+# note: fingerprints the redirect XML only; it does not reissue requests against other regions.
+name: cloud-s3-region-redirect
+version: 1
+domain: web
+description: Detects an S3 cross-region redirect error at a bucket root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <Code>PermanentRedirect</Code>
+  check_id: web-cloud-s3-region-redirect
+  severity: low
+notes: 'note: fingerprints the redirect XML only; it does not reissue requests against other regions.'

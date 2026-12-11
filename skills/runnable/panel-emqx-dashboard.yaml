@@ -1,0 +1,50 @@
+# A skill that runs: panel-emqx-dashboard, produced by the skill compiler.
+#
+# Refuses to claim MQTT clients were read; the raise only identifies EMQX.
+name: panel-emqx-dashboard
+version: 1
+domain: web
+description: Ask for the EMQX dashboard and status endpoint and raise when one answers with EMQX's own
+  strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/status'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/#/dashboard'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - EMQX
+  - emqx
+  check_id: web-panel-emqx-dashboard
+  severity: low
+notes: Refuses to claim MQTT clients were read; the raise only identifies EMQX.

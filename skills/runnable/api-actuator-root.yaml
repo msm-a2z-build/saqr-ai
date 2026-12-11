@@ -1,0 +1,44 @@
+# A skill that runs: api-actuator-root, produced by the skill compiler.
+#
+# note: flags actuator exposure only; it does not follow or call the listed links.
+name: api-actuator-root
+version: 1
+domain: web
+description: Detects a Spring Boot Actuator root discovery document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/actuator/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"_links":'
+  check_id: web-api-actuator-root
+  severity: medium
+notes: 'note: flags actuator exposure only; it does not follow or call the listed links.'

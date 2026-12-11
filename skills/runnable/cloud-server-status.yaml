@@ -1,0 +1,40 @@
+# A skill that runs: cloud-server-status, produced by the skill compiler.
+#
+# note: flags status exposure only; it does not pivot on revealed request URLs.
+name: cloud-server-status
+version: 1
+domain: web
+description: Detects an open Apache mod_status /server-status page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/server-status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Apache Server Status for
+  check_id: web-cloud-server-status
+  severity: high
+notes: 'note: flags status exposure only; it does not pivot on revealed request URLs.'

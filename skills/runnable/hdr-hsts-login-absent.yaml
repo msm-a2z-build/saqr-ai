@@ -1,0 +1,38 @@
+# A skill that runs: hdr-hsts-login-absent, produced by the skill compiler.
+#
+# Scheme https only; refuses to claim interception on /login, absent HSTS is a hardening gap.
+name: hdr-hsts-login-absent
+version: 1
+domain: web
+description: Checks whether Strict-Transport-Security is missing on https /login (scheme https), allowing
+  first-visit downgrade on a sensitive path.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-hsts-login-absent
+  severity: medium
+  headers:
+  - name: Strict-Transport-Security
+notes: Scheme https only; refuses to claim interception on /login, absent HSTS is a hardening gap.

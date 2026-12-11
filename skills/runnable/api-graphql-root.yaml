@@ -1,0 +1,44 @@
+# A skill that runs: api-graphql-root, produced by the skill compiler.
+#
+# note: flags endpoint presence only; it does not execute data queries.
+name: api-graphql-root
+version: 1
+domain: web
+description: Detects a GraphQL endpoint by its must-provide-query error JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/graphql'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/graphql/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"errors":[{"message":"Must provide query string'
+  check_id: web-api-graphql-root
+  severity: medium
+notes: 'note: flags endpoint presence only; it does not execute data queries.'

@@ -1,0 +1,51 @@
+# A skill that runs: cms-confluence-login, produced by the skill compiler.
+#
+# Refuses to claim Confluence spaces or credentials were obtained; the raise only identifies Confluence.
+name: cms-confluence-login
+version: 1
+domain: web
+description: Ask for the Confluence login and dashboard surfaces and raise when one answers with Confluence's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login.action'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/dashboard.action'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Confluence
+  - com.atlassian.confluence
+  - atl.general
+  check_id: web-cms-confluence-login
+  severity: low
+notes: Refuses to claim Confluence spaces or credentials were obtained; the raise only identifies Confluence.

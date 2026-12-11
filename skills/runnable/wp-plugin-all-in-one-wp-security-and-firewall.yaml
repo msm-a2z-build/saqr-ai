@@ -1,0 +1,44 @@
+# A skill that runs: wp-plugin-all-in-one-wp-security-and-firewall, produced by the skill compiler.
+#
+# Honesty note: security-plugin presence is a fingerprint, not proof the control is configured or effective.
+name: wp-plugin-all-in-one-wp-security-and-firewall
+version: 1
+domain: web
+description: Asks whether the All In One WP Security readme.txt is readable, revealing the firewall suite
+  on this site.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/all-in-one-wp-security-and-firewall/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === All In One WP Security
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-all-in-one-wp-security-and-firewall
+  severity: low
+notes: 'Honesty note: security-plugin presence is a fingerprint, not proof the control is configured or
+  effective.'

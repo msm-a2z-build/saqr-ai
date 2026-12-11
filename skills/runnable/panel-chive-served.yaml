@@ -1,0 +1,45 @@
+# A skill that runs: panel-chive-served, produced by the skill compiler.
+#
+# Refuses to claim MySQL access; the raise only identifies Chive.
+name: panel-chive-served
+version: 1
+domain: web
+description: Ask for the Chive MySQL UI and raise when it answers with Chive's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/chive/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/chive/backend.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Chive
+  - chive
+  check_id: web-panel-chive-served
+  severity: low
+notes: Refuses to claim MySQL access; the raise only identifies Chive.

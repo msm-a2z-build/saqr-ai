@@ -1,0 +1,49 @@
+# A skill that runs: laravel-telescope, produced by the skill compiler.
+#
+# note: telescope exposes every request and query; the rule fires on the dashboard body.
+name: laravel-telescope
+version: 1
+domain: web
+description: Ask for the Laravel Telescope and Horizon dashboards a production app should not serve.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/telescope'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/horizon'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/horizon/dashboard'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Telescope
+  - Horizon
+  check_id: web-laravel-telescope
+  severity: high
+notes: 'note: telescope exposes every request and query; the rule fires on the dashboard body.'

@@ -1,0 +1,41 @@
+# A skill that runs: misc-info-php, produced by the skill compiler.
+#
+# note: refuses to claim secret extraction without observed values.
+name: misc-info-php
+version: 1
+domain: web
+description: info page leaks PHP runtime configuration.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/info.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - PHP Version
+  - phpinfo()
+  check_id: web-misc-info-php
+  severity: high
+notes: 'note: refuses to claim secret extraction without observed values.'

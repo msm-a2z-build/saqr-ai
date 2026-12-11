@@ -1,0 +1,48 @@
+# A skill that runs: panel-alertmanager-alerts, produced by the skill compiler.
+#
+# Refuses to claim alert payload secrecy; the raise only proves the alert listing answered and that labels may name internal hosts.
+name: panel-alertmanager-alerts
+version: 1
+domain: web
+description: Ask for the Alertmanager alert listing and raise when it answers anonymously with its alert
+  shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v2/alerts'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/#/alerts'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - labels
+  - annotations
+  - startsAt
+  check_id: web-panel-alertmanager-alerts
+  severity: medium
+notes: Refuses to claim alert payload secrecy; the raise only proves the alert listing answered and that
+  labels may name internal hosts.

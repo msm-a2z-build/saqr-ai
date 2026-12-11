@@ -1,0 +1,52 @@
+# A skill that runs: magento-cache-listing, produced by the skill compiler.
+#
+# note: Magento report files carry stack traces and file paths; the rule fires on the listing body.
+name: magento-cache-listing
+version: 1
+domain: web
+description: Ask for the Magento cache and report directories and raise a listing that answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/var/cache/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/var/report/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/var/log/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/var/export/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Index of
+  check_id: web-magento-cache-listing
+  severity: high
+notes: 'note: Magento report files carry stack traces and file paths; the rule fires on the listing body.'

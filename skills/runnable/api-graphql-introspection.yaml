@@ -1,0 +1,42 @@
+# A skill that runs: api-graphql-introspection, produced by the skill compiler.
+#
+# note: confirms introspection reflection only; schema enumeration and data extraction remain manual steps.
+name: api-graphql-introspection
+version: 1
+domain: web
+description: Probes a GraphQL endpoint with a URL-encoded __schema introspection query and checks the
+  marker is reflected in the response body.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}?query=%7B__schema%7Btypes%7Bname%7D%7D%7D'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: __schema
+  check_id: web-api-graphql-introspection
+  severity: high
+notes: 'note: confirms introspection reflection only; schema enumeration and data extraction remain manual
+  steps.'

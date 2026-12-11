@@ -1,0 +1,40 @@
+# A skill that runs: api-prometheus-metrics, produced by the skill compiler.
+#
+# note: flags metrics exposure only; it does not scrape or store series data.
+name: api-prometheus-metrics
+version: 1
+domain: web
+description: Detects a Prometheus-format /metrics exposition endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/metrics'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '# HELP'
+  check_id: web-api-prometheus-metrics
+  severity: low
+notes: 'note: flags metrics exposure only; it does not scrape or store series data.'

@@ -1,0 +1,40 @@
+# A skill that runs: api-graphql-v2, produced by the skill compiler.
+#
+# note: flags endpoint presence only; it does not execute data queries.
+name: api-graphql-v2
+version: 1
+domain: web
+description: Detects a versioned GraphQL endpoint under /v2/graphql.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v2/graphql'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"errors":[{"message":"Must provide query string'
+  check_id: web-api-graphql-v2
+  severity: medium
+notes: 'note: flags endpoint presence only; it does not execute data queries.'

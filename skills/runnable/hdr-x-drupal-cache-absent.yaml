@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-drupal-cache-absent, produced by the skill compiler.
+#
+# Refuses to claim a Drupal exploit; the header confirms the stack and nothing more.
+name: hdr-x-drupal-cache-absent
+version: 1
+domain: web
+description: Checks whether X-Drupal-Cache is present when it should be absent, fingerprinting the Drupal
+  backend.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-drupal-cache-absent
+  severity: low
+  headers:
+  - name: X-Drupal-Cache
+notes: Refuses to claim a Drupal exploit; the header confirms the stack and nothing more.

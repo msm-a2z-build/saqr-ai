@@ -1,0 +1,40 @@
+# A skill that runs: misc-env-json, produced by the skill compiler.
+#
+# note: host values are not confirmed credential recovery.
+name: misc-env-json
+version: 1
+domain: web
+description: .env.json exposure leaks database host configuration.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.env.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - DB_HOST
+  check_id: web-misc-env-json
+  severity: high
+notes: 'note: host values are not confirmed credential recovery.'

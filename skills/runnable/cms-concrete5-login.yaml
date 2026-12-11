@@ -1,0 +1,50 @@
+# A skill that runs: cms-concrete5-login, produced by the skill compiler.
+#
+# Refuses to claim concrete5 credentials were obtained; the raise only identifies the login surface.
+name: cms-concrete5-login
+version: 1
+domain: web
+description: Ask for the concrete5 login surface and dashboard and raise when one answers with concrete5's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/index.php/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/index.php/dashboard'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - concrete5
+  - concrete
+  check_id: web-cms-concrete5-login
+  severity: low
+notes: Refuses to claim concrete5 credentials were obtained; the raise only identifies the login surface.

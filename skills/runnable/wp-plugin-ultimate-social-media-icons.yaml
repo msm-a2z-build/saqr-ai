@@ -1,0 +1,43 @@
+# A skill that runs: wp-plugin-ultimate-social-media-icons, produced by the skill compiler.
+#
+# Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.
+name: wp-plugin-ultimate-social-media-icons
+version: 1
+domain: web
+description: Asks whether the Ultimate Social Media Icons readme.txt is readable, confirming share tooling
+  and exposing its stable tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/ultimate-social-media-icons/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Ultimate Social Media
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-ultimate-social-media-icons
+  severity: low
+notes: 'Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.'

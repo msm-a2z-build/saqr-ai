@@ -1,0 +1,43 @@
+# A skill that runs: wp-plugin-envira-gallery-lite, produced by the skill compiler.
+#
+# Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.
+name: wp-plugin-envira-gallery-lite
+version: 1
+domain: web
+description: Asks whether Envira Gallery Lite's readme.txt is readable, confirming the gallery stack and
+  exposing its stable tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/envira-gallery-lite/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Envira Gallery
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-envira-gallery-lite
+  severity: low
+notes: 'Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.'

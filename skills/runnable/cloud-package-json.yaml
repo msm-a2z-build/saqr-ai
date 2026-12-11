@@ -1,0 +1,40 @@
+# A skill that runs: cloud-package-json, produced by the skill compiler.
+#
+# note: flags manifest exposure only; it does not match dependencies to CVEs.
+name: cloud-package-json
+version: 1
+domain: web
+description: Detects an exposed package.json manifest at web root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/package.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"dependencies"'
+  check_id: web-cloud-package-json
+  severity: low
+notes: 'note: flags manifest exposure only; it does not match dependencies to CVEs.'

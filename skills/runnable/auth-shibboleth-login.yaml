@@ -1,0 +1,40 @@
+# A skill that runs: auth-shibboleth-login, produced by the skill compiler.
+#
+# note: federated login page is expected behavior.
+name: auth-shibboleth-login
+version: 1
+domain: web
+description: Shibboleth SSO login endpoint exposes federated login flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/Shibboleth.sso/Login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Shibboleth
+  check_id: web-auth-shibboleth-login
+  severity: low
+notes: 'note: federated login page is expected behavior.'

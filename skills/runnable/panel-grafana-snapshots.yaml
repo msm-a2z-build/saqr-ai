@@ -1,0 +1,47 @@
+# A skill that runs: panel-grafana-snapshots, produced by the skill compiler.
+#
+# Refuses to claim snapshot contents were read; the raise only proves the snapshot listing answered anonymously and names what it contains.
+name: panel-grafana-snapshots
+version: 1
+domain: web
+description: Ask for the Grafana public snapshot listing and raise when it answers without credentials.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/snapshots'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/dashboard/snapshot/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - snapshots
+  - name
+  - key
+  check_id: web-panel-grafana-snapshots
+  severity: medium
+notes: Refuses to claim snapshot contents were read; the raise only proves the snapshot listing answered
+  anonymously and names what it contains.

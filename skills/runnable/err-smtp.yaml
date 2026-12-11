@@ -1,0 +1,44 @@
+# A skill that runs: err-smtp, produced by the skill compiler.
+#
+# note: bounce text is not open-relay proof.
+name: err-smtp
+version: 1
+domain: web
+description: SMTP 550 error string leaks mail server response shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 550 5.
+  check_id: web-err-smtp
+  severity: medium
+notes: 'note: bounce text is not open-relay proof.'

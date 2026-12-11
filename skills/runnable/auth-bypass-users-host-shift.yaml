@@ -1,0 +1,45 @@
+# A skill that runs: auth-bypass-users-host-shift, produced by the skill compiler.
+#
+# note: refuses to claim record dump without observed account rows.
+name: auth-bypass-users-host-shift
+version: 1
+domain: web
+description: Probes /api/users with localhost host rewrite and a POST method variant.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: host
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      host: localhost
+- id: post
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: POST
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-users-host-shift
+  severity: high
+notes: 'note: refuses to claim record dump without observed account rows.'

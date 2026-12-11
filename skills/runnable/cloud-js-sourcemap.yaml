@@ -1,0 +1,52 @@
+# A skill that runs: cloud-js-sourcemap, produced by the skill compiler.
+#
+# note: flags map exposure only; it does not reconstruct source trees.
+name: cloud-js-sourcemap
+version: 1
+domain: web
+description: Detects an exposed JavaScript source map file.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/main.js.map'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/app.js.map'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/bundle.js.map'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/static/js/main.js.map'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"sources":'
+  check_id: web-cloud-js-sourcemap
+  severity: low
+notes: 'note: flags map exposure only; it does not reconstruct source trees.'

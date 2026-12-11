@@ -1,0 +1,40 @@
+# A skill that runs: cloud-s3-access-denied, produced by the skill compiler.
+#
+# note: fingerprints the storage error only; it does not attempt ACL bypass.
+name: cloud-s3-access-denied
+version: 1
+domain: web
+description: Detects an S3 AccessDenied error XML at a bucket root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - AccessDenied
+  check_id: web-cloud-s3-access-denied
+  severity: low
+notes: 'note: fingerprints the storage error only; it does not attempt ACL bypass.'

@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-download-options-absent, produced by the skill compiler.
+#
+# Legacy IE-only mitigation; refuses to claim any effect on current browsers.
+name: hdr-x-download-options-absent
+version: 1
+domain: web
+description: 'Checks whether X-Download-Options: noopen is missing on download endpoints served to legacy
+  IE clients.'
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-download-options-absent
+  severity: low
+  headers:
+  - name: X-Download-Options
+notes: Legacy IE-only mitigation; refuses to claim any effect on current browsers.

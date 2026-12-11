@@ -1,0 +1,51 @@
+# A skill that runs: cms-mybb-install, produced by the skill compiler.
+#
+# A MyBB installer that still answers can rewrite board configuration, so exposure is high; refuses to claim the installer executed anything.
+name: cms-mybb-install
+version: 1
+domain: web
+description: Ask for the MyBB installer and admin entry points and raise when one answers with MyBB's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/install/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/install/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/admin/index.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - MyBB
+  - mybb
+  check_id: web-cms-mybb-install
+  severity: high
+notes: A MyBB installer that still answers can rewrite board configuration, so exposure is high; refuses
+  to claim the installer executed anything.

@@ -1,0 +1,40 @@
+# A skill that runs: misc-elfinder, produced by the skill compiler.
+#
+# note: connector presence is not write access proof.
+name: misc-elfinder
+version: 1
+domain: web
+description: elFinder connector exposes file manager operations.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/elfinder'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - elFinder 2
+  check_id: web-misc-elfinder
+  severity: medium
+notes: 'note: connector presence is not write access proof.'

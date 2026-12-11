@@ -1,0 +1,42 @@
+# A skill that runs: panel-codesandbox-served, produced by the skill compiler.
+#
+# Refuses to claim sandbox files were read; the marker is CodeSandbox's hosting reference, which proves the platform only.
+name: panel-codesandbox-served
+version: 1
+domain: web
+description: Read the surface root and raise when the page references CodeSandbox's own hosting markers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - codesandbox
+  - csb.app
+  check_id: web-panel-codesandbox-served
+  severity: low
+notes: Refuses to claim sandbox files were read; the marker is CodeSandbox's hosting reference, which
+  proves the platform only.

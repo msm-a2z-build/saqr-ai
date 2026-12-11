@@ -1,0 +1,40 @@
+# A skill that runs: cloud-minio-login, produced by the skill compiler.
+#
+# note: flags console exposure only; it does not attempt credential guessing.
+name: cloud-minio-login
+version: 1
+domain: web
+description: Detects a MinIO web console login page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/minio/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - MinIO Browser
+  check_id: web-cloud-minio-login
+  severity: medium
+notes: 'note: flags console exposure only; it does not attempt credential guessing.'

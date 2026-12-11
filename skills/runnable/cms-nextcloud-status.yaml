@@ -1,0 +1,52 @@
+# A skill that runs: cms-nextcloud-status, produced by the skill compiler.
+#
+# Refuses to claim files or accounts were obtained; the status document publishes its own shape and the raise only identifies Nextcloud.
+name: cms-nextcloud-status
+version: 1
+domain: web
+description: Ask for the Nextcloud status document and raise when it answers with Nextcloud's own JSON
+  shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/status.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/index.php/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - installed
+  - versionstring
+  - productname
+  check_id: web-cms-nextcloud-status
+  severity: low
+notes: Refuses to claim files or accounts were obtained; the status document publishes its own shape and
+  the raise only identifies Nextcloud.

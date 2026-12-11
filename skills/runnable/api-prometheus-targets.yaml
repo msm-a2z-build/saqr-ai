@@ -1,0 +1,40 @@
+# A skill that runs: api-prometheus-targets, produced by the skill compiler.
+#
+# note: flags target exposure only; it does not pivot to discovered targets.
+name: api-prometheus-targets
+version: 1
+domain: web
+description: Detects the Prometheus targets API with discovery labels.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v1/targets'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"discoveredLabels"'
+  check_id: web-api-prometheus-targets
+  severity: medium
+notes: 'note: flags target exposure only; it does not pivot to discovered targets.'

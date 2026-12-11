@@ -1,0 +1,40 @@
+# A skill that runs: api-swaggo-doc, produced by the skill compiler.
+#
+# note: flags spec exposure only; it does not test the documented operations.
+name: api-swaggo-doc
+version: 1
+domain: web
+description: Detects a swaggo-served Swagger 2.0 spec at /swagger/doc.json.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/swagger/doc.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"swagger":"2.0"'
+  check_id: web-api-swaggo-doc
+  severity: medium
+notes: 'note: flags spec exposure only; it does not test the documented operations.'

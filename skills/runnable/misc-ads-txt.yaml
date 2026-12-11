@@ -1,0 +1,40 @@
+# A skill that runs: misc-ads-txt, produced by the skill compiler.
+#
+# note: ads.txt is public by design.
+name: misc-ads-txt
+version: 1
+domain: web
+description: ads.txt leaks authorized ad seller configuration.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/ads.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - google.com, pub-
+  check_id: web-misc-ads-txt
+  severity: low
+notes: 'note: ads.txt is public by design.'

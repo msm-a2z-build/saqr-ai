@@ -1,0 +1,51 @@
+# A skill that runs: panel-netdata-info, produced by the skill compiler.
+#
+# Refuses to claim host metrics were dumped; the raise only proves the info document answered and prints the agent version.
+name: panel-netdata-info
+version: 1
+domain: web
+description: Ask for the Netdata UI and info document and raise when one answers with Netdata's own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/v1/info'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/netdata/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Netdata
+  - netdata
+  - release_channel
+  check_id: web-panel-netdata-info
+  severity: low
+notes: Refuses to claim host metrics were dumped; the raise only proves the info document answered and
+  prints the agent version.

@@ -1,0 +1,51 @@
+# A skill that runs: panel-weave-scope-served, produced by the skill compiler.
+#
+# Refuses to claim cluster topology was dumped; the raise only identifies Weave Scope and that its API answered.
+name: panel-weave-scope-served
+version: 1
+domain: web
+description: Ask for the Weave Scope UI and feature-flag document and raise when one answers with Scope's
+  own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/feature-flag'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/scope/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Weave Scope
+  - featureFlags
+  check_id: web-panel-weave-scope-served
+  severity: low
+notes: Refuses to claim cluster topology was dumped; the raise only identifies Weave Scope and that its
+  API answered.

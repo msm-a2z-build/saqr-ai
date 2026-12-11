@@ -1,0 +1,52 @@
+# A skill that runs: cms-zencart-admin, produced by the skill compiler.
+#
+# The zc_install surface can reset configuration when reachable, so exposure is high; refuses to claim the installer executed anything.
+name: cms-zencart-admin
+version: 1
+domain: web
+description: Ask for the Zen Cart installer and admin login and raise when one answers with Zen Cart's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/zc_install/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/zc_install/index.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Zen Cart
+  - zc_install
+  - zencart
+  check_id: web-cms-zencart-admin
+  severity: high
+notes: The zc_install surface can reset configuration when reachable, so exposure is high; refuses to
+  claim the installer executed anything.

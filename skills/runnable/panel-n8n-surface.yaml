@@ -1,0 +1,51 @@
+# A skill that runs: panel-n8n-surface, produced by the skill compiler.
+#
+# Refuses to claim n8n workflows or credentials were obtained; the raise only proves the health document answers and identifies n8n.
+name: panel-n8n-surface
+version: 1
+domain: web
+description: Ask for the n8n health document and web surface and raise when one answers with n8n's own
+  identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/healthz'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/rest/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - n8n
+  - '"status":"ok"'
+  check_id: web-panel-n8n-surface
+  severity: low
+notes: Refuses to claim n8n workflows or credentials were obtained; the raise only proves the health document
+  answers and identifies n8n.

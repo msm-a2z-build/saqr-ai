@@ -1,0 +1,44 @@
+# A skill that runs: wp-mu-plugins-listing, produced by the skill compiler.
+#
+# note: a listing of must-use plugins names the security and mu plugins the site runs.
+name: wp-mu-plugins-listing
+version: 1
+domain: web
+description: Ask for the WordPress must-use plugins directory and raise a listing that answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/mu-plugins/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wp-content/mu-plugins'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Index of
+  check_id: web-wp-mu-plugins-listing
+  severity: medium
+notes: 'note: a listing of must-use plugins names the security and mu plugins the site runs.'

@@ -1,0 +1,49 @@
+# A skill that runs: api-swagger-json, produced by the skill compiler.
+#
+# note: flags spec exposure only; it does not enumerate or test the documented endpoints.
+name: api-swagger-json
+version: 1
+domain: web
+description: Detects exposed Swagger 2.0 specification documents at common paths.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/swagger.json'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/swagger.json'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/v1/swagger.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"swagger":"2.0"'
+  - '"paths":{'
+  check_id: web-api-swagger-json
+  severity: medium
+notes: 'note: flags spec exposure only; it does not enumerate or test the documented endpoints.'

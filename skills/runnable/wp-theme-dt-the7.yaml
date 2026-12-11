@@ -1,0 +1,44 @@
+# A skill that runs: wp-theme-dt-the7, produced by the skill compiler.
+#
+# Honesty note: theme presence is a fingerprint; the style.css version is self-reported and may lag installed reality.
+name: wp-theme-dt-the7
+version: 1
+domain: web
+description: Probes The7 theme's style.css header block under its dt-the7 folder, fingerprinting the premium
+  theme and its self-reported version.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/themes/dt-the7/style.css'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'Theme Name: The7'
+  - 'Author: Dream-Theme'
+  - 'Version:'
+  check_id: web-wp-theme-dt-the7
+  severity: low
+notes: 'Honesty note: theme presence is a fingerprint; the style.css version is self-reported and may
+  lag installed reality.'

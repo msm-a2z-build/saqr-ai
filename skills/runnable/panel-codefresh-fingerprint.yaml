@@ -1,0 +1,42 @@
+# A skill that runs: panel-codefresh-fingerprint, produced by the skill compiler.
+#
+# Refuses to claim Codefresh pipelines were read; the marker is the Codefresh client reference, which proves instrumentation only.
+name: panel-codefresh-fingerprint
+version: 1
+domain: web
+description: Read the surface root and raise when the page references Codefresh's own assets or domain.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - codefresh
+  - codefresh.io
+  check_id: web-panel-codefresh-fingerprint
+  severity: low
+notes: Refuses to claim Codefresh pipelines were read; the marker is the Codefresh client reference, which
+  proves instrumentation only.

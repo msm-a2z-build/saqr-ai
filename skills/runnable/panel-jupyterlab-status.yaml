@@ -1,0 +1,52 @@
+# A skill that runs: panel-jupyterlab-status, produced by the skill compiler.
+#
+# Refuses to claim notebooks or kernels were executed; the raise only proves the status document answers and identifies Jupyter.
+name: panel-jupyterlab-status
+version: 1
+domain: web
+description: Ask for the Jupyter status document and UI and raise when one answers with Jupyter's own
+  identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - kernelspecs
+  - kernel_spec
+  - jupyter
+  check_id: web-panel-jupyterlab-status
+  severity: low
+notes: Refuses to claim notebooks or kernels were executed; the raise only proves the status document
+  answers and identifies Jupyter.

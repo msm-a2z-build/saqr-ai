@@ -1,0 +1,51 @@
+# A skill that runs: cms-trac-login, produced by the skill compiler.
+#
+# Refuses to claim Trac tickets or credentials were obtained; the raise only identifies Trac.
+name: cms-trac-login
+version: 1
+domain: web
+description: Ask for the Trac login and wiki surfaces and raise when one answers with Trac's own chrome
+  and strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wiki/WikiStart'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Trac
+  - chrome/common/css/trac.css
+  - trac
+  check_id: web-cms-trac-login
+  severity: low
+notes: Refuses to claim Trac tickets or credentials were obtained; the raise only identifies Trac.

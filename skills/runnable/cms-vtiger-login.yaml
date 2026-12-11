@@ -1,0 +1,49 @@
+# A skill that runs: cms-vtiger-login, produced by the skill compiler.
+#
+# Refuses to claim vTiger records or credentials were obtained; the raise only identifies vTiger.
+name: cms-vtiger-login
+version: 1
+domain: web
+description: Ask for the vTiger CRM login action and raise when it answers with vTiger's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/index.php?module=Users&action=Login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - vtiger
+  - Vtiger
+  check_id: web-cms-vtiger-login
+  severity: low
+notes: Refuses to claim vTiger records or credentials were obtained; the raise only identifies vTiger.

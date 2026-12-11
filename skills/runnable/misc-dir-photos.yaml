@@ -1,0 +1,42 @@
+# A skill that runs: misc-dir-photos, produced by the skill compiler.
+#
+# note: listing presence is not download authorization proof.
+name: misc-dir-photos
+version: 1
+domain: web
+description: Directory listing at /photos/ exposes stored files.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/photos/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Index of /
+  - Directory listing for
+  - Parent Directory
+  check_id: web-misc-dir-photos
+  severity: medium
+notes: 'note: listing presence is not download authorization proof.'

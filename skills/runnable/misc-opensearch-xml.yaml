@@ -1,0 +1,40 @@
+# A skill that runs: misc-opensearch-xml, produced by the skill compiler.
+#
+# note: description file is public by design.
+name: misc-opensearch-xml
+version: 1
+domain: web
+description: OpenSearch description leaks the search endpoint contract.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/opensearch.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <OpenSearchDescription
+  check_id: web-misc-opensearch-xml
+  severity: low
+notes: 'note: description file is public by design.'

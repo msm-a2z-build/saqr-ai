@@ -1,0 +1,52 @@
+# A skill that runs: panel-emby-public, produced by the skill compiler.
+#
+# Refuses to claim media libraries were read; the info document publishes its own shape and the raise only identifies Emby.
+name: panel-emby-public
+version: 1
+domain: web
+description: Ask for the Emby public server-info document and web UI and raise when one answers with Emby's
+  own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/emby/System/Info/Public'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/emby'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - ProductName
+  - FriendlyName
+  - Emby
+  check_id: web-panel-emby-public
+  severity: low
+notes: Refuses to claim media libraries were read; the info document publishes its own shape and the raise
+  only identifies Emby.

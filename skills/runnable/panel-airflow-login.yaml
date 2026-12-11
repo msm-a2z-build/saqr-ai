@@ -1,0 +1,52 @@
+# A skill that runs: panel-airflow-login, produced by the skill compiler.
+#
+# Refuses to claim Airflow DAGs or variables were read; the raise only proves the health document answers and identifies Airflow.
+name: panel-airflow-login
+version: 1
+domain: web
+description: Ask for the Airflow login surface and health document and raise when one answers with Airflow's
+  own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/health'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/airflow/login/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Airflow
+  - scheduler
+  - airflow
+  check_id: web-panel-airflow-login
+  severity: low
+notes: Refuses to claim Airflow DAGs or variables were read; the raise only proves the health document
+  answers and identifies Airflow.

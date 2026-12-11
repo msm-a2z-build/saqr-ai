@@ -1,0 +1,44 @@
+# A skill that runs: err-fastapi-detail, produced by the skill compiler.
+#
+# note: JSON shape confirms FastAPI, not authorization gaps.
+name: err-fastapi-detail
+version: 1
+domain: web
+description: FastAPI validation envelope reveals framework and handler shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"detail":['
+  check_id: web-err-fastapi-detail
+  severity: medium
+notes: 'note: JSON shape confirms FastAPI, not authorization gaps.'

@@ -1,0 +1,48 @@
+# A skill that runs: cms-confluence-status, produced by the skill compiler.
+#
+# Refuses to claim a specific Confluence release was derived; the raise only proves the status/manifest endpoints answer publicly.
+name: cms-confluence-status
+version: 1
+domain: web
+description: Ask for the Confluence status and manifest endpoints and raise when they answer with Confluence's
+  own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/rest/applinks/1.0/manifest'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - RUNNING
+  - com.atlassian.confluence
+  - state
+  check_id: web-cms-confluence-status
+  severity: low
+notes: Refuses to claim a specific Confluence release was derived; the raise only proves the status/manifest
+  endpoints answer publicly.

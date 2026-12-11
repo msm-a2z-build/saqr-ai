@@ -1,0 +1,49 @@
+# A skill that runs: api-openapi-json, produced by the skill compiler.
+#
+# note: flags spec exposure only; it does not enumerate or test the documented endpoints.
+name: api-openapi-json
+version: 1
+domain: web
+description: Detects exposed OpenAPI 3.x specification documents at common paths.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/openapi.json'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/openapi.json'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/v3/openapi.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"openapi":"3'
+  - '"paths":{'
+  check_id: web-api-openapi-json
+  severity: medium
+notes: 'note: flags spec exposure only; it does not enumerate or test the documented endpoints.'

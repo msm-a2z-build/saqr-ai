@@ -1,0 +1,52 @@
+# A skill that runs: panel-jenkins-script-console, produced by the skill compiler.
+#
+# Assumes the console answers without auth and executes Groovy, which is why it is critical; refuses to claim code ran unless the console page itself answered with its own strings, and no script was submitted by this check.
+name: panel-jenkins-script-console
+version: 1
+domain: web
+description: Ask for the Jenkins script console and raise when the Groovy console page itself answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/script'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/script/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/scriptler/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Script Console
+  - Groovy
+  - jenkins
+  check_id: web-panel-jenkins-script-console
+  severity: critical
+notes: Assumes the console answers without auth and executes Groovy, which is why it is critical; refuses
+  to claim code ran unless the console page itself answered with its own strings, and no script was submitted
+  by this check.

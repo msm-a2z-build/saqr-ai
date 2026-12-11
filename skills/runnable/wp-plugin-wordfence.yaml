@@ -1,0 +1,44 @@
+# A skill that runs: wp-plugin-wordfence, produced by the skill compiler.
+#
+# Honesty note: security-plugin presence is a fingerprint, not proof the control is configured or effective.
+name: wp-plugin-wordfence
+version: 1
+domain: web
+description: Asks whether Wordfence's readme.txt is readable; testers need to know which security layer
+  is active before planning any checks.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/wordfence/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === Wordfence
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-wordfence
+  severity: low
+notes: 'Honesty note: security-plugin presence is a fingerprint, not proof the control is configured or
+  effective.'

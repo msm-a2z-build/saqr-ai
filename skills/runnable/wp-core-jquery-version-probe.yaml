@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-jquery-version-probe, produced by the skill compiler.
+#
+# Honesty note: the bundled jQuery version maps only loosely to core releases; the probe claims presence, not an exact 6.x.y.
+name: wp-core-jquery-version-probe
+version: 1
+domain: web
+description: Asks whether the stock wp-includes jQuery bundle answers, fingerprinting WordPress presence
+  and letting the bundled version be triangulated.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-includes/js/jquery/jquery.js'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - jQuery v
+  - OpenJS Foundation
+  check_id: web-wp-core-jquery-version-probe
+  severity: low
+notes: 'Honesty note: the bundled jQuery version maps only loosely to core releases; the probe claims
+  presence, not an exact 6.x.y.'

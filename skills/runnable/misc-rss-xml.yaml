@@ -1,0 +1,41 @@
+# A skill that runs: misc-rss-xml, produced by the skill compiler.
+#
+# note: feed content is public by design.
+name: misc-rss-xml
+version: 1
+domain: web
+description: RSS feed file leaks published content inventory.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rss.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <?xml
+  - <rss
+  check_id: web-misc-rss-xml
+  severity: low
+notes: 'note: feed content is public by design.'

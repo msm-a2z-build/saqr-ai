@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-readme-txt, produced by the skill compiler.
+#
+# Honesty note: version disclosure is informational; the probe does not equate the disclosed version with a vulnerable one.
+name: wp-core-readme-txt
+version: 1
+domain: web
+description: Asks whether the root readme.txt shipped with WordPress core answers, whose Stable tag line
+  states the installed core version.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === WordPress
+  - 'Stable tag:'
+  check_id: web-wp-core-readme-txt
+  severity: low
+notes: 'Honesty note: version disclosure is informational; the probe does not equate the disclosed version
+  with a vulnerable one.'

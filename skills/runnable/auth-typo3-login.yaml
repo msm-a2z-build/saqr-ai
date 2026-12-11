@@ -1,0 +1,40 @@
+# A skill that runs: auth-typo3-login, produced by the skill compiler.
+#
+# note: backend page is not admin session proof.
+name: auth-typo3-login
+version: 1
+domain: web
+description: TYPO3 backend login exposes the CMS admin surface.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/typo3/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - TYPO3
+  check_id: web-auth-typo3-login
+  severity: medium
+notes: 'note: backend page is not admin session proof.'

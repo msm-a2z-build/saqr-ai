@@ -1,0 +1,47 @@
+# A skill that runs: panel-loki-labels, produced by the skill compiler.
+#
+# Refuses to claim log lines were read; the raise only proves the label document answered and that label names may reveal infrastructure.
+name: panel-loki-labels
+version: 1
+domain: web
+description: Ask for the Loki label document and raise when it answers anonymously with the label-list
+  shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/loki/api/v1/labels'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/loki/api/v1/label/job/values'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"status":"success"'
+  - values
+  check_id: web-panel-loki-labels
+  severity: medium
+notes: Refuses to claim log lines were read; the raise only proves the label document answered and that
+  label names may reveal infrastructure.

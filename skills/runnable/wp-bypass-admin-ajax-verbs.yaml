@@ -1,0 +1,52 @@
+# A skill that runs: wp-bypass-admin-ajax-verbs, produced by the skill compiler.
+#
+# Honesty note: a reachable dispatcher is a fingerprint; the probe registers no action parameters and invokes no handlers.
+name: wp-bypass-admin-ajax-verbs
+version: 1
+domain: web
+description: Checks whether admin-ajax.php filters drop POST but still answer GET or HEAD, which keeps
+  the dispatcher reachable for follow-up probing.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: get
+  tool: http
+  args:
+    url: '{target}{path}/wp-admin/admin-ajax.php'
+- id: head
+  tool: http
+  args:
+    url: '{target}{path}/wp-admin/admin-ajax.php'
+    method: HEAD
+- id: post
+  tool: http
+  args:
+    url: '{target}{path}/wp-admin/admin-ajax.php'
+    headers:
+      content-type: application/x-www-form-urlencoded
+    method: POST
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-admin-ajax-verbs
+  severity: low
+notes: 'Honesty note: a reachable dispatcher is a fingerprint; the probe registers no action parameters
+  and invokes no handlers.'

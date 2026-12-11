@@ -1,0 +1,50 @@
+# A skill that runs: cms-civicrm-surface, produced by the skill compiler.
+#
+# Refuses to claim CiviCRM records or credentials were obtained; the raise only identifies CiviCRM.
+name: cms-civicrm-surface
+version: 1
+domain: web
+description: Ask for the CiviCRM install surface and module paths and raise when one answers with CiviCRM's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/civicrm/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/civicrm/install.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/civicrm/standalone/users/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - CiviCRM
+  - civicrm
+  check_id: web-cms-civicrm-surface
+  severity: low
+notes: Refuses to claim CiviCRM records or credentials were obtained; the raise only identifies CiviCRM.

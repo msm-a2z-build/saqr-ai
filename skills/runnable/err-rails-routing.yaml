@@ -1,0 +1,45 @@
+# A skill that runs: err-rails-routing, produced by the skill compiler.
+#
+# note: route table hints are not confirmed access.
+name: err-rails-routing
+version: 1
+domain: web
+description: Rails routing error page leaks route table context.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Routing Error
+  - No route matches
+  check_id: web-err-rails-routing
+  severity: medium
+notes: 'note: route table hints are not confirmed access.'

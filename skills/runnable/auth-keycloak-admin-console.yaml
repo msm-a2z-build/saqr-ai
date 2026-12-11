@@ -1,0 +1,40 @@
+# A skill that runs: auth-keycloak-admin-console, produced by the skill compiler.
+#
+# note: console page does not prove administrative login.
+name: auth-keycloak-admin-console
+version: 1
+domain: web
+description: Keycloak master admin console is reachable.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/auth/admin/master/console'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Keycloak Admin Console
+  check_id: web-auth-keycloak-admin-console
+  severity: high
+notes: 'note: console page does not prove administrative login.'

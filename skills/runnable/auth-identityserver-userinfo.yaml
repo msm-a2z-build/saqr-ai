@@ -1,0 +1,41 @@
+# A skill that runs: auth-identityserver-userinfo, produced by the skill compiler.
+#
+# note: error text is not token forgery.
+name: auth-identityserver-userinfo
+version: 1
+domain: web
+description: IdentityServer userinfo endpoint reveals token validation errors.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/connect/userinfo'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - invalid_token
+  - userinfo
+  check_id: web-auth-identityserver-userinfo
+  severity: low
+notes: 'note: error text is not token forgery.'

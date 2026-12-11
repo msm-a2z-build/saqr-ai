@@ -1,0 +1,40 @@
+# A skill that runs: auth-bypass-roles-forwarded-host, produced by the skill compiler.
+#
+# note: role name exposure is not privilege escalation proof.
+name: auth-bypass-roles-forwarded-host
+version: 1
+domain: web
+description: Probes /api/roles with an x-forwarded-host rewrite.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: xfh
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-forwarded-host: localhost
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-roles-forwarded-host
+  severity: medium
+notes: 'note: role name exposure is not privilege escalation proof.'

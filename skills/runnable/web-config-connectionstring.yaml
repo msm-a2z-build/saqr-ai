@@ -1,0 +1,57 @@
+# A skill that runs: web-config-connectionstring, produced by the skill compiler.
+#
+# note: a connection string is a credential; the rule fires on the config document shape.
+name: web-config-connectionstring
+version: 1
+domain: web
+description: Ask for the ASP.NET configuration backups a deploy should never have copied.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/web.config.bak'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/web.config.old'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/web.config.1'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/Web.config.txt'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/web.config.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - connectionString
+  - system.web
+  check_id: web-web-config-connectionstring
+  severity: critical
+notes: 'note: a connection string is a credential; the rule fires on the config document shape.'

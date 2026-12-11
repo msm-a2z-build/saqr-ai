@@ -1,0 +1,44 @@
+# A skill that runs: console-web-jboss, produced by the skill compiler.
+#
+# note: a console that answers is exposure; what it allows depends on auth state the response shows.
+name: console-web-jboss
+version: 1
+domain: web
+description: Ask for the JBoss web console and raise it when the console answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/web-console/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/web-console/ServerInfo.jsp'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - JBoss Web Console
+  check_id: web-console-web-jboss
+  severity: high
+notes: 'note: a console that answers is exposure; what it allows depends on auth state the response shows.'

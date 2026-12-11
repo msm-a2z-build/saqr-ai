@@ -1,0 +1,45 @@
+# A skill that runs: cloud-metainfo, produced by the skill compiler.
+#
+# note: flags descriptor exposure only; it does not access packaged classes.
+name: cloud-metainfo
+version: 1
+domain: web
+description: Detects exposed Java META-INF or WEB-INF descriptors.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/META-INF/MANIFEST.MF'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/WEB-INF/web.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Manifest-Version
+  - <web-app
+  check_id: web-cloud-metainfo
+  severity: medium
+notes: 'note: flags descriptor exposure only; it does not access packaged classes.'

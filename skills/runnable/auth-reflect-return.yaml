@@ -1,0 +1,40 @@
+# A skill that runs: auth-reflect-return, produced by the skill compiler.
+#
+# note: refuses to claim open redirect without full-URL reflection.
+name: auth-reflect-return
+version: 1
+domain: web
+description: Checks whether the login page reflects the return parameter.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}?return=SAQRPROBE'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: SAQRPROBE
+  check_id: web-auth-reflect-return
+  severity: high
+notes: 'note: refuses to claim open redirect without full-URL reflection.'

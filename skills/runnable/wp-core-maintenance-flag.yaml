@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-maintenance-flag, produced by the skill compiler.
+#
+# Honesty note: the file carries a timestamp and nothing else; the raise is a misconfiguration observation, not an upgrade takeover.
+name: wp-core-maintenance-flag
+version: 1
+domain: web
+description: Asks whether the .maintenance flag file is served raw, exposing that an upgrade is in progress
+  and its timing window.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.maintenance'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <?php
+  - $upgrading
+  check_id: web-wp-core-maintenance-flag
+  severity: low
+notes: 'Honesty note: the file carries a timestamp and nothing else; the raise is a misconfiguration observation,
+  not an upgrade takeover.'

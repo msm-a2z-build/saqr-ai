@@ -1,0 +1,51 @@
+# A skill that runs: panel-superset-surface, produced by the skill compiler.
+#
+# Refuses to claim Superset dashboards or credentials were obtained; the raise only identifies Superset.
+name: panel-superset-surface
+version: 1
+domain: web
+description: Ask for the Superset welcome and login surfaces and raise when one answers with Superset's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/superset/welcome/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/login/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Superset
+  - F.A.B.
+  - superset
+  check_id: web-panel-superset-surface
+  severity: low
+notes: Refuses to claim Superset dashboards or credentials were obtained; the raise only identifies Superset.

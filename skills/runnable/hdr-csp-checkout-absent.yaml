@@ -1,0 +1,39 @@
+# A skill that runs: hdr-csp-checkout-absent, produced by the skill compiler.
+#
+# Refuses to claim XSS on /checkout; a missing header removes a mitigation only, a person must find the injection.
+name: hdr-csp-checkout-absent
+version: 1
+domain: web
+description: Checks whether Content-Security-Policy is missing on /checkout, where payment handling makes
+  injection higher-stakes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-csp-checkout-absent
+  severity: medium
+  headers:
+  - name: Content-Security-Policy
+notes: Refuses to claim XSS on /checkout; a missing header removes a mitigation only, a person must find
+  the injection.

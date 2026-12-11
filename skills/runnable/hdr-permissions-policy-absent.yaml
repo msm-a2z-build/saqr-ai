@@ -1,0 +1,39 @@
+# A skill that runs: hdr-permissions-policy-absent, produced by the skill compiler.
+#
+# Refuses to claim feature abuse; the header gates embedding of features, not their use by the site itself.
+name: hdr-permissions-policy-absent
+version: 1
+domain: web
+description: Checks whether Permissions-Policy is missing, leaving powerful browser features such as camera,
+  geolocation and payment unrestricted by policy.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-permissions-policy-absent
+  severity: low
+  headers:
+  - name: Permissions-Policy
+notes: Refuses to claim feature abuse; the header gates embedding of features, not their use by the site
+  itself.

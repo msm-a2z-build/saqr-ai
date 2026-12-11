@@ -1,0 +1,49 @@
+# A skill that runs: cms-redaxo-login, produced by the skill compiler.
+#
+# Refuses to claim REDAXO admin access; the raise only identifies the admin surface.
+name: cms-redaxo-login
+version: 1
+domain: web
+description: Ask for the REDAXO admin login and raise when it answers with REDAXO's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/redaxo/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/redaxo/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/redaxo/index.php?page=login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - REDAXO
+  - redaxo
+  check_id: web-cms-redaxo-login
+  severity: low
+notes: Refuses to claim REDAXO admin access; the raise only identifies the admin surface.

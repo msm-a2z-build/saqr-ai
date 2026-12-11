@@ -1,0 +1,60 @@
+# A skill that runs: wp-bypass-author-enum-offsets, produced by the skill compiler.
+#
+# Honesty note: the walk stops at five IDs; usernames are not passwords and the probe performs no login attempts.
+name: wp-bypass-author-enum-offsets
+version: 1
+domain: web
+description: Checks whether author-ID enumeration blocking covers more than the canonical ?author=1 by
+  walking a small fixed set of IDs and a feed variant.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: a1
+  tool: http
+  args:
+    url: '{target}{path}/?author=1'
+- id: a2
+  tool: http
+  args:
+    url: '{target}{path}/?author=2'
+- id: a3
+  tool: http
+  args:
+    url: '{target}{path}/?author=3'
+- id: a4
+  tool: http
+  args:
+    url: '{target}{path}/?author=4'
+- id: a5
+  tool: http
+  args:
+    url: '{target}{path}/?author=5'
+- id: feed
+  tool: http
+  args:
+    url: '{target}{path}/?author=1&feed=rss2'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-author-enum-offsets
+  severity: medium
+notes: 'Honesty note: the walk stops at five IDs; usernames are not passwords and the probe performs no
+  login attempts.'

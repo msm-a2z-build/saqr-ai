@@ -1,0 +1,40 @@
+# A skill that runs: misc-filepond, produced by the skill compiler.
+#
+# note: widget presence is not write access proof.
+name: misc-filepond
+version: 1
+domain: web
+description: FilePond widget exposes a file upload surface.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/filepond'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - filepond
+  check_id: web-misc-filepond
+  severity: medium
+notes: 'note: widget presence is not write access proof.'

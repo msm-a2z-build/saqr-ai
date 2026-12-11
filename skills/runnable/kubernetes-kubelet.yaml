@@ -1,0 +1,55 @@
+# A skill that runs: kubernetes-kubelet, produced by the skill compiler.
+#
+# note: the pod list answering anonymously exposes the node's workloads; the rule stops at the body it names.
+name: kubernetes-kubelet
+version: 1
+domain: web
+description: Ask the kubelet read-only endpoints a hardened node closes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/pods'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/runningpods/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/api/v1/pods'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/stats/summary'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'kind: Pod'
+  - podStatuses
+  - PodList
+  check_id: web-kubernetes-kubelet
+  severity: high
+notes: 'note: the pod list answering anonymously exposes the node''s workloads; the rule stops at the
+  body it names.'

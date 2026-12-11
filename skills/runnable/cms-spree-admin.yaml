@@ -1,0 +1,51 @@
+# A skill that runs: cms-spree-admin, produced by the skill compiler.
+#
+# Refuses to claim Spree orders or credentials were obtained; the raise only identifies the Spree surface.
+name: cms-spree-admin
+version: 1
+domain: web
+description: Ask for the Spree admin login and storefront API root and raise when one answers with Spree's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/api/v2/storefront/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Spree
+  - spree
+  check_id: web-cms-spree-admin
+  severity: low
+notes: Refuses to claim Spree orders or credentials were obtained; the raise only identifies the Spree
+  surface.

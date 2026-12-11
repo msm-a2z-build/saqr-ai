@@ -1,0 +1,52 @@
+# A skill that runs: cms-opencart-admin, produced by the skill compiler.
+#
+# An installer that still answers can reset a live shop, so the install path is high; refuses to claim a reinstall or password change was performed.
+name: cms-opencart-admin
+version: 1
+domain: web
+description: Ask for the OpenCart administration and installer entry points and raise when one answers
+  with OpenCart's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin/index.php?route=common/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/install/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - OpenCart
+  - opencart
+  - route=common
+  check_id: web-cms-opencart-admin
+  severity: high
+notes: An installer that still answers can reset a live shop, so the install path is high; refuses to
+  claim a reinstall or password change was performed.

@@ -1,0 +1,47 @@
+# A skill that runs: panel-harbor-projects, produced by the skill compiler.
+#
+# Refuses to claim image layers were pulled; the raise only proves the project list answered and names the projects.
+name: panel-harbor-projects
+version: 1
+domain: web
+description: Ask for the Harbor project listing document and raise when it answers anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v2.0/projects'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/v2.0/projects?page_size=15'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"registry_id"'
+  - '"name"'
+  - repo_count
+  check_id: web-panel-harbor-projects
+  severity: medium
+notes: Refuses to claim image layers were pulled; the raise only proves the project list answered and
+  names the projects.

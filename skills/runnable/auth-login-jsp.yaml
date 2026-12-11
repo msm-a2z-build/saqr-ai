@@ -1,0 +1,41 @@
+# A skill that runs: auth-login-jsp, produced by the skill compiler.
+#
+# note: page presence is not default credential proof.
+name: auth-login-jsp
+version: 1
+domain: web
+description: JSP login page exposes a Java webapp authentication flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login.jsp'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - jsp
+  - login
+  check_id: web-auth-login-jsp
+  severity: low
+notes: 'note: page presence is not default credential proof.'

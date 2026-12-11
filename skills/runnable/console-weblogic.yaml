@@ -1,0 +1,45 @@
+# A skill that runs: console-weblogic, produced by the skill compiler.
+#
+# note: the console answering is a fingerprint; WebLogic versions with known unauth CVEs are a person's follow-up, not this skill's claim.
+name: console-weblogic
+version: 1
+domain: web
+description: Ask for the Oracle WebLogic administration console and raise it when it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/console/login/LoginForm.jsp'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/console/console.portal'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Oracle WebLogic Server Administration Console
+  check_id: web-console-weblogic
+  severity: low
+notes: 'note: the console answering is a fingerprint; WebLogic versions with known unauth CVEs are a person''s
+  follow-up, not this skill''s claim.'

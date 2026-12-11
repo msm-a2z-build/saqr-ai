@@ -1,0 +1,55 @@
+# A skill that runs: console-tomcat-manager, produced by the skill compiler.
+#
+# note: the status page alone is fingerprint; only the manager UI answers with the words this rule names, and credentials still gate every action.
+name: console-tomcat-manager
+version: 1
+domain: web
+description: Ask for the Tomcat manager application and raise each page the manager answers with.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/manager/html'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/manager/status'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/manager/text/list'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/host-manager/html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Tomcat Web Application Manager
+  - Tomcat Web Application Manager Status
+  - Apache Tomcat
+  check_id: web-console-tomcat-manager
+  severity: high
+notes: 'note: the status page alone is fingerprint; only the manager UI answers with the words this rule
+  names, and credentials still gate every action.'

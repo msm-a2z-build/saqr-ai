@@ -1,0 +1,45 @@
+# A skill that runs: prometheus-targets-api, produced by the skill compiler.
+#
+# note: the target list names every scraped host; that is reconnaissance value, not a break.
+name: prometheus-targets-api
+version: 1
+domain: web
+description: Ask the Prometheus targets API and raise it when the target list answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/v1/status/targets'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/targets'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - discoveredLabels
+  - Targets
+  check_id: web-prometheus-targets-api
+  severity: medium
+notes: 'note: the target list names every scraped host; that is reconnaissance value, not a break.'

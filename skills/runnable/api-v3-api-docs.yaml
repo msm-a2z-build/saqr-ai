@@ -1,0 +1,40 @@
+# A skill that runs: api-v3-api-docs, produced by the skill compiler.
+#
+# note: flags docs exposure only; it does not test the documented operations.
+name: api-v3-api-docs
+version: 1
+domain: web
+description: Detects a springdoc OpenAPI 3.x doc under /v3/api-docs.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v3/api-docs'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"openapi":"3'
+  check_id: web-api-v3-api-docs
+  severity: medium
+notes: 'note: flags docs exposure only; it does not test the documented operations.'

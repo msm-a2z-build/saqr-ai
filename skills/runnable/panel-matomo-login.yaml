@@ -1,0 +1,51 @@
+# A skill that runs: panel-matomo-login, produced by the skill compiler.
+#
+# Refuses to claim analytics data was dumped; the tracker endpoint answers with an image body and the raise only identifies Matomo.
+name: panel-matomo-login
+version: 1
+domain: web
+description: Ask for the Matomo login surface and tracker endpoint and raise when one answers with Matomo's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/index.php?module=Login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/matomo.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Matomo
+  - matomo
+  check_id: web-panel-matomo-login
+  severity: low
+notes: Refuses to claim analytics data was dumped; the tracker endpoint answers with an image body and
+  the raise only identifies Matomo.

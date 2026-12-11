@@ -1,0 +1,50 @@
+# A skill that runs: panel-argocd-login, produced by the skill compiler.
+#
+# Refuses to claim Argo CD applications or tokens were obtained; the raise only identifies the Argo CD surface.
+name: panel-argocd-login
+version: 1
+domain: web
+description: Ask for the Argo CD UI and raise when it answers with Argo CD's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/applications'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Argo CD
+  - argocd
+  check_id: web-panel-argocd-login
+  severity: low
+notes: Refuses to claim Argo CD applications or tokens were obtained; the raise only identifies the Argo
+  CD surface.

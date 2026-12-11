@@ -1,0 +1,50 @@
+# A skill that runs: cms-pyro-backend, produced by the skill compiler.
+#
+# Refuses to claim PyroCMS credentials were obtained; the raise only identifies the admin surface.
+name: cms-pyro-backend
+version: 1
+domain: web
+description: Ask for the PyroCMS admin login and raise when it answers with PyroCMS's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - PyroCMS
+  - Pyro
+  - pyro
+  check_id: web-cms-pyro-backend
+  severity: low
+notes: Refuses to claim PyroCMS credentials were obtained; the raise only identifies the admin surface.

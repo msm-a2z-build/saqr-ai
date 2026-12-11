@@ -1,0 +1,41 @@
+# A skill that runs: cloud-htaccess, produced by the skill compiler.
+#
+# note: flags config exposure only; it does not infer routing bypasses.
+name: cloud-htaccess
+version: 1
+domain: web
+description: Detects an exposed .htaccess configuration file.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.htaccess'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - RewriteRule
+  - Deny from
+  check_id: web-cloud-htaccess
+  severity: low
+notes: 'note: flags config exposure only; it does not infer routing bypasses.'

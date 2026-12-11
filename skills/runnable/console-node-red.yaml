@@ -1,0 +1,50 @@
+# A skill that runs: console-node-red, produced by the skill compiler.
+#
+# note: an editor that answers anonymously lets flows be read or changed; that judgment needs the response, so the rule stays on the body.
+name: console-node-red
+version: 1
+domain: web
+description: Ask for the Node-RED editor and dashboard and raise either that answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/red/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/red/admin'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ui/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Node-RED
+  - node-red
+  check_id: web-console-node-red
+  severity: high
+notes: 'note: an editor that answers anonymously lets flows be read or changed; that judgment needs the
+  response, so the rule stays on the body.'

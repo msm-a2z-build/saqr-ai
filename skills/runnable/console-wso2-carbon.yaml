@@ -1,0 +1,40 @@
+# A skill that runs: console-wso2-carbon, produced by the skill compiler.
+#
+# note: the console answering is a fingerprint.
+name: console-wso2-carbon
+version: 1
+domain: web
+description: Ask the WSO2 Carbon admin console and raise it when the login page answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/carbon/admin/login.jsp'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - WSO2 Carbon
+  check_id: web-console-wso2-carbon
+  severity: low
+notes: 'note: the console answering is a fingerprint.'

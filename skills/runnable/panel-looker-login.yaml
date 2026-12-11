@@ -1,0 +1,49 @@
+# A skill that runs: panel-looker-login, produced by the skill compiler.
+#
+# Refuses to claim Looker models or credentials were obtained; the raise only identifies Looker.
+name: panel-looker-login
+version: 1
+domain: web
+description: Ask for the Looker login surface and raise when it answers with Looker's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/looker/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Looker
+  - looker
+  check_id: web-panel-looker-login
+  severity: low
+notes: Refuses to claim Looker models or credentials were obtained; the raise only identifies Looker.

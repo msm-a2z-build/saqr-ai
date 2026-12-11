@@ -1,0 +1,39 @@
+# A skill that runs: hdr-clear-site-data-absent, produced by the skill compiler.
+#
+# Refuses to claim session survival; server-side revocation still governs and a person must verify real logout behavior.
+name: hdr-clear-site-data-absent
+version: 1
+domain: web
+description: Checks whether Clear-Site-Data is absent on logout flows, so cached authenticated state may
+  survive logout in the browser.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-clear-site-data-absent
+  severity: low
+  headers:
+  - name: Clear-Site-Data
+notes: Refuses to claim session survival; server-side revocation still governs and a person must verify
+  real logout behavior.

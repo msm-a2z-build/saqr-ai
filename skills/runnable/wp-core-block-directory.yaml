@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-block-directory, produced by the skill compiler.
+#
+# Honesty note: the route is read-only catalog data; the probe claims API reachability only and installs nothing.
+name: wp-core-block-directory
+version: 1
+domain: web
+description: Asks whether the block-directory search route answers unauthenticated; stock core may gate
+  it, and a 2xx catalog confirms public reachability.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-json/wp/v2/block-directory/search?term=gallery'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - description
+  - title
+  check_id: web-wp-core-block-directory
+  severity: low
+notes: 'Honesty note: the route is read-only catalog data; the probe claims API reachability only and
+  installs nothing.'

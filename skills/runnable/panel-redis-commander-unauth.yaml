@@ -1,0 +1,46 @@
+# A skill that runs: panel-redis-commander-unauth, produced by the skill compiler.
+#
+# Redis Commander commonly ships with no auth, so a UI that answers can browse and edit keys; refuses to claim keys were read or written by this check.
+name: panel-redis-commander-unauth
+version: 1
+domain: web
+description: Ask for the Redis Commander UI and raise when it answers without a login barrier.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/redis-commander/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/redis-commander'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Redis Commander
+  - redis-commander
+  check_id: web-panel-redis-commander-unauth
+  severity: high
+notes: Redis Commander commonly ships with no auth, so a UI that answers can browse and edit keys; refuses
+  to claim keys were read or written by this check.

@@ -1,0 +1,40 @@
+# A skill that runs: api-grafana-health, produced by the skill compiler.
+#
+# note: flags health exposure only; it does not authenticate to Grafana.
+name: api-grafana-health
+version: 1
+domain: web
+description: Detects the Grafana /api/health endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/health'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"database":"ok"'
+  check_id: web-api-grafana-health
+  severity: low
+notes: 'note: flags health exposure only; it does not authenticate to Grafana.'

@@ -1,0 +1,49 @@
+# A skill that runs: panel-munin-served, produced by the skill compiler.
+#
+# Refuses to claim host graphs were pulled; the raise only identifies Munin.
+name: panel-munin-served
+version: 1
+domain: web
+description: Ask for the Munin web root and raise when it answers with Munin's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/munin'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/munin/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/munin/localhost/localhost.domain/index.html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Munin
+  - munin
+  check_id: web-panel-munin-served
+  severity: low
+notes: Refuses to claim host graphs were pulled; the raise only identifies Munin.

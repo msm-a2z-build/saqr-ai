@@ -1,0 +1,47 @@
+# A skill that runs: cms-jira-serverinfo, produced by the skill compiler.
+#
+# Refuses to claim a specific Jira version beyond what the JSON itself printed; the raise only proves the document answered anonymously.
+name: cms-jira-serverinfo
+version: 1
+domain: web
+description: Ask for the Jira server-info REST document and raise when it answers without credentials.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rest/api/2/serverInfo'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - baseUrl
+  - buildNumber
+  - version
+  check_id: web-cms-jira-serverinfo
+  severity: low
+notes: Refuses to claim a specific Jira version beyond what the JSON itself printed; the raise only proves
+  the document answered anonymously.

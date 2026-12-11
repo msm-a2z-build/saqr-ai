@@ -1,0 +1,41 @@
+# A skill that runs: misc-bash-history, produced by the skill compiler.
+#
+# note: history text is not confirmed credential recovery.
+name: misc-bash-history
+version: 1
+domain: web
+description: .bash_history exposure leaks operator command history.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.bash_history'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'nano '
+  - 'cd '
+  check_id: web-misc-bash-history
+  severity: high
+notes: 'note: history text is not confirmed credential recovery.'

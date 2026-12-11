@@ -1,0 +1,42 @@
+# A skill that runs: cms-strapi-welcome, produced by the skill compiler.
+#
+# Refuses to claim Strapi APIs were accessed; the marker is the scaffold welcome page, which customised apps replace.
+name: cms-strapi-welcome
+version: 1
+domain: web
+description: Ask for the Strapi application root and raise when the default welcome page answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Welcome to your Strapi app
+  - strapi
+  check_id: web-cms-strapi-welcome
+  severity: low
+notes: Refuses to claim Strapi APIs were accessed; the marker is the scaffold welcome page, which customised
+  apps replace.

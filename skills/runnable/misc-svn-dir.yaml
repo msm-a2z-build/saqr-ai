@@ -1,0 +1,41 @@
+# A skill that runs: misc-svn-dir, produced by the skill compiler.
+#
+# note: metadata presence is not checkout reconstruction proof.
+name: misc-svn-dir
+version: 1
+domain: web
+description: Exposed .svn directory leaks working copy metadata.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.svn/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - wc.db
+  - entries
+  check_id: web-misc-svn-dir
+  severity: high
+notes: 'note: metadata presence is not checkout reconstruction proof.'

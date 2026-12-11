@@ -1,0 +1,49 @@
+# A skill that runs: panel-dd-wrt-served, produced by the skill compiler.
+#
+# Refuses to claim router configuration was read or changed; the raise only identifies DD-WRT.
+name: panel-dd-wrt-served
+version: 1
+domain: web
+description: Ask for the DD-WRT web interface and raise when it answers with DD-WRT's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/index.asp'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/Info.htm'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - DD-WRT
+  - dd-wrt
+  check_id: web-panel-dd-wrt-served
+  severity: low
+notes: Refuses to claim router configuration was read or changed; the raise only identifies DD-WRT.

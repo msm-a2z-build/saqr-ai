@@ -1,0 +1,41 @@
+# A skill that runs: auth-totp-entry, produced by the skill compiler.
+#
+# note: challenge page is a control, not a bypass.
+name: auth-totp-entry
+version: 1
+domain: web
+description: TOTP entry page exposes an authenticator code challenge.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/totp'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - totp
+  - authenticator
+  check_id: web-auth-totp-entry
+  severity: medium
+notes: 'note: challenge page is a control, not a bypass.'

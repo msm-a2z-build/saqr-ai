@@ -1,0 +1,44 @@
+# A skill that runs: console-prtg, produced by the skill compiler.
+#
+# note: the monitor answering is a fingerprint.
+name: console-prtg
+version: 1
+domain: web
+description: Ask for the PRTG network monitor login and raise it when it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/public/login.htm'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - PRTG
+  check_id: web-console-prtg
+  severity: low
+notes: 'note: the monitor answering is a fingerprint.'

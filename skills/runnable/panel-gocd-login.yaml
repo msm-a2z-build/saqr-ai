@@ -1,0 +1,49 @@
+# A skill that runs: panel-gocd-login, produced by the skill compiler.
+#
+# Refuses to claim GoCD pipelines or credentials were obtained; the raise only identifies GoCD.
+name: panel-gocd-login
+version: 1
+domain: web
+description: Ask for the GoCD sign-in surface and raise when it answers with GoCD's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/go/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/go/tab/dashboard'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/go'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - GoCD
+  - gocd
+  check_id: web-panel-gocd-login
+  severity: low
+notes: Refuses to claim GoCD pipelines or credentials were obtained; the raise only identifies GoCD.

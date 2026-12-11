@@ -1,0 +1,52 @@
+# A skill that runs: cms-drupal-changelog, produced by the skill compiler.
+#
+# Refuses to claim a specific Drupal release was derived; the marker only proves Drupal's own files answer publicly.
+name: cms-drupal-changelog
+version: 1
+domain: web
+description: Ask for the CHANGELOG files Drupal ships at its documented locations and raise on each one
+  that answers with release history.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/CHANGELOG.txt'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/core/CHANGELOG.txt'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/misc/drupal.js'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Drupal
+  - CHANGELOG
+  - drupal.js
+  check_id: web-cms-drupal-changelog
+  severity: low
+notes: Refuses to claim a specific Drupal release was derived; the marker only proves Drupal's own files
+  answer publicly.

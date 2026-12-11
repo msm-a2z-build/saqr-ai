@@ -1,0 +1,42 @@
+# A skill that runs: wp-core-admin-ajax, produced by the skill compiler.
+#
+# Honesty note: a bare zero proves only that the dispatcher exists; the probe registers no actions, guesses no handlers and modern core stays silent to it.
+name: wp-core-admin-ajax
+version: 1
+domain: web
+description: Asks whether the admin-ajax dispatcher answers without an action, replying with a bare zero;
+  older builds answer 200, modern core answers 400.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-admin/admin-ajax.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '0'
+  check_id: web-wp-core-admin-ajax
+  severity: low
+notes: 'Honesty note: a bare zero proves only that the dispatcher exists; the probe registers no actions,
+  guesses no handlers and modern core stays silent to it.'

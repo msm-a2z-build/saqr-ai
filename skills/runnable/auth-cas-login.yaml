@@ -1,0 +1,40 @@
+# A skill that runs: auth-cas-login, produced by the skill compiler.
+#
+# note: login page presence is not a credential handling flaw.
+name: auth-cas-login
+version: 1
+domain: web
+description: CAS login page exposes the central authentication service flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/cas/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Central Authentication Service
+  check_id: web-auth-cas-login
+  severity: low
+notes: 'note: login page presence is not a credential handling flaw.'

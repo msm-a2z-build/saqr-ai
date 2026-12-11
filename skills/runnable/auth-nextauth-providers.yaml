@@ -1,0 +1,40 @@
+# A skill that runs: auth-nextauth-providers, produced by the skill compiler.
+#
+# note: provider list is public configuration.
+name: auth-nextauth-providers
+version: 1
+domain: web
+description: NextAuth providers endpoint leaks configured login methods.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/auth/providers'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"credentials":'
+  check_id: web-auth-nextauth-providers
+  severity: low
+notes: 'note: provider list is public configuration.'

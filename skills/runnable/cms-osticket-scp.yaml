@@ -1,0 +1,50 @@
+# A skill that runs: cms-osticket-scp, produced by the skill compiler.
+#
+# Refuses to claim tickets or staff credentials were obtained; the raise only identifies osTicket.
+name: cms-osticket-scp
+version: 1
+domain: web
+description: Ask for the osTicket staff control panel and public ticket pages and raise when one answers
+  with osTicket's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/scp/login.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/open.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/tickets.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - osTicket
+  - scp
+  check_id: web-cms-osticket-scp
+  severity: low
+notes: Refuses to claim tickets or staff credentials were obtained; the raise only identifies osTicket.

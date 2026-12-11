@@ -1,0 +1,46 @@
+# A skill that runs: panel-sonarqube-system-status, produced by the skill compiler.
+#
+# Refuses to claim a specific SonarQube release beyond what the endpoint printed; the raise only proves the status document answers anonymously.
+name: panel-sonarqube-system-status
+version: 1
+domain: web
+description: Ask for the SonarQube system status document and raise when it answers anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/system/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/server/version'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"UP"'
+  - status
+  check_id: web-panel-sonarqube-system-status
+  severity: low
+notes: Refuses to claim a specific SonarQube release beyond what the endpoint printed; the raise only
+  proves the status document answers anonymously.

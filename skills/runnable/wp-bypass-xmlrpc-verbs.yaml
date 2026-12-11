@@ -1,0 +1,50 @@
+# A skill that runs: wp-bypass-xmlrpc-verbs, produced by the skill compiler.
+#
+# Honesty note: verb differences reveal filter coverage only; the probe sends no RPC payloads such as system.multicall or pingback.ping.
+name: wp-bypass-xmlrpc-verbs
+version: 1
+domain: web
+description: Checks whether xmlrpc.php blocking covers every verb by comparing GET, HEAD and POST against
+  the refused baseline.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: get
+  tool: http
+  args:
+    url: '{target}{path}/xmlrpc.php'
+- id: head
+  tool: http
+  args:
+    url: '{target}{path}/xmlrpc.php'
+    method: HEAD
+- id: post
+  tool: http
+  args:
+    url: '{target}{path}/xmlrpc.php'
+    method: POST
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-xmlrpc-verbs
+  severity: medium
+notes: 'Honesty note: verb differences reveal filter coverage only; the probe sends no RPC payloads such
+  as system.multicall or pingback.ping.'

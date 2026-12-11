@@ -1,0 +1,40 @@
+# A skill that runs: auth-identityserver-authorize, produced by the skill compiler.
+#
+# note: endpoint presence is not authorization bypass.
+name: auth-identityserver-authorize
+version: 1
+domain: web
+description: IdentityServer authorize endpoint exposes the consent flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/connect/authorize'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - IdentityServer
+  check_id: web-auth-identityserver-authorize
+  severity: low
+notes: 'note: endpoint presence is not authorization bypass.'

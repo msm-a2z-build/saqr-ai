@@ -1,0 +1,40 @@
+# A skill that runs: cloud-tfstate, produced by the skill compiler.
+#
+# note: flags state exposure only; it does not modify or apply infrastructure.
+name: cloud-tfstate
+version: 1
+domain: web
+description: Detects an exposed Terraform state file.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/terraform.tfstate'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"terraform_version"'
+  check_id: web-cloud-tfstate
+  severity: high
+notes: 'note: flags state exposure only; it does not modify or apply infrastructure.'

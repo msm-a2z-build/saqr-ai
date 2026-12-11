@@ -1,0 +1,41 @@
+# A skill that runs: misc-ssh-authorized-keys, produced by the skill compiler.
+#
+# note: public keys do not prove private key access.
+name: misc-ssh-authorized-keys
+version: 1
+domain: web
+description: authorized_keys file leaks accepted public key inventory.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.ssh/authorized_keys'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - ssh-rsa
+  - ssh-ed25519
+  check_id: web-misc-ssh-authorized-keys
+  severity: medium
+notes: 'note: public keys do not prove private key access.'

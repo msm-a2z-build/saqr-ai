@@ -1,0 +1,47 @@
+# A skill that runs: cms-typo3-install-tool, produced by the skill compiler.
+#
+# The install tool can write configuration when enabled, so exposure is high; refuses to claim the tool accepted credentials or wrote anything.
+name: cms-typo3-install-tool
+version: 1
+domain: web
+description: Ask for the TYPO3 install tool and raise when it answers instead of redirecting away.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/typo3/install.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/typo3/install/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - TYPO3
+  - install tool
+  - ENABLE_INSTALL_TOOL
+  check_id: web-cms-typo3-install-tool
+  severity: high
+notes: The install tool can write configuration when enabled, so exposure is high; refuses to claim the
+  tool accepted credentials or wrote anything.

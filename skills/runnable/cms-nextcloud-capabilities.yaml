@@ -1,0 +1,47 @@
+# A skill that runs: cms-nextcloud-capabilities, produced by the skill compiler.
+#
+# Refuses to claim Nextcloud data was read; the capabilities document publishes its own shape and the raise only identifies the server.
+name: cms-nextcloud-capabilities
+version: 1
+domain: web
+description: Ask for the Nextcloud OCS capabilities document and raise when it answers anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/ocs/v1.php/cloud/capabilities'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/ocs/v2.php/cloud/capabilities'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - capabilities
+  - version
+  - ocs
+  check_id: web-cms-nextcloud-capabilities
+  severity: low
+notes: Refuses to claim Nextcloud data was read; the capabilities document publishes its own shape and
+  the raise only identifies the server.

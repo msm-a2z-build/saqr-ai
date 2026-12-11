@@ -1,0 +1,47 @@
+# A skill that runs: panel-kibana-status, produced by the skill compiler.
+#
+# Refuses to claim a specific Kibana release beyond the JSON printed; the raise only proves the status endpoint answers anonymously.
+name: panel-kibana-status
+version: 1
+domain: web
+description: Ask for the Kibana status document and raise when it answers with Kibana's own JSON shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/v7/status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - build_flavor
+  - overall
+  - version
+  check_id: web-panel-kibana-status
+  severity: low
+notes: Refuses to claim a specific Kibana release beyond the JSON printed; the raise only proves the status
+  endpoint answers anonymously.

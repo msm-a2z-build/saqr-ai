@@ -1,0 +1,39 @@
+# A skill that runs: hdr-x-powered-by-should-be-absent, produced by the skill compiler.
+#
+# Technology disclosure is reconnaissance value, not a break; refuses to claim exploitability from the banner.
+name: hdr-x-powered-by-should-be-absent
+version: 1
+domain: web
+description: Checks whether X-Powered-By is present when hardening expects it absent, naming the server-side
+  technology.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-powered-by-should-be-absent
+  severity: low
+  headers:
+  - name: X-Powered-By
+notes: Technology disclosure is reconnaissance value, not a break; refuses to claim exploitability from
+  the banner.

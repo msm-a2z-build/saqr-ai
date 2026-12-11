@@ -1,0 +1,47 @@
+# A skill that runs: cms-discourse-status, produced by the skill compiler.
+#
+# Refuses to claim a specific Discourse release beyond the JSON printed; the raise only proves the status endpoint answers anonymously.
+name: cms-discourse-status
+version: 1
+domain: web
+description: Ask for the Discourse server status document and raise when it answers anonymously with its
+  own JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/srv/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/about.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - version
+  - discourse
+  check_id: web-cms-discourse-status
+  severity: low
+notes: Refuses to claim a specific Discourse release beyond the JSON printed; the raise only proves the
+  status endpoint answers anonymously.

@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-author-enum, produced by the skill compiler.
+#
+# Honesty note: the probe stops after one ID and reads the redirect target only; usernames alone are not credentials and no login is attempted.
+name: wp-core-author-enum
+version: 1
+domain: web
+description: Asks whether the ?author=N redirect trick resolves numeric user IDs into archive URLs that
+  carry usernames.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/?author=1'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - archive author
+  - author-
+  check_id: web-wp-core-author-enum
+  severity: medium
+notes: 'Honesty note: the probe stops after one ID and reads the redirect target only; usernames alone
+  are not credentials and no login is attempted.'

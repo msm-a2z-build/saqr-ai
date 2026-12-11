@@ -1,0 +1,42 @@
+# A skill that runs: take-cloudflare, produced by the skill compiler.
+#
+# note: the skill fingerprints the unclaimed state; proving DNS control and claiming the subdomain is the person's job.
+name: take-cloudflare
+version: 1
+domain: web
+description: Fingerprints a Cloudflare CNAME Cross-User Banned unclaimed state.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Error 1014
+  - CNAME Cross-User Banned
+  check_id: web-take-cloudflare
+  severity: high
+notes: 'note: the skill fingerprints the unclaimed state; proving DNS control and claiming the subdomain
+  is the person''s job.'

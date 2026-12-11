@@ -1,0 +1,38 @@
+# A skill that runs: hdr-server-hypercorn-banner, produced by the skill compiler.
+#
+# Version disclosure is a fingerprint, not a break; refuses to claim exploitability without matching the banner to a real CVE.
+name: hdr-server-hypercorn-banner
+version: 1
+domain: web
+description: Flags a Server header naming hypercorn, exposing the Python ASGI stack.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: banner
+  check_id: web-hdr-server-hypercorn-banner
+  severity: low
+  headers:
+  - name: Server
+notes: Version disclosure is a fingerprint, not a break; refuses to claim exploitability without matching
+  the banner to a real CVE.

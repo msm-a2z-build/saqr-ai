@@ -1,0 +1,41 @@
+# A skill that runs: auth-api-users, produced by the skill compiler.
+#
+# note: refuses to claim record dump without observed rows.
+name: auth-api-users
+version: 1
+domain: web
+description: Users endpoint returns account data to anonymous callers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/users'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"users":'
+  - '"email"'
+  check_id: web-auth-api-users
+  severity: high
+notes: 'note: refuses to claim record dump without observed rows.'

@@ -1,0 +1,39 @@
+# A skill that runs: hdr-x-xss-protection-legacy, produced by the skill compiler.
+#
+# The auditor filter is retired in modern browsers and was sometimes harmful; refuses to claim any protection delta on current engines.
+name: hdr-x-xss-protection-legacy
+version: 1
+domain: web
+description: Checks whether the legacy X-XSS-Protection header is absent while the site still serves audiences
+  on legacy browser fleets.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-xss-protection-legacy
+  severity: low
+  headers:
+  - name: X-XSS-Protection
+notes: The auditor filter is retired in modern browsers and was sometimes harmful; refuses to claim any
+  protection delta on current engines.

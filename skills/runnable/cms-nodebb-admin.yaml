@@ -1,0 +1,49 @@
+# A skill that runs: cms-nodebb-admin, produced by the skill compiler.
+#
+# Refuses to claim NodeBB admin access; the raise only identifies the admin surface.
+name: cms-nodebb-admin
+version: 1
+domain: web
+description: Ask for the NodeBB admin login and raise when it answers with NodeBB's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - NodeBB
+  - nodebb
+  check_id: web-cms-nodebb-admin
+  severity: low
+notes: Refuses to claim NodeBB admin access; the raise only identifies the admin surface.

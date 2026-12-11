@@ -1,0 +1,51 @@
+# A skill that runs: wp-core-uploads-listing, produced by the skill compiler.
+#
+# Honesty note: a listing is a configuration weakness, not access to private data; most uploads are meant to be public and the probe claims no private file.
+name: wp-core-uploads-listing
+version: 1
+domain: web
+description: Asks whether wp-content directories render autoindex listings instead of denying enumeration,
+  which turns directory browsing into an asset map.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/uploads/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/wp-content/themes/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Index of
+  - Parent Directory
+  check_id: web-wp-core-uploads-listing
+  severity: low
+notes: 'Honesty note: a listing is a configuration weakness, not access to private data; most uploads
+  are meant to be public and the probe claims no private file.'

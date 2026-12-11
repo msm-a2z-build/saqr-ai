@@ -1,0 +1,38 @@
+# A skill that runs: hdr-coep-absent, produced by the skill compiler.
+#
+# Refuses to claim cross-origin data theft; COEP is an isolation hardening knob, not a boundary fix.
+name: hdr-coep-absent
+version: 1
+domain: web
+description: Checks whether Cross-Origin-Embedder-Policy is missing, allowing cross-origin resources to
+  load without CORP/CORS opt-in.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-coep-absent
+  severity: low
+  headers:
+  - name: Cross-Origin-Embedder-Policy
+notes: Refuses to claim cross-origin data theft; COEP is an isolation hardening knob, not a boundary fix.

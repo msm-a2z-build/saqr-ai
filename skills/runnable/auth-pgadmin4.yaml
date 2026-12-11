@@ -1,0 +1,41 @@
+# A skill that runs: auth-pgadmin4, produced by the skill compiler.
+#
+# note: refuses to claim database access without login.
+name: auth-pgadmin4
+version: 1
+domain: web
+description: pgAdmin 4 login is reachable and exposes a DB admin surface.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/pgadmin4/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - pgAdmin 4
+  - pgadmin
+  check_id: web-auth-pgadmin4
+  severity: high
+notes: 'note: refuses to claim database access without login.'

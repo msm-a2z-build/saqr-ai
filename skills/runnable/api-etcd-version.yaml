@@ -1,0 +1,40 @@
+# A skill that runs: api-etcd-version, produced by the skill compiler.
+#
+# note: flags version exposure only; it does not read the key-value store.
+name: api-etcd-version
+version: 1
+domain: web
+description: Detects an etcd member version endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/version'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"etcdserver":'
+  check_id: web-api-etcd-version
+  severity: low
+notes: 'note: flags version exposure only; it does not read the key-value store.'

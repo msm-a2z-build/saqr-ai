@@ -1,0 +1,37 @@
+# A skill that runs: api-docs-missing-csp, produced by the skill compiler.
+#
+# note: reports header absence only; it does not test script injection.
+name: api-docs-missing-csp
+version: 1
+domain: web
+description: Checks whether discovered API documentation responses lack a Content-Security-Policy header.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-api-docs-missing-csp
+  severity: low
+  headers:
+  - name: Content-Security-Policy
+notes: 'note: reports header absence only; it does not test script injection.'

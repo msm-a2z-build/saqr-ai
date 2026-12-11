@@ -1,0 +1,45 @@
+# A skill that runs: err-akamai-denied, produced by the skill compiler.
+#
+# note: reference id is not a confirmed bypass path.
+name: err-akamai-denied
+version: 1
+domain: web
+description: Akamai denial page leaks edge reference metadata.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Access Denied
+  - 'Reference #'
+  check_id: web-err-akamai-denied
+  severity: low
+notes: 'note: reference id is not a confirmed bypass path.'

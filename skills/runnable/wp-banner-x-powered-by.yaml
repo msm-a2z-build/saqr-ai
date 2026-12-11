@@ -1,0 +1,39 @@
+# A skill that runs: wp-banner-x-powered-by, produced by the skill compiler.
+#
+# Honesty note: a version banner is information exposure only; the probe does not match the version against CVEs.
+name: wp-banner-x-powered-by
+version: 1
+domain: web
+description: Fingerprints X-Powered-By for a product/version pair, typically the PHP runtime version a
+  WordPress host leaves enabled.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: banner
+  check_id: web-wp-banner-x-powered-by
+  severity: low
+  headers:
+  - name: X-Powered-By
+notes: 'Honesty note: a version banner is information exposure only; the probe does not match the version
+  against CVEs.'

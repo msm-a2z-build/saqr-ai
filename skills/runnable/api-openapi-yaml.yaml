@@ -1,0 +1,40 @@
+# A skill that runs: api-openapi-yaml, produced by the skill compiler.
+#
+# note: flags spec exposure only; it does not parse or test declared operations.
+name: api-openapi-yaml
+version: 1
+domain: web
+description: Detects an OpenAPI 3.x YAML specification document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/openapi.yaml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'openapi: 3'
+  check_id: web-api-openapi-yaml
+  severity: medium
+notes: 'note: flags spec exposure only; it does not parse or test declared operations.'

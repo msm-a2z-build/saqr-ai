@@ -1,0 +1,40 @@
+# A skill that runs: api-wk-nodeinfo, produced by the skill compiler.
+#
+# note: flags discovery exposure only; it does not fetch linked schemas.
+name: api-wk-nodeinfo
+version: 1
+domain: web
+description: Detects a NodeInfo discovery document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.well-known/nodeinfo'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"links":'
+  check_id: web-api-wk-nodeinfo
+  severity: low
+notes: 'note: flags discovery exposure only; it does not fetch linked schemas.'

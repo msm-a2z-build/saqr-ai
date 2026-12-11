@@ -1,0 +1,39 @@
+# A skill that runs: wp-header-absent-x-content-type-options, produced by the skill compiler.
+#
+# Honesty note: the raise proves the header is missing, not that any content was served with a wrong type.
+name: wp-header-absent-x-content-type-options
+version: 1
+domain: web
+description: 'Asks whether responses set X-Content-Type-Options: nosniff, a baseline hardening header
+  hardened WordPress stacks add and stock installs omit.'
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-wp-header-absent-x-content-type-options
+  severity: low
+  headers:
+  - name: X-Content-Type-Options
+notes: 'Honesty note: the raise proves the header is missing, not that any content was served with a wrong
+  type.'

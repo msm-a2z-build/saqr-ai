@@ -1,0 +1,48 @@
+# A skill that runs: cms-mediawiki-siteinfo, produced by the skill compiler.
+#
+# Refuses to claim non-public wiki content was reached; the raise only proves the public site-info document answered.
+name: cms-mediawiki-siteinfo
+version: 1
+domain: web
+description: Ask for the MediaWiki site-info API document and raise when it answers anonymously with MediaWiki's
+  own generator string.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api.php?action=query&meta=siteinfo&format=json'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/w/api.php?action=query&meta=siteinfo&format=json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - siteinfo
+  - generator
+  - MediaWiki
+  check_id: web-cms-mediawiki-siteinfo
+  severity: low
+notes: Refuses to claim non-public wiki content was reached; the raise only proves the public site-info
+  document answered.

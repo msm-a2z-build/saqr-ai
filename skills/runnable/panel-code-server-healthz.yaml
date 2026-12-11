@@ -1,0 +1,52 @@
+# A skill that runs: panel-code-server-healthz, produced by the skill compiler.
+#
+# Refuses to claim editor sessions or files were read; the raise only proves the health document answers and identifies code-server.
+name: panel-code-server-healthz
+version: 1
+domain: web
+description: Ask for the code-server health document and UI and raise when one answers with code-server's
+  own identifiers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/healthz'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/vscode/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"ok":true'
+  - '"version"'
+  - code-server
+  check_id: web-panel-code-server-healthz
+  severity: low
+notes: Refuses to claim editor sessions or files were read; the raise only proves the health document
+  answers and identifies code-server.

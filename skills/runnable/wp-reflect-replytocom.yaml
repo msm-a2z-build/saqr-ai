@@ -1,0 +1,42 @@
+# A skill that runs: wp-reflect-replytocom, produced by the skill compiler.
+#
+# Honesty note: core casts replytocom in most paths, so a hit implicates the active theme or plugin; the probe reports unescaped output only.
+name: wp-reflect-replytocom
+version: 1
+domain: web
+description: Does the reply-link machinery echo ?replytocom= back into anchor markup unescaped? Themes
+  have historically reflected this parameter raw.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}/?replytocom=<svg onload=alert(1)>#respond'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: <svg onload=alert(1)>
+  check_id: web-wp-reflect-replytocom
+  severity: high
+notes: 'Honesty note: core casts replytocom in most paths, so a hit implicates the active theme or plugin;
+  the probe reports unescaped output only.'

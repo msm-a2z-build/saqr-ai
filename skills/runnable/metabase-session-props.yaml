@@ -1,0 +1,42 @@
+# A skill that runs: metabase-session-props, produced by the skill compiler.
+#
+# note: the properties answer names the version and sometimes a setup token; it is a fingerprint with a sharp edge.
+name: metabase-session-props
+version: 1
+domain: web
+description: Ask the Metabase session properties endpoint and raise it when it answers unauthenticated.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/session/properties'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - value: version
+  - setup-token
+  check_id: web-metabase-session-props
+  severity: medium
+notes: 'note: the properties answer names the version and sometimes a setup token; it is a fingerprint
+  with a sharp edge.'

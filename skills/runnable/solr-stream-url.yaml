@@ -1,0 +1,41 @@
+# A skill that runs: solr-stream-url, produced by the skill compiler.
+#
+# note: collection listing answering anonymously is exposure; stream/url abuse is a person's follow-up.
+name: solr-stream-url
+version: 1
+domain: web
+description: Ask the Solr streaming expression endpoint the way CVE-2021-27902 probes fingerprint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/solr/admin/collections?action=LIST'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - responseHeader
+  - collections
+  check_id: web-solr-stream-url
+  severity: high
+notes: 'note: collection listing answering anonymously is exposure; stream/url abuse is a person''s follow-up.'

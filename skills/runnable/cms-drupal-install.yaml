@@ -1,0 +1,52 @@
+# A skill that runs: cms-drupal-install, produced by the skill compiler.
+#
+# Refuses to claim the site is uninstalled or that an account was created; the raise only identifies Drupal's surface.
+name: cms-drupal-install
+version: 1
+domain: web
+description: Ask for the Drupal installer and account entry points and raise when one answers with Drupal's
+  own page furniture.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/core/install.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/user/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/user/password'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Drupal
+  - drupal
+  - core/misc
+  check_id: web-cms-drupal-install
+  severity: low
+notes: Refuses to claim the site is uninstalled or that an account was created; the raise only identifies
+  Drupal's surface.

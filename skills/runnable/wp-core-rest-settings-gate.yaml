@@ -1,0 +1,44 @@
+# A skill that runs: wp-core-rest-settings-gate, produced by the skill compiler.
+#
+# Honesty note: the probe expects refusal and stays silent on stock core; a hit is a misconfiguration observation, not settings modification.
+name: wp-core-rest-settings-gate
+version: 1
+domain: web
+description: Asks whether /wp-json/wp/v2/settings answers unauthenticated; stock core refuses, and a JSON
+  settings body would mean the gate is open.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-json/wp/v2/settings'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - timezone
+  - start_of_week
+  - default_ping_status
+  check_id: web-wp-core-rest-settings-gate
+  severity: medium
+notes: 'Honesty note: the probe expects refusal and stays silent on stock core; a hit is a misconfiguration
+  observation, not settings modification.'

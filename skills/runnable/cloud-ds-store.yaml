@@ -1,0 +1,40 @@
+# A skill that runs: cloud-ds-store, produced by the skill compiler.
+#
+# note: flags file exposure only; it does not reconstruct directory listings.
+name: cloud-ds-store
+version: 1
+domain: web
+description: Detects an exposed macOS .DS_Store directory metadata file.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.DS_Store'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Bud1
+  check_id: web-cloud-ds-store
+  severity: low
+notes: 'note: flags file exposure only; it does not reconstruct directory listings.'

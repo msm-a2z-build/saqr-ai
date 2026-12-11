@@ -1,0 +1,46 @@
+# A skill that runs: cms-liferay-jsonws, produced by the skill compiler.
+#
+# Refuses to claim any remote service was invoked; the raise proves only that the JSON-WS surface answered and names the methods it documents.
+name: cms-liferay-jsonws
+version: 1
+domain: web
+description: Ask for the Liferay JSON web services browser and raise when the listing page answers publicly.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/jsonws'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/jsonws/invoke'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Liferay
+  - jsonws
+  check_id: web-cms-liferay-jsonws
+  severity: medium
+notes: Refuses to claim any remote service was invoked; the raise proves only that the JSON-WS surface
+  answered and names the methods it documents.

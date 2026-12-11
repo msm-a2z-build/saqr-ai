@@ -1,0 +1,41 @@
+# A skill that runs: misc-laravel-filemanager, produced by the skill compiler.
+#
+# note: manager presence is not write access proof.
+name: misc-laravel-filemanager
+version: 1
+domain: web
+description: Laravel file manager exposes an LFM upload surface.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/laravel-filemanager'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - laravel-filemanager
+  - LFM
+  check_id: web-misc-laravel-filemanager
+  severity: medium
+notes: 'note: manager presence is not write access proof.'

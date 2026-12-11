@@ -1,0 +1,37 @@
+# A skill that runs: cloud-shopify-shopid-banner, produced by the skill compiler.
+#
+# note: fingerprints the platform only; it does not enumerate shops.
+name: cloud-shopify-shopid-banner
+version: 1
+domain: web
+description: Detects an X-ShopId header marking Shopify storefront hosting.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: banner
+  check_id: web-cloud-shopify-shopid-banner
+  severity: low
+  headers:
+  - name: X-ShopId
+notes: 'note: fingerprints the platform only; it does not enumerate shops.'

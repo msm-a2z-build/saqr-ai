@@ -1,0 +1,44 @@
+# A skill that runs: api-swagger-ui-url-param, produced by the skill compiler.
+#
+# note: only observes parameter acceptance on the config response; it does not load attacker-hosted specs.
+name: api-swagger-ui-url-param
+version: 1
+domain: web
+description: Checks whether Swagger UI accepts an external ?url= parameter to load a remotely supplied
+  specification.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: external-url
+  tool: http
+  args:
+    url: '{target}{path}?url=https://example.com/openapi.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-api-swagger-ui-url-param
+  severity: low
+notes: 'note: only observes parameter acceptance on the config response; it does not load attacker-hosted
+  specs.'

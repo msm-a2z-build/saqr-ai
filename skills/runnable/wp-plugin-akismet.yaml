@@ -1,0 +1,44 @@
+# A skill that runs: wp-plugin-akismet, produced by the skill compiler.
+#
+# Honesty note: presence is a fingerprint, not a vulnerability; the version line is self-reported by the plugin.
+name: wp-plugin-akismet
+version: 1
+domain: web
+description: Asks whether Akismet's readme.txt is readable, confirming the anti-spam layer and exposing
+  its stable tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/akismet/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === Akismet
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-akismet
+  severity: low
+notes: 'Honesty note: presence is a fingerprint, not a vulnerability; the version line is self-reported
+  by the plugin.'

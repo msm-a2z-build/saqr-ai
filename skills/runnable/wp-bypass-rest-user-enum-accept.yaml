@@ -1,0 +1,54 @@
+# A skill that runs: wp-bypass-rest-user-enum-accept, produced by the skill compiler.
+#
+# Honesty note: a variant returning below 400 where the baseline refused shows an incomplete block; the probe reads public data only and never brute-forces accounts.
+name: wp-bypass-rest-user-enum-accept
+version: 1
+domain: web
+description: Checks whether the control over the users REST route also covers the ?rest_route= variant
+  and content negotiation, the two shapes WordPress hardening most often misses.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: pretty
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: rest-route
+  tool: http
+  args:
+    url: '{target}{path}/?rest_route=/wp/v2/users'
+- id: index-php
+  tool: http
+  args:
+    url: '{target}{path}/index.php?rest_route=/wp/v2/users'
+- id: accept-json
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      accept: application/json
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-rest-user-enum-accept
+  severity: medium
+notes: 'Honesty note: a variant returning below 400 where the baseline refused shows an incomplete block;
+  the probe reads public data only and never brute-forces accounts.'

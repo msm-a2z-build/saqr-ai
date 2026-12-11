@@ -1,0 +1,42 @@
+# A skill that runs: wp-reflect-redirect-to, produced by the skill compiler.
+#
+# Honesty note: escaped or mangled markers are the expected stock behavior; a finding requires the marker to survive verbatim.
+name: wp-reflect-redirect-to
+version: 1
+domain: web
+description: Does the login page echo ?redirect_to= back unescaped? Core esc_url()s this field, so raw
+  reflection points at non-core code intercepting it.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}/wp-login.php?redirect_to=<svg onload=alert(1)>'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: <svg onload=alert(1)>
+  check_id: web-wp-reflect-redirect-to
+  severity: medium
+notes: 'Honesty note: escaped or mangled markers are the expected stock behavior; a finding requires the
+  marker to survive verbatim.'

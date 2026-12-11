@@ -1,0 +1,44 @@
+# A skill that runs: js-map-vendor, produced by the skill compiler.
+#
+# Refuses to claim code compromise; the exposure hands over build artifacts that a person must read and rate before it becomes a finding.
+name: js-map-vendor
+version: 1
+domain: web
+description: Fetches /vendor.js.map (root vendor chunk) and raises when the body carries source-map fingerprints;
+  a hit means original sources ship to every visitor.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/vendor.js.map'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"sources":'
+  - sourcesContent
+  - webpack://
+  check_id: web-js-map-vendor
+  severity: medium
+notes: Refuses to claim code compromise; the exposure hands over build artifacts that a person must read
+  and rate before it becomes a finding.

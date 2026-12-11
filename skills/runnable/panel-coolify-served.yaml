@@ -1,0 +1,49 @@
+# A skill that runs: panel-coolify-served, produced by the skill compiler.
+#
+# Refuses to claim Coolify resources were mutated; the raise only identifies Coolify.
+name: panel-coolify-served
+version: 1
+domain: web
+description: Ask for the Coolify web surface and raise when it answers with Coolify's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/health'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Coolify
+  - coolify
+  check_id: web-panel-coolify-served
+  severity: low
+notes: Refuses to claim Coolify resources were mutated; the raise only identifies Coolify.

@@ -1,0 +1,40 @@
+# A skill that runs: cloud-gcs-listing, produced by the skill compiler.
+#
+# note: flags public listing only; it does not download object data.
+name: cloud-gcs-listing
+version: 1
+domain: web
+description: Detects a Google Cloud Storage XML object listing at a bucket root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <ListBucketResult
+  check_id: web-cloud-gcs-listing
+  severity: low
+notes: 'note: flags public listing only; it does not download object data.'

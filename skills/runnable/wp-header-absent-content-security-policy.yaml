@@ -1,0 +1,39 @@
+# A skill that runs: wp-header-absent-content-security-policy, produced by the skill compiler.
+#
+# Honesty note: the raise proves no CSP was delivered; it claims nothing about which inline scripts the page would allow.
+name: wp-header-absent-content-security-policy
+version: 1
+domain: web
+description: Asks whether pages carry a Content-Security-Policy, which stock WordPress does not send and
+  which most WordPress hardening guides leave unconfigured.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-wp-header-absent-content-security-policy
+  severity: low
+  headers:
+  - name: Content-Security-Policy
+notes: 'Honesty note: the raise proves no CSP was delivered; it claims nothing about which inline scripts
+  the page would allow.'

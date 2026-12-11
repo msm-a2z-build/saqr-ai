@@ -1,0 +1,40 @@
+# A skill that runs: auth-api-invite, produced by the skill compiler.
+#
+# note: refuses to claim invite forgery without code issuance.
+name: auth-api-invite
+version: 1
+domain: web
+description: Invite endpoint exposes invitation handling anonymously.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/invite'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"invite"'
+  check_id: web-auth-api-invite
+  severity: medium
+notes: 'note: refuses to claim invite forgery without code issuance.'

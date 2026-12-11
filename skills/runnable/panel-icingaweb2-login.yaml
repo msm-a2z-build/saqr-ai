@@ -1,0 +1,49 @@
+# A skill that runs: panel-icingaweb2-login, produced by the skill compiler.
+#
+# Refuses to claim Icinga monitoring access; the raise only identifies Icinga Web 2.
+name: panel-icingaweb2-login
+version: 1
+domain: web
+description: Ask for the Icinga Web 2 login and raise when it answers with Icinga's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/icingaweb2'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/icingaweb2/authentication/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/icinga'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Icinga
+  - icingaweb2
+  check_id: web-panel-icingaweb2-login
+  severity: low
+notes: Refuses to claim Icinga monitoring access; the raise only identifies Icinga Web 2.

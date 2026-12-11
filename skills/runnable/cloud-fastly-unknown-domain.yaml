@@ -1,0 +1,40 @@
+# A skill that runs: cloud-fastly-unknown-domain, produced by the skill compiler.
+#
+# note: fingerprints the error page only; it does not assert service takeover.
+name: cloud-fastly-unknown-domain
+version: 1
+domain: web
+description: Detects a Fastly response for an unconfigured domain.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'Fastly error: unknown domain'
+  check_id: web-cloud-fastly-unknown-domain
+  severity: low
+notes: 'note: fingerprints the error page only; it does not assert service takeover.'

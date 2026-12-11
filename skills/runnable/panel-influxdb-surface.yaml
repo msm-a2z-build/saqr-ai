@@ -1,0 +1,52 @@
+# A skill that runs: panel-influxdb-surface, produced by the skill compiler.
+#
+# Refuses to claim InfluxDB data was read; the 1.x ping answers an empty 204 and the raise only proves the 2.x UI or health document answers.
+name: panel-influxdb-surface
+version: 1
+domain: web
+description: Ask for the InfluxDB UI and health endpoints and raise when one answers with InfluxDB's own
+  strings or health shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/health'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ping'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - InfluxDB
+  - '"status":"pass"'
+  - ready for queries and writes
+  check_id: web-panel-influxdb-surface
+  severity: low
+notes: Refuses to claim InfluxDB data was read; the 1.x ping answers an empty 204 and the raise only proves
+  the 2.x UI or health document answers.

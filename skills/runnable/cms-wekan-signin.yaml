@@ -1,0 +1,49 @@
+# A skill that runs: cms-wekan-signin, produced by the skill compiler.
+#
+# Refuses to claim Wekan boards or credentials were obtained; the raise only identifies Wekan.
+name: cms-wekan-signin
+version: 1
+domain: web
+description: Ask for the Wekan sign-in surface and raise when it answers with Wekan's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/sign-in'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/sign-up'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Wekan
+  - wekan
+  check_id: web-cms-wekan-signin
+  severity: low
+notes: Refuses to claim Wekan boards or credentials were obtained; the raise only identifies Wekan.

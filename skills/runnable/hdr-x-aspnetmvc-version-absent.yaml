@@ -1,0 +1,37 @@
+# A skill that runs: hdr-x-aspnetmvc-version-absent, produced by the skill compiler.
+#
+# Fingerprinting aid only; refuses to claim that the disclosed MVC build is exploitable.
+name: hdr-x-aspnetmvc-version-absent
+version: 1
+domain: web
+description: Checks whether X-AspNetMvc-Version is present when it should be absent, naming the MVC build.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-x-aspnetmvc-version-absent
+  severity: low
+  headers:
+  - name: X-AspNetMvc-Version
+notes: Fingerprinting aid only; refuses to claim that the disclosed MVC build is exploitable.

@@ -1,0 +1,49 @@
+# A skill that runs: cms-perch-admin, produced by the skill compiler.
+#
+# Refuses to claim Perch credentials were obtained; the raise only identifies the admin surface.
+name: cms-perch-admin
+version: 1
+domain: web
+description: Ask for the Perch admin login and raise when it answers with Perch's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/perch/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/perch/admin/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/perch/core/login/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Perch
+  - perch
+  check_id: web-cms-perch-admin
+  severity: low
+notes: Refuses to claim Perch credentials were obtained; the raise only identifies the admin surface.

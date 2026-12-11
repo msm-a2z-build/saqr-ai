@@ -1,0 +1,37 @@
+# A skill that runs: cloud-incapsula-xinfo-banner, produced by the skill compiler.
+#
+# note: fingerprints the WAF only; it does not decode the info token.
+name: cloud-incapsula-xinfo-banner
+version: 1
+domain: web
+description: Detects an X-Iinfo header marking Imperva Incapsula delivery.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: banner
+  check_id: web-cloud-incapsula-xinfo-banner
+  severity: low
+  headers:
+  - name: X-Iinfo
+notes: 'note: fingerprints the WAF only; it does not decode the info token.'

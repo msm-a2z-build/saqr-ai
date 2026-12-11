@@ -1,0 +1,40 @@
+# A skill that runs: auth-k8s-dashboard, produced by the skill compiler.
+#
+# note: dashboard presence is not cluster control.
+name: auth-k8s-dashboard
+version: 1
+domain: web
+description: Kubernetes dashboard login is reachable.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Kubernetes Dashboard
+  check_id: web-auth-k8s-dashboard
+  severity: high
+notes: 'note: dashboard presence is not cluster control.'

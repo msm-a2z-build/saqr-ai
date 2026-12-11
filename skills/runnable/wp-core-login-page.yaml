@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-login-page, produced by the skill compiler.
+#
+# Honesty note: a reachable login page is normal; the probe attempts no credentials and applies no rate-limit stress.
+name: wp-core-login-page
+version: 1
+domain: web
+description: Asks whether the stock login form answers at /wp-login.php, fingerprinting core and any login-page
+  modifications around it.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-login.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - id="loginform"
+  - id="wp-submit"
+  check_id: web-wp-core-login-page
+  severity: low
+notes: 'Honesty note: a reachable login page is normal; the probe attempts no credentials and applies
+  no rate-limit stress.'

@@ -1,0 +1,50 @@
+# A skill that runs: cms-xwiki-view, produced by the skill compiler.
+#
+# Refuses to claim XWiki documents or credentials were obtained; the raise only identifies XWiki.
+name: cms-xwiki-view
+version: 1
+domain: web
+description: Ask for the XWiki main view and login surfaces at root and /xwiki mounts and raise when one
+  answers with XWiki's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/bin/view/Main'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/bin/login/XWiki/XWikiLogin'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/xwiki/bin/view/Main'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - XWiki
+  - xwiki
+  check_id: web-cms-xwiki-view
+  severity: low
+notes: Refuses to claim XWiki documents or credentials were obtained; the raise only identifies XWiki.

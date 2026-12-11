@@ -1,0 +1,40 @@
+# A skill that runs: auth-rabbitmq-management, produced by the skill compiler.
+#
+# note: refuses to claim broker control without login.
+name: auth-rabbitmq-management
+version: 1
+domain: web
+description: RabbitMQ management UI is reachable at root.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - RabbitMQ Management
+  check_id: web-auth-rabbitmq-management
+  severity: high
+notes: 'note: refuses to claim broker control without login.'

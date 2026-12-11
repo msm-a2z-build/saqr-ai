@@ -1,0 +1,36 @@
+# A skill that runs: hdr-plain-http-sso, produced by the skill compiler.
+#
+# Refuses to claim interception; only an actual 200/401 over plain http counts, while a redirect to https is compliant and is not flagged.
+name: hdr-plain-http-sso
+version: 1
+domain: web
+description: Requests http://host/sso and raises when the answer is a 200 instead of a redirect to https,
+  so credentials could cross the wire in cleartext.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root over http, for example http://host
+- name: path
+  kind: path
+  required: false
+  default: /sso
+  help: Redirect every http request to https with a 301 and enable HSTS so downgrade attempts fail closed.
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: plain_http
+  step: baseline
+  check_id: web-hdr-plain-http-sso
+  severity: medium
+notes: Refuses to claim interception; only an actual 200/401 over plain http counts, while a redirect
+  to https is compliant and is not flagged.

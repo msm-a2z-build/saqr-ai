@@ -1,0 +1,49 @@
+# A skill that runs: cms-piwigo-login, produced by the skill compiler.
+#
+# Refuses to claim Piwigo albums or credentials were obtained; the raise only identifies Piwigo.
+name: cms-piwigo-login
+version: 1
+domain: web
+description: Ask for the Piwigo identification page and raise when it answers with Piwigo's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/identification.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/admin.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Piwigo
+  - piwigo
+  check_id: web-cms-piwigo-login
+  severity: low
+notes: Refuses to claim Piwigo albums or credentials were obtained; the raise only identifies Piwigo.

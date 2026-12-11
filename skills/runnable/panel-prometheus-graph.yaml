@@ -1,0 +1,49 @@
+# A skill that runs: panel-prometheus-graph, produced by the skill compiler.
+#
+# Refuses to claim metrics were exported or read; the raise only identifies the Prometheus UI.
+name: panel-prometheus-graph
+version: 1
+domain: web
+description: Ask for the Prometheus graph UI and raise when it answers with Prometheus's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/graph'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/prometheus/graph'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Prometheus
+  - prometheus
+  check_id: web-panel-prometheus-graph
+  severity: low
+notes: Refuses to claim metrics were exported or read; the raise only identifies the Prometheus UI.

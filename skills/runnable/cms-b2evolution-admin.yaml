@@ -1,0 +1,50 @@
+# A skill that runs: cms-b2evolution-admin, produced by the skill compiler.
+#
+# Refuses to claim b2evolution credentials were obtained; the raise only identifies the back-office surface.
+name: cms-b2evolution-admin
+version: 1
+domain: web
+description: Ask for the b2evolution back-office and raise when it answers with b2evolution's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/evoadm.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - b2evolution
+  - b2evo
+  check_id: web-cms-b2evolution-admin
+  severity: low
+notes: Refuses to claim b2evolution credentials were obtained; the raise only identifies the back-office
+  surface.

@@ -1,0 +1,40 @@
+# A skill that runs: auth-api-csrf-token, produced by the skill compiler.
+#
+# note: token issuance is intended behavior.
+name: auth-api-csrf-token
+version: 1
+domain: web
+description: CSRF token API leaks a token to anonymous callers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/csrf-token'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"token":'
+  check_id: web-auth-api-csrf-token
+  severity: low
+notes: 'note: token issuance is intended behavior.'

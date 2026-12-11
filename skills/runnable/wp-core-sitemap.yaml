@@ -1,0 +1,43 @@
+# A skill that runs: wp-core-sitemap, produced by the skill compiler.
+#
+# Honesty note: sitemaps publish already-public URLs; the probe treats the index as fingerprinting, not as a directory dump.
+name: wp-core-sitemap
+version: 1
+domain: web
+description: Asks whether /wp-sitemap.xml, core's default sitemap index, answers and advertises per-post-type
+  sitemaps.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-sitemap.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <sitemapindex
+  - wp-sitemap-
+  check_id: web-wp-core-sitemap
+  severity: low
+notes: 'Honesty note: sitemaps publish already-public URLs; the probe treats the index as fingerprinting,
+  not as a directory dump.'

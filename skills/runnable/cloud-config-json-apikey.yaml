@@ -1,0 +1,44 @@
+# A skill that runs: cloud-config-json-apikey, produced by the skill compiler.
+#
+# note: flags key exposure only; it does not validate the key against vendor APIs.
+name: cloud-config-json-apikey
+version: 1
+domain: web
+description: Detects a config JSON exposing an apiKey field.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/config.json'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/config/config.json'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - apiKey
+  check_id: web-cloud-config-json-apikey
+  severity: high
+notes: 'note: flags key exposure only; it does not validate the key against vendor APIs.'

@@ -1,0 +1,51 @@
+# A skill that runs: cms-episerver-cms, produced by the skill compiler.
+#
+# Refuses to claim edit-mode access; the raise only identifies an Episerver/Optimizely CMS deployment.
+name: cms-episerver-cms
+version: 1
+domain: web
+description: Ask for the Episerver/Optimizely CMS edit surface and its legacy login page and raise when
+  one answers with the vendor's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/episerver/cms'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/util/login.aspx'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/episerver/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - EPiServer
+  - episerver
+  - Optimizely
+  check_id: web-cms-episerver-cms
+  severity: low
+notes: Refuses to claim edit-mode access; the raise only identifies an Episerver/Optimizely CMS deployment.

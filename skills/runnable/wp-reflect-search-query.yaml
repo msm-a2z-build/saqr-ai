@@ -1,0 +1,42 @@
+# A skill that runs: wp-reflect-search-query, produced by the skill compiler.
+#
+# Honesty note: reflection alone is not XSS until context and encoding are proven; the probe never executes scripts or drives a browser.
+name: wp-reflect-search-query
+version: 1
+domain: web
+description: Does the theme echo the raw ?s= search term back into the page unescaped? The search query
+  is WordPress's classic reflection sink.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}/?s=<svg onload=alert(1)>'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: <svg onload=alert(1)>
+  check_id: web-wp-reflect-search-query
+  severity: high
+notes: 'Honesty note: reflection alone is not XSS until context and encoding are proven; the probe never
+  executes scripts or drives a browser.'

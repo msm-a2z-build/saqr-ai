@@ -1,0 +1,38 @@
+# A skill that runs: hdr-report-to-absent, produced by the skill compiler.
+#
+# Refuses to claim reduced security beyond lost visibility; reports are diagnostics.
+name: hdr-report-to-absent
+version: 1
+domain: web
+description: Checks whether Report-To / Reporting-Endpoints is missing, so CSP and other reportable violations
+  are never delivered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-report-to-absent
+  severity: low
+  headers:
+  - name: Report-To
+notes: Refuses to claim reduced security beyond lost visibility; reports are diagnostics.

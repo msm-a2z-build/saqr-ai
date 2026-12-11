@@ -1,0 +1,44 @@
+# A skill that runs: registry-catalog-unauth, produced by the skill compiler.
+#
+# note: an unauth catalog names every image the registry holds; pulling them is a person's follow-up.
+name: registry-catalog-unauth
+version: 1
+domain: web
+description: Ask the OCI registry catalog and raise it when the repository list answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v2/_catalog'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/v2/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - repositories
+  check_id: web-registry-catalog-unauth
+  severity: high
+notes: 'note: an unauth catalog names every image the registry holds; pulling them is a person''s follow-up.'

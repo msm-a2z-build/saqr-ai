@@ -1,0 +1,41 @@
+# A skill that runs: auth-simplesamlphp-login, produced by the skill compiler.
+#
+# note: bridge page is not test-cookie exposure.
+name: auth-simplesamlphp-login
+version: 1
+domain: web
+description: simpleSAMLphp login page exposes a SAML bridge flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/simplesaml/module.php/core/loginuserpass.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - simpleSAMLphp
+  - Password
+  check_id: web-auth-simplesamlphp-login
+  severity: medium
+notes: 'note: bridge page is not test-cookie exposure.'

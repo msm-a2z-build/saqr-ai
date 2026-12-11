@@ -1,0 +1,49 @@
+# A skill that runs: cms-zenphoto-admin, produced by the skill compiler.
+#
+# Refuses to claim zenphoto gallery access; the raise only identifies the admin surface.
+name: cms-zenphoto-admin
+version: 1
+domain: web
+description: Ask for the zenphoto admin login and raise when it answers with zenphoto's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/zp-core/admin.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/zp-core/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/admin/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - zenphoto
+  - zp-core
+  check_id: web-cms-zenphoto-admin
+  severity: low
+notes: Refuses to claim zenphoto gallery access; the raise only identifies the admin surface.

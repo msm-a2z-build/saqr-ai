@@ -1,0 +1,61 @@
+# A skill that runs: laravel-env-key, produced by the skill compiler.
+#
+# note: an application key is a credential; the rule fires on KEY=value shapes.
+name: laravel-env-key
+version: 1
+domain: web
+description: Ask for the Laravel application key file variants beyond the dotenv family.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.env.save'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.env.swp'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.env~'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.env.1'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.env.org'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.env.dist'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - APP_KEY=
+  - APP_NAME=
+  check_id: web-laravel-env-key
+  severity: critical
+notes: 'note: an application key is a credential; the rule fires on KEY=value shapes.'

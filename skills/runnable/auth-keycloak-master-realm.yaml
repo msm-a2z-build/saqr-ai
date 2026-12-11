@@ -1,0 +1,41 @@
+# A skill that runs: auth-keycloak-master-realm, produced by the skill compiler.
+#
+# note: realm metadata is not token issuance.
+name: auth-keycloak-master-realm
+version: 1
+domain: web
+description: Keycloak master realm info endpoint exposes realm metadata.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/realms/master'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"realm":'
+  - '"master"'
+  check_id: web-auth-keycloak-master-realm
+  severity: medium
+notes: 'note: realm metadata is not token issuance.'

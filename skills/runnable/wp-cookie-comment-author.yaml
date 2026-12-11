@@ -1,0 +1,45 @@
+# A skill that runs: wp-cookie-comment-author, produced by the skill compiler.
+#
+# Honesty note: the probe does not submit comments; cookie presence alone is fingerprinting of a default feature.
+name: wp-cookie-comment-author
+version: 1
+domain: web
+description: Asks whether the comment pipeline endpoint sets comment_author_* cookies, confirming the
+  public commenting feature is live on the supplied path.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /wp-comments-post.php
+  help: Path that should set the cookie, usually /wp-comments-post.php
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: cookie_flags
+  step: baseline
+  check_id: web-wp-cookie-comment-author
+  severity: low
+  flags:
+  - name: httponly
+    severity: low
+  - name: samesite
+    severity: low
+  - name: secure
+    schemes:
+    - https
+    severity: medium
+notes: 'Honesty note: the probe does not submit comments; cookie presence alone is fingerprinting of a
+  default feature.'

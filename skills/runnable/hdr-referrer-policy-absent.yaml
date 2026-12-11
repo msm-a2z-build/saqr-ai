@@ -1,0 +1,39 @@
+# A skill that runs: hdr-referrer-policy-absent, produced by the skill compiler.
+#
+# Refuses to claim token leakage; whether Referer carries secrets depends on how the site builds its links.
+name: hdr-referrer-policy-absent
+version: 1
+domain: web
+description: Checks whether Referrer-Policy is missing, so full URLs including path and query tokens may
+  reach third parties via Referer.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-referrer-policy-absent
+  severity: low
+  headers:
+  - name: Referrer-Policy
+notes: Refuses to claim token leakage; whether Referer carries secrets depends on how the site builds
+  its links.

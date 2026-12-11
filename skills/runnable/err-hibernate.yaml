@@ -1,0 +1,49 @@
+# A skill that runs: err-hibernate, produced by the skill compiler.
+#
+# note: refuses to claim SQLi without parameterized evidence.
+name: err-hibernate
+version: 1
+domain: web
+description: Hibernate exception text leaks SQL and entity mapping context.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nonexistent-saqr'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/?x='''
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - org.hibernate
+  - could not execute query
+  check_id: web-err-hibernate
+  severity: medium
+notes: 'note: refuses to claim SQLi without parameterized evidence.'

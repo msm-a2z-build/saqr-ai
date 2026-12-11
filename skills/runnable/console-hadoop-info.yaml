@@ -1,0 +1,45 @@
+# A skill that runs: console-hadoop-info, produced by the skill compiler.
+#
+# note: cluster info names the deployment shape; it is a fingerprint, not a break.
+name: console-hadoop-info
+version: 1
+domain: web
+description: Ask the Hadoop YARN cluster API and raise it when cluster info answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/ws/v1/cluster/info'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - clusterInfo
+  - beans
+  check_id: web-console-hadoop-info
+  severity: medium
+notes: 'note: cluster info names the deployment shape; it is a fingerprint, not a break.'

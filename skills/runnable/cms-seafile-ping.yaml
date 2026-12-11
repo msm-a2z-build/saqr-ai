@@ -1,0 +1,51 @@
+# A skill that runs: cms-seafile-ping, produced by the skill compiler.
+#
+# Refuses to claim Seafile libraries or credentials were obtained; the raise only identifies Seafile.
+name: cms-seafile-ping
+version: 1
+domain: web
+description: Ask for the Seafile API ping and web login surface and raise when one answers with Seafile's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api2/ping'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/accounts/login/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - pong
+  - Seafile
+  - seahub
+  check_id: web-cms-seafile-ping
+  severity: low
+notes: Refuses to claim Seafile libraries or credentials were obtained; the raise only identifies Seafile.

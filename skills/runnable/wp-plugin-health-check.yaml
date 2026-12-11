@@ -1,0 +1,43 @@
+# A skill that runs: wp-plugin-health-check, produced by the skill compiler.
+#
+# Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.
+name: wp-plugin-health-check
+version: 1
+domain: web
+description: Asks whether the Health Check plugin's readme.txt is readable, confirming diagnostic tooling
+  and exposing its stable tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/health-check/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Health Check
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-health-check
+  severity: low
+notes: 'Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.'

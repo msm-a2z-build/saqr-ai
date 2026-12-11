@@ -1,0 +1,45 @@
+# A skill that runs: cms-couchcms-login, produced by the skill compiler.
+#
+# Refuses to claim CouchCMS credentials were obtained; the raise only identifies the login page.
+name: cms-couchcms-login
+version: 1
+domain: web
+description: Ask for the CouchCMS login page and raise when it answers with CouchCMS's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/couch/login.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/couch/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - CouchCMS
+  - couch
+  check_id: web-cms-couchcms-login
+  severity: low
+notes: Refuses to claim CouchCMS credentials were obtained; the raise only identifies the login page.

@@ -1,0 +1,56 @@
+# A skill that runs: shell-profile-file, produced by the skill compiler.
+#
+# note: shell history names hosts and secrets; the rule fires on command-line shapes, not on the word history.
+name: shell-profile-file
+version: 1
+domain: web
+description: Ask for shell profile and history files a deploy should never have copied.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.profile'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.bashrc'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.bash_history'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.zsh_history'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'nano '
+  - 'cd '
+  - 'ssh '
+  - 'export '
+  check_id: web-shell-profile-file
+  severity: high
+notes: 'note: shell history names hosts and secrets; the rule fires on command-line shapes, not on the
+  word history.'

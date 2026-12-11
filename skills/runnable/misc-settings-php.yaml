@@ -1,0 +1,40 @@
+# A skill that runs: misc-settings-php, produced by the skill compiler.
+#
+# note: refuses to claim live credential use without validation.
+name: misc-settings-php
+version: 1
+domain: web
+description: Drupal settings.php exposure leaks database credential config.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/settings.php'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - $databases
+  check_id: web-misc-settings-php
+  severity: high
+notes: 'note: refuses to claim live credential use without validation.'

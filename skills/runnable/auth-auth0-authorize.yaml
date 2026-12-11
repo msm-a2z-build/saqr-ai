@@ -1,0 +1,40 @@
+# A skill that runs: auth-auth0-authorize, produced by the skill compiler.
+#
+# note: universal login is expected behavior.
+name: auth-auth0-authorize
+version: 1
+domain: web
+description: Auth0 authorize endpoint exposes the universal login flow.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/authorize'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - auth0
+  check_id: web-auth-auth0-authorize
+  severity: low
+notes: 'note: universal login is expected behavior.'

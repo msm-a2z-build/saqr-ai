@@ -1,0 +1,40 @@
+# A skill that runs: api-api-docs-v2, produced by the skill compiler.
+#
+# note: flags docs exposure only; it does not test the documented operations.
+name: api-api-docs-v2
+version: 1
+domain: web
+description: Detects a versioned Swagger 2.0 doc under /v2/api-docs.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v2/api-docs'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"swagger":"2.0"'
+  check_id: web-api-api-docs-v2
+  severity: medium
+notes: 'note: flags docs exposure only; it does not test the documented operations.'

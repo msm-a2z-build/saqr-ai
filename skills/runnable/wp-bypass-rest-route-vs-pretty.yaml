@@ -1,0 +1,52 @@
+# A skill that runs: wp-bypass-rest-route-vs-pretty, produced by the skill compiler.
+#
+# Honesty note: variant differences show where a filter applies, not that data was stolen; responses stay within public REST output.
+name: wp-bypass-rest-route-vs-pretty
+version: 1
+domain: web
+description: Checks whether a filter written for the pretty /wp-json/ path still lets plain-permalink
+  installs answer through ?rest_route= and parameter noise.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: pretty
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: plain
+  tool: http
+  args:
+    url: '{target}{path}/?rest_route=/wp/v2/users'
+- id: per-page
+  tool: http
+  args:
+    url: '{target}{path}/wp-json/wp/v2/users?per_page=100'
+- id: envelope
+  tool: http
+  args:
+    url: '{target}{path}/wp-json/wp/v2/users?_envelope=1'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-wp-bypass-rest-route-vs-pretty
+  severity: medium
+notes: 'Honesty note: variant differences show where a filter applies, not that data was stolen; responses
+  stay within public REST output.'

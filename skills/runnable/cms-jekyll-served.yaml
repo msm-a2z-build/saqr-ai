@@ -1,0 +1,46 @@
+# A skill that runs: cms-jekyll-served, produced by the skill compiler.
+#
+# Refuses to claim the whole site was mapped; the marker is Jekyll's generator meta, which a custom theme can omit.
+name: cms-jekyll-served
+version: 1
+domain: web
+description: Read the site root and raise when the page carries Jekyll's own generator meta tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/about/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Jekyll
+  - content="Jekyll
+  check_id: web-cms-jekyll-served
+  severity: low
+notes: Refuses to claim the whole site was mapped; the marker is Jekyll's generator meta, which a custom
+  theme can omit.

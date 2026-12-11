@@ -1,0 +1,49 @@
+# A skill that runs: cms-gitea-login, produced by the skill compiler.
+#
+# Refuses to claim repositories or accounts were obtained; the raise only identifies Gitea.
+name: cms-gitea-login
+version: 1
+domain: web
+description: Ask for the Gitea sign-in surface and raise when it answers with Gitea's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/user/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/explore/repos'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Gitea
+  - Powered by Gitea
+  check_id: web-cms-gitea-login
+  severity: low
+notes: Refuses to claim repositories or accounts were obtained; the raise only identifies Gitea.

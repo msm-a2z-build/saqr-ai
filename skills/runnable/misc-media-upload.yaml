@@ -1,0 +1,41 @@
+# A skill that runs: misc-media-upload, produced by the skill compiler.
+#
+# note: response shape is not anonymous write proof.
+name: misc-media-upload
+version: 1
+domain: web
+description: Media upload endpoint reveals upload handling.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/media/upload'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '{"url"'
+  - upload
+  check_id: web-misc-media-upload
+  severity: medium
+notes: 'note: response shape is not anonymous write proof.'

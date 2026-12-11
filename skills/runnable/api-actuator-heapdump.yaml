@@ -1,0 +1,44 @@
+# A skill that runs: api-actuator-heapdump, produced by the skill compiler.
+#
+# note: flags heap dump exposure only; it does not download or mine the dump.
+name: api-actuator-heapdump
+version: 1
+domain: web
+description: Detects the Actuator heap dump endpoint by its HPROF header.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/heapdump'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/heapdump'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - JAVA PROFILE
+  check_id: web-api-actuator-heapdump
+  severity: high
+notes: 'note: flags heap dump exposure only; it does not download or mine the dump.'

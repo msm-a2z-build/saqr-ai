@@ -1,0 +1,43 @@
+# A skill that runs: panel-metabase-session-properties, produced by the skill compiler.
+#
+# Refuses to claim query results were dumped; the raise only proves the properties document answered anonymously.
+name: panel-metabase-session-properties
+version: 1
+domain: web
+description: Ask for the Metabase session-properties document and raise when it answers anonymously with
+  its settings shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/session/properties'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - settings
+  - version
+  check_id: web-panel-metabase-session-properties
+  severity: low
+notes: Refuses to claim query results were dumped; the raise only proves the properties document answered
+  anonymously.

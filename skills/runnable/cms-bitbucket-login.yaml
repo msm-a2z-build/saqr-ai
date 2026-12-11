@@ -1,0 +1,51 @@
+# A skill that runs: cms-bitbucket-login, produced by the skill compiler.
+#
+# Refuses to claim repositories or credentials were obtained; the raise only identifies Bitbucket.
+name: cms-bitbucket-login
+version: 1
+domain: web
+description: Ask for the Bitbucket login and status surfaces and raise when one answers with Bitbucket's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/status'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Bitbucket
+  - RUNNING
+  - state
+  check_id: web-cms-bitbucket-login
+  severity: low
+notes: Refuses to claim repositories or credentials were obtained; the raise only identifies Bitbucket.

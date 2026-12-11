@@ -1,0 +1,44 @@
+# A skill that runs: wp-plugin-better-wp-security, produced by the skill compiler.
+#
+# Honesty note: pre-2023 installs answer under the iThemes Security header; presence is a fingerprint, not proof of protection.
+name: wp-plugin-better-wp-security
+version: 1
+domain: web
+description: Asks whether Solid Security's readme.txt is readable under the better-wp-security slug, revealing
+  which hardening suite watches this site.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/better-wp-security/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === Solid Security
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-better-wp-security
+  severity: low
+notes: 'Honesty note: pre-2023 installs answer under the iThemes Security header; presence is a fingerprint,
+  not proof of protection.'

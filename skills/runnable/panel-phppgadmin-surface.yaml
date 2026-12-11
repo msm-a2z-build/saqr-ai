@@ -1,0 +1,45 @@
+# A skill that runs: panel-phppgadmin-surface, produced by the skill compiler.
+#
+# Refuses to claim PostgreSQL access; the raise only identifies phpPgAdmin.
+name: panel-phppgadmin-surface
+version: 1
+domain: web
+description: Ask for the phpPgAdmin surface and raise when it answers with phpPgAdmin's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/phpPgAdmin/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/phppgadmin/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - phpPgAdmin
+  - phppgadmin
+  check_id: web-panel-phppgadmin-surface
+  severity: low
+notes: Refuses to claim PostgreSQL access; the raise only identifies phpPgAdmin.

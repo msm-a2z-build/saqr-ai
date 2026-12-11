@@ -1,0 +1,51 @@
+# A skill that runs: docker-socket-proxy, produced by the skill compiler.
+#
+# note: the engine API answering over HTTP is total control of the host; the rule fires on the API JSON shape.
+name: docker-socket-proxy
+version: 1
+domain: web
+description: Ask the Docker Engine API over HTTP the way a misconfigured -H 0.0.0.0:2375 listener answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/version'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/containers/json'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/info'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - ApiVersion
+  - Containers
+  - ServerVersion
+  check_id: web-docker-socket-proxy
+  severity: critical
+notes: 'note: the engine API answering over HTTP is total control of the host; the rule fires on the API
+  JSON shape.'

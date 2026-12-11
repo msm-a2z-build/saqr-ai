@@ -1,0 +1,49 @@
+# A skill that runs: console-media-jellyfin, produced by the skill compiler.
+#
+# note: a public media server is a fingerprint; what it serves is a person's follow-up.
+name: console-media-jellyfin
+version: 1
+domain: web
+description: Ask for the Jellyfin web client and raise it when the client answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/web/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/web/index.html'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/System/Info/Public'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Jellyfin
+  - jellyfin
+  check_id: web-console-media-jellyfin
+  severity: low
+notes: 'note: a public media server is a fingerprint; what it serves is a person''s follow-up.'

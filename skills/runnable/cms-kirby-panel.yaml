@@ -1,0 +1,49 @@
+# A skill that runs: cms-kirby-panel, produced by the skill compiler.
+#
+# Refuses to claim Kirby panel access; the raise only identifies the panel surface.
+name: cms-kirby-panel
+version: 1
+domain: web
+description: Ask for the Kirby panel and raise when it answers with Kirby's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/panel'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/panel/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Kirby
+  - kirby
+  check_id: web-cms-kirby-panel
+  severity: low
+notes: Refuses to claim Kirby panel access; the raise only identifies the panel surface.

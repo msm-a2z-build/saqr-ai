@@ -1,0 +1,39 @@
+# A skill that runs: hdr-corp-absent, produced by the skill compiler.
+#
+# Refuses to claim speculative side-channel reads; CORP mitigates them but its absence proves nothing here.
+name: hdr-corp-absent
+version: 1
+domain: web
+description: Checks whether Cross-Origin-Resource-Policy is missing, letting other origins embed this
+  site's responses directly.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hdr-corp-absent
+  severity: low
+  headers:
+  - name: Cross-Origin-Resource-Policy
+notes: Refuses to claim speculative side-channel reads; CORP mitigates them but its absence proves nothing
+  here.

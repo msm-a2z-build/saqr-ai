@@ -1,0 +1,40 @@
+# A skill that runs: auth-bypass-admin-forwarded-host, produced by the skill compiler.
+#
+# note: refuses to claim admin access without privileged response fields.
+name: auth-bypass-admin-forwarded-host
+version: 1
+domain: web
+description: Probes /api/admin/users with an x-forwarded-host rewrite.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: xfh
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      x-forwarded-host: localhost
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-admin-forwarded-host
+  severity: high
+notes: 'note: refuses to claim admin access without privileged response fields.'

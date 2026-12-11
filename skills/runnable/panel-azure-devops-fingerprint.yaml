@@ -1,0 +1,43 @@
+# A skill that runs: panel-azure-devops-fingerprint, produced by the skill compiler.
+#
+# Refuses to claim Azure DevOps projects were read; the marker is the client reference, which proves the integration only.
+name: panel-azure-devops-fingerprint
+version: 1
+domain: web
+description: Read the surface root and raise when the page references Azure DevOps's own assets or domains.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - dev.azure.com
+  - visualstudio.com
+  - azuredevops
+  check_id: web-panel-azure-devops-fingerprint
+  severity: low
+notes: Refuses to claim Azure DevOps projects were read; the marker is the client reference, which proves
+  the integration only.

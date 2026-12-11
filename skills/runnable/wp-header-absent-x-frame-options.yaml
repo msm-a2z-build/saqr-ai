@@ -1,0 +1,39 @@
+# A skill that runs: wp-header-absent-x-frame-options, produced by the skill compiler.
+#
+# Honesty note: the raise proves the header is missing, not that any page is actually framed or attacked.
+name: wp-header-absent-x-frame-options
+version: 1
+domain: web
+description: Asks whether pages set X-Frame-Options; stock WordPress front-end pages send none, leaving
+  embedded-frame clickjacking open to the site's design.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-wp-header-absent-x-frame-options
+  severity: low
+  headers:
+  - name: X-Frame-Options
+notes: 'Honesty note: the raise proves the header is missing, not that any page is actually framed or
+  attacked.'

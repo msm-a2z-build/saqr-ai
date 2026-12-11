@@ -1,0 +1,52 @@
+# A skill that runs: panel-nats-monitoring, produced by the skill compiler.
+#
+# Refuses to claim NATS messages were read; the raise only proves the monitoring document answered and prints server config and connection summaries.
+name: panel-nats-monitoring
+version: 1
+domain: web
+description: Ask for the NATS monitoring endpoints and raise when they answer anonymously with the server's
+  own JSON shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/varz'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/connz'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/routez'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - server_id
+  - version
+  - '"go"'
+  check_id: web-panel-nats-monitoring
+  severity: medium
+notes: Refuses to claim NATS messages were read; the raise only proves the monitoring document answered
+  and prints server config and connection summaries.

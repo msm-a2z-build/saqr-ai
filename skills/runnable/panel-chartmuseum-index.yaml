@@ -1,0 +1,52 @@
+# A skill that runs: panel-chartmuseum-index, produced by the skill compiler.
+#
+# Refuses to claim chart contents were pulled; the raise only proves the index answers and names the charts it serves.
+name: panel-chartmuseum-index
+version: 1
+domain: web
+description: Ask for the ChartMuseum chart index and health endpoint and raise when one answers with its
+  own JSON shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/health'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/charts'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - apiVersion
+  - entries
+  - '"health"'
+  check_id: web-panel-chartmuseum-index
+  severity: low
+notes: Refuses to claim chart contents were pulled; the raise only proves the index answers and names
+  the charts it serves.

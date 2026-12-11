@@ -1,0 +1,46 @@
+# A skill that runs: cms-payload-admin, produced by the skill compiler.
+#
+# Refuses to claim Payload documents or credentials were obtained; the raise only identifies the admin panel.
+name: cms-payload-admin
+version: 1
+domain: web
+description: Ask for the Payload CMS admin panel and raise when the SPA answers with Payload's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Payload
+  - payload
+  check_id: web-cms-payload-admin
+  severity: low
+notes: Refuses to claim Payload documents or credentials were obtained; the raise only identifies the
+  admin panel.

@@ -1,0 +1,41 @@
+# A skill that runs: misc-filemanager, produced by the skill compiler.
+#
+# note: app presence is not write access proof.
+name: misc-filemanager
+version: 1
+domain: web
+description: Generic file manager app exposes file operations.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/filemanager'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - file manager
+  - elFinder
+  check_id: web-misc-filemanager
+  severity: medium
+notes: 'note: app presence is not write access proof.'

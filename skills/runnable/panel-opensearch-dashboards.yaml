@@ -1,0 +1,52 @@
+# A skill that runs: panel-opensearch-dashboards, produced by the skill compiler.
+#
+# Refuses to claim OpenSearch indices were read; the raise only proves the dashboards status document answers anonymously.
+name: panel-opensearch-dashboards
+version: 1
+domain: web
+description: Ask for the OpenSearch Dashboards status document and raise when it answers with its own
+  JSON shape.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/api/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/app/home'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - cluster_name
+  - build_flavor
+  - overall
+  check_id: web-panel-opensearch-dashboards
+  severity: low
+notes: Refuses to claim OpenSearch indices were read; the raise only proves the dashboards status document
+  answers anonymously.

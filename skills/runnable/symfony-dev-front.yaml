@@ -1,0 +1,54 @@
+# A skill that runs: symfony-dev-front, produced by the skill compiler.
+#
+# note: the profiler exposes config, routes and request data; the rule fires on the profiler body.
+name: symfony-dev-front
+version: 1
+domain: web
+description: Ask for the Symfony dev front controller and profiler a production app should not serve.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/app_dev.php'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/_profiler/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/_wdt/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/app.php/_profiler/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - _profiler
+  - Symfony Profiler
+  - web debug toolbar
+  check_id: web-symfony-dev-front
+  severity: high
+notes: 'note: the profiler exposes config, routes and request data; the rule fires on the profiler body.'

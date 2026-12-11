@@ -1,0 +1,47 @@
+# A skill that runs: panel-wetty-terminal, produced by the skill compiler.
+#
+# Assumes a terminal that answers without auth gives a live shell, which is why it is critical; refuses to claim commands ran unless the terminal page itself answered with its own strings, and no command was sent by this check.
+name: panel-wetty-terminal
+version: 1
+domain: web
+description: Ask for the Wetty web terminal surface and raise when it answers with Wetty's own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/wetty/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - wetty
+  - Wetty
+  check_id: web-panel-wetty-terminal
+  severity: critical
+notes: Assumes a terminal that answers without auth gives a live shell, which is why it is critical; refuses
+  to claim commands ran unless the terminal page itself answered with its own strings, and no command
+  was sent by this check.

@@ -1,0 +1,38 @@
+# A skill that runs: hdr-x-drupal-cache-banner, produced by the skill compiler.
+#
+# Version disclosure is a fingerprint, not a break; refuses to claim exploitability without matching the banner to a real CVE.
+name: hdr-x-drupal-cache-banner
+version: 1
+domain: web
+description: Flags X-Drupal-Cache with HIT/MISS values, fingerprinting the Drupal backend.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: banner
+  check_id: web-hdr-x-drupal-cache-banner
+  severity: low
+  headers:
+  - name: X-Drupal-Cache
+notes: Version disclosure is a fingerprint, not a break; refuses to claim exploitability without matching
+  the banner to a real CVE.

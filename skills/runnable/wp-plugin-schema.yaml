@@ -1,0 +1,43 @@
+# A skill that runs: wp-plugin-schema, produced by the skill compiler.
+#
+# Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.
+name: wp-plugin-schema
+version: 1
+domain: web
+description: Asks whether the Schema plugin's readme.txt is readable, confirming structured-markup tooling
+  and exposing its stable tag.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-content/plugins/schema/readme.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - === Schema
+  - 'Stable tag:'
+  - 'Contributors:'
+  check_id: web-wp-plugin-schema
+  severity: low
+notes: 'Honesty note: readme presence fingerprints the install; it is not evidence of a vulnerable version.'

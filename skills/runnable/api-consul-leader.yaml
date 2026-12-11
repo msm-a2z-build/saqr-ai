@@ -1,0 +1,40 @@
+# A skill that runs: api-consul-leader, produced by the skill compiler.
+#
+# note: flags endpoint exposure only; fingerprint can match unrelated port strings.
+name: api-consul-leader
+version: 1
+domain: web
+description: Detects a Consul status leader RPC endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/v1/status/leader'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '8300'
+  check_id: web-api-consul-leader
+  severity: low
+notes: 'note: flags endpoint exposure only; fingerprint can match unrelated port strings.'

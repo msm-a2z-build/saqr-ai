@@ -1,0 +1,52 @@
+# A skill that runs: panel-gvm-gsa-login, produced by the skill compiler.
+#
+# Refuses to claim scans were launched or reports were read; the raise only identifies the GVM/GSA login surface.
+name: panel-gvm-gsa-login
+version: 1
+domain: web
+description: Ask for the Greenbone Security Assistant login and raise when it answers with the product's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/login/login.html'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/gvm/login/login.html'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Greenbone
+  - GVM
+  - OpenVAS
+  check_id: web-panel-gvm-gsa-login
+  severity: low
+notes: Refuses to claim scans were launched or reports were read; the raise only identifies the GVM/GSA
+  login surface.

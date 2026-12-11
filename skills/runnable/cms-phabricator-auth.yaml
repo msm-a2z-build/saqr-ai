@@ -1,0 +1,50 @@
+# A skill that runs: cms-phabricator-auth, produced by the skill compiler.
+#
+# Refuses to claim Phabricator accounts or revisions were obtained; the raise only identifies Phabricator.
+name: cms-phabricator-auth
+version: 1
+domain: web
+description: Ask for the Phabricator auth start surface and raise when it answers with Phabricator's own
+  strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/auth/start/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/login/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Phabricator
+  - phabricator
+  check_id: web-cms-phabricator-auth
+  severity: low
+notes: Refuses to claim Phabricator accounts or revisions were obtained; the raise only identifies Phabricator.

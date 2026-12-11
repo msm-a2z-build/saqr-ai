@@ -1,0 +1,40 @@
+# A skill that runs: misc-env-local-js, produced by the skill compiler.
+#
+# note: NEXT_PUBLIC vars are public by design, not secret proof.
+name: misc-env-local-js
+version: 1
+domain: web
+description: .env.local.js exposure leaks Next.js public env values.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.env.local.js'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - NEXT_PUBLIC
+  check_id: web-misc-env-local-js
+  severity: medium
+notes: 'note: NEXT_PUBLIC vars are public by design, not secret proof.'

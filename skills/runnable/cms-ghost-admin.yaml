@@ -1,0 +1,52 @@
+# A skill that runs: cms-ghost-admin, produced by the skill compiler.
+#
+# Refuses to claim Ghost staff credentials or post content were obtained; the content API raise only proves the endpoint answers publicly.
+name: cms-ghost-admin
+version: 1
+domain: web
+description: Ask for the Ghost staff sign-in surface and raise when the admin SPA answers with Ghost's
+  own strings.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/ghost/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/ghost/signin'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ghost/api/content/posts/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Ghost
+  - ember
+  - ghost
+  check_id: web-cms-ghost-admin
+  severity: low
+notes: Refuses to claim Ghost staff credentials or post content were obtained; the content API raise only
+  proves the endpoint answers publicly.

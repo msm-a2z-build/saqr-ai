@@ -1,0 +1,45 @@
+# A skill that runs: api-redoc, produced by the skill compiler.
+#
+# note: flags docs page exposure only; it does not test the documented operations.
+name: api-redoc
+version: 1
+domain: web
+description: Detects a ReDoc-rendered API documentation page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/redoc'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/redoc.html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - redoc
+  - <redoc
+  check_id: web-api-redoc
+  severity: medium
+notes: 'note: flags docs page exposure only; it does not test the documented operations.'

@@ -1,0 +1,41 @@
+# A skill that runs: misc-upload-html, produced by the skill compiler.
+#
+# note: form presence is not write access proof.
+name: misc-upload-html
+version: 1
+domain: web
+description: Upload page exposes a client-side file upload form.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/upload.html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - upload
+  - form
+  check_id: web-misc-upload-html
+  severity: medium
+notes: 'note: form presence is not write access proof.'

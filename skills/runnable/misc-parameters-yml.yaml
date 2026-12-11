@@ -1,0 +1,40 @@
+# A skill that runs: misc-parameters-yml, produced by the skill compiler.
+#
+# note: refuses to claim live credential use without validation.
+name: misc-parameters-yml
+version: 1
+domain: web
+description: Symfony parameters file leaks database password config.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/parameters.yml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - database_password
+  check_id: web-misc-parameters-yml
+  severity: high
+notes: 'note: refuses to claim live credential use without validation.'

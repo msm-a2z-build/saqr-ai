@@ -1,0 +1,40 @@
+# A skill that runs: api-docker-version, produced by the skill compiler.
+#
+# note: flags engine exposure only; it does not manage containers or images.
+name: api-docker-version
+version: 1
+domain: web
+description: Detects a Docker Engine API version endpoint.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/version'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"ApiVersion"'
+  check_id: web-api-docker-version
+  severity: high
+notes: 'note: flags engine exposure only; it does not manage containers or images.'

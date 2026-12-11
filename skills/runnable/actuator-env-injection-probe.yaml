@@ -1,0 +1,49 @@
+# A skill that runs: actuator-env-injection-probe, produced by the skill compiler.
+#
+# note: env answers carry credentials verbatim; the rule fires on the propertySources shape.
+name: actuator-env-injection-probe
+version: 1
+domain: web
+description: Ask the Spring env actuator the way a config-recovery probe fingerprints it.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/env'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/actuator/configprops'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/actuator/refresh'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - value: propertySources
+  - value: properties
+  check_id: web-actuator-env-injection-probe
+  severity: critical
+notes: 'note: env answers carry credentials verbatim; the rule fires on the propertySources shape.'

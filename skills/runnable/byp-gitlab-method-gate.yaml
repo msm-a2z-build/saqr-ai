@@ -1,0 +1,57 @@
+# A skill that runs: byp-gitlab-method-gate, produced by the skill compiler.
+#
+# Verdict needs the /gitlab baseline blocked (4xx) and a variant returning protected content, both quoted. OPTIONS answers usually show method allowlisting, not access; refuses to claim a bypass without body-level proof.
+name: byp-gitlab-method-gate
+version: 1
+domain: web
+description: Replays /gitlab (GitLab) with POST, PUT, OPTIONS and HEAD in case the access gate only guards
+  GET.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: v1
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: POST
+- id: v2
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: PUT
+- id: v3
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: OPTIONS
+- id: v4
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: HEAD
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-byp-gitlab-method-gate
+  severity: low
+notes: Verdict needs the /gitlab baseline blocked (4xx) and a variant returning protected content, both
+  quoted. OPTIONS answers usually show method allowlisting, not access; refuses to claim a bypass without
+  body-level proof.
