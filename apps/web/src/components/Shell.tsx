@@ -155,6 +155,7 @@ function Sidebar() {
       <nav className="navgroup">
         <span className="label">{t("nav.group.work")}</span>
         {link("/", "nav.dashboard")}
+        {link("/chain", "nav.chain")}
         {link("/approvals", "nav.approvals")}
       </nav>
 

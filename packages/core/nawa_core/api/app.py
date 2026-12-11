@@ -596,8 +596,13 @@ def create_app(db: Database, router=None) -> FastAPI:
 
     @app.get("/api/chain/catalog")
     def chain_catalog(user: User = Depends(session)) -> dict:
-        """The methodology's shape: phases, families, and the honest step count."""
-        return _chain_catalog().stats()
+        """The methodology's shape: phases, families, the honest step count, and
+        the flag vocabulary the walk's applicability gates speak — one source for
+        the API and the screen, so neither invents a flag name."""
+        from ..chain.models import FLAG_VOCABULARY
+        payload = _chain_catalog().stats()
+        payload["flag_vocabulary"] = dict(FLAG_VOCABULARY)
+        return payload
 
     @app.post("/api/chain/start", status_code=202)
     def chain_start(body: ChainStartBody, user: User = Depends(session)) -> dict:

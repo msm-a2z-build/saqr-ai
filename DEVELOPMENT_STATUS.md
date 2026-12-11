@@ -7,7 +7,7 @@ the older condensed record, kept but not the authority.
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 11 December 2026 (Phases 1-6 executed this session). Test suite: **591 passed, 3 skipped on SQLite / 594 passed, 3 skipped on live PostgreSQL** (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
+Last updated: 11 December 2026 (Phase 9: the chain screen). Test suite: **652 passed, 4 skipped on SQLite** (`python3 -m pytest`; the skips are the live-broker tests without redislite running and the browser test without a Chrome binary on this machine) (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
 
 ## What landed in this session (every number measured, not estimated)
 
@@ -398,3 +398,24 @@ operator answers. This is that system, with every claim below proved by a test i
   and audit chain. A process restart ends chain runs, and the record says so.
 - The dashboard has no chain screen yet: the walk is API-first this round (start/status/stream/
   credentials/cancel), and the UI work is the next phase's first item.
+
+## Phase 9 - The chain screen (11 December 2026)
+
+Phase 8's stated next item, done: the walk leaves the API and reaches the operator's eyes. The
+screen is `apps/web/src/app/chain/page.tsx`, in the side nav's work group, in both languages.
+
+| Part | State | Evidence |
+| --- | --- | --- |
+| **Start the walk** | **Done** | Target, the active signed scope picked from the registry (only active scopes are offered; with none, the form says to record one first and links to the scope screen), the operator's verbatim ask, and the 39 applicability flags as checkboxes whose labels come from the catalog response — the vocabulary is served by `GET /api/chain/catalog` now (`flag_vocabulary`), so the screen never invents a flag name. |
+| **The live walk** | **Done** | The walk's own SSE (`chain.status`, `chain.end`, `chain.gone`, `chain.timeout`) drives the state: progress bar over the plan, phase, target, done/skipped/failed counters, stopped-reason and error read verbatim. Each move re-reads the record once for the steps table (the stream's status payload carries no steps); a settled walk is read once more after `chain.end`. No EventSource (or a closed window) falls back to 2.5 s polling, and the transport in use is shown as SSE or poll — never claimed live when it polls. |
+| **The ask** | **Done** | `awaiting_credentials` opens the ask panel: the walk's need verbatim, the asking step's id, and a credential form (kind/username/password/notes, add another). Submitting posts to `/api/chain/{id}/credentials`, the walk resumes at the step that stopped it, and the passwords stay in the run's memory. Cancel is offered while queued/running/waiting. |
+| **The catalog** | **Done** | The right column shows the honest counts (steps/phases/families/steps declaring an account need), the eleven phases by name, and the family counts. |
+| **Repairs found on the way** | **Done** | The knowledge screen referenced `kev_count` and a `kb.kev.count` string that existed on the server but in no client type or table — `tsc --noEmit` failed on the committed tree before this phase. The client type now carries the server's fields and both tables carry the string. |
+| **Tests and build** | **Green, measured** | `npx tsc --noEmit`: clean. `npm run build` (static export): clean, `/chain` prerendered at 4.25 kB/128 kB First Load, `apps/web/out` rebuilt. Suite after the phase: **652 passed, 4 skipped** — the catalog HTTP test now also asserts the vocabulary rides with the catalog (`tests/test_chain_http.py`). |
+
+### What Phase 9 does not claim
+
+- The screen reads the in-process registry like the rest of the chain surface: a restart of the
+  API process ends visible walks, and the open-by-id field answers 404 with the reason shown.
+- The steps table renders what each step's record says (summary, why, findings count); the
+  findings' full evidence stays on the run's evidence chain, not on this screen.

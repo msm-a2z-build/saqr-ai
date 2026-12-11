@@ -85,6 +85,9 @@ class TestChainHttp:
         assert payload["steps"] >= 800
         assert payload["phases"] == 11
         assert payload["account_steps"] > 100
+        # the vocabulary rides with the catalog, so the screen never invents a flag
+        assert "webapp" in payload["flag_vocabulary"]
+        assert all(isinstance(v, str) and v for v in payload["flag_vocabulary"].values())
 
     def test_start_without_a_scope_is_refused(self, env):
         response = env["client"].post("/api/chain/start", headers=_auth(env["token"]),

@@ -70,7 +70,7 @@ export default function KnowledgePage() {
     try {
       const state = await kbStatus();
       setStatus(state);
-      if (state.kev_count > 0) {
+      if ((state.kev_count ?? 0) > 0) {
         kbKev({ limit: 50 })
           .then((list) => setKev(list))
           .catch(() => setKev(null));

@@ -530,6 +530,8 @@ export type KbStatus = {
   last_page_at: string | null;
   last_window: string | null;
   complete: boolean;
+  kev_count?: number;
+  kev_date_released?: string;
 };
 
 export type KbCve = {
@@ -717,3 +719,85 @@ export const runReportText = async (
   }
   return text;
 };
+
+/* ---- the methodology chain ----------------------------------------------
+   One authorized domain in, a walk of ~800 chained steps out: each step
+   continues from the one before it, and when a step needs an account the
+   walk stops and names the need. The screen reads the same records the
+   registry holds; nothing here invents a state the walk did not report. */
+
+export type ChainStepRecord = {
+  id: string;
+  phase: number;
+  family: string;
+  title: string;
+  status:
+    | "pending"
+    | "running"
+    | "awaiting"
+    | "done"
+    | "skipped"
+    | "failed"
+    | "blocked_scope";
+  why: string;
+  summary: string;
+  ts: string;
+  findings: number;
+  cost_cents: number;
+};
+
+export type ChainState = {
+  run_id: string;
+  target: string;
+  status: "queued" | "running" | "awaiting_credentials" | "completed" | "failed" | "canceled";
+  phase: string;
+  cursor: number;
+  plan_size: number;
+  needs: string;
+  waiting_step: string;
+  stopped_because: string;
+  error: string;
+  done: number;
+  skipped: number;
+  failed: number;
+  events?: Array<Record<string, unknown>>;
+  steps?: ChainStepRecord[];
+};
+
+export type ChainCatalog = {
+  source: string;
+  phases: number;
+  steps: number;
+  by_phase: Record<string, string>;
+  families: Record<string, number>;
+  account_steps: number;
+  flag_vocabulary: Record<string, string>;
+};
+
+export type ChainStartRequest = {
+  target: string;
+  scope_id: string;
+  notes?: string;
+  initial_flags?: Record<string, boolean>;
+};
+
+export const chainCatalog = () => get<ChainCatalog>("/api/chain/catalog");
+export const startChain = (body: ChainStartRequest) =>
+  post<{ run_id: string; status: string; target: string; plan_size: number }>(
+    "/api/chain/start",
+    body,
+  );
+export const chainStatus = (id: string) =>
+  get<ChainState>(`/api/chain/${encodeURIComponent(id)}`);
+export const chainCredentials = (
+  id: string,
+  credentials: Array<{ kind: string; username: string; password: string; notes: string }>,
+) =>
+  post<{ ok: boolean; was_waiting: boolean; accepted: number; note: string }>(
+    `/api/chain/${encodeURIComponent(id)}/credentials`,
+    { credentials },
+  );
+export const chainCancel = (id: string) =>
+  post<{ ok: boolean; status: string }>(`/api/chain/${encodeURIComponent(id)}/cancel`, {});
+export const chainStreamUrl = (id: string) =>
+  `/api/chain/${encodeURIComponent(id)}/stream`;
