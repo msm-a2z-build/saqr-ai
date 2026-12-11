@@ -1,0 +1,43 @@
+# A skill that runs: clientaccesspolicy, produced by the skill compiler.
+#
+# The policy names the domains the server accepts cross-domain calls from, which is part of the attack surface map. The marker is policy structure.
+name: clientaccesspolicy
+version: 1
+domain: web
+description: Ask for the Silverlight cross-domain policy file, and raise it when it answers with policy
+  content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/clientaccesspolicy.xml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <access-policy
+  - <cross-domain-access
+  check_id: web-clientaccesspolicy
+  severity: low
+notes: The policy names the domains the server accepts cross-domain calls from, which is part of the attack
+  surface map. The marker is policy structure.

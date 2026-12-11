@@ -1,0 +1,57 @@
+# A skill that runs: k8s-dashboard, produced by the skill compiler.
+#
+# The API answering namespaces or pods without credentials is the whole cluster's inventory. The marker is Kubernetes JSON structure.
+name: k8s-dashboard
+version: 1
+domain: web
+description: Ask for the Kubernetes dashboard and the API surface a cluster exposes, and raise each part
+  that answered with cluster content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/dashboard'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/kubernetes-dashboard'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/api/v1/namespaces'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/api/v1/pods'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"kind"'
+  - Kubernetes
+  - kubernetes-dashboard
+  - '"items"'
+  check_id: web-k8s-dashboard
+  severity: high
+notes: The API answering namespaces or pods without credentials is the whole cluster's inventory. The
+  marker is Kubernetes JSON structure.

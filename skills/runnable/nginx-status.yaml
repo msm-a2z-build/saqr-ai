@@ -1,0 +1,55 @@
+# A skill that runs: nginx-status, produced by the skill compiler.
+#
+# The status page names the connection counts and the server's own reads, which is reconnaissance handed over. The markers are the status format itself.
+name: nginx-status
+version: 1
+domain: web
+description: Ask the nginx stub status endpoint, and raise it when it answers with the status lines.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/nginx_status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/stub_status'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/status/nginx'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/basic_status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'Active connections:'
+  - server accepts handled requests
+  - 'Reading: Writing:'
+  check_id: web-nginx-status
+  severity: low
+notes: The status page names the connection counts and the server's own reads, which is reconnaissance
+  handed over. The markers are the status format itself.

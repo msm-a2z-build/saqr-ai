@@ -1,0 +1,77 @@
+# A skill that runs: cert-keys, produced by the skill compiler.
+#
+# A private key in the web root is the credential to everything TLS protects. The marker is PEM header text, which binary key stores also carry. GET only: the file is read and reported, nothing else.
+name: cert-keys
+version: 1
+domain: web
+description: Ask for the private key files a deploy should never have copied into the web root, and raise
+  each one that answered with key bytes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/server.pem'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/server.key'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/private.key'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/id_rsa'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.ssh/id_rsa'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/certificate.p12'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/keystore.jks'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/server.key.old'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/private.pem'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - PRIVATE KEY
+  - BEGIN RSA
+  - keystore
+  - PKCS
+  check_id: web-cert-keys
+  severity: critical
+notes: 'A private key in the web root is the credential to everything TLS protects. The marker is PEM
+  header text, which binary key stores also carry. GET only: the file is read and reported, nothing else.'

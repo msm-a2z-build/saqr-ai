@@ -1,0 +1,55 @@
+# A skill that runs: server-jboss, produced by the skill compiler.
+#
+# The jmx-console answers with its own title on an open install. The finding names what answered and stops.
+name: server-jboss
+version: 1
+domain: web
+description: Ask for the JBoss management surfaces an older install exposes, and raise each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/web-console/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/admin-console/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/jmx-console/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/status'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - JBoss
+  - jboss
+  - JBossWeb
+  check_id: web-server-jboss
+  severity: low
+notes: The jmx-console answers with its own title on an open install. The finding names what answered
+  and stops.

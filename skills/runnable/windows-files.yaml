@@ -1,0 +1,52 @@
+# A skill that runs: windows-files, produced by the skill compiler.
+#
+# Thumbs.db lists image filenames, desktop.ini names folders. Small, but they say the directory was copied by hand and can be read back.
+name: windows-files
+version: 1
+domain: web
+description: Ask for the Windows metadata files a deploy from a Windows machine leaves behind, and raise
+  each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/Thumbs.db'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/desktop.ini'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/_vti_inf.html'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Thumbs
+  - Desktop
+  - vti
+  check_id: web-windows-files
+  severity: low
+notes: Thumbs.db lists image filenames, desktop.ini names folders. Small, but they say the directory was
+  copied by hand and can be read back.

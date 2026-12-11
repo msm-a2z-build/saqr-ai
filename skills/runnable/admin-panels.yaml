@@ -1,0 +1,90 @@
+# A skill that runs: admin-panels, produced by the skill compiler.
+#
+# An administration panel that answers publicly is an observation, not a break: plenty are published on purpose behind a VPN or an allowlist that answers differently to a browser. The finding states which paths answered and stops, which is why the severity stays low.
+name: admin-panels
+version: 1
+domain: web
+description: Ask for the paths an administration panel usually lives at, and raise each one that answered
+  with a login form.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/administrator'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/admin/login'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/panel'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/dashboard'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/manager'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/console'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/cpanel'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/adminpanel'
+- id: p9
+  tool: http
+  args:
+    url: '{target}/wp-admin'
+- id: p10
+  tool: http
+  args:
+    url: '{target}/admin.php'
+- id: p11
+  tool: http
+  args:
+    url: '{target}/backend'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <form
+  - login
+  - password
+  - sign in
+  check_id: web-admin-panels
+  severity: low
+notes: 'An administration panel that answers publicly is an observation, not a break: plenty are published
+  on purpose behind a VPN or an allowlist that answers differently to a browser. The finding states which
+  paths answered and stops, which is why the severity stays low.'

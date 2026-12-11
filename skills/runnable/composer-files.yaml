@@ -1,0 +1,53 @@
+# A skill that runs: composer-files, produced by the skill compiler.
+#
+# composer.lock names every dependency and version the server runs, which is the map an attacker reads before choosing a published exploit. The marker is composer JSON structure, not a path word.
+name: composer-files
+version: 1
+domain: web
+description: Ask for the PHP dependency files a deploy should never have copied, and raise each one that
+  answered with a real composer document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/composer.json'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/composer.lock'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/composer.phar'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"require"'
+  - '"autoload"'
+  - '"name":'
+  - '"packages":'
+  check_id: web-composer-files
+  severity: medium
+notes: composer.lock names every dependency and version the server runs, which is the map an attacker
+  reads before choosing a published exploit. The marker is composer JSON structure, not a path word.

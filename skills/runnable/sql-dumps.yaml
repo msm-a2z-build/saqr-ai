@@ -1,0 +1,81 @@
+# A skill that runs: sql-dumps, produced by the skill compiler.
+#
+# A SQL dump is the database: users, password hashes, and everything else. The marker is SQL statement shape, so a page about databases is not raised.
+name: sql-dumps
+version: 1
+domain: web
+description: Ask for the database dumps a backup script should have written anywhere else, and raise each
+  one that answered with SQL.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/dump.sql'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/db.sql'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/database.sql'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/backup.sql'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/data.sql'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/dbdump.sql'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/mysql.sql'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/database.zip'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/db.sqlite.sql'
+- id: p9
+  tool: http
+  args:
+    url: '{target}/sql/dump.sql'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - INSERT INTO
+  - CREATE TABLE
+  - -- MySQL dump
+  - -- PostgreSQL database dump
+  check_id: web-sql-dumps
+  severity: high
+notes: 'A SQL dump is the database: users, password hashes, and everything else. The marker is SQL statement
+  shape, so a page about databases is not raised.'

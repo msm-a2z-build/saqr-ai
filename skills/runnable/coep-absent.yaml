@@ -1,0 +1,39 @@
+# A skill that runs: coep-absent, produced by the skill compiler.
+#
+# COEP stops this page from loading resources that do not opt in. The finding states what was not set and stops.
+name: coep-absent
+version: 1
+domain: web
+description: Read one response and raise the finding when the cross-origin-embedder-policy header did
+  not come back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-coep-absent
+  severity: low
+  headers:
+  - name: cross-origin-embedder-policy
+notes: COEP stops this page from loading resources that do not opt in. The finding states what was not
+  set and stops.

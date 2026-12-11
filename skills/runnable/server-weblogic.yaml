@@ -1,0 +1,45 @@
+# A skill that runs: server-weblogic, produced by the skill compiler.
+#
+# The console path is a fingerprint. The finding names what answered and stops.
+name: server-weblogic
+version: 1
+domain: web
+description: Ask for the WebLogic console, and raise it when it answers with the console login.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/console/login/LoginForm.jsp'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/console'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - WebLogic
+  - Oracle WebLogic
+  check_id: web-server-weblogic
+  severity: low
+notes: The console path is a fingerprint. The finding names what answered and stops.

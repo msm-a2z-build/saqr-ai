@@ -1,0 +1,57 @@
+# A skill that runs: shell-history, produced by the skill compiler.
+#
+# A shell history is a transcript of everything an operator typed, including passwords passed on command lines. The markers are command shapes.
+name: shell-history
+version: 1
+domain: web
+description: Ask for the shell history files a web root should never hold, and raise each one that answered
+  with command lines.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.bash_history'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.zsh_history'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.history'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.sh_history'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'cd '
+  - 'ssh '
+  - 'export '
+  - 'mysql '
+  check_id: web-shell-history
+  severity: high
+notes: A shell history is a transcript of everything an operator typed, including passwords passed on
+  command lines. The markers are command shapes.

@@ -1,0 +1,51 @@
+# A skill that runs: cms-magento, produced by the skill compiler.
+#
+# The version endpoint answers with a version string on a default install, which is exactly what an attacker reads before choosing a published exploit.
+name: cms-magento
+version: 1
+domain: web
+description: Ask for the Magento surface a default install exposes, and raise each part that answered
+  with Magento content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/magento_version'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/checkout/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/customer/account/login'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Magento
+  - magento
+  check_id: web-cms-magento
+  severity: low
+notes: The version endpoint answers with a version string on a default install, which is exactly what
+  an attacker reads before choosing a published exploit.

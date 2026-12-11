@@ -1,0 +1,61 @@
+# A skill that runs: vpn-configs, produced by the skill compiler.
+#
+# An ovpn profile names the VPN endpoint and its certificate authority, which is half of a VPN credential. The markers are profile directive shapes.
+name: vpn-configs
+version: 1
+domain: web
+description: Ask for the VPN profile files a deploy should never have published, and raise each one that
+  answered with profile content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/client.ovpn'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/config.ovpn'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/openvpn'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/vpn/'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/tunnel.ovpn'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - client
+  - 'remote '
+  - 'proto '
+  - 'ca '
+  check_id: web-vpn-configs
+  severity: medium
+notes: An ovpn profile names the VPN endpoint and its certificate authority, which is half of a VPN credential.
+  The markers are profile directive shapes.

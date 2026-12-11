@@ -1,0 +1,39 @@
+# A skill that runs: coop-absent, produced by the skill compiler.
+#
+# COOP stops a page it opens from reaching back into this window. The finding states what was not set and stops.
+name: coop-absent
+version: 1
+domain: web
+description: Read one response and raise the finding when the cross-origin-opener-policy header did not
+  come back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-coop-absent
+  severity: low
+  headers:
+  - name: cross-origin-opener-policy
+notes: COOP stops a page it opens from reaching back into this window. The finding states what was not
+  set and stops.

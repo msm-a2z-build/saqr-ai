@@ -1,0 +1,51 @@
+# A skill that runs: graphql-voyager, produced by the skill compiler.
+#
+# A visualizer renders the whole schema, which is the API's map. The markers are the visualizer's own words.
+name: graphql-voyager
+version: 1
+domain: web
+description: Ask for the GraphQL schema visualizers a production deploy should have switched off, and
+  raise each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/voyager'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/graphql/voyager'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/graphql-voyager'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Voyager
+  - voyager
+  check_id: web-graphql-voyager
+  severity: low
+notes: A visualizer renders the whole schema, which is the API's map. The markers are the visualizer's
+  own words.

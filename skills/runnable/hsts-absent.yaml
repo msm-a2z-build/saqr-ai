@@ -1,0 +1,41 @@
+# A skill that runs: hsts-absent, produced by the skill compiler.
+#
+# HSTS is checked only over https, because a plain-http response cannot set it and a skill that reported it missing there would be inventing a problem.
+name: hsts-absent
+version: 1
+domain: web
+description: Read one response and raise the finding when the strict-transport-security header did not
+  come back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-hsts-absent
+  severity: medium
+  headers:
+  - name: strict-transport-security
+    schemes:
+    - https
+notes: HSTS is checked only over https, because a plain-http response cannot set it and a skill that reported
+  it missing there would be inventing a problem.

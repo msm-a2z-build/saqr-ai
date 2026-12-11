@@ -1,0 +1,87 @@
+# A skill that runs: log-files, produced by the skill compiler.
+#
+# A request log hands out internal paths, parameter names and sometimes session ids. The markers are log line shapes, so a page about logging is not raised.
+name: log-files
+version: 1
+domain: web
+description: Ask for the log files a web root should never hold, and raise each one that answered with
+  log lines.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/logs/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/logs/access.log'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/logs/error.log'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/logs/app.log'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/access.log'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/error.log'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/debug.log'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/app.log'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/laravel.log'
+- id: p9
+  tool: http
+  args:
+    url: '{target}/storage/logs/laravel.log'
+- id: p10
+  tool: http
+  args:
+    url: '{target}/var/log/access.log'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'GET '
+  - 'POST '
+  - ERROR
+  - Traceback
+  - Exception
+  - WARN
+  check_id: web-log-files
+  severity: medium
+notes: A request log hands out internal paths, parameter names and sometimes session ids. The markers
+  are log line shapes, so a page about logging is not raised.

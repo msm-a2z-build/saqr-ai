@@ -1,0 +1,72 @@
+# A skill that runs: auth-bypass-verbs, produced by the skill compiler.
+#
+# PUT, PATCH and DELETE are sent with no body and to the single path the run was signed for, so this skill asks about the route table's answer, not about changing anything. A bypass is raised only when a variant answers below 400 where the baseline answered 400 or above.
+name: auth-bypass-verbs
+version: 1
+domain: web
+description: 'Take a path the server refuses and ask for it again with each method a route table sometimes
+  maps differently. Every request is read-only in intent: no body, no writes.'
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: post
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: POST
+- id: put
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: PUT
+- id: patch
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: PATCH
+- id: delete
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: DELETE
+- id: head
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: HEAD
+- id: options
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: OPTIONS
+- id: trace
+  tool: http
+  args:
+    url: '{target}{path}'
+    method: TRACE
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-verbs
+  severity: high
+notes: PUT, PATCH and DELETE are sent with no body and to the single path the run was signed for, so this
+  skill asks about the route table's answer, not about changing anything. A bypass is raised only when
+  a variant answers below 400 where the baseline answered 400 or above.

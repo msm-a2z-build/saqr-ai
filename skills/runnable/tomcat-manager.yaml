@@ -1,0 +1,53 @@
+# A skill that runs: tomcat-manager, produced by the skill compiler.
+#
+# The manager deploys and undeploys applications, so an open manager is one step from code execution. A 401 whose realm names the manager is reported too, because it advertises the endpoint; the text API answering OK is the stronger finding.
+name: tomcat-manager
+version: 1
+domain: web
+description: Ask for the Tomcat manager application, and raise it when it answers with the manager page
+  or an auth challenge that names it.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/manager/html'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/manager/text/list'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/manager/html/list'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Tomcat Web Application Manager
+  - '"OK"'
+  - Manager app
+  check_id: web-tomcat-manager
+  severity: medium
+notes: The manager deploys and undeploys applications, so an open manager is one step from code execution.
+  A 401 whose realm names the manager is reported too, because it advertises the endpoint; the text API
+  answering OK is the stronger finding.

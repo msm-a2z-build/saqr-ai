@@ -1,0 +1,56 @@
+# A skill that runs: aspnet-trace, produced by the skill compiler.
+#
+# ELMAH stores every error with stack traces and request data. The markers are the views' own words.
+name: aspnet-trace
+version: 1
+domain: web
+description: Ask for the ASP.NET tracing and error views a production deploy should have disabled, and
+  raise each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/trace.axd'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/elmah.axd'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/elmah/elmah.axd'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/elmah'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - ELMAH
+  - Trace.axd
+  - Request Details
+  - error log
+  check_id: web-aspnet-trace
+  severity: high
+notes: ELMAH stores every error with stack traces and request data. The markers are the views' own words.

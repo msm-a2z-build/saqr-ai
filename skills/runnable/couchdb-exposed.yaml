@@ -1,0 +1,50 @@
+# A skill that runs: couchdb-exposed, produced by the skill compiler.
+#
+# An open CouchDB answers with the list of every database it holds. The marker is CouchDB JSON structure.
+name: couchdb-exposed
+version: 1
+domain: web
+description: Ask the CouchDB endpoints, and raise each one that answered with database JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/_all_dbs'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/_uuids?count=1'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/_session'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"couchdb"'
+  - '"uuids"'
+  - '"ok":true'
+  check_id: web-couchdb-exposed
+  severity: high
+notes: An open CouchDB answers with the list of every database it holds. The marker is CouchDB JSON structure.

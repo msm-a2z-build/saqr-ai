@@ -1,0 +1,55 @@
+# A skill that runs: cms-joomla, produced by the skill compiler.
+#
+# The administrator path answers publicly on plenty of installs. This is a fingerprint and a path list for the owner to check, not a break.
+name: cms-joomla
+version: 1
+domain: web
+description: Ask for the Joomla surface a default install exposes, and raise each part that answered with
+  Joomla content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/administrator/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/administrator/index.php'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/language/en-GB/en-GB.xml'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/joomla/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Joomla
+  - joomla
+  check_id: web-cms-joomla
+  severity: low
+notes: The administrator path answers publicly on plenty of installs. This is a fingerprint and a path
+  list for the owner to check, not a break.

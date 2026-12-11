@@ -1,0 +1,52 @@
+# A skill that runs: actuator-gateway-routes, produced by the skill compiler.
+#
+# The route list names every internal service the gateway proxies, which is the internal network's map. The marker is gateway JSON structure.
+name: actuator-gateway-routes
+version: 1
+domain: web
+description: Ask the Spring Cloud Gateway route list, and raise it when it answers with route JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/gateway/routes'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/gateway/routes'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/routes'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"route_id"'
+  - '"predicate"'
+  - '"uri"'
+  - '"routes"'
+  check_id: web-actuator-gateway-routes
+  severity: high
+notes: The route list names every internal service the gateway proxies, which is the internal network's
+  map. The marker is gateway JSON structure.

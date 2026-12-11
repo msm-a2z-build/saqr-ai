@@ -1,0 +1,73 @@
+# A skill that runs: ide-files, produced by the skill compiler.
+#
+# Editor state files hold local paths, open files and sometimes embedded credentials. The markers are editor namespaces, so a page that merely mentions an editor is not raised.
+name: ide-files
+version: 1
+domain: web
+description: Ask for the editor state a developer should not have committed to the web root, and raise
+  each one that answered with editor content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.idea/workspace.xml'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.idea/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.vscode/settings.json'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.vscode/'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.project'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.classpath'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/.settings/'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/index.php.bak'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - com.intellij
+  - IntelliJ
+  - vscode
+  - org.eclipse
+  check_id: web-ide-files
+  severity: low
+notes: Editor state files hold local paths, open files and sometimes embedded credentials. The markers
+  are editor namespaces, so a page that merely mentions an editor is not raised.

@@ -1,0 +1,65 @@
+# A skill that runs: kubernetes-manifests, produced by the skill compiler.
+#
+# A manifest names the images, the environment variables and often the secrets mounted into pods. The marker is object structure, not the word kubernetes.
+name: kubernetes-manifests
+version: 1
+domain: web
+description: Ask for the manifest paths a kubectl apply leaves behind, and raise each one that answered
+  with a real Kubernetes object document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/deployment.yaml'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/k8s/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/kubernetes/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/kube/'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/manifests/'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/charts/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'kind: Deployment'
+  - 'kind: Service'
+  - 'apiVersion:'
+  - 'containers:'
+  check_id: web-kubernetes-manifests
+  severity: medium
+notes: A manifest names the images, the environment variables and often the secrets mounted into pods.
+  The marker is object structure, not the word kubernetes.

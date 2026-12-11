@@ -1,0 +1,48 @@
+# A skill that runs: npmrc-exposure, produced by the skill compiler.
+#
+# An .npmrc authToken is a publish-and-install credential for the registry. The marker is the directive itself.
+name: npmrc-exposure
+version: 1
+domain: web
+description: Ask for the npm credential file a deploy should never have copied, and raise it when it answered
+  with a token line.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.npmrc'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.yarnrc'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - _authToken
+  - //registry.npmjs.org/:_authToken
+  - always-auth
+  check_id: web-npmrc-exposure
+  severity: high
+notes: An .npmrc authToken is a publish-and-install credential for the registry. The marker is the directive
+  itself.

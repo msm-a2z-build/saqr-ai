@@ -1,0 +1,78 @@
+# A skill that runs: actuator-deep, produced by the skill compiler.
+#
+# The env endpoint lists properties including secrets, and the heap dump carries the heap. The markers are actuator JSON shapes, so a bare /actuator index that only lists health is not what this skill reads.
+name: actuator-deep
+version: 1
+domain: web
+description: Ask for the Spring Boot actuator endpoints that carry the application's interior, and raise
+  each one that answered with actuator content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/actuator/env'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/actuator/heapdump'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/actuator/mappings'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/actuator/beans'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/actuator/configprops'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/actuator/gateway/routes'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/actuator/logfile'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/actuator/threaddump'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/actuator/scheduledtasks'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"propertySources"'
+  - '"_links"'
+  - '"contexts"'
+  - '"routes"'
+  - '"beans"'
+  check_id: web-actuator-deep
+  severity: high
+notes: The env endpoint lists properties including secrets, and the heap dump carries the heap. The markers
+  are actuator JSON shapes, so a bare /actuator index that only lists health is not what this skill reads.

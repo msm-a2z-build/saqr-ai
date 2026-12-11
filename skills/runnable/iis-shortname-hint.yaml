@@ -1,0 +1,56 @@
+# A skill that runs: iis-shortname-hint, produced by the skill compiler.
+#
+# Old IIS answers a tilde path differently from a nonexistent one, which reveals the first letters of hidden files. The markers are the error pages' own words, and the finding states that this is a hint to confirm by hand, not a file name.
+name: iis-shortname-hint
+version: 1
+domain: web
+description: Ask for the IIS short-name corner, and raise it when a tilde path answers differently from
+  a control.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/*~1*/.aspx'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/a~1'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/s~1'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/i~1'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - The resource cannot be found
+  - '404'
+  check_id: web-iis-shortname-hint
+  severity: low
+notes: Old IIS answers a tilde path differently from a nonexistent one, which reveals the first letters
+  of hidden files. The markers are the error pages' own words, and the finding states that this is a hint
+  to confirm by hand, not a file name.

@@ -1,0 +1,78 @@
+# A skill that runs: cicd-files, produced by the skill compiler.
+#
+# A pipeline file names the deploy targets, the secrets' variable names and the branches that ship. The markers are pipeline structure, so an HTML page about CI is not raised.
+name: cicd-files
+version: 1
+domain: web
+description: Ask for the pipeline definitions a repository should keep private, and raise each one that
+  answered with a real pipeline document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.github/workflows'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.gitlab-ci.yml'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.travis.yml'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/Jenkinsfile'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/bitbucket-pipelines.yml'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.circleci/config.yml'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/azure-pipelines.yml'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/.drone.yml'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/cloudbuild.yaml'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'jobs:'
+  - 'pipeline:'
+  - 'steps:'
+  - deploy
+  - 'runs-on:'
+  check_id: web-cicd-files
+  severity: medium
+notes: A pipeline file names the deploy targets, the secrets' variable names and the branches that ship.
+  The markers are pipeline structure, so an HTML page about CI is not raised.

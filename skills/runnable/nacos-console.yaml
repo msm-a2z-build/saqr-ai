@@ -1,0 +1,51 @@
+# A skill that runs: nacos-console, produced by the skill compiler.
+#
+# Nacos holds every service's configuration, and its default accounts are public knowledge. The markers are the console's own words.
+name: nacos-console
+version: 1
+domain: web
+description: Ask for the Nacos configuration console a service mesh usually runs, and raise it when it
+  answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/nacos/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/nacos/#/login'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/nacos/v1/auth/users'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - nacos
+  - '"username"'
+  check_id: web-nacos-console
+  severity: medium
+notes: Nacos holds every service's configuration, and its default accounts are public knowledge. The markers
+  are the console's own words.

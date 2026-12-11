@@ -1,0 +1,45 @@
+# A skill that runs: cors-null-origin, produced by the skill compiler.
+#
+# A reflected null origin is the weaker cousin of any-origin, but it still lets a sandboxed page read answers. The finding quotes the header the server sent.
+name: cors-null-origin
+version: 1
+domain: web
+description: Ask the endpoint twice, once with the Origin value null, which a sandboxed document or a
+  local file sends, and raise the finding when the server echoes null back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      Origin: 'null'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: header_reflect
+  baseline: baseline
+  variant: variant
+  marker: 'null'
+  check_id: web-cors-null-origin
+  severity: low
+  header: access-control-allow-origin
+notes: A reflected null origin is the weaker cousin of any-origin, but it still lets a sandboxed page
+  read answers. The finding quotes the header the server sent.

@@ -1,0 +1,66 @@
+# A skill that runs: svn-repos, produced by the skill compiler.
+#
+# Repository metadata lists every file and, for Subversion 1.7+, holds a SQLite database of the working copy. The marker is the SQLite magic number, not the filename word svn.
+name: svn-repos
+version: 1
+domain: web
+description: Ask for the version control metadata a checkout should never have been deployed with, and
+  raise each one that answered with repository bytes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.svn/entries'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.svn/wc.db'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.svn/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.hg/store'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.hg/'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.bzr/README'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - SQLite format
+  - svn
+  - 'dir
+
+    '
+  check_id: web-svn-repos
+  severity: high
+notes: Repository metadata lists every file and, for Subversion 1.7+, holds a SQLite database of the working
+  copy. The marker is the SQLite magic number, not the filename word svn.

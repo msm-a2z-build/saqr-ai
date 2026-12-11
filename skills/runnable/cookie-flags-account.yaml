@@ -1,0 +1,45 @@
+# A skill that runs: cookie-flags-account, produced by the skill compiler.
+#
+# The account response usually carries the authenticated session, so its flags are the ones that matter. The quote never carries the cookie's value.
+name: cookie-flags-account
+version: 1
+domain: web
+description: Read the cookies the account response sets and raise each one missing HttpOnly, SameSite,
+  or Secure over https.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /account
+  help: the account path, for example /account
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: cookie_flags
+  step: baseline
+  check_id: web-cookie-flags-account
+  severity: low
+  flags:
+  - name: httponly
+    severity: low
+  - name: samesite
+    severity: low
+  - name: secure
+    schemes:
+    - https
+    severity: medium
+notes: The account response usually carries the authenticated session, so its flags are the ones that
+  matter. The quote never carries the cookie's value.

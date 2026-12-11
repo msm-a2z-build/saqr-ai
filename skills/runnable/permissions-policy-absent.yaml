@@ -1,0 +1,38 @@
+# A skill that runs: permissions-policy-absent, produced by the skill compiler.
+#
+# A response with no Permissions-Policy lets any script it loads ask for camera, microphone and location. The finding states what was not set and stops.
+name: permissions-policy-absent
+version: 1
+domain: web
+description: Read one response and raise the finding when the permissions-policy header did not come back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-permissions-policy-absent
+  severity: low
+  headers:
+  - name: permissions-policy
+notes: A response with no Permissions-Policy lets any script it loads ask for camera, microphone and location.
+  The finding states what was not set and stops.

@@ -1,0 +1,72 @@
+# A skill that runs: uploads-listing, produced by the skill compiler.
+#
+# A directory index hands out every uploaded file's name, which is where sensitive documents usually live. The markers are the index page's own words.
+name: uploads-listing
+version: 1
+domain: web
+description: Ask the upload and cache directories a server should keep unlisted, and raise each one that
+  answered with a directory index.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/uploads/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/tmp/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/temp/'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/cache/'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/files/'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/storage/'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/media/'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/attachments/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <title>Index of
+  - Directory listing for
+  - Parent Directory
+  check_id: web-uploads-listing
+  severity: medium
+notes: A directory index hands out every uploaded file's name, which is where sensitive documents usually
+  live. The markers are the index page's own words.

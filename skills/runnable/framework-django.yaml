@@ -1,0 +1,52 @@
+# A skill that runs: framework-django, produced by the skill compiler.
+#
+# The admin login answers with its own marker on every default install. This is a fingerprint, not a break.
+name: framework-django
+version: 1
+domain: web
+description: Ask for the Django surface a default install exposes, and raise each part that answered with
+  Django content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/admin/login/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/accounts/login/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/admin/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Django
+  - Django site admin
+  - csrfmiddlewaretoken
+  check_id: web-framework-django
+  severity: low
+notes: The admin login answers with its own marker on every default install. This is a fingerprint, not
+  a break.

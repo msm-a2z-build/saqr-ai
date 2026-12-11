@@ -1,0 +1,69 @@
+# A skill that runs: redoc-docs, produced by the skill compiler.
+#
+# A published description maps the whole surface. Whether that is a problem depends on the API: a public one publishes it on purpose, so the finding states which paths answered and stops.
+name: redoc-docs
+version: 1
+domain: web
+description: Ask for the API documentation pages a production deploy should decide about, and raise each
+  one that answered with a documentation page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/redoc'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/docs'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/api/documentation'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/documentation'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/swagger-ui.html'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/swagger-ui/'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/stoplight'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Redoc
+  - redoc
+  - swagger-ui
+  - OpenAPI
+  check_id: web-redoc-docs
+  severity: low
+notes: 'A published description maps the whole surface. Whether that is a problem depends on the API:
+  a public one publishes it on purpose, so the finding states which paths answered and stops.'

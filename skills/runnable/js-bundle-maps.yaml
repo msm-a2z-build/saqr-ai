@@ -1,0 +1,64 @@
+# A skill that runs: js-bundle-maps, produced by the skill compiler.
+#
+# A source map restores the original source, including comments that name internal hosts and authors. The marker is map JSON structure.
+name: js-bundle-maps
+version: 1
+domain: web
+description: Ask for the source maps a build should have stripped, and raise each one that answered with
+  map JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/bundle.js.map'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/app.js.map'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/main.js.map'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/static/bundle.js.map'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/assets/main.js.map'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/js/app.js.map'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"sources"'
+  - '"version": 3'
+  - sourceMappingURL
+  check_id: web-js-bundle-maps
+  severity: low
+notes: A source map restores the original source, including comments that name internal hosts and authors.
+  The marker is map JSON structure.

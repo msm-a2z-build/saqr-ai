@@ -1,0 +1,69 @@
+# A skill that runs: asp-configs, produced by the skill compiler.
+#
+# web.config carries connection strings, which are credentials. The markers are configuration element shapes, so an application error page is not raised.
+name: asp-configs
+version: 1
+domain: web
+description: Ask for the ASP.NET configuration files a deploy should never have copied, and raise each
+  one that answered with configuration content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/web.config'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/web.config.bak'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/web.config.old'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/web.config~'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/Web.config'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/global.asax'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/Global.asax'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <configuration
+  - <system.web
+  - connectionString
+  - <appSettings
+  check_id: web-asp-configs
+  severity: high
+notes: web.config carries connection strings, which are credentials. The markers are configuration element
+  shapes, so an application error page is not raised.

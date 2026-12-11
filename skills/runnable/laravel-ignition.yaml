@@ -1,0 +1,56 @@
+# A skill that runs: laravel-ignition, produced by the skill compiler.
+#
+# Ignition is the error page the laravel-ignition RCE was found through, so an open endpoint is raised at high severity. This skill sends GET only: the execute-solution path is read, not called with a solution, and the record says so.
+name: laravel-ignition
+version: 1
+domain: web
+description: Ask for the Laravel Ignition error page and its paths, and raise it when it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/_ignition'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/_ignition/health-check'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/_ignition/execute-solution'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/ignition'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Ignition
+  - '"flare"'
+  - health-check
+  check_id: web-laravel-ignition
+  severity: high
+notes: 'Ignition is the error page the laravel-ignition RCE was found through, so an open endpoint is
+  raised at high severity. This skill sends GET only: the execute-solution path is read, not called with
+  a solution, and the record says so.'

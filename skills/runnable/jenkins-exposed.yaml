@@ -1,0 +1,54 @@
+# A skill that runs: jenkins-exposed, produced by the skill compiler.
+#
+# The script console runs Groovy on the server, so an open console is one step from code execution. The markers are Jenkins' own words.
+name: jenkins-exposed
+version: 1
+domain: web
+description: Ask for the Jenkins surface, and raise each part that answered with Jenkins content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/jenkins'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/jenkins/script'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/jenkins/manage'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/script'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Jenkins
+  - Groovy
+  check_id: web-jenkins-exposed
+  severity: medium
+notes: The script console runs Groovy on the server, so an open console is one step from code execution.
+  The markers are Jenkins' own words.

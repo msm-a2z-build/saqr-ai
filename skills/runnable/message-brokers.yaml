@@ -1,0 +1,74 @@
+# A skill that runs: message-brokers, produced by the skill compiler.
+#
+# The RabbitMQ management API answers JSON with queue names and connection lists when it is open. The markers are console and API shapes, so an application page is not raised.
+name: message-brokers
+version: 1
+domain: web
+description: Ask for the broker consoles an operations team usually runs on the same host, and raise each
+  one that answered with a console page.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rabbitmq'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/rabbitmq/mgmt'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/activemq'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/kafka-ui'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/kafka'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/nats'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/rocketmq-console'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/rabbitmq/api/overview'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - RabbitMQ
+  - ActiveMQ
+  - kafka-ui
+  - NATS
+  - overview
+  check_id: web-message-brokers
+  severity: low
+notes: The RabbitMQ management API answers JSON with queue names and connection lists when it is open.
+  The markers are console and API shapes, so an application page is not raised.

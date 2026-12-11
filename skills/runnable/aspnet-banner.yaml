@@ -1,0 +1,39 @@
+# A skill that runs: aspnet-banner, produced by the skill compiler.
+#
+# A version banner names the exact framework build, which is what an attacker reads before choosing which published bug applies. The pattern decides, not the header.
+name: aspnet-banner
+version: 1
+domain: web
+description: Read one response and raise the finding when the x-aspnet-version header did not come back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: /
+  help: the path to read, for example /
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: header_check
+  step: baseline
+  mode: absent
+  check_id: web-aspnet-banner
+  severity: low
+  headers:
+  - name: x-aspnet-version
+    schemes: banner
+notes: A version banner names the exact framework build, which is what an attacker reads before choosing
+  which published bug applies. The pattern decides, not the header.

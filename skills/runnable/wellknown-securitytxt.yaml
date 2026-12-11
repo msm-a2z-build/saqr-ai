@@ -1,0 +1,52 @@
+# A skill that runs: wellknown-securitytxt, produced by the skill compiler.
+#
+# security.txt is published on purpose, so this finding is information: it names the contact the site itself declares, which the report should carry forward rather than rediscover.
+name: wellknown-securitytxt
+version: 1
+domain: web
+description: Ask for the security contact files a site publishes on purpose, and raise each one that answered,
+  as information.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.well-known/security.txt'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/security.txt'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/humans.txt'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'Contact:'
+  - 'Encryption:'
+  - 'Policy:'
+  check_id: web-wellknown-securitytxt
+  severity: info
+notes: 'security.txt is published on purpose, so this finding is information: it names the contact the
+  site itself declares, which the report should carry forward rather than rediscover.'

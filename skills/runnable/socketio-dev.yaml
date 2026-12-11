@@ -1,0 +1,47 @@
+# A skill that runs: socketio-dev, produced by the skill compiler.
+#
+# A socket endpoint names the realtime surface, which the report should map. This is a fingerprint, not a break.
+name: socketio-dev
+version: 1
+domain: web
+description: Ask the Socket.IO polling endpoint, and raise it when it answers with a session handshake.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/socket.io/?EIO=4&transport=polling'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/socket.io/?EIO=3&transport=polling'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"sid"'
+  - '"upgrades"'
+  - socket.io
+  check_id: web-socketio-dev
+  severity: low
+notes: A socket endpoint names the realtime surface, which the report should map. This is a fingerprint,
+  not a break.

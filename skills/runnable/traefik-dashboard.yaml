@@ -1,0 +1,51 @@
+# A skill that runs: traefik-dashboard, produced by the skill compiler.
+#
+# The Traefik API names every router and backend service, which is the proxy's map. The markers are the dashboard's own words.
+name: traefik-dashboard
+version: 1
+domain: web
+description: Ask for the Traefik dashboard a proxy host usually runs, and raise it when it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/dashboard/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/api/http/routers'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/traefik/dashboard/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Traefik
+  - '"routers"'
+  - dashboard
+  check_id: web-traefik-dashboard
+  severity: medium
+notes: The Traefik API names every router and backend service, which is the proxy's map. The markers are
+  the dashboard's own words.

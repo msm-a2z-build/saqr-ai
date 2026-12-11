@@ -1,0 +1,115 @@
+# A skill that runs: env-files, produced by the skill compiler.
+#
+# A dotenv body is configuration and often credentials, so the severity is high. The marker is a KEY=value line shape, not the word env, so an application page that happens to mention environment variables is not raised.
+name: env-files
+version: 1
+domain: web
+description: Ask for the filenames a dotenv file hides under when a deployment copies it into the web
+  root, and raise each one that answered with the shape of a real dotenv body.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.env'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.env.bak'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.env.backup'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.env.dev'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.env.development'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.env.local'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/.env.old'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/.env.prod'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/.env.production'
+- id: p9
+  tool: http
+  args:
+    url: '{target}/.env.save'
+- id: p10
+  tool: http
+  args:
+    url: '{target}/.env.sample'
+- id: p11
+  tool: http
+  args:
+    url: '{target}/.env.stage'
+- id: p12
+  tool: http
+  args:
+    url: '{target}/.env.staging'
+- id: p13
+  tool: http
+  args:
+    url: '{target}/.env.test'
+- id: p14
+  tool: http
+  args:
+    url: '{target}/.env.txt'
+- id: p15
+  tool: http
+  args:
+    url: '{target}/.env.example'
+- id: p16
+  tool: http
+  args:
+    url: '{target}/.env~'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - APP_KEY=
+  - DB_PASSWORD=
+  - AWS_SECRET
+  - SECRET_KEY=
+  - DATABASE_URL=
+  - API_KEY=
+  - SMTP_PASSWORD=
+  - JWT_SECRET=
+  - STRIPE_KEY=
+  check_id: web-env-files
+  severity: high
+notes: A dotenv body is configuration and often credentials, so the severity is high. The marker is a
+  KEY=value line shape, not the word env, so an application page that happens to mention environment variables
+  is not raised.

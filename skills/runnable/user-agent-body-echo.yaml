@@ -1,0 +1,44 @@
+# A skill that runs: user-agent-body-echo, produced by the skill compiler.
+#
+# A reflected User-Agent is the same shape as a reflected parameter: attacker-chosen text the page renders, often in logs and admin views the attacker cannot see directly.
+name: user-agent-body-echo
+version: 1
+domain: web
+description: Ask the endpoint twice, once with a User-Agent that carries a unique marker, and raise the
+  finding when the marker comes back in the body.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      User-Agent: SAQR9C1F/1.0
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_reflect
+  baseline: baseline
+  variant: variant
+  marker: SAQR9C1F
+  check_id: web-user-agent-body-echo
+  severity: low
+notes: 'A reflected User-Agent is the same shape as a reflected parameter: attacker-chosen text the page
+  renders, often in logs and admin views the attacker cannot see directly.'

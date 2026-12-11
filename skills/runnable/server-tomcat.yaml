@@ -1,0 +1,59 @@
+# A skill that runs: server-tomcat, produced by the skill compiler.
+#
+# The docs and examples are fingerprints of a default install. The finding names what answered and stops.
+name: server-tomcat
+version: 1
+domain: web
+description: Ask for the Tomcat surface a default install exposes, and raise each part that answered with
+  Tomcat content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/docs/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/examples/'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/host-manager/html'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/manager/status'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/tomcat-docs/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Tomcat
+  - Apache Tomcat
+  check_id: web-server-tomcat
+  severity: low
+notes: The docs and examples are fingerprints of a default install. The finding names what answered and
+  stops.

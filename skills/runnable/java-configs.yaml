@@ -1,0 +1,66 @@
+# A skill that runs: java-configs, produced by the skill compiler.
+#
+# WEB-INF holds the deployment descriptor and the compiled classes. The marker is descriptor structure, so a page that mentions Java is not raised.
+name: java-configs
+version: 1
+domain: web
+description: Ask for the servlet configuration a packaged war should keep inside the archive, and raise
+  each one that answered with configuration content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/WEB-INF/web.xml'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/META-INF/MANIFEST.MF'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/META-INF/context.xml'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/WEB-INF/applicationContext.xml'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/WEB-INF/classes/'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/WEB-INF/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - <web-app
+  - web-app_
+  - Manifest-Version
+  - servlet
+  - <beans
+  check_id: web-java-configs
+  severity: high
+notes: WEB-INF holds the deployment descriptor and the compiled classes. The marker is descriptor structure,
+  so a page that mentions Java is not raised.

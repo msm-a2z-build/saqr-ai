@@ -1,0 +1,97 @@
+# A skill that runs: backup-archives, produced by the skill compiler.
+#
+# Archive bytes start with a fixed magic number, so the marker is the magic, not the filename word backup. A 200 that is an application page is not raised.
+name: backup-archives
+version: 1
+domain: web
+description: Ask for the archives a backup job should not have left in the web root, and raise each one
+  that answered with archive bytes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/backup.zip'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/backup.tar.gz'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/backup.tar'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/site.zip'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/www.zip'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/web.zip'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/app.zip'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/backup.7z'
+- id: p8
+  tool: http
+  args:
+    url: '{target}/backup.rar'
+- id: p9
+  tool: http
+  args:
+    url: '{target}/dump.zip'
+- id: p10
+  tool: http
+  args:
+    url: '{target}/site.tar.gz'
+- id: p11
+  tool: http
+  args:
+    url: '{target}/www.tar.gz'
+- id: p12
+  tool: http
+  args:
+    url: '{target}/backup.old.zip'
+- id: p13
+  tool: http
+  args:
+    url: '{target}/archive.zip'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - PK
+  - RAR
+  - 7z¼¯
+  - "\x1F\x8B"
+  check_id: web-backup-archives
+  severity: medium
+notes: Archive bytes start with a fixed magic number, so the marker is the magic, not the filename word
+  backup. A 200 that is an application page is not raised.

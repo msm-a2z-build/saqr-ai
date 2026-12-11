@@ -1,0 +1,46 @@
+# A skill that runs: cors-any-origin, produced by the skill compiler.
+#
+# An echoed origin means any site can read the answer with the visitor's credentials when the browser also allows credentials. The finding quotes the header the server sent and notes that the client did not follow any redirect.
+name: cors-any-origin
+version: 1
+domain: web
+description: Ask the endpoint twice, once with an Origin the target does not own, and raise the finding
+  when the Access-Control-Allow-Origin header echoes that origin back.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the endpoint to probe, for example /go
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: variant
+  tool: http
+  args:
+    url: '{target}{path}'
+    headers:
+      Origin: https://saqr-probe.example
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: header_reflect
+  baseline: baseline
+  variant: variant
+  marker: saqr-probe.example
+  check_id: web-cors-any-origin
+  severity: medium
+  header: access-control-allow-origin
+notes: An echoed origin means any site can read the answer with the visitor's credentials when the browser
+  also allows credentials. The finding quotes the header the server sent and notes that the client did
+  not follow any redirect.

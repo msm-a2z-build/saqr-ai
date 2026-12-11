@@ -1,0 +1,54 @@
+# A skill that runs: redis-web-panel, produced by the skill compiler.
+#
+# A Redis console reads and writes the cache, where sessions and tokens usually live. The markers are the console's own words.
+name: redis-web-panel
+version: 1
+domain: web
+description: Ask for the Redis web consoles an operations host usually runs, and raise each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/phpRedisAdmin/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/redis-admin'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/redisadmin'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/predis-admin/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - phpRedisAdmin
+  - redis
+  check_id: web-redis-web-panel
+  severity: medium
+notes: A Redis console reads and writes the cache, where sessions and tokens usually live. The markers
+  are the console's own words.

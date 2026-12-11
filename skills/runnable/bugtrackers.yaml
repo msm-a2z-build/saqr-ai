@@ -1,0 +1,55 @@
+# A skill that runs: bugtrackers, produced by the skill compiler.
+#
+# An issue tracker on the same host widens what one stolen credential opens, and public issues often carry internal paths. This is a fingerprint, not a break.
+name: bugtrackers
+version: 1
+domain: web
+description: Ask for the issue trackers an office host usually runs, and raise each one that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/jira'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/redmine'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/mantisbt'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/issues'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Jira
+  - Redmine
+  - MantisBT
+  check_id: web-bugtrackers
+  severity: low
+notes: An issue tracker on the same host widens what one stolen credential opens, and public issues often
+  carry internal paths. This is a fingerprint, not a break.

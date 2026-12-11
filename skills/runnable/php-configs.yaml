@@ -1,0 +1,61 @@
+# A skill that runs: php-configs, produced by the skill compiler.
+#
+# php.ini names extension directories, error destinations and resource limits. The markers are directive names, so a page about PHP is not raised.
+name: php-configs
+version: 1
+domain: web
+description: Ask for the PHP configuration files a deploy should never have copied, and raise each one
+  that answered with configuration content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/php.ini'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/php.ini.bak'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.user.ini'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/php-fpm.conf'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/php5.ini'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - memory_limit
+  - upload_max_filesize
+  - '[PHP]'
+  - display_errors
+  check_id: web-php-configs
+  severity: medium
+notes: php.ini names extension directories, error destinations and resource limits. The markers are directive
+  names, so a page about PHP is not raised.

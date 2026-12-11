@@ -1,0 +1,52 @@
+# A skill that runs: framework-rails, produced by the skill compiler.
+#
+# The info routes are a development mode feature. Their presence means the app runs in a mode that serves internals, which is the finding.
+name: framework-rails
+version: 1
+domain: web
+description: Ask for the Rails development surface a production deploy should not serve, and raise each
+  part that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/rails/info/prop'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/rails/info/routes'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/rails/mailers'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Rails
+  - Puma
+  - ruby
+  check_id: web-framework-rails
+  severity: low
+notes: The info routes are a development mode feature. Their presence means the app runs in a mode that
+  serves internals, which is the finding.

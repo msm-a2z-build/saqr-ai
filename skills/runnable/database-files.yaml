@@ -1,0 +1,71 @@
+# A skill that runs: database-files, produced by the skill compiler.
+#
+# A database file is the data itself: users, hashes, tokens. The marker is the file magic, not the filename word database.
+name: database-files
+version: 1
+domain: web
+description: Ask for the database files a web root should never hold, and raise each one that answered
+  with SQLite or Access bytes.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/database.sqlite'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/db.sqlite3'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/data.mdb'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/database.db'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/app.db'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/site.db'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/data.db'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/sqlite/db.sqlite3'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - SQLite format
+  - Standard Jet DB
+  check_id: web-database-files
+  severity: high
+notes: 'A database file is the data itself: users, hashes, tokens. The marker is the file magic, not the
+  filename word database.'

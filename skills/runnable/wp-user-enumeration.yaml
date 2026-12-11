@@ -1,0 +1,48 @@
+# A skill that runs: wp-user-enumeration, produced by the skill compiler.
+#
+# A users list that answers publicly hands out usernames, which is half of every login. The markers are REST user fields, so a page that mentions users is not raised.
+name: wp-user-enumeration
+version: 1
+domain: web
+description: Ask the WordPress REST users list, and raise it when it answers with a user array.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/wp-json/wp/v2/users'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/?rest_route=/wp/v2/users'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"avatar_urls"'
+  - '"capabilities"'
+  - '"slug"'
+  - '"name":'
+  check_id: web-wp-user-enumeration
+  severity: medium
+notes: A users list that answers publicly hands out usernames, which is half of every login. The markers
+  are REST user fields, so a page that mentions users is not raised.

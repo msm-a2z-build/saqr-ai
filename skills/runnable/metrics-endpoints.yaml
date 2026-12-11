@@ -1,0 +1,74 @@
+# A skill that runs: metrics-endpoints, produced by the skill compiler.
+#
+# Metrics name the stack, the endpoints and the load, which is reconnaissance handed over. The markers are metric line shapes.
+name: metrics-endpoints
+version: 1
+domain: web
+description: Ask for the metrics and debug endpoints a server usually exposes by mistake, and raise each
+  one that answered with metric or debug content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/metrics'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/debug/metrics'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/debug/pprof'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/debug/pprof/cmdline'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/debug/vars'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/server-info'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/status'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/.well-known/metrics'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - go_gc
+  - expvar
+  - http_requests_total
+  - Apache Server Information
+  - process_cpu
+  check_id: web-metrics-endpoints
+  severity: low
+notes: Metrics name the stack, the endpoints and the load, which is reconnaissance handed over. The markers
+  are metric line shapes.

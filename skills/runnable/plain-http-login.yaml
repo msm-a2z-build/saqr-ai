@@ -1,0 +1,36 @@
+# A skill that runs: plain-http-login, produced by the skill compiler.
+#
+# A login form submitted in clear hands the credential to anyone on the path, so this is the one page where the transport finding is a break rather than an observation.
+name: plain-http-login
+version: 1
+domain: web
+description: Say whether the login page answers on plain HTTP and stays there, from the recorded request
+  and answer.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root over http, for example http://host
+- name: path
+  kind: path
+  required: false
+  default: /login
+  help: the login path, for example /login
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+proof:
+  kind: records
+  record_kind: http
+  min: 1
+allowed_tools:
+- http
+rule:
+  kind: plain_http
+  step: baseline
+  check_id: web-plain-http-login
+  severity: medium
+notes: A login form submitted in clear hands the credential to anyone on the path, so this is the one
+  page where the transport finding is a break rather than an observation.

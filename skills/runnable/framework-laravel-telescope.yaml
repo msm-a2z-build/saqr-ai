@@ -1,0 +1,55 @@
+# A skill that runs: framework-laravel-telescope, produced by the skill compiler.
+#
+# Telescope records every request with payloads and headers, so an open dashboard is a window into other users' traffic. The markers are the dashboard's own words.
+name: framework-laravel-telescope
+version: 1
+domain: web
+description: Ask for the Laravel Telescope dashboard, and raise it when it answers with Telescope content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/telescope'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/telescope/requests'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/horizon'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/horizon/dashboard'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Telescope
+  - Horizon
+  - laravel
+  check_id: web-framework-laravel-telescope
+  severity: medium
+notes: Telescope records every request with payloads and headers, so an open dashboard is a window into
+  other users' traffic. The markers are the dashboard's own words.

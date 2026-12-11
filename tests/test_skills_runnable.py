@@ -25,16 +25,22 @@ def _skill(**changes):
 def test_the_shipped_skills_load_and_lint_clean():
     rows = runnable.discover(SKILLS)
     names = [row["skill"].name for row in rows if row["skill"]]
-    assert names == ["access-bypass", "admin-surface", "api-spec-exposure", "backup-files",
-                     "contract-triage", "cookie-flags", "cors-reflect", "crossdomain-policy",
-                     "directory-listing", "ds-store", "exposed-paths", "git-exposure",
-                     "graphql-introspection", "host-header-reflect", "host-triage",
-                     "http-methods", "nmap-service-scan", "nuclei-safe-scan", "open-redirect",
-                     "path-traversal", "phpinfo-exposure", "security-headers",
-                     "server-status-exposure", "session-cookie-unauth", "source-map",
-                     "spring-actuator", "sql-error-signatures", "ssti-arithmetic",
-                     "stack-trace", "subdomain-perimeter", "transport", "version-banner",
-                     "webdav-methods", "xss-reflection"], rows
+    broken = [row for row in rows if row["skill"] is None]
+    assert not broken, broken
+    assert len(names) >= 133, names
+    # the original hand-written set must all still be there: nothing was replaced
+    for kept in ("access-bypass", "admin-surface", "api-spec-exposure", "backup-files",
+                 "contract-triage", "cookie-flags", "cors-reflect", "crossdomain-policy",
+                 "directory-listing", "ds-store", "exposed-paths", "git-exposure",
+                 "graphql-introspection", "host-header-reflect", "host-triage",
+                 "http-methods", "nmap-service-scan", "nuclei-safe-scan", "open-redirect",
+                 "path-traversal", "phpinfo-exposure", "security-headers",
+                 "server-status-exposure", "session-cookie-unauth", "source-map",
+                 "spring-actuator", "sql-error-signatures", "ssti-arithmetic",
+                 "stack-trace", "subdomain-perimeter", "transport", "version-banner",
+                 "webdav-methods", "xss-reflection"):
+        assert kept in names, kept + " is no longer in the directory"
+    assert len(names) == len(set(names)), "a skill name appears twice"
     assert all(row["problem"] == "" for row in rows), rows
 
 

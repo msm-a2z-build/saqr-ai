@@ -1,0 +1,74 @@
+# A skill that runs: auth-bypass-path-encoding, produced by the skill compiler.
+#
+# Every variant is a GET on the same path with a different spelling, so nothing in this skill writes anything. A bypass is raised only from a recorded comparison: baseline at or above 400 and a variant below 400, both in the evidence store.
+name: auth-bypass-path-encoding
+version: 1
+domain: web
+description: 'Take a path the server refuses and ask for it in the shapes a URL decoder and a router disagree
+  about: an encoded dot, a semicolon, a double slash, a null fragment and a query start. Compare each
+  answer with the baseline.'
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: path
+  kind: path
+  required: false
+  default: ''
+  help: the path the server refuses, for example /admin
+steps:
+- id: baseline
+  tool: http
+  args:
+    url: '{target}{path}'
+- id: semicolon
+  tool: http
+  args:
+    url: '{target}{path};'
+- id: dot-enc
+  tool: http
+  args:
+    url: '{target}{path}%2e'
+- id: dotdot-semi
+  tool: http
+  args:
+    url: '{target}{path}..;/'
+- id: double-slash
+  tool: http
+  args:
+    url: '{target}{path}//'
+- id: fragment
+  tool: http
+  args:
+    url: '{target}{path}%23'
+- id: query-start
+  tool: http
+  args:
+    url: '{target}{path}?'
+- id: space
+  tool: http
+  args:
+    url: '{target}{path}%20'
+- id: tab
+  tool: http
+  args:
+    url: '{target}{path}%09'
+- id: dot-semi
+  tool: http
+  args:
+    url: '{target}{path}/.;'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: status_bypass
+  baseline: baseline
+  check_id: web-auth-bypass-path-encoding
+  severity: high
+notes: 'Every variant is a GET on the same path with a different spelling, so nothing in this skill writes
+  anything. A bypass is raised only from a recorded comparison: baseline at or above 400 and a variant
+  below 400, both in the evidence store.'

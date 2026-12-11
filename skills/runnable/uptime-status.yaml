@@ -1,0 +1,56 @@
+# A skill that runs: uptime-status, produced by the skill compiler.
+#
+# A status page is published on purpose on plenty of hosts, so this is a fingerprint. The finding names what answered and stops.
+name: uptime-status
+version: 1
+domain: web
+description: Ask for the status page applications an operations host usually runs, and raise each one
+  that answered.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/status'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/uptime'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/cachet'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/cachet-hq'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Uptime Kuma
+  - Cachet
+  - uptime
+  check_id: web-uptime-status
+  severity: low
+notes: A status page is published on purpose on plenty of hosts, so this is a fingerprint. The finding
+  names what answered and stops.

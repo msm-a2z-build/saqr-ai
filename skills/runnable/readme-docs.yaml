@@ -1,0 +1,73 @@
+# A skill that runs: readme-docs, produced by the skill compiler.
+#
+# Documents name the framework, the version and the deployment steps, which is reconnaissance handed over. The markers are document shapes, so an application page is not raised.
+name: readme-docs
+version: 1
+domain: web
+description: Ask for the project documents a web root should not publish, and raise each one that answered
+  with document content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/README'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/README.md'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/CHANGELOG.md'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/TODO.md'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/INSTALL'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/CHANGELOG'
+- id: p6
+  tool: http
+  args:
+    url: '{target}/readme.txt'
+- id: p7
+  tool: http
+  args:
+    url: '{target}/NOTICE'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - install
+  - version
+  - TODO
+  - changelog
+  check_id: web-readme-docs
+  severity: low
+notes: Documents name the framework, the version and the deployment steps, which is reconnaissance handed
+  over. The markers are document shapes, so an application page is not raised.

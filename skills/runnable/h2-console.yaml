@@ -1,0 +1,47 @@
+# A skill that runs: h2-console, produced by the skill compiler.
+#
+# The H2 console connects to the database from the browser, and on old versions it is a known RCE path. The markers are the console's own words.
+name: h2-console
+version: 1
+domain: web
+description: Ask for the H2 database console a development deploy should not serve, and raise it when
+  it answers.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/h2-console'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/h2-console/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - H2 Console
+  - jdbc:h2
+  check_id: web-h2-console
+  severity: medium
+notes: The H2 console connects to the database from the browser, and on old versions it is a known RCE
+  path. The markers are the console's own words.

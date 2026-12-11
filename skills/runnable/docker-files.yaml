@@ -1,0 +1,66 @@
+# A skill that runs: docker-files, produced by the skill compiler.
+#
+# A Dockerfile names the base image, the build steps and often the secrets passed as build args. The markers are instruction shapes, not the word docker.
+name: docker-files
+version: 1
+domain: web
+description: Ask for the container files a deploy should never have copied, and raise each one that answered
+  with a real Dockerfile or compose document.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/Dockerfile'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/Dockerfile.bak'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/docker-compose.yml'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/docker-compose.yaml'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/docker-compose.override.yml'
+- id: p5
+  tool: http
+  args:
+    url: '{target}/.dockerignore'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - 'FROM '
+  - 'services:'
+  - 'image:'
+  - 'build:'
+  - ENTRYPOINT
+  check_id: web-docker-files
+  severity: medium
+notes: A Dockerfile names the base image, the build steps and often the secrets passed as build args.
+  The markers are instruction shapes, not the word docker.

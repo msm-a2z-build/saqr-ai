@@ -1,0 +1,50 @@
+# A skill that runs: cms-ghost, produced by the skill compiler.
+#
+# The admin path and content API are fingerprints. The finding names what answered and stops.
+name: cms-ghost
+version: 1
+domain: web
+description: Ask for the Ghost surface a default install exposes, and raise each part that answered with
+  Ghost content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/ghost/'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/ghost/api'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/ghost/api/v4/content/posts/'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - Ghost
+  - '"posts"'
+  check_id: web-cms-ghost
+  severity: low
+notes: The admin path and content API are fingerprints. The finding names what answered and stops.

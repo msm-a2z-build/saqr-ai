@@ -1,0 +1,56 @@
+# A skill that runs: elasticsearch-exposed, produced by the skill compiler.
+#
+# An open Elasticsearch answers cluster health and every document index it holds. The marker is cluster JSON structure.
+name: elasticsearch-exposed
+version: 1
+domain: web
+description: Ask the Elasticsearch cluster endpoints, and raise each one that answered with cluster JSON.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/_cluster/health'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/_cat/indices'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/_all/_search?size=1'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/9200/_cluster/health'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - '"cluster_name"'
+  - '"number_of_nodes"'
+  - '"indices"'
+  - '"hits"'
+  check_id: web-elasticsearch-exposed
+  severity: high
+notes: An open Elasticsearch answers cluster health and every document index it holds. The marker is cluster
+  JSON structure.

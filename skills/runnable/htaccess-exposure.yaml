@@ -1,0 +1,61 @@
+# A skill that runs: htaccess-exposure, produced by the skill compiler.
+#
+# htpasswd holds password hashes and htaccess names the rules the server applies. The markers are directive shapes.
+name: htaccess-exposure
+version: 1
+domain: web
+description: Ask for the Apache access files a deploy should never have copied, and raise each one that
+  answered with directive content.
+inputs:
+- name: target
+  kind: url
+  required: true
+  help: the site root, for example https://host
+- name: control
+  kind: path
+  required: false
+  default: /saqr-not-here-9c1f
+  help: a path the server should not have, used as the comparison control
+steps:
+- id: control
+  tool: http
+  args:
+    url: '{target}{control}'
+- id: p0
+  tool: http
+  args:
+    url: '{target}/.htaccess'
+- id: p1
+  tool: http
+  args:
+    url: '{target}/.htaccess.bak'
+- id: p2
+  tool: http
+  args:
+    url: '{target}/.htaccess~'
+- id: p3
+  tool: http
+  args:
+    url: '{target}/.htpasswd'
+- id: p4
+  tool: http
+  args:
+    url: '{target}/.htpasswd.bak'
+proof:
+  kind: records
+  record_kind: http
+  min: 2
+allowed_tools:
+- http
+rule:
+  kind: body_marker
+  baseline: control
+  markers:
+  - RewriteRule
+  - AuthType
+  - <Limit
+  - require user
+  check_id: web-htaccess-exposure
+  severity: high
+notes: htpasswd holds password hashes and htaccess names the rules the server applies. The markers are
+  directive shapes.
