@@ -74,6 +74,9 @@ class ChainStartBody(BaseModel):
     notes: str = Field(default="", max_length=4000)
     scope_id: str = ""
     initial_flags: dict[str, bool] = Field(default_factory=dict)
+    code_root: str = Field(default="", max_length=2000,
+                           description="path with the target's code; when given, the walk "
+                                       "opens with a static reading and phase 00 consumes it")
 
 
 class ChainCredentialsBody(BaseModel):
@@ -237,6 +240,37 @@ class KillBody(BaseModel):
 
 class RevokeBody(BaseModel):
     reason: str = Field(default="", max_length=500)
+
+
+class BrainUnderstandBody(BaseModel):
+    root: str = Field(default="", max_length=2000,
+                      description="directory to read; empty means the repo root")
+
+
+class BrainPayloadsBody(BaseModel):
+    family: str = Field(min_length=1, max_length=40)
+    backend: str = Field(default="unknown", max_length=20)
+    place: str = Field(default="query", max_length=10)
+    waf: str = Field(default="generic", max_length=30)
+    os_hint: str = Field(default="unix", max_length=10)
+    engine_hint: str = Field(default="", max_length=40)
+    evade: bool = True
+    max_per_family: int = Field(default=40, ge=1, le=120)
+
+
+class BrainWafBody(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    run_id: str = Field(min_length=1, max_length=100,
+                        description="the run whose signed scope the probes go under")
+    active: bool = True
+
+
+class BrainBypassBody(BrainWafBody):
+    param: str = Field(min_length=1, max_length=200)
+    payload: str = Field(min_length=1, max_length=4000)
+    waf: str = Field(default="generic", max_length=30)
+    max_attempts: int = Field(default=30, ge=1, le=120)
+    header_lane: bool = False
 
 
 # ---- the application -------------------------------------------------------------
@@ -647,6 +681,21 @@ def create_app(db: Database, router=None) -> FastAPI:
             fail(400, {"error": f"{host} is not inside the scope's targets; the chain "
                                 "never walks outside the signed scope"})
 
+        # the reading before the walk: when the operator points at code, the walk
+        # opens with facts instead of guesses, exactly the order the methodology fixes
+        initial_understanding = ""
+        if body.code_root.strip():
+            from ..understanding import understand as _understand
+            _root = Path(body.code_root.strip()).resolve()
+            if not _root.is_dir():
+                fail(400, {"error": f"code_root is not a directory: {_root}"})
+            try:
+                initial_understanding = _understand(_root).synthesis()
+            except Exception as exc:  # noqa: BLE001 - a failed reading is recorded, not fatal
+                initial_understanding = ""
+                _chain_catalog()  # keep the import observed; the note below carries the fact
+                initial_understanding = f"code reading failed: {type(exc).__name__}: {exc}"
+
         run_id = "chain-" + _uuid.uuid4().hex[:12]
         executor = ModelStepExecutor(router)
         runner = ChainRunner(_chain_catalog(), executor,
@@ -654,7 +703,8 @@ def create_app(db: Database, router=None) -> FastAPI:
         try:
             registry_payload = chain_registry.start(
                 run_id, target, runner, notes=body.notes,
-                initial_flags=body.initial_flags)
+                initial_flags=body.initial_flags,
+                initial_understanding=initial_understanding)
         except ValueError as exc:
             fail(400, {"error": str(exc)})
         registry_payload["plan_size"] = len(_chain_catalog())
@@ -863,6 +913,95 @@ def create_app(db: Database, router=None) -> FastAPI:
             raise HTTPException(status_code=404, detail=cwe_id + " is not in the catalog")
         record["related_cves"] = related
         return record
+
+    # ---- the attack brain: understand the code, aim the battery, beat the wall
+    @app.post("/api/brain/understand")
+    def brain_understand(body: BrainUnderstandBody, user: User = Depends(session)) -> dict:
+        from ..understanding import understand
+
+        root = (Path(os.environ.get("SAQR_BRAIN_CODE_ROOT", "") or str(REPO))
+                if not body.root else Path(body.root).resolve())
+        if not root.exists() or not root.is_dir():
+            raise HTTPException(status_code=400, detail=f"no such directory: {body.root or root}")
+        cm = understand(root)
+        out = cm.to_dict()
+        out["synthesis"] = cm.synthesis()
+        return out
+
+    @app.post("/api/brain/payloads")
+    def brain_payloads(body: BrainPayloadsBody, user: User = Depends(session)) -> dict:  # noqa: ARG001
+        from ..payloads import generate
+
+        try:
+            plan = generate(
+                body.family.strip().lower(), backend=body.backend, place=body.place,
+                waf=body.waf, os_hint=body.os_hint, engine_hint=body.engine_hint,
+                evade=body.evade, max_per_family=min(120, max(1, body.max_per_family)))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return plan.to_dict()
+
+    @app.post("/api/brain/waf/detect")
+    def brain_waf_detect(body: BrainWafBody, request: Request,
+                         user: User = Depends(session)) -> dict:
+        """Detect the wall in front of a URL. The host must be inside a signed
+        scope the session's run owns; a URL with no scope behind it is refused,
+        because detection is traffic and traffic needs a scope."""
+        from ..scope import Scope
+        from ..egress import EgressGuard
+        from ..waf import detect as waf_detect
+
+        scope = _brain_scope_for(body, request, user)
+        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)")
+        profile = waf_detect(body.url, guard.fetch, active=bool(body.active))
+        return profile.to_dict()
+
+    @app.post("/api/brain/waf/bypass")
+    def brain_waf_bypass(body: BrainBypassBody, request: Request,
+                         user: User = Depends(session)) -> dict:
+        """The bypass loop for one payload against the wall in front of body.url.
+        Same scope rule as detect: no signed scope, no traffic."""
+        from ..scope import Scope
+        from ..egress import EgressGuard
+        from ..waf import attempt_bypasses, detect as waf_detect, header_rotations
+
+        scope = _brain_scope_for(body, request, user)
+        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)")
+        profile = waf_detect(body.url, guard.fetch, active=True)
+        baseline = _observed_block_status(profile)
+        report = attempt_bypasses(body.url, body.param, body.payload,
+                                  profile.name or body.waf, guard.fetch,
+                                  baseline_status=baseline, control_status=200,
+                                  max_attempts=min(120, max(1, body.max_attempts)))
+        out = report.to_dict()
+        out["baseline_observed"] = baseline
+        out["waf_detected"] = profile.to_dict()
+        if body.header_lane:
+            out["header_lane"] = [a.to_dict() for a in header_rotations(body.url, guard.fetch)]
+        return out
+
+    def _brain_scope_for(body, request: Request, user: User):
+        """Resolve the signed scope a brain request runs under: the body may name
+        a run id; a run without a signed scope, or no run at all, is a refusal —
+        the brain sends traffic, and traffic without scope is not ours to send."""
+        from ..scope import Scope
+        from ..egress import EgressGuard  # noqa: F401 - keep import parity with detect
+
+        run_id = getattr(body, "run_id", "") or ""
+        if not run_id:
+            raise HTTPException(status_code=400,
+                                detail="traffic needs a scope: name the run whose scope to use")
+        run = api.runs.get(run_id) if hasattr(api, "runs") else None
+        scope_obj = getattr(run, "scope", None) if run else None
+        if scope_obj is None:
+            raise HTTPException(status_code=403,
+                                detail=f"run {run_id} has no signed scope; the brain sends nothing")
+        return scope_obj
+
+    def _observed_block_status(profile) -> int:
+        import re as _re
+        m = _re.search(r"status (\d{3})", getattr(profile, "blocked_baseline", "") or "")
+        return int(m.group(1)) if m else 403
 
     # ---- the runnable skills, as the directory holds them
     @app.get("/api/skills")

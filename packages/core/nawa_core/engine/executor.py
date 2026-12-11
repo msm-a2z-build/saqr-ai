@@ -41,6 +41,8 @@ def default_registry():
     from ..tools.registry import ToolRegistry
     from ..tools.research_tools import CodeScanTool, CveVariantsTool, FuzzProbeTool
     from ..tools.skill_tool import SkillRunTool
+    from ..tools.attack_brain_tools import (CodeUnderstandTool, PayloadGenerateTool,
+                                            WafBypassTool, WafDetectTool)
 
     from ..security.tool import SecurityScanTool
 
@@ -49,7 +51,9 @@ def default_registry():
                          HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool(),
                          CveSearchTool(), CveLookupTool(), SkillRunTool(),
                          JsEndpointsTool(), TechFingerprintTool(), SurfaceGraphTool(),
-                         CveVariantsTool(), CodeScanTool(), FuzzProbeTool()])
+                         CveVariantsTool(), CodeScanTool(), FuzzProbeTool(),
+                         CodeUnderstandTool(), PayloadGenerateTool(),
+                         WafDetectTool(), WafBypassTool()])
 
 
 def approval_callback(db: Database, user: User, run_id: str, timeout: float = 300.0):

@@ -148,8 +148,13 @@ class ChainRunner:
 
     # ---- the walk ------------------------------------------------------
     def run(self, run_id: str, target: str, notes: str = "",
-            initial_flags: dict | None = None) -> ChainRunState:
+            initial_flags: dict | None = None,
+            initial_understanding: str = "") -> ChainRunState:
         context = ChainContext(target=target, notes=notes)
+        if initial_understanding:
+            # the code reading done before the walk: phase 00's prompts consume it,
+            # and every later aim inherits it instead of guessing
+            context.understanding = str(initial_understanding)[:4000]
         for flag, value in (initial_flags or {}).items():
             if flag in FLAG_VOCABULARY and value:
                 context.set_flag(flag, True)

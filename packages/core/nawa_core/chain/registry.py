@@ -23,7 +23,8 @@ class ChainRegistry:
 
     # ---- lifecycle ------------------------------------------------------
     def start(self, run_id: str, target: str, runner, notes: str = "",
-              initial_flags: dict | None = None) -> dict:
+              initial_flags: dict | None = None,
+              initial_understanding: str = "") -> dict:
         """Register and launch the walk in a daemon thread. Returns the live status."""
         with self._lock:
             if run_id in self._runs:
@@ -31,18 +32,21 @@ class ChainRegistry:
             self._runs[run_id] = {"runner": runner, "state": None,
                                   "thread": None, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
         thread = threading.Thread(
-            target=self._walk, args=(run_id, target, notes, initial_flags),
+            target=self._walk,
+            args=(run_id, target, notes, initial_flags, initial_understanding),
             daemon=True, name=f"chain-{run_id}")
         with self._lock:
             self._runs[run_id]["thread"] = thread
         thread.start()
         return {"run_id": run_id, "status": "running", "target": target}
 
-    def _walk(self, run_id: str, target: str, notes: str, initial_flags: dict | None) -> None:
+    def _walk(self, run_id: str, target: str, notes: str, initial_flags: dict | None,
+              initial_understanding: str = "") -> None:
         with self._lock:
             runner = self._runs[run_id]["runner"]
         try:
-            state = runner.run(run_id, target, notes=notes, initial_flags=initial_flags)
+            state = runner.run(run_id, target, notes=notes, initial_flags=initial_flags,
+                               initial_understanding=initial_understanding)
         except Exception as exc:           # noqa: BLE001 - the run's failure is its record
             runner._state.status = "failed"
             runner._state.error = f"{type(exc).__name__}: {str(exc)[:300]}"
