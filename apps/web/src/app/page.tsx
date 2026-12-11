@@ -1,8 +1,10 @@
 "use client";
 
 /* The dashboard: one place to start a run, talk to the engine, and read what it did.
-   The numbers at the top are counted from the run list the server returned, not written by hand,
-   so a screen with no runs says zero rather than showing a sample. */
+   Every number here is counted from what the server returned — runs from the run list, findings
+   from the security center, approvals from the queue, scopes from the registry, skills from the
+   directory, providers from the gateway, knowledge from the mirror. A screen with no data says
+   zero rather than showing a sample, and a panel whose read failed says so instead of hiding. */
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,7 +12,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Status } from "@/components/Status";
 import { useShell } from "@/components/Shell";
 import type { Key } from "@/lib/i18n";
-import { ApiError, createRun, listRuns, streamChat, type Run } from "@/lib/api";
+import {
+  ApiError, createRun, get, kbStatus, listApprovals, listRuns, modelsState, scopesState,
+  securityState, streamChat,
+  type Approval, type KbStatus, type ModelsState, type Run, type ScopesState,
+  type SecurityState, type Skill,
+} from "@/lib/api";
 
 function toneFor(status: string) {
   if (status === "completed" || status === "done") return "ok" as const;
@@ -19,25 +26,63 @@ function toneFor(status: string) {
   return "neutral" as const;
 }
 
+const SEVERITIES = ["critical", "high", "medium", "low", "info"] as const;
+
+function sevColor(name: string) {
+  if (name === "critical" || name === "high") return "var(--bad)";
+  if (name === "medium") return "var(--acc)";
+  if (name === "low") return "var(--ok)";
+  return "var(--dim)";
+}
+
+type Panels = {
+  runs: Run[];
+  security: SecurityState | null;
+  approvals: Approval[];
+  scopes: ScopesState | null;
+  models: ModelsState | null;
+  kb: KbStatus | null;
+  skills: number;
+  failed: string[];
+};
+
 export default function DashboardPage() {
   const { t } = useShell();
-  const [runs, setRuns] = useState<Run[]>([]);
   const [goal, setGoal] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const goalInput = useRef<HTMLInputElement | null>(null);
+  const [panels, setPanels] = useState<Panels>({
+    runs: [], security: null, approvals: [], scopes: null, models: null, kb: null,
+    skills: 0, failed: [],
+  });
 
   const load = useCallback(async () => {
-    try {
-      const payload = await listRuns();
-      setRuns(payload.runs);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "could not read the runs");
-    }
-  }, []);
+    const failed: string[] = [];
+    const [runs, security, approvals, scopes, models, kb, skills] = await Promise.allSettled([
+      listRuns(), securityState(), listApprovals(), scopesState(), modelsState(),
+      kbStatus(), get<{ skills: Skill[] }>("/api/skills"),
+    ]);
+    const next: Panels = {
+      runs: [], security: null, approvals: [], scopes: null, models: null, kb: null,
+      skills: 0, failed,
+    };
+    if (runs.status === "fulfilled") next.runs = runs.value.runs;
+    else failed.push(t("nav.dashboard"));
+    if (security.status === "fulfilled" && security.value.available) next.security = security.value;
+    if (approvals.status === "fulfilled") next.approvals = approvals.value.pending ?? [];
+    if (scopes.status === "fulfilled") next.scopes = scopes.value;
+    if (models.status === "fulfilled") next.models = models.value;
+    if (kb.status === "fulfilled") next.kb = kb.value;
+    if (skills.status === "fulfilled") next.skills = (skills.value.skills ?? []).length;
+    else failed.push(t("nav.skills"));
+    setPanels(next);
+  }, [t]);
 
   useEffect(() => {
     void load();
+    const timer = setInterval(() => void load(), 20000);
+    return () => clearInterval(timer);
   }, [load]);
 
   const submit = async (event: React.FormEvent) => {
@@ -60,9 +105,19 @@ export default function DashboardPage() {
     }
   };
 
-  const running = runs.filter((run) => run.status === "running" || run.status === "queued").length;
-  const done = runs.filter((run) => run.status === "completed").length;
-  const failed = runs.filter((run) => run.status === "failed" || run.status === "error").length;
+  const running = panels.runs.filter((r) => r.status === "running" || r.status === "queued").length;
+  const done = panels.runs.filter((r) => r.status === "completed").length;
+  const failedRuns = panels.runs.filter((r) => r.status === "failed" || r.status === "error").length;
+  const reportable = panels.security?.counts?.reportable ?? 0;
+  const activeScopes = (panels.scopes?.scopes ?? []).filter((s) => s.live === "active").length;
+  const providersLive = (panels.models?.providers ?? []).filter(
+    (p) => p.has_key || p.free || (p.base_url ?? "").includes("127.0.0.1")).length;
+  const providersTotal = (panels.models?.providers ?? []).length;
+  const kbEntries = (panels.kb?.cve_count ?? 0) + (panels.kb?.cwe_count ?? 0);
+  const integrityOk = panels.security?.integrity?.ok !== false;
+  const bySeverity = panels.security?.counts?.by_severity ?? {};
+  const severityTotal = SEVERITIES.reduce((sum, name) => sum + (bySeverity[name] ?? 0), 0);
+  const recent = panels.runs.slice(0, 8);
 
   return (
     <div className="page">
@@ -72,14 +127,20 @@ export default function DashboardPage() {
           <p>{t("page.dashboard.sub")}</p>
         </div>
         <div className="actions">
-          <span className="pill mono">{runs.length} {t("dash.stat.runs")}</span>
+          <span className="pill mono">{panels.runs.length} {t("dash.stat.runs")}</span>
+          <span className="pill mono">
+            {providersLive}/{providersTotal} {t("dash.kpi.providers")}
+          </span>
+          <Status tone={integrityOk ? "ok" : "bad"}>
+            {t("dash.integrity")}: {t(integrityOk ? "dash.integrity.ok" : "dash.integrity.bad")}
+          </Status>
         </div>
       </div>
 
-      <div className="grid-4" style={{ marginBottom: 14 }}>
+      <div className="grid-4" style={{ marginBottom: 8 }}>
         <div className="stat">
           <div className="k">{t("dash.stat.runs")}</div>
-          <div className="v">{runs.length}</div>
+          <div className="v">{panels.runs.length}</div>
           <div className="sub">{t("dash.sub.runs")}</div>
         </div>
         <div className="stat">
@@ -94,8 +155,31 @@ export default function DashboardPage() {
         </div>
         <div className="stat">
           <div className="k">{t("dash.stat.failed")}</div>
-          <div className="v">{failed}</div>
+          <div className="v">{failedRuns}</div>
           <div className="sub">{t("dash.sub.failed")}</div>
+        </div>
+      </div>
+
+      <div className="grid-4" style={{ marginBottom: 14 }}>
+        <div className="stat">
+          <div className="k">{t("dash.kpi.findings")}</div>
+          <div className="v">{reportable}</div>
+          <div className="sub">{t("dash.sub.findings")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.kpi.approvals")}</div>
+          <div className="v">{panels.approvals.length}</div>
+          <div className="sub">{t("dash.sub.approvals")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.kpi.scopes")}</div>
+          <div className="v">{activeScopes}</div>
+          <div className="sub">{t("dash.sub.scopes")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dash.kpi.kb")}</div>
+          <div className="v">{kbEntries ? kbEntries.toLocaleString() : 0}</div>
+          <div className="sub">{t("dash.sub.kb")}</div>
         </div>
       </div>
 
@@ -128,13 +212,61 @@ export default function DashboardPage() {
 
           <section className="panel">
             <div className="head">
+              <h2>{t("dash.quick")}</h2>
+              <span className="pill mono">{panels.skills} {t("dash.kpi.skills")}</span>
+            </div>
+            <div className="body">
+              <div className="quick">
+                <Link className="btn ghost" href="/run/">{t("dash.quick.new")}</Link>
+                <Link className="btn ghost" href="/recon/">{t("dash.quick.recon")}</Link>
+                <Link className="btn ghost" href="/bugbounty/">{t("dash.quick.bugbounty")}</Link>
+                <Link className="btn ghost" href="/chain/">{t("dash.quick.chain")}</Link>
+                <Link className="btn ghost" href="/skills/">{t("nav.skills")}</Link>
+                <Link className="btn ghost" href="/models/">{t("nav.models")}</Link>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="head">
+              <h2>{t("dash.severity")}</h2>
+              <Link className="hint" href="/security/">
+                {t("nav.security")} <span className="arrow">→</span>
+              </Link>
+            </div>
+            <div className="body">
+              {severityTotal === 0 ? (
+                <p className="empty">{t("dash.severity.none")}</p>
+              ) : (
+                <div className="sev-chart">
+                  {SEVERITIES.map((name) => {
+                    const count = bySeverity[name] ?? 0;
+                    const width = Math.round((count / severityTotal) * 100);
+                    return (
+                      <div className="sev-row" key={name}>
+                        <span className="sev-name mono">{name}</span>
+                        <span className="sev-track">
+                          <span className="sev-fill" style={{ width: `${width}%`,
+                            background: sevColor(name) }} />
+                        </span>
+                        <span className="sev-count mono">{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="head">
               <h2>{t("dash.recent")}</h2>
               <Link className="hint" href="/console/">
                 {t("nav.console")} <span className="arrow">→</span>
               </Link>
             </div>
             <div className="body tight">
-              {runs.length === 0 ? (
+              {recent.length === 0 ? (
                 <p className="empty">{t("dash.none")}</p>
               ) : (
                 <table className="table">
@@ -147,7 +279,7 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {runs.map((run) => (
+                    {recent.map((run) => (
                       <tr key={run.id}>
                         <td dir="auto">
                           <Link href={`/run/?id=${encodeURIComponent(run.id)}`}>{run.goal}</Link>
@@ -172,7 +304,55 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        <ChatCard onFinished={load} />
+        <div>
+          <ChatCard onFinished={load} />
+          <section className="panel">
+            <div className="head">
+              <h2>{t("dash.kpi.providers")}</h2>
+              <Link className="hint" href="/models/">
+                {t("nav.models")} <span className="arrow">→</span>
+              </Link>
+            </div>
+            <div className="body tight">
+              {(panels.models?.providers ?? []).filter((p) => p.has_key || p.free).length === 0 ? (
+                <p className="empty">{t("dash.providers.none")}</p>
+              ) : (
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>{t("ui.name")}</th>
+                      <th>{t("ui.status")}</th>
+                      <th>{t("models.modelcount")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(panels.models?.providers ?? [])
+                      .filter((p) => p.has_key || p.free)
+                      .slice(0, 8)
+                      .map((p) => (
+                        <tr key={p.name}>
+                          <td className="mono">{p.name}</td>
+                          <td>
+                            <Status tone={p.has_key ? "ok" : p.free ? "acc" : "neutral"}>
+                              {p.has_key ? t("models.haskey") : p.free ? t("models.isfree") : "—"}
+                            </Status>
+                          </td>
+                          <td className="mono" style={{ color: "var(--dim)" }}>
+                            {(p.models?.length ?? 0) > 0 ? p.models.length : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+          {panels.failed.length > 0 ? (
+            <p className="hint" style={{ marginTop: 10 }}>
+              {t("dash.load.error")} {panels.failed.join(", ")}
+            </p>
+          ) : null}
+        </div>
       </div>
     </div>
   );
