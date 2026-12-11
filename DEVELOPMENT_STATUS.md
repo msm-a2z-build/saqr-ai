@@ -7,7 +7,7 @@ the older condensed record, kept but not the authority.
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 11 December 2026 (Phase 9: the chain screen). Test suite: **652 passed, 4 skipped on SQLite** (`python3 -m pytest`; the skips are the live-broker tests without redislite running and the browser test without a Chrome binary on this machine) (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
+Last updated: 11 December 2026 (Phase 10: the skill shelf and the exploited-in-the-wild catalog). Test suite: **656 passed, 4 skipped on SQLite** (`python3 -m pytest`; the skips are the live-broker tests without redislite running and the browser test without a Chrome binary on this machine) (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
 
 ## What landed in this session (every number measured, not estimated)
 
@@ -419,3 +419,20 @@ screen is `apps/web/src/app/chain/page.tsx`, in the side nav's work group, in bo
   API process ends visible walks, and the open-by-id field answers 404 with the reason shown.
 - The steps table renders what each step's record says (summary, why, findings count); the
   findings' full evidence stays on the run's evidence chain, not on this screen.
+
+## Phase 10 - The skill shelf and the exploited-in-the-wild catalog (11 December 2026)
+
+| Part | State | Evidence |
+| --- | --- | --- |
+| **Ten more runnable skills (24 → 34)** | **Done, linted and behavior-tested** | `skills/runnable/`: sql-error-signatures (the database's own error words, guarded by the clean baseline), ssti-arithmetic (the engine's own 49 and 64, refused when the number was already on the page), graphql-introspection (the schema's own words, GET-only, no mutation), spring-actuator (recognized by its JSON shapes, not the path name), path-traversal (the passwd line shape at four depths), xss-reflection (an inert element-shaped marker echoed verbatim - reflection named as reflection, not execution), admin-surface (the runner's 404-baseline status comparison), webdav-methods (the server's own declared method list), session-cookie-unauth (which session cookie an anonymous request receives, severity info on purpose), subdomain-perimeter (the passive enumeration's own host records). Every request rides the signed scope gate; every finding quotes its exchange; the honest outcomes raise nothing. |
+| **KEV: the exploited-in-the-wild catalog, 1,825 entries** | **Done** | cisa.gov's CDN refuses this network with 403; `fetch_kev` now falls back to CISA's own GitHub mirror of the same catalog (`cisagov/kev-data`, catalog version 2026.12.10), with a test proving the fallback (`tests/test_knowledge.py::test_the_kev_catalog_falls_back_to_cisas_own_mirror`). The store carries 1,825 KEV rows; `known_exploited` now flags records in the local CVE mirror, and the knowledge screen's KEV stat reads a real number. |
+| **The CVE mirror keeps growing** | **In progress, resumable by design** | `scripts/kb_refresh.py` resumed from page 51; the store passed 132,000 of NVD's 445,180 this session (2,000 records every ~90 s under the public window). The meta table's `nvd_next_start` is the resume point; the store is gitignored by design (164 MB), so the mirror's truth lives on the machine and the ledger says so. |
+| **The benchmark ran on this machine** | **3 true positives, 0 false positives, 0 misses** | `scripts/benchmark_saqr.py` on the local lab: precision 1.00, recall 1.00, 7 exchanges recorded, 3 facts, evidence chain ok, audit chain ok, 0.89 s wall. The lab plants its issues; the engine's real tools found them; the chains verify at scoring time. External scorecards (Alf Code, Hermes, Artex AI) print beside these numbers only as self-reported - nothing was borrowed, and the script says so. |
+| **The transient journal left the repo** | **Done** | `.gitignore`'s `*.sqlite-` never matched `kb.sqlite-journal`; the pattern is `*.sqlite-*` now and the journal is out of the index. The 164 MB store was never in it. |
+
+### What Phase 10 does not claim
+
+- The mirror's CVE count is a moving number; the store's status endpoint answers with whatever the
+  mirror holds when it is asked, and this ledger's figure was read at 11 December, 14:58 UTC.
+- The KEV fallback mirror is CISA's official GitHub publication of the same catalog; a reader who
+  doubts a row checks the catalog version the meta table records, not this ledger.
