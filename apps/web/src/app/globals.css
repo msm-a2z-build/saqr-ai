@@ -238,6 +238,62 @@
     padding: 0 4px;
   }
 
+  /* the small screen: the sidebar stops being a column of chrome and becomes the
+     app's own top bar — the mark inline, the groups flowing horizontally, nothing
+     cropped and nothing lost */
+  @media (max-width: 900px) {
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sidebar {
+      position: static;
+      height: auto;
+      padding: 12px 10px;
+      gap: 10px;
+      border-inline-end: none;
+      border-block-end: 1px solid var(--line);
+      overflow-x: hidden;
+    }
+    .sidebar .mark {
+      padding: 2px 6px 10px;
+    }
+    .sidebar .navgroup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      border-top: 1px solid var(--line-soft);
+    }
+    .sidebar .navgroup .label {
+      width: 100%;
+      padding: 0 6px;
+    }
+    .sidebar .navlink {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-soft);
+      white-space: nowrap;
+    }
+    .sidebar .navlink.on {
+      border-color: var(--accent);
+    }
+    .sidebar .foot {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+    }
+    .sidebar .who {
+      max-width: 46%;
+    }
+    .sidebar .toolrow {
+      flex-wrap: wrap;
+    }
+  }
+
   .main {
     min-width: 0;
     display: flex;
