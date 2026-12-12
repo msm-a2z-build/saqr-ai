@@ -7,8 +7,14 @@ stops it and names what it needs; an exhausted round budget or spend budget stop
 that cannot produce a usable plan stops it. Every round is a row in the audit chain with the
 decision and the reason, so a reader can see why the run went on and why it stopped.
 
-What counts as proven: a finding at the critical level that cites at least one recorded fact. A
-critical title with no fact behind it is a claim, and the loop does not stop on a claim.
+What counts as proven, in descending order of strength:
+
+  * a finding the exploit engine confirmed by execution — its title carries
+    "Confirmed by execution" and it cites the attempt that landed. This stops
+    the loop first, because execution outranks every claim;
+  * a finding at the critical level that cites at least one recorded fact. A
+    critical title with no fact behind it is a claim, and the loop does not
+    stop on a claim.
 """
 from __future__ import annotations
 
@@ -48,7 +54,8 @@ class BrainResult:
 
     @property
     def ok(self) -> bool:
-        return self.stopped_because in ("critical_finding_proven", "rounds_exhausted")
+        return self.stopped_because in ("exploit_confirmed", "critical_finding_proven",
+                                        "rounds_exhausted")
 
     @property
     def critical(self) -> list[str]:
@@ -82,6 +89,16 @@ class BrainLoop:
         self.granted = [g for g in (granted or []) if str(g).strip()]
 
     # ---- what the store holds ------------------------------------------
+    def _proven_exploit(self) -> list[str]:
+        """Findings the exploit engine confirmed by execution. The title is the
+        engine's own signature — a string no other producer writes — and a
+        fact must stand behind it, so a renamed claim cannot borrow the stop."""
+        evidence = getattr(self.engine, "evidence", None)
+        findings = getattr(evidence, "findings", {}) or {}
+        return [f.title for f in findings.values()
+                if "Confirmed by execution" in str(getattr(f, "title", ""))
+                and getattr(f, "fact_ids", None)]
+
     def _proven_critical(self) -> list[str]:
         """Critical findings that cite a fact. A claim with no fact behind it is not proof."""
         evidence = getattr(self.engine, "evidence", None)
@@ -143,14 +160,19 @@ class BrainLoop:
 
             result = self.engine.execute(f"{run_id}-r{index}", goal, plan, scope)
             results.append(result)
+            exploits = self._proven_exploit()
             proven = self._proven_critical()
             spend = float(getattr(getattr(self.engine, "router", None), "spent_cents", 0.0) or 0.0)
             round_ = Round(index=index, decision="continue", reason="", status=getattr(result, "status", ""),
                            tasks=len(plan.tasks),
                            findings=len(getattr(getattr(self.engine, "evidence", None), "findings", {}) or {}),
-                           critical=proven, spend_cents=spend)
+                           critical=exploits + proven, spend_cents=spend)
 
-            if proven:
+            if exploits:
+                round_.decision, round_.reason = "stop", ("the exploit engine confirmed a "
+                                                          "vulnerability by execution")
+                stopped = "exploit_confirmed"
+            elif proven:
                 round_.decision, round_.reason = "stop", "a critical finding is proven"
                 stopped = "critical_finding_proven"
             elif self.budget_cents is not None and spend >= self.budget_cents:

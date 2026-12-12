@@ -223,3 +223,77 @@ def _block_status(profile) -> int:
     import re
     m = re.search(r"status (\d{3})", baseline)
     return int(m.group(1)) if m else 403
+
+
+class ExploitConfirmTool:
+    """The execution-and-confirmation tool: a candidate in, a verdict out.
+
+    This is the tool that turns "possible" into "confirmed" inside a run. The
+    engine sends the baseline and the control first, then the aimed battery —
+    plain shapes once, the generator's evasion variants when the wall blocks,
+    then the mutation warps — every attempt an exchange in the evidence store,
+    and the verdict comes from the machine-checkable rules, not from the
+    model's reading of a response. A Confirmed finding here cites the attempt
+    that landed, with the quote that matched, ready for the PoC and the pack.
+    """
+
+    spec = ToolSpec(
+        name="exploit_confirm",
+        description="Execute a candidate vulnerability and confirm it on the wire, or state "
+                    "honestly that it did not land. Sends baseline + control first, then the "
+                    "aimed payload battery for the family, judging every response by "
+                    "machine-checkable rules against those references. Verdicts: Confirmed "
+                    "(exploit-grade on the wire), Strong Evidence (signal only), Needs Manual "
+                    "Verification (blocked / needs a listener / exhausted). Every attempt is "
+                    "recorded as an exchange; a confirmed verdict is recorded as a finding.",
+        capabilities=frozenset({"net.http.read"}),
+        parameters={"type": "object", "properties": {
+            "base_url": {"type": "string", "description": "absolute target url inside the scope"},
+            "family": {"type": "string",
+                       "description": "one of: sqli nosqli cmdi ssti xss traversal ssrf xxe "
+                                      "openredirect headeri ldap deserialization upload"},
+            "cwe_id": {"type": "string", "description": "the CWE the candidate maps to (CWE-89...)"},
+            "place": {"type": "string",
+                      "description": "query | body | json | header | cookie | path (default query)"},
+            "param": {"type": "string", "description": "the parameter to inject (default q)"},
+            "endpoint_path": {"type": "string", "description": "path after base_url (default '')"},
+            "backend": {"type": "string", "description": "mysql | postgres | mssql | sqlite | "
+                                                         "oracle | mongodb | unknown"},
+            "os_hint": {"type": "string", "description": "unix | windows"},
+            "engine_hint": {"type": "string", "description": "template engine hint for ssti"},
+            "waf_name": {"type": "string", "description": "wall name from waf_detect (default generic)"},
+            "max_attempts": {"type": "integer", "description": "cap on plain attempts (default 60)"},
+            "title": {"type": "string", "description": "a name for the candidate"},
+        }, "required": ["base_url", "family"]},
+    )
+
+    def run(self, call: ToolCall, ctx: CallContext) -> ToolResult:
+        from ..exploit import Candidate, ExploitConfirmer, build_poc
+
+        if ctx.egress is None:
+            return ToolResult(ok=False, error="no egress guard in context")
+        family = str(call.args["family"]).strip().lower()
+        base_url = str(call.args["base_url"])
+        candidate = Candidate(
+            title=str(call.args.get("title", "") or f"{family} at {base_url}"),
+            family=family,
+            cwe_id=str(call.args.get("cwe_id", "") or ""),
+            place=str(call.args.get("place", "query") or "query"),
+            param=str(call.args.get("param", "") or ""),
+            endpoint_path=str(call.args.get("endpoint_path", "") or ""))
+        confirmer = ExploitConfirmer(
+            ctx.egress, ctx.evidence, ctx.run_id,
+            max_attempts=min(200, max(1, int(call.args.get("max_attempts", 60)))))
+        confirmation = confirmer.confirm(
+            candidate, base_url=base_url,
+            backend=str(call.args.get("backend", "unknown") or "unknown"),
+            os_hint=str(call.args.get("os_hint", "unix") or "unix"),
+            engine_hint=str(call.args.get("engine_hint", "") or ""),
+            waf_name=str(call.args.get("waf_name", "generic") or "generic"))
+        out = {"confirmation": confirmation.to_dict(), "poc": build_poc(confirmation)}
+        return ToolResult(
+            ok=True, output=out,
+            meta={"verdict": confirmation.verdict, "family": family,
+                  "attempts": len(confirmation.attempts),
+                  "finding_id": confirmation.finding_id,
+                  "confirmed": confirmation.confirmed})
