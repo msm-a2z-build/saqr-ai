@@ -13,6 +13,7 @@ Stopping rules, in order:
 
 - a plan task that needs an account the run does not have stops the run and names it, like
   the brain loop does;
+- an exploit the engine confirmed by execution stops it first — execution outranks every claim;
 - a critical finding backed by facts stops it — proof, not a claim;
 - the spend budget stops it;
 - the round budget stops it;
@@ -62,7 +63,8 @@ class OrchestratorResult:
 
     @property
     def ok(self) -> bool:
-        return self.stopped_because in ("critical_finding_proven", "rounds_exhausted")
+        return self.stopped_because in ("exploit_confirmed", "critical_finding_proven",
+                                        "rounds_exhausted")
 
     @property
     def critical(self) -> list[str]:
@@ -94,6 +96,15 @@ class OrchestratorLoop:
         self.granted = [g for g in (granted or []) if str(g).strip()]
 
     # ---- what the record holds -----------------------------------------
+    def _proven_exploit(self) -> list[str]:
+        """Findings the exploit engine confirmed by execution — the same stop
+        the brain loop honors, because execution outranks every claim."""
+        evidence = getattr(self.engine, "evidence", None)
+        findings = getattr(evidence, "findings", {}) or {}
+        return [f.title for f in findings.values()
+                if "Confirmed by execution" in str(getattr(f, "title", ""))
+                and getattr(f, "fact_ids", None)]
+
     def _proven_critical(self) -> list[str]:
         evidence = getattr(self.engine, "evidence", None)
         findings = getattr(evidence, "findings", {}) or {}
@@ -162,13 +173,18 @@ class OrchestratorLoop:
             if result is not None:
                 results.append(result)
             proven = self._proven_critical()
+            exploits = self._proven_exploit()
             spend = float(getattr(getattr(self.engine, "router", None), "spent_cents", 0.0) or 0.0)
             round_.findings = len(getattr(getattr(self.engine, "evidence", None),
                                           "findings", {}) or {})
-            round_.critical = proven
+            round_.critical = exploits + proven
             round_.spend_cents = spend
 
-            if proven:
+            if exploits:
+                round_.decision, round_.reason = "stop", ("the exploit engine confirmed a "
+                                                          "vulnerability by execution")
+                stopped = "exploit_confirmed"
+            elif proven:
                 round_.decision, round_.reason = "stop", "a critical finding is proven"
                 stopped = "critical_finding_proven"
             elif self.budget_cents is not None and spend >= self.budget_cents:
