@@ -1076,8 +1076,6 @@ def create_app(db: Database, router=None) -> FastAPI:
         from ..scope import Scope  # noqa: F401
         from ..egress import EgressGuard
         from ..exploit import Candidate, ExploitConfirmer, build_poc
-        from ..report.submission import (from_confirmation, render_bugcrowd,
-                                         render_hackerone, render_platform)
 
         scope_obj = _brain_scope_for(body, request, user)
         guard = EgressGuard(scope_obj, user_agent="SAQR-AI/1.0 (+authorized-scan)",
@@ -1100,10 +1098,12 @@ def create_app(db: Database, router=None) -> FastAPI:
         out = {"confirmation": confirmation.to_dict(), "poc": build_poc(confirmation),
                "evidence_flushed": flushed}
         if confirmation.finding_id:
-            sub = from_confirmation(store, confirmation)
-            out["reports"] = {"bugcrowd": render_bugcrowd(sub),
-                              "hackerone": render_hackerone(sub),
-                              "platform": render_platform(sub)}
+            from ..report.pack import build_pack
+            pack = build_pack(store, [confirmation], run_id=body.run_id)
+            out["pack"] = pack.to_dict()
+            out["reports"] = {"bugcrowd": pack.items[0].bugcrowd if pack.items else "",
+                              "hackerone": pack.items[0].hackerone if pack.items else "",
+                              "platform": pack.items[0].platform if pack.items else ""}
         return out
 
     @app.post("/api/brain/verify-all")
@@ -1148,8 +1148,11 @@ def create_app(db: Database, router=None) -> FastAPI:
         if ledger.rows:
             flushed = str(store.flush(Path.home() / ".nawa" / "runs" / body.run_id
                                       / "evidence" / "confirmation.json"))
+        from ..report.pack import build_pack
+        pack = build_pack(store, ledger.confirmations, run_id=body.run_id)
         return {"ledger": ledger.to_dict(), "summary": ledger.summary(),
-                "candidates_seen": len(candidates), "evidence_flushed": flushed}
+                "candidates_seen": len(candidates), "evidence_flushed": flushed,
+                "pack": pack.to_dict()}
 
     # ---- the runnable skills, as the directory holds them
     @app.get("/api/skills")
