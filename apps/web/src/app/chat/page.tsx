@@ -211,7 +211,19 @@ export default function ChatPage() {
 
           <div className="bubbles">
             {messages.length === 0 ? (
-              <p className="hint">{t("chat.empty")}</p>
+              <div>
+                <p className="hint">{t("chat.empty")}</p>
+                <div className="card" style={{ margin: "10px 4px", padding: "14px 16px" }}>
+                  <p className="hint" style={{ marginBottom: 8 }}>{t("chat.commands_title")}</p>
+                  <ul style={{ margin: 0, paddingInlineStart: 18, lineHeight: 1.9 }}>
+                    <li dir="auto"><code>التارجت: example.com ابدأ</code> — {t("chat.command_start").split("— ")[1]}</li>
+                    <li dir="auto"><code>ابدأ المسار</code> — {t("chat.command_walk").split("— ")[1]}</li>
+                    <li dir="auto"><code>فين وصلت</code> — {t("chat.command_status").split("— ")[1]}</li>
+                    <li dir="auto"><code>التقرير</code> — {t("chat.command_report").split("— ")[1]}</li>
+                    <li dir="auto"><code>وقّف</code> — {t("chat.command_stop").split("— ")[1]}</li>
+                  </ul>
+                </div>
+              </div>
             ) : null}
             {messages.map((message) => (
               <div
