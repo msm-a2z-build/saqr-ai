@@ -83,9 +83,12 @@ def generate(family: str, *, backend: str = "unknown", place: str = "query",
         plan = FamilyPlan(family, base[:max_per_family], aimed)
         return plan
 
-    # the wall is in front: each payload carries mutated variants ordered after it
+    # the wall is in front: the cap counts the battery's plain shapes first —
+    # time and union and error payloads must survive past the boolean block —
+    # and each capped payload then carries its mutated variants ordered after it
+    capped = base[:max_per_family]
     ordered: list[Payload] = []
-    for p in base:
+    for p in capped:
         ordered.append(p)
         variants = compose(p.value, waf_name=waf, depth=compose_depth,
                            max_variants=6)
@@ -94,9 +97,7 @@ def generate(family: str, *, backend: str = "unknown", place: str = "query",
                 family=p.family, vector=f"{p.vector}/{v.op}",
                 value=v.value, signal=p.signal, backend=p.backend,
                 note=f"mutation: {v.note}; base: {p.value[:60]}"))
-        if len(ordered) >= max_per_family:
-            break
-    plan = FamilyPlan(family, ordered[:max_per_family], aimed)
+    plan = FamilyPlan(family, ordered, aimed)
     return plan
 
 
