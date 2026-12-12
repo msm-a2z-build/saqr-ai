@@ -7,7 +7,48 @@ the older condensed record, kept but not the authority.
 Governing specification: the master roadmap of 9 Dec 2026 (six phases, 41 workstreams).
 This file is updated after every workstream, with numbers taken from a run, never estimated.
 
-Last updated: 11 December 2026 (Phase 10: the skill shelf and the exploited-in-the-wild catalog). Test suite: **656 passed, 4 skipped on SQLite** (`python3 -m pytest`; the skips are the live-broker tests without redislite running and the browser test without a Chrome binary on this machine) (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
+Last updated: 12 December 2026 (the exploit engine: a vulnerability is executed and confirmed, not inferred). Test suite: **724 passed, 4 skipped on SQLite** (`python3 -m pytest`; the skips are the live-broker tests without redislite running and the browser test without a Chrome binary on this machine) (`python3 -m pytest` / `bash scripts/test_engine.sh postgres`; the skips are the live-broker tests without redislite and the browser test without a Chrome binary on this machine).
+
+
+## Session of 12 December 2026 — the exploit engine, end to end (every number measured)
+
+The owner's ask: SAQR executes the exploit and confirms the bug on the wire — it does not deduce
+it. Code analysis first, every CWE and CVE candidate discovered and answered for by exploitation,
+and the final artifact a submission Bugcrowd and HackerOne take, with the PoC steps inside.
+
+- **`nawa_core/exploit/`** (5 modules): `rules.py` — machine-checkable success rules per family at
+  two grades (exploit: a union canary the database selected, 49 a template engine computed, uid=
+  from a shell, root:x:0:0: from a walked path, a Location aimed off-scope; signal: driver error,
+  canary reflection, encoded echo); `candidates.py` — every sink the code reading produced becomes
+  a candidate with its CWE and file:line provenance, every CVE the knowledge base holds against the
+  read stack becomes a candidate; `confirmer.py` — baseline, control, then the aimed battery (plain
+  shapes once, the generator's evasion variants only when the wall blocks, then the mutation
+  warps), every attempt an exchange, verdicts Confirmed / Strong Evidence / Needs Manual
+  Verification / False Positive from the rules against those references; `verify_all.py` — the
+  ledger, every candidate answered for; `poc.py` — the PoC from the attempt that landed (curl, raw
+  HTTP, numbered steps, expected marker), nothing invented.
+- **`report/pack.py`** — the submission pack: every confirmed finding rendered three ways
+  (Bugcrowd VRT, HackerOne, platform) with the PoC inside; confirmations with no finding go in the
+  skipped list with their reason and get no invented report text.
+- **HTTP surface**: `POST /api/brain/confirm` (one candidate executed, verdict + PoC + pack), `POST
+  /api/brain/verify-all` (ledger + pack). `_brain_scope_for` was rewritten: the previous version
+  read a `.scope` attribute off a dict row and could never resolve; it now uses
+  `ScopeStore.for_run`, restoring the run's own signed document and re-checking activity.
+  `Scope.from_dict` honors `allow_private` in the signed document itself — the dual consent lives
+  in the authorization.
+- **Inside the run**: `exploit_confirm` is a registered tool (same egress gate, same evidence
+  store, same findings); the brain loop and the orchestrator loop both stop on `exploit_confirmed`
+  — a finding carrying the engine's signature backed by a fact — ahead of critical-with-fact.
+- **One command**: `saqr confirm https://target --code-root ./src --allow-private` signs the
+  scope, reads the code, pulls the KB's CVEs, executes every candidate, prints the ledger, and
+  writes the pack (README.md, ledger.json, one directory per confirmed finding with bugcrowd.md /
+  hackerone.md / report.md / poc.json). Without a code root the universal five go out unaimed,
+  stated in every row.
+- **Fixed on the way**: the payload generator's evasion cap now counts the battery's plain shapes —
+  previously five boolean shapes and their variants consumed the entire `max_per_family` budget and
+  the battery never reached its own union/time/error probes.
+- Tests: 21 new (17 confirmer against a real local HTTP server, 5 API over HTTP, 3 pack, 6 tool +
+  loop stops, 2 CLI end-to-end). Suite moved 656 → 724 passed, 0 failed.
 
 ## What landed in this session (every number measured, not estimated)
 
