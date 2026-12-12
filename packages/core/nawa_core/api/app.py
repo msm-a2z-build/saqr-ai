@@ -1270,6 +1270,24 @@ def create_app(db: Database, router=None) -> FastAPI:
     def models_state(user: User = Depends(session)) -> dict:  # noqa: ARG001
         return api.models_state()[1]
 
+    @app.get("/api/models/discover")
+    def discover_models(provider: str, refresh: bool = False,
+                        user: User = Depends(session)) -> dict:
+        """The live model list for one provider, straight from its own /models endpoint.
+
+        A free key plugged in a minute ago does not need a hand-written model list: the
+        provider is asked, and its models are what it says they are — or the honest
+        error when it does not answer.
+        """
+        from ..gateway import catalog
+
+        try:
+            return catalog.list_models(provider.strip(), refresh=refresh)
+        except KeyError:
+            fail(404, {"error": "unknown provider: " + provider})
+        except Exception as exc:  # noqa: BLE001 - a dead endpoint is a named failure
+            fail(502, {"error": "the provider did not answer: " + str(exc)[:200]})
+
     @app.post("/api/models/key")
     def save_key(body: KeyBody, user: User = Depends(session)) -> dict:
         status, payload = api.save_key(user, body.model_dump())
@@ -1357,10 +1375,30 @@ def create_app(db: Database, router=None) -> FastAPI:
     def send_message(thread_id: str, body: ThreadMessageBody,
                      user: User = Depends(session)) -> StreamingResponse:
         from ..chat import ChatError
+        from ..commander import Commander
 
         service = _chat_service()
         try:
             service.thread(user, thread_id)          # 404 before the stream opens
+        except ChatError as exc:
+            fail(exc.status, {"error": str(exc)})
+
+        # the commander first: the operator's own sentence («التارجت: host ابدأ») is what
+        # starts work, and it must answer even when no model is connected yet, because
+        # telling the operator how to connect one is exactly what that reply is for.
+        commander = Commander(api, service)
+        handled = commander.handle(user, thread_id, body.message,
+                                   service.messages(user, thread_id))
+        if handled:
+            def command_events():
+                for item in handled:
+                    yield ("event: " + item["event"] + "\ndata: " +
+                           json.dumps(item["data"], ensure_ascii=False) + "\n\n").encode("utf-8")
+            return StreamingResponse(command_events(), media_type="text/event-stream",
+                                     headers={"cache-control": "no-store",
+                                              "x-accel-buffering": "no"})
+
+        try:
             if service.router is None:
                 raise ChatError("no model is connected yet", 409)
         except ChatError as exc:

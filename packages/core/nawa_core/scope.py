@@ -315,6 +315,19 @@ class Scope:
         # scope that explicitly declares private space in its signed JSON is
         # the authorization saying so, which the egress boundary requires
         scope.allow_private = bool(data.get("allow_private") or False)
+        # the same consent, checked when the document is read rather than only when a
+        # request resolves: a scope that NAMES a forbidden address without declaring
+        # private space is refused here, where it is written, not deep at egress time
+        if not scope.allow_private:
+            for target in scope.targets:
+                if target.kind != "host":
+                    continue
+                pattern = target.pattern
+                literal = pattern[2:] if pattern.startswith("*.") else pattern
+                if is_forbidden_address(literal):
+                    raise ScopeError(
+                        f"forbidden address cannot be a target: {pattern}"
+                        " (a private lab must declare allow_private in the signed document)")
         exp = data.get("expires_at")
         if data.get("status") == "signed" and exp:
             scope.status = "signed"

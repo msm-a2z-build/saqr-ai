@@ -46,6 +46,9 @@ def scope_dict(name="local", sign=True, expired=False) -> dict:
         "id": scope.id,
         "name": scope.name,
         "kind": scope.kind,
+        # the fixture server lives on loopback: the document itself declares the
+        # private space, the same dual consent the egress boundary reads
+        "allow_private": True,
         "targets": [{"kind": t.kind, "pattern": t.pattern, "ports": list(t.ports),
                      "methods": list(t.methods)} for t in scope.targets],
         "status": scope.status,

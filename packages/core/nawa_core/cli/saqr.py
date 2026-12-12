@@ -79,6 +79,10 @@ def _save_scope(scope, path: str) -> None:
             "expires_at": scope.expires_at.isoformat() if scope.expires_at else None,
             "max_requests_per_minute": scope.max_requests_per_minute,
             "max_requests_total": scope.max_requests_total, "notes": scope.notes,
+            # the dual consent travels with the document: a scope signed with
+            # --allow-private that loses that word on disk is not the scope
+            # that was signed, and a reload would refuse it at the gate
+            "allow_private": bool(getattr(scope, "allow_private", False)),
             "targets": [{"kind": t.kind, "pattern": t.pattern, "ports": list(t.ports),
                          "methods": list(t.methods)} for t in scope.targets]}
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1065,11 +1069,13 @@ def cmd_payload(args) -> int:
         print("scope " + scope.id + " signed for " + args.target +
               " by this run, which is why a target outside it can only be refused when a scope is "
               "loaded with --scope")
+    # the consent is set before the document is written, so what is saved on
+    # disk is the scope that was actually signed, private space included
+    if args.allow_private:
+        _relax_private(scope)
     if args.save_scope:
         _save_scope(scope, args.save_scope)
         print("scope written to " + args.save_scope)
-    if args.allow_private:
-        _relax_private(scope)
     engagement = engagement_from_scope(scope, "payload-" + uuid.uuid4().hex[:8])
     data_dir = Path(args.data_dir or Path.home() / ".nawa" / "payload")
     data_dir.mkdir(parents=True, exist_ok=True)

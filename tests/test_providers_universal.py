@@ -10,6 +10,8 @@ These tests hold two promises:
 """
 import json
 
+import pytest
+
 from nawa_core.gateway.catalog import BUNDLED
 from nawa_core.gateway.providers import (BUILTIN, KINDS, config_path, load_config,
                                          save_provider)
@@ -112,3 +114,86 @@ def test_save_provider_never_rewrites_a_broken_config(tmp_path):
 def test_config_path_resolves_to_the_shipped_file_by_default():
     assert config_path().name == "models.json"
     assert "config" in str(config_path())
+
+
+# ---- the free market: the product works on a free key, or on nothing but local models ------
+
+FREE_REQUIRED = (
+    # hosted free tiers: a free key is the only thing they ask for
+    "openrouter", "groq", "huggingface", "github_models", "glm", "sambanova", "nvidia",
+    "cloudflare_ai",
+    # the local market: no key at all, nothing leaves the box
+    "ollama", "llamacpp", "lmstudio", "vllm", "jan",
+)
+
+
+def test_the_free_market_is_a_builtin():
+    for name in FREE_REQUIRED:
+        assert name in BUILTIN, name + " is not a builtin"
+        assert BUILTIN[name].free, name + " is not marked free"
+        assert name in BUNDLED and BUNDLED[name].get("free"), (
+            name + " is free in the gateway but not on the console")
+
+
+def test_groq_is_marked_free_on_both_sides():
+    """Groq has a real free tier; the paid prices stay for accounting only."""
+    assert BUILTIN["groq"].free is True
+    assert BUNDLED["groq"]["free"] is True
+
+
+def test_a_chain_with_no_paid_key_still_names_a_model():
+    """The order a person with zero keys experiences: hosted free first, local last."""
+    from nawa_core.gateway.providers import ProviderSpec, resolve_chain
+
+    specs = {
+        "paid": ProviderSpec("paid", "openai_compat", "https://paid.example/v1", "m", None,
+                             1.0, 2.0, free=False),
+        "free": ProviderSpec("free", "openai_compat", "https://free.example/v1", "m", None,
+                             0.0, 0.0, free=True),
+    }
+    chain = resolve_chain(specs, preferred=None)
+    assert chain and chain[0] == "free"
+
+
+def test_discovery_asks_the_provider_and_reads_its_models(tmp_path, monkeypatch):
+    """A free key plugged in a minute ago: its models come from its own /models endpoint."""
+    import http.server
+    import threading
+
+    from nawa_core.gateway import catalog
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            body = json.dumps({"data": [{"id": "free-model-1"}, {"id": "free-model-2"}]}).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):  # noqa: ARG002
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("HOME", str(tmp_path))     # the discovery cache lands in the temp home
+    try:
+        save_provider("my-free-relay",
+                      {"kind": "openai_compat",
+                       "base_url": "http://127.0.0.1:" + str(server.server_address[1]) + "/v1",
+                       "default_model": "free-model-1", "free": True,
+                       "notes": "a free relay the operator just connected"},
+                      path=tmp_path / "models.json")
+        monkeypatch.setenv("NAWA_MODELS_CONFIG", str(tmp_path / "models.json"))
+        result = catalog.list_models("my-free-relay", key="a-free-key", refresh=True)
+        assert result["source"] == "live"
+        assert result["models"] == ["free-model-1", "free-model-2"]
+    finally:
+        server.shutdown()
+
+
+def test_discovery_of_an_unknown_provider_is_a_named_404(tmp_path, monkeypatch):
+    from nawa_core.gateway import catalog
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with pytest.raises(KeyError):
+        catalog.list_models("no-such-provider")

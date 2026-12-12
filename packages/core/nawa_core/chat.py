@@ -111,6 +111,18 @@ class Chat:
         self.db.conn.commit()
         return {"id": message_id, "role": role, "content": content, "model": model, "ts": stamp}
 
+    def echo(self, user, thread_id: str, text: str) -> dict:
+        """Store the operator's own sentence, the way `send` stores it.
+
+        The commander writes the sentence itself before it acts, so a reload reads the
+        same conversation whether the turn was a command or a model turn.
+        """
+        return self._append(user, thread_id, "user", text)
+
+    def note(self, user, thread_id: str, text: str) -> dict:
+        """Store a message the machinery itself produced (a command's reply)."""
+        return self._append(user, thread_id, "assistant", text)
+
     def history(self, user, thread_id: str) -> list:
         """The conversation as the gateway wants it: a plain message list, oldest first."""
         out = []

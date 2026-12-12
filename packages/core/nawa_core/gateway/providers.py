@@ -76,7 +76,9 @@ BUILTIN: dict[str, ProviderSpec] = {
     "llamacpp": ProviderSpec("llamacpp", "openai_compat", "http://127.0.0.1:8080/v1", "local-model",
                              None, 0.0, 0.0, free=True, notes="llama.cpp server, OpenAI-compatible"),
     "groq": ProviderSpec("groq", "openai_compat", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile",
-                         "GROQ_API_KEY", 0.59, 0.79),
+                         "GROQ_API_KEY", 0.59, 0.79, free=True,
+                         notes="Groq: a free tier exists with rate limits; the prices here are "
+                               "the paid tier's, for accounting only"),
     # a third-party relay: prompts leave through someone else's service, so the console labels it as
     # such. It speaks the Responses API and rejects /chat/completions, hence the "responses" kind.
     "xingchi": ProviderSpec("xingchi", "responses", "https://api.xingchiapi.com/v1", "gpt-6.1-sol",
@@ -141,6 +143,21 @@ BUILTIN: dict[str, ProviderSpec] = {
     "jan": ProviderSpec("jan", "openai_compat", "http://127.0.0.1:1337/v1", "local-model",
                         None, 0.0, 0.0, free=True,
                         notes="local, no key, no data leaves the box"),
+    # ---- more of the free market: hosted endpoints a person can use with a free key.
+    # Prices stay for the paid tier's accounting; the free flag is what orders the chain.
+    "sambanova": ProviderSpec("sambanova", "openai_compat", "https://api.sambanova.ai/v1",
+                              "Meta-Llama-3.3-70B-Instruct", "SAMBANOVA_API_KEY", 0.60, 1.20,
+                              free=True,
+                              notes="SambaNova Cloud: a free tier exists with rate limits"),
+    "nvidia": ProviderSpec("nvidia", "openai_compat", "https://integrate.api.nvidia.com/v1",
+                           "meta/llama-3.3-70b-instruct", "NVIDIA_API_KEY", 0.0, 0.0, free=True,
+                           notes="NVIDIA NIM: free credits on build.nvidia.com keys"),
+    "cloudflare_ai": ProviderSpec("cloudflare_ai", "openai_compat",
+                                  "https://api.cloudflare.com/client/v4/accounts/YOUR-ACCOUNT/ai/v1",
+                                  "@cf/meta/llama-3.1-8b-instruct", "CLOUDFLARE_API_TOKEN",
+                                  0.0, 0.0, free=True,
+                                  notes="Workers AI: edit YOUR-ACCOUNT into the base_url in "
+                                        "config/models.json; a free daily allocation applies"),
 }
 
 
