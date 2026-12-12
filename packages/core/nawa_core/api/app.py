@@ -273,6 +273,37 @@ class BrainBypassBody(BrainWafBody):
     header_lane: bool = False
 
 
+class BrainConfirmBody(BaseModel):
+    """One candidate, executed: the exploit engine runs the battery against the
+    signed scope's target and answers with the verdict and the PoC."""
+    run_id: str = Field(min_length=1, max_length=100)
+    base_url: str = Field(min_length=1, max_length=2000)
+    family: str = Field(min_length=1, max_length=30)
+    cwe_id: str = Field(default="", max_length=20)
+    place: str = Field(default="query", max_length=10)
+    param: str = Field(default="", max_length=200)
+    endpoint_path: str = Field(default="", max_length=2000)
+    backend: str = Field(default="unknown", max_length=20)
+    os_hint: str = Field(default="unix", max_length=10)
+    engine_hint: str = Field(default="", max_length=60)
+    waf_name: str = Field(default="generic", max_length=30)
+    max_attempts: int = Field(default=60, ge=1, le=200)
+    title: str = Field(default="", max_length=300)
+
+
+class BrainVerifyAllBody(BaseModel):
+    """The whole ledger: read the code, take every sink as a candidate, take
+    every CVE the knowledge base holds against the read stack, execute each.
+    max_candidates bounds a short run; zero means the whole list."""
+    run_id: str = Field(min_length=1, max_length=100)
+    base_url: str = Field(min_length=1, max_length=2000)
+    root: str = Field(default="", max_length=2000)
+    waf_name: str = Field(default="generic", max_length=30)
+    max_attempts: int = Field(default=60, ge=1, le=200)
+    max_candidates: int = Field(default=0, ge=0, le=200)
+    stop_on_first_confirmed: bool = False
+
+
 # ---- the application -------------------------------------------------------------
 
 class _RateLimiter:
@@ -957,7 +988,8 @@ def create_app(db: Database, router=None) -> FastAPI:
         from ..waf import detect as waf_detect
 
         scope = _brain_scope_for(body, request, user)
-        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)")
+        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)",
+                            allow_private=bool(getattr(scope, "allow_private", False)))
         profile = waf_detect(body.url, guard.fetch, active=bool(body.active))
         return profile.to_dict()
 
@@ -971,7 +1003,8 @@ def create_app(db: Database, router=None) -> FastAPI:
         from ..waf import attempt_bypasses, detect as waf_detect, header_rotations
 
         scope = _brain_scope_for(body, request, user)
-        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)")
+        guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)",
+                            allow_private=bool(getattr(scope, "allow_private", False)))
         profile = waf_detect(body.url, guard.fetch, active=True)
         baseline = _observed_block_status(profile)
         report = attempt_bypasses(body.url, body.param, body.payload,
@@ -986,27 +1019,137 @@ def create_app(db: Database, router=None) -> FastAPI:
         return out
 
     def _brain_scope_for(body, request: Request, user: User):
-        """Resolve the signed scope a brain request runs under: the body may name
-        a run id; a run without a signed scope, or no run at all, is a refusal —
-        the brain sends traffic, and traffic without scope is not ours to send."""
+        """Resolve the signed scope a brain request runs under: the run's own
+        recorded scope, restored from its stored document and re-checked for
+        activity. A run with no recorded scope, or an expired one, refuses —
+        the brain sends traffic, and traffic without a live scope is not ours
+        to send."""
+        from ..db.scopes import ScopeNotFound, ScopeStore
         from ..scope import Scope
-        from ..egress import EgressGuard  # noqa: F401 - keep import parity with detect
 
         run_id = getattr(body, "run_id", "") or ""
         if not run_id:
             raise HTTPException(status_code=400,
                                 detail="traffic needs a scope: name the run whose scope to use")
-        run = api.runs.get(run_id) if hasattr(api, "runs") else None
-        scope_obj = getattr(run, "scope", None) if run else None
-        if scope_obj is None:
+        try:
+            row = ScopeStore(db).for_run(user, run_id)
+        except ScopeNotFound as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        try:
+            document = json.loads(row["document"]) if isinstance(row.get("document"), str) \
+                else dict(row.get("document") or {})
+            scope_obj = Scope.from_dict(document)
+            scope_obj.require_active()
+        except Exception as exc:  # noqa: BLE001 - a bad scope is a refusal with the reason
             raise HTTPException(status_code=403,
-                                detail=f"run {run_id} has no signed scope; the brain sends nothing")
+                                detail="scope rejected: " + str(exc)[:200]) from exc
         return scope_obj
 
     def _observed_block_status(profile) -> int:
         import re as _re
         m = _re.search(r"status (\d{3})", getattr(profile, "blocked_baseline", "") or "")
         return int(m.group(1)) if m else 403
+
+    def _brain_evidence_store(run_id: str, fresh: bool = False):
+        """The run's evidence store, restored when it exists. A run with no
+        store yet gets one at the run's own evidence path; `fresh` builds a new
+        store that will be flushed beside the old one only if the caller
+        confirms — the confirm routes keep their own file, confirmation.json,
+        so an engine-mode run's chain is never mixed with confirmation work."""
+        from ..evidence.store import EvidenceStore
+
+        for root in (Path.home() / ".nawa" / "runs" / run_id / "evidence",
+                     REPO / "runs" / run_id / "evidence"):
+            source = root / "engine-evidence.json"
+            if source.is_file() and not fresh:
+                try:
+                    return EvidenceStore.restore(root, source)
+                except Exception:  # noqa: BLE001 - fall through to a fresh store
+                    pass
+        root = Path.home() / ".nawa" / "runs" / run_id / "evidence"
+        return EvidenceStore(root=root)
+
+    # ---- the exploit engine: execute the candidate, confirm on the wire ---
+    @app.post("/api/brain/confirm")
+    def brain_confirm(body: BrainConfirmBody, request: Request,
+                      user: User = Depends(session)) -> dict:
+        from ..scope import Scope  # noqa: F401
+        from ..egress import EgressGuard
+        from ..exploit import Candidate, ExploitConfirmer, build_poc
+        from ..report.submission import (from_confirmation, render_bugcrowd,
+                                         render_hackerone, render_platform)
+
+        scope_obj = _brain_scope_for(body, request, user)
+        guard = EgressGuard(scope_obj, user_agent="SAQR-AI/1.0 (+authorized-scan)",
+                            allow_private=bool(getattr(scope_obj, "allow_private", False)))
+        store = _brain_evidence_store(body.run_id)
+        candidate = Candidate(
+            title=body.title or f"{body.family} at {body.base_url}{body.endpoint_path or '/'}",
+            family=body.family.strip().lower(), cwe_id=body.cwe_id,
+            place=body.place, param=body.param, endpoint_path=body.endpoint_path)
+        confirmer = ExploitConfirmer(guard, store, body.run_id,
+                                     max_attempts=body.max_attempts)
+        confirmation = confirmer.confirm(
+            candidate, base_url=body.base_url, backend=body.backend,
+            os_hint=body.os_hint, engine_hint=body.engine_hint,
+            waf_name=body.waf_name)
+        flushed = None
+        if confirmation.finding_id:
+            flushed = str(store.flush(Path.home() / ".nawa" / "runs" / body.run_id
+                                      / "evidence" / "confirmation.json"))
+        out = {"confirmation": confirmation.to_dict(), "poc": build_poc(confirmation),
+               "evidence_flushed": flushed}
+        if confirmation.finding_id:
+            sub = from_confirmation(store, confirmation)
+            out["reports"] = {"bugcrowd": render_bugcrowd(sub),
+                              "hackerone": render_hackerone(sub),
+                              "platform": render_platform(sub)}
+        return out
+
+    @app.post("/api/brain/verify-all")
+    def brain_verify_all(body: BrainVerifyAllBody, request: Request,
+                         user: User = Depends(session)) -> dict:
+        """The ledger: read the target's code, take every sink as a candidate,
+        take every CVE the knowledge base holds against the read stack, execute
+        each one, and answer for all of them. No root, no reading, no ledger."""
+        from ..scope import Scope  # noqa: F401
+        from ..egress import EgressGuard
+        from ..understanding import understand
+        from ..exploit import (candidates_from_codemap, cve_candidates_for_stack,
+                               verify_all)
+
+        scope_obj = _brain_scope_for(body, request, user)
+        root = (Path(os.environ.get("SAQR_BRAIN_CODE_ROOT", "") or str(REPO))
+                if not body.root else Path(body.root).resolve())
+        if not root.exists() or not root.is_dir():
+            raise HTTPException(status_code=400,
+                                detail=f"no such directory: {body.root or root}")
+        cm = understand(root)
+        candidates = candidates_from_codemap(cm)
+
+        kb = None
+        kb_path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                       (REPO / "data" / "knowledge" / "kb.sqlite"))
+        if kb_path.is_file():
+            from ..knowledge.store import KnowledgeStore
+            kb = KnowledgeStore(kb_path)
+            candidates += cve_candidates_for_stack(kb, cm.stack)
+
+        guard = EgressGuard(scope_obj, user_agent="SAQR-AI/1.0 (+authorized-scan)",
+                            allow_private=bool(getattr(scope_obj, "allow_private", False)))
+        store = _brain_evidence_store(body.run_id)
+        ledger = verify_all(
+            candidates, base_url=body.base_url, egress=guard, evidence=store,
+            run_id=body.run_id, waf_name=body.waf_name,
+            max_attempts=body.max_attempts,
+            max_candidates=body.max_candidates,
+            stop_on_first_confirmed=body.stop_on_first_confirmed)
+        flushed = None
+        if ledger.rows:
+            flushed = str(store.flush(Path.home() / ".nawa" / "runs" / body.run_id
+                                      / "evidence" / "confirmation.json"))
+        return {"ledger": ledger.to_dict(), "summary": ledger.summary(),
+                "candidates_seen": len(candidates), "evidence_flushed": flushed}
 
     # ---- the runnable skills, as the directory holds them
     @app.get("/api/skills")

@@ -311,6 +311,10 @@ class Scope:
             approval_required=bool(data.get("approval_required") or False),
             required_headers=dict(data.get("required_headers") or {}),
         )
+        # the lab's dual consent lives in the authorization document itself: a
+        # scope that explicitly declares private space in its signed JSON is
+        # the authorization saying so, which the egress boundary requires
+        scope.allow_private = bool(data.get("allow_private") or False)
         exp = data.get("expires_at")
         if data.get("status") == "signed" and exp:
             scope.status = "signed"
