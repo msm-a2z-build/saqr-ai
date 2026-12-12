@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
+import time
 import os
 import subprocess
 import sys
@@ -612,6 +613,127 @@ def _skill_methods(args) -> tuple:
 def _relax_private(scope) -> None:
     """Record the relaxation on the scope itself so the engagement built from it carries it."""
     scope.allow_private = True
+
+
+def cmd_verify(args) -> int:
+    """`saqr verify <target>`: the whole confirmation line, one command.
+
+    Read the target's code (when a root is given), take every sink as a
+    candidate with its CWE, take every CVE the knowledge base holds against the
+    read stack, execute each through the exploit engine inside the signed
+    scope, and write the submission pack: one directory per confirmed finding
+    with its Bugcrowd, HackerOne and platform renders and its PoC."""
+    _module_path()
+    from nawa_core.egress import EgressGuard
+    from nawa_core.exploit import (candidates_from_codemap, cve_candidates_for_stack,
+                                   verify_all)
+    from nawa_core.report.pack import build_pack
+    from nawa_core.understanding import understand
+    from nawa_core.evidence.store import EvidenceStore
+
+    methods = ("GET", "POST")
+    scope, host = _scope_for(args.url, _ports(args.ports), args.minutes,
+                             methods=methods)
+    if args.allow_private:
+        _relax_private(scope)
+    print(f"saqr verify: {host} on ports {', '.join(str(p) for p in scope.targets[0].ports)}")
+    print(f"scope {scope.id} signed by {scope.signed_by}, expires {scope.expires_at.isoformat()}")
+    target = args.url if "://" in args.url else "https://" + args.url
+
+    candidates = []
+    if args.code_root:
+        root = Path(args.code_root).resolve()
+        if not root.is_dir():
+            print("no such code root: " + str(root), file=sys.stderr)
+            return 2
+        cm = understand(root)
+        candidates += candidates_from_codemap(cm)
+        print(f"code read: {cm.files_scanned} files, {len(candidates)} sink candidates "
+              f"with their CWEs")
+        kb_path = Path(os.environ.get("SAQR_KB_PATH", "") or
+                       (Path(__file__).resolve().parents[3] / "data" / "knowledge" / "kb.sqlite"))
+        if kb_path.is_file():
+            from nawa_core.knowledge.store import KnowledgeStore
+            kb = KnowledgeStore(kb_path)
+            cve_candidates = cve_candidates_for_stack(kb, cm.stack)
+            candidates += cve_candidates
+            print(f"knowledge base: {len(cve_candidates)} CVE candidates against the read stack")
+        else:
+            print("knowledge base: none at " + str(kb_path) + " (scripts/kb_refresh.py builds it)")
+    else:
+        # the honest fallback the payload bank itself uses: the universal five,
+        # unaimed, with the note carried in every ledger row
+        from nawa_core.exploit import Candidate
+        families = (("sqli", "CWE-89"), ("xss", "CWE-79"), ("cmdi", "CWE-78"),
+                    ("ssti", "CWE-1336"), ("traversal", "CWE-22"))
+        candidates = [Candidate(title=f"{fam} (unaimed: no code root given)",
+                                family=fam, cwe_id=cwe, place="query", param="q",
+                                note="no --code-root: the universal five go out unaimed")
+                      for fam, cwe in families]
+        print("no --code-root given: the universal five families go out unaimed, "
+              "stated as such in the ledger")
+
+    run_id = "verify-" + time.strftime("%Y%m%d-%H%M%S")
+    evidence_root = Path.home() / ".nawa" / "runs" / run_id / "evidence"
+    store = EvidenceStore(root=evidence_root)
+    guard = EgressGuard(scope, user_agent="SAQR-AI/1.0 (+authorized-scan)",
+                        allow_private=bool(getattr(scope, "allow_private", False)))
+    ledger = verify_all(candidates, base_url=target, egress=guard, evidence=store,
+                        run_id=run_id, max_attempts=args.max_attempts,
+                        max_candidates=args.max_candidates,
+                        stop_on_first_confirmed=args.first)
+    print()
+    print("LEDGER: " + ledger.summary())
+    for row in ledger.rows:
+        marker = "[CONFIRMED]" if row.verdict == "Confirmed" else \
+            ("[strong]    " if row.verdict == "Strong Evidence" else "[manual]    ")
+        line = f"  {marker} {row.title[:90]}"
+        if row.file:
+            line += f"  ({row.file}:{row.line})"
+        print(line)
+        print(f"              {row.reason[:150]}")
+
+    pack = build_pack(store, ledger.confirmations, run_id=run_id)
+    out_dir = Path(args.out or ("saqr-report-" + time.strftime("%Y%m%d-%H%M%S")))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    flushed = store.flush(evidence_root / "engine-evidence.json")
+    (out_dir / "ledger.json").write_text(
+        json.dumps({**ledger.to_dict(), "pack_summary": pack.summary()}, indent=1, default=str),
+        encoding="utf-8")
+
+    index = ["# SAQR submission pack - " + host, "",
+             f"run: {run_id}", f"scope: {scope.id} (signed by {scope.signed_by}, "
+             f"expires {scope.expires_at.isoformat()})", "",
+             ledger.summary(), "",
+             "| # | verdict | category | target | finding |", "|---|---------|----------|--------|---------|"]
+    for i, item in enumerate(pack.items, 1):
+        index.append(f"| {i} | {item.verdict} | {item.category} | {item.target[:60]} | {item.finding_id} |")
+    if pack.skipped:
+        index += ["", "## Not submitted", "",
+                  "These candidates ran the battery and did not land; the ledger.json holds "
+                  "every attempt and reason:", ""]
+        for s in pack.skipped:
+            index.append(f"- {s['title'][:90]} — {s['reason'][:140]}")
+    (out_dir / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+
+    import re as _re
+    for i, item in enumerate(pack.items, 1):
+        slug = _re.sub(r"[^A-Za-z0-9]+", "-", (item.category or item.title))[:40].strip("-").lower() \
+            or f"finding-{i}"
+        d = out_dir / f"{i:02d}-{slug}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "bugcrowd.md").write_text(item.bugcrowd, encoding="utf-8")
+        (d / "hackerone.md").write_text(item.hackerone, encoding="utf-8")
+        (d / "report.md").write_text(item.platform, encoding="utf-8")
+        (d / "poc.json").write_text(json.dumps(item.poc, indent=1, ensure_ascii=False),
+                                    encoding="utf-8")
+    print()
+    print(f"evidence chain: {flushed}")
+    print(f"submission pack: {out_dir} ({len(pack.items)} submittable, "
+          f"{len(pack.skipped)} skipped)")
+    for i, item in enumerate(pack.items, 1):
+        print(f"  {i}. [{item.priority} {item.severity_rating}] {item.title[:80]}")
+    return 0
 
 
 def _benchmark(args) -> int:
@@ -1463,6 +1585,25 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
     run.add_argument("--out", default="", help="benchmark mode: write one JSON line per target here")
     run.set_defaults(func=cmd_run)
+
+    vf = sub.add_parser("confirm", help="the whole confirmation line: read the code, execute every "
+                                       "candidate, write the submission pack")
+    vf.add_argument("url", nargs="?", default="", help="the target, for example https://example.com")
+    vf.add_argument("--code-root", default="", help="the target's source tree to read first "
+                                                    "(sinks become candidates with their CWEs)")
+    vf.add_argument("--ports", default="443", help="ports the scope is signed for, default 443")
+    vf.add_argument("--minutes", type=int, default=120, help="how long the authorisation lasts")
+    vf.add_argument("--allow-private", action="store_true",
+                    help="allow a loopback or private address, which the module refuses by default")
+    vf.add_argument("--max-attempts", type=int, default=60,
+                    help="battery cap per candidate (default 60)")
+    vf.add_argument("--max-candidates", type=int, default=0,
+                    help="cap on candidates verified; zero means the whole list")
+    vf.add_argument("--first", action="store_true",
+                    help="stop at the first confirmed exploit instead of verifying the whole list")
+    vf.add_argument("--out", default="", help="where the submission pack is written "
+                                              "(default: saqr-report-<timestamp>/)")
+    vf.set_defaults(func=cmd_verify)
 
     pay = sub.add_parser("payload", help="send payload library entries inside a signed scope")
     pay.add_argument("target", help="the URL the payloads are aimed at")
