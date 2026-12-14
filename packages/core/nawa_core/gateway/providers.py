@@ -158,6 +158,13 @@ BUILTIN: dict[str, ProviderSpec] = {
                                   0.0, 0.0, free=True,
                                   notes="Workers AI: edit YOUR-ACCOUNT into the base_url in "
                                         "config/models.json; a free daily allocation applies"),
+    # the sandbox's own brain, behind a loopback proxy that speaks the OpenAI shape.
+    # Start it with `node scripts/zai_proxy.mjs`; until it listens, this provider
+    # reports unusable instead of pretending to be there.
+    "zai": ProviderSpec("zai", "openai_compat", "http://127.0.0.1:8355/v1", "z-ai",
+                        None, 0.0, 0.0, free=True,
+                        notes="local proxy around the z-ai model (scripts/zai_proxy.mjs); "
+                              "loopback only, no key, nothing leaves the box"),
 }
 
 

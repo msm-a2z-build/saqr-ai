@@ -18,6 +18,9 @@ Decision = Literal["allow", "deny", "ask"]
 CAPABILITY_RULES: dict[str, Decision] = {
     "net.http.read": "allow",
     "net.http.write": "ask",
+    # passive DNS reads: queries go to a public resolver about the target's published
+    # records — the same trust class as crt.sh, so the same baseline
+    "net.dns.read": "allow",
     "fs.read": "allow",
     "fs.write": "ask",
     "shell.exec": "ask",

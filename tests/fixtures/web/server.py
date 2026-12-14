@@ -224,6 +224,37 @@ class Handler(BaseHTTPRequestHandler):
             self._send(302, b"", [("Location", target)])
             return
 
+        # ---- the files a server leaves in the open on purpose: the well-known set
+        # the recon sweep reads, and the leads each one hands over
+        if path == "/robots.txt":
+            body = ("User-agent: *\n"
+                    "Disallow: /admin\n"
+                    "Disallow: /hidden\n"
+                    "\n"
+                    "User-agent: Googlebot\n"
+                    "Disallow: /staging\n"
+                    "\n"
+                    "Sitemap: http://" + host + "/sitemap.xml\n").encode()
+            self._send(200, body, [("Content-Type", "text/plain")])
+            return
+        if path == "/sitemap.xml":
+            body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    '  <url><loc>http://' + host + '/</loc></url>\n'
+                    '  <url><loc>http://' + host + '/account</loc></url>\n'
+                    '</urlset>\n').encode()
+            self._send(200, body, [("Content-Type", "text/xml")])
+            return
+        if path == "/.well-known/security.txt":
+            body = ("Contact: mailto:security@fixture.invalid\n"
+                    "Encryption: https://fixture.invalid/pgp-key.txt\n"
+                    "Preferred-Languages: en, ar\n").encode()
+            self._send(200, body, [("Content-Type", "text/plain")])
+            return
+        if path == "/humans.txt":
+            self._send(200, b"/* team */\nSAQR fixture\n", [("Content-Type", "text/plain")])
+            return
+
         self._send(404, b"not found")
 
 

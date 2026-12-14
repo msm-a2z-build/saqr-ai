@@ -13,6 +13,7 @@
    "anthropic",
    "openai",
    "openrouter",
+   "zai",
    "local",
    "rules"
   ],
@@ -22,12 +23,14 @@
    "openai",
    "anthropic",
    "openrouter",
+   "zai",
    "local",
    "rules"
   ],
   "verify": [
    "gemini",
    "openai",
+   "zai",
    "local",
    "rules"
   ]

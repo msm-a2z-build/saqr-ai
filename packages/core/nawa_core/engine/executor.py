@@ -36,8 +36,10 @@ def default_registry():
     from ..tools.http_tool import HttpGetTool, HttpSendTool
     from ..tools.kb_tool import CveLookupTool, CveSearchTool
     from ..tools.mobile_tool import MobileAuditTool
-    from ..tools.recon_tool import ExposureProbeTool, HeaderAuditTool, JsEndpointsTool, \
+    from ..tools.recon_tool import CrtshTool, ExposureProbeTool, HeaderAuditTool, JsEndpointsTool, \
         SurfaceGraphTool, TechFingerprintTool
+    from ..tools.recon_expanded import DirDiscoveryTool, DnsRecordsTool, LiveProbeTool, \
+        PortProbeTool, RdapTool, ReconSweepTool, WaybackUrlsTool, WellKnownTool
     from ..tools.registry import ToolRegistry
     from ..tools.research_tools import CodeScanTool, CveVariantsTool, FuzzProbeTool
     from ..tools.skill_tool import SkillRunTool
@@ -49,6 +51,9 @@ def default_registry():
     return ToolRegistry([HttpGetTool(), HttpSendTool(), FsReadTool(), FsWriteTool(),
                          RecordFactTool(), RecordFindingTool(), RememberTool(), SecurityScanTool(),
                          HeaderAuditTool(), ExposureProbeTool(), MobileAuditTool(),
+                         CrtshTool(),
+                         DnsRecordsTool(), WaybackUrlsTool(), RdapTool(), WellKnownTool(),
+                         LiveProbeTool(), PortProbeTool(), DirDiscoveryTool(), ReconSweepTool(),
                          CveSearchTool(), CveLookupTool(), SkillRunTool(),
                          JsEndpointsTool(), TechFingerprintTool(), SurfaceGraphTool(),
                          CveVariantsTool(), CodeScanTool(), FuzzProbeTool(),
