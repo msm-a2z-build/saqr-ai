@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>Sign in</title>
+    <link rel="stylesheet" href="resources/m60xi/welcome/keycloak-welcomelogin/css/welcome.css?v=1">
+</head>
+<body>
+    <main id="kwl" class="kwl"
+          data-client-id="keycloak-welcomelogin"
+          data-environment="production"
+          data-staging-base-domain="staging.corporatetools.com"
+          data-post-login-path="/">
+        <p id="kwl-status" class="kwl__status" role="status" aria-live="polite">Redirecting to sign in&hellip;</p>
+        <button id="kwl-retry" class="kwl__retry" type="button" hidden>Try again</button>
+        <noscript><p class="kwl__status">JavaScript is required to sign in.</p></noscript>
+    </main>
+    <script src="resources/m60xi/welcome/keycloak-welcomelogin/js/vendor/keycloak-25.0.6.min.js"></script>
+    <script type="module" src="resources/m60xi/welcome/keycloak-welcomelogin/js/entry.js?v=1"></script>
+</body>
+</html>

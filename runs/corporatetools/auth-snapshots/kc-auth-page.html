@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html >
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Client login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+            <link href="/auth/resources/m60xi/login/default-v1/css/kc-shared.css?v=2.4" rel="stylesheet" />
+    <script type="importmap">
+        {
+            "imports": {
+                "rfc4648": "/auth/resources/m60xi/common/keycloak/vendor/rfc4648/rfc4648.js"
+            }
+        }
+    </script>
+    <script type="module">
+        try {
+          const authCheckerUrl = "/auth/resources/m60xi/login/default-v1/shared/js/base/authChecker.js?v=2.4";
+          const { startSessionPolling } = await import(authCheckerUrl);
+          startSessionPolling("/auth/realms/northwestregisteredagent.com/login-actions/restart?client_id=keycloak-welcomelogin&tab_id=0mSiCITxFLo&client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0&skip_logout=true");
+        } catch (error) {
+          // Log and continue without session polling if both versions fail (rare and temporary)
+          console.error('Failed to load authChecker:', error);
+        }
+    </script>
+    <script type="module">
+      let lastHeight = 0;
+      let offset = 40;
+
+      function sendHeightToParent() {
+          const newHeight = document.body.scrollHeight + offset
+          // Only post if the height has changed
+          if (newHeight !== lastHeight + offset) {
+             lastHeight = newHeight;
+              window.parent.postMessage({ height: newHeight }, "*");
+          }
+      }
+
+      function sendPath() {
+          const path = window?.location?.pathname;
+          window.parent.postMessage({ path: path }, "*");
+      }
+
+      // Call when the content changes or is loaded
+      window.addEventListener('load', () => {
+          sendPath();
+          sendHeightToParent();
+      });
+      
+      // Throttle resize events
+      window.addEventListener('resize', sendHeightToParent);
+  </script>
+</head>
+
+<body id="keycloak-bg">
+
+    <div id="kc-form">
+      <div id="kc-form-wrapper">
+  <div id="vue-auth-app"
+    data-auth-authentication-selections=
+      '[
+          {
+            "authExecId":"b4d8d5dc-4b84-42cb-90fa-9f46334ba277",
+            "authenticator":"auth-username-password-form"
+          }
+          
+      ]'
+    data-url-login-action="https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/login-actions/authenticate?session_code=P9aKcVUYjzZrv5CEiNtakeIAdVv-JgnoBcaPi-WUWjs&amp;execution=b4d8d5dc-4b84-42cb-90fa-9f46334ba277&amp;client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0"
+    data-url-login="/auth/realms/northwestregisteredagent.com/login-actions/authenticate?client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0"
+    data-url-registration="/auth/realms/northwestregisteredagent.com/login-actions/registration?client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0"
+    data-url-reset-credentials="/auth/realms/northwestregisteredagent.com/login-actions/reset-credentials?client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0"
+    data-url-login-restart-flow="/auth/realms/northwestregisteredagent.com/login-actions/restart?client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0&amp;skip_logout=false"
+    data-url-resources-path="/auth/resources/m60xi/login/default-v1"
+
+    data-realm-name="northwestregisteredagent.com"
+    data-realm-display-name="Northwest Registered Agent LLC"
+    data-realm-i18n-enabled="false"
+    data-realm-registration-allowed="true"
+    data-realm-reset-password-allowed="true"
+    data-realm-remember-me="true"
+    data-realm-login-with-email="true"
+    data-realm-registration-email-as-username="true"
+    data-realm-password="true"
+
+    data-login-username=""
+    data-login-remember-me="false"
+
+    data-client-id="keycloak-welcomelogin"
+    data-client-name="keycloak-welcomelogin"
+    data-client-base-url="https://id.northwestregisteredagent.com/auth/"
+
+    data-message-type=""
+    data-message-summary=""
+    data-message-username=""
+    data-message-password=""
+
+    data-username-hidden="false"
+
+    data-social-providers=
+      '[
+          {
+            "alias":"google",
+            "displayName":"Google",
+            "loginUrl":"/auth/realms/northwestregisteredagent.com/broker/google/login?client_id=keycloak-welcomelogin&amp;tab_id=0mSiCITxFLo&amp;client_data=eyJydSI6Imh0dHBzOi8vaWQubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbS9hdXRoLyIsInJ0IjoiY29kZSIsInN0Ijoic3QxIn0&amp;session_code=P9aKcVUYjzZrv5CEiNtakeIAdVv-JgnoBcaPi-WUWjs",
+            "iconClasses":"fa-brands fa-google"
+          }
+          
+      ]'
+
+    data-page-title="Formed"
+    data-show-header="true"
+    data-show-required-fields="false"
+    data-registration-disabled="false"
+
+    data-label-username="Username or email"
+    data-label-password="Password"
+    data-label-submit="Sign in"
+    data-label-loading="Sign in..."
+    data-label-remember-me="Remember me"
+    data-label-try-another-way="Try another way"
+    data-label-register="Sign Up for a Free Account"
+    data-label-forgot-password="Forgot Password?"
+    data-label-social-separator="Or sign in with"
+    data-label-required-fields="Required fields"
+    data-label-restart-login="Restart login"
+    data-label-error-title="We are sorry..."
+    data-label-error-description="errorDescription"
+    data-label-back-to-application="« Back to Application"
+    data-label-contact-support="contactSupport"
+
+    data-locale-current-language-tag="en"
+    data-locale-supported=
+      '[
+      ]'
+
+  ></div>
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/keycloak-vue-framework.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/cache-utils.js">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/config/app-config.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/utils-registry.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/data-utils.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/security-utils.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/factory-utils.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/template-loader.js?v=2.4">
+  <link rel="modulepreload" href="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/utils/factory-loader.js?v=2.4">
+
+  <script src="/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/vue.js?v=2.4">
+  </script>
+
+  <script type="module">
+    // Make cache version available globally for dynamic imports
+    window.KEYCLOAK_CACHE_VERSION = '2.4';
+
+    function show404Page(error) {
+      console.error('Vue app failed to load:', error);
+
+      const mount = document.getElementById('vue-auth-app');
+      if (!mount) return;
+
+      const template = document.createElement('template');
+
+      template.innerHTML = `
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;
+                    min-height: 60vh; text-align: center; padding: 2rem;">
+          <div style="font-size: 4rem; font-weight: bold; color: #06336E; margin-bottom: 1rem;">
+            404
+          </div>
+          <h1 style="font-size: 2rem; font-weight: bold; color: #111827; margin-bottom: 1rem;">
+            Page Not Found
+          </h1>
+          <p style="color: #3C3E52; margin-bottom: 2rem; max-width: 500px;">
+            The authentication page failed to load. This might be due to a configuration issue or missing resources.
+          </p>
+          <a href="/" style="display: inline-block; padding: 12px 24px; background-color: #06336E; color: white;
+                           text-decoration: none; border-radius: 6px; font-weight: 600;
+                           transition: background-color 0.15s ease;">
+            Back to Login
+          </a>
+        </div>
+      `;
+
+      // Safer DOM manipulation to insert the 404 content
+      const clone = template.content.cloneNode(true);
+      const backButton = clone.querySelector('a');
+
+      backButton.href = 'https://id.northwestregisteredagent.com/auth/' || ('northwestregisteredagent.com' && 'https://www.northwestregisteredagent.com') || '/';
+      backButton.onmouseenter = () => backButton.style.backgroundColor = '#074494';
+      backButton.onmouseleave = () => backButton.style.backgroundColor = '#06336E';
+
+      mount.replaceChildren(clone);
+    }
+
+    try {
+      const frameworkUrl = '/auth/resources/m60xi/login/default-v1/shared/vue-framework/js/keycloak-vue-framework.js?v=2.4';
+      const mod = await import(frameworkUrl);
+
+      const app = await mod.initKeycloakApp('login');
+
+    } catch (e) {
+      show404Page(e);
+    }
+  </script>
+      </div>
+    </div>
+
+
+
+        <div id="kc-info">
+            <div id="kc-info-wrapper">
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

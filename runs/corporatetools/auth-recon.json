@@ -1,0 +1,177 @@
+{
+  "generated_at": "2026-12-15T19:54:47Z",
+  "handle": "xxssrf",
+  "method": "GET-only recon",
+  "results": {
+    "ct_create_account": {
+      "url": "https://www.corporatetools.com/create-account/",
+      "key": "ct_create_account",
+      "status": 200,
+      "ms": 780,
+      "final_url": "https://www.corporatetools.com/create-account/",
+      "len": 86813,
+      "server": "cloudflare",
+      "forms": [
+        {
+          "tag": "<form id=\"toolbox-search-form\" class=\"toolbox-search-form\" autocomplete=\"off\" method=\"get\" action=\"https://www.corporatetools.com\" role=\"search\">",
+          "action": "https://www.corporatetools.com"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "s",
+          "type": "search"
+        }
+      ],
+      "js": [
+        "https://www.corporatetools.com/wp-content/themes/corptools/dist/scripts.D0DNV3tU.js",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/main.js?id=44f9713f87ccc2a33c7920e633369f28",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-global-navigation-plugin/assets/js/main.js?id=0c5dc681ee9a029ccc93af906ba2381e"
+      ],
+      "auth_markers": [],
+      "kc_json": false,
+      "title": "Create a Corporate Tools Account | Corporate Tools"
+    },
+    "nw_get_free_account": {
+      "url": "https://www.northwestregisteredagent.com/get-a-free-account",
+      "key": "nw_get_free_account",
+      "status": 200,
+      "ms": 1003,
+      "final_url": "https://www.northwestregisteredagent.com/get-a-free-account",
+      "len": 93234,
+      "server": "cloudflare",
+      "forms": [
+        {
+          "tag": "<form class=\"search\" method=\"get\" action=\"https://www.northwestregisteredagent.com\" role=\"search\" data-cy=\"search-form\">",
+          "action": "https://www.northwestregisteredagent.com"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "s",
+          "type": "search"
+        }
+      ],
+      "js": [
+        "https://www.northwestregisteredagent.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://www.northwestregisteredagent.com/wp-content/themes/nwra/assets/js/common.bundle.js?id=769fb2dd2b896b1d1a450b0d2ee95b4f",
+        "https://kit.fontawesome.com/8fecb6d52b.js",
+        "https://www.northwestregisteredagent.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+        "https://www.northwestregisteredagent.com/wp-content/themes/nwra/assets/js/prevent-wrapping-headings.bundle.js?id=6c5149278350617b275e753c5f5fc414",
+        "https://www.northwestregisteredagent.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0",
+        "https://www.northwestregisteredagent.com/wp-content/plugins/relevanssi-live-ajax-search/assets/javascript/dist/script.min.js?ver=2.5",
+        "https://workflows-frontend-livechat.corporatetools.com/livechat-widget.iife.js",
+        "https://www.northwestregisteredagent.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/main.js?id=44f9713f87ccc2a33c7920e633369f28"
+      ],
+      "auth_markers": [],
+      "kc_json": false,
+      "title": "Get a Free Account | Northwest Registered Agent"
+    },
+    "ct_login": {
+      "url": "https://www.corporatetools.com/login/",
+      "key": "ct_login",
+      "status": 200,
+      "ms": 448,
+      "final_url": "https://www.corporatetools.com/login/",
+      "len": 80350,
+      "server": "cloudflare",
+      "forms": [],
+      "inputs": [],
+      "js": [
+        "https://www.corporatetools.com/wp-content/themes/corptools/dist/scripts.D0DNV3tU.js",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/LoginApp.js",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/main.js?id=44f9713f87ccc2a33c7920e633369f28",
+        "https://www.corporatetools.com/wp-content/plugins/frontend-global-navigation-plugin/assets/js/main.js?id=0c5dc681ee9a029ccc93af906ba2381e"
+      ],
+      "auth_markers": [],
+      "kc_json": false,
+      "title": "Login | Corporate Tools"
+    },
+    "nw_login": {
+      "url": "https://www.northwestregisteredagent.com/login",
+      "key": "nw_login",
+      "status": 200,
+      "ms": 1066,
+      "final_url": "https://accounts.northwestregisteredagent.com",
+      "len": 9414,
+      "server": "cloudflare",
+      "forms": [],
+      "inputs": [],
+      "js": [
+        "https://ct-frontend.corporatetools.com/builds/2.57.12/79344a1aa75aeb39ef528ccfc6fed65dc191eccb/assets/index-PHsK5h_e.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://kit.fontawesome.com/0173a52ca7.js"
+      ],
+      "auth_markers": [
+        "keycloak",
+        "realm"
+      ],
+      "kc_json": true,
+      "title": ""
+    },
+    "oa_root": {
+      "url": "https://www.onlineaccount.net/",
+      "key": "oa_root",
+      "status": 200,
+      "ms": 784,
+      "final_url": "https://www.onlineaccount.net/",
+      "len": 9131,
+      "server": "nginx",
+      "forms": [],
+      "inputs": [],
+      "js": [
+        "https://cdn.ravenjs.com/3.20.1/raven.min.js",
+        "assets/js/common.js",
+        "assets/vendor/keycloak/keycloak.js",
+        "https://cdn.jsdelivr.net/npm/trix@2.1.19/dist/trix.umd.min.js",
+        "//ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js",
+        "assets/js/vendor.bundle.js"
+      ],
+      "auth_markers": [
+        "keycloak",
+        "oauth"
+      ],
+      "kc_json": true,
+      "title": "Online Account"
+    },
+    "oa_login": {
+      "url": "https://www.onlineaccount.net/login",
+      "key": "oa_login",
+      "status": 404,
+      "ms": 188,
+      "final_url": "https://www.onlineaccount.net/login",
+      "len": 138,
+      "server": "nginx",
+      "forms": [],
+      "inputs": [],
+      "js": [],
+      "auth_markers": [],
+      "kc_json": false,
+      "title": "Page Not Found"
+    },
+    "nw_accounts_root": {
+      "url": "https://accounts.northwestregisteredagent.com/",
+      "key": "nw_accounts_root",
+      "status": 200,
+      "ms": 183,
+      "final_url": "https://accounts.northwestregisteredagent.com/",
+      "len": 9414,
+      "server": "cloudflare",
+      "forms": [],
+      "inputs": [],
+      "js": [
+        "https://ct-frontend.corporatetools.com/builds/2.57.12/79344a1aa75aeb39ef528ccfc6fed65dc191eccb/assets/index-PHsK5h_e.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://kit.fontawesome.com/0173a52ca7.js"
+      ],
+      "auth_markers": [
+        "keycloak",
+        "realm"
+      ],
+      "kc_json": true,
+      "title": ""
+    }
+  }
+}

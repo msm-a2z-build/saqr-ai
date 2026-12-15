@@ -1,0 +1,82 @@
+{
+  "handle": "xxssrf",
+  "method": "GET-only",
+  "freeaccount_ct": {
+    "url": "https://www.corporatetools.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+    "note": "registration SPA bundle",
+    "status": 200,
+    "ms": 479,
+    "len": 3752,
+    "ctype": "application/javascript; charset=utf-8",
+    "final": "https://www.corporatetools.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+    "sha_len": 3752
+  },
+  "freeaccount_nw": {
+    "url": "https://www.northwestregisteredagent.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+    "note": "registration SPA bundle",
+    "status": 200,
+    "ms": 494,
+    "len": 3752,
+    "ctype": "application/javascript; charset=utf-8",
+    "final": "https://www.northwestregisteredagent.com/wp-content/plugins/frontend-wp-corptools-plugin/dist/FreeAccountApp.js",
+    "sha_len": 3752
+  },
+  "freeaccount_urls": [],
+  "freeaccount_api_paths": [],
+  "freeaccount_kw_strings": [
+    "FreeAccountForm",
+    "NewAccountEmailGroup",
+    "signup-free",
+    "vue_forms_above_free_account_form",
+    "vue_forms_below_free_account_form",
+    "vue_forms_bottom_of_free_account_form",
+    "vue_forms_top_of_free_account_form"
+  ],
+  "wellknown": {
+    "nw_id_realm_brand": {
+      "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent/.well-known/openid-configuration",
+      "note": "oidc discovery",
+      "status": 404,
+      "ms": 555,
+      "len": 32,
+      "ctype": "application/json",
+      "final": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent/.well-known/openid-configuration"
+    },
+    "nw_id_root": {
+      "url": "https://id.northwestregisteredagent.com/auth/",
+      "note": "oidc discovery",
+      "status": 200,
+      "ms": 219,
+      "len": 1327,
+      "ctype": "text/html;charset=utf-8",
+      "final": "https://id.northwestregisteredagent.com/auth/"
+    },
+    "oa_realm_corporatetools": {
+      "url": "https://www.onlineaccount.net/realms/corporatetools/.well-known/openid-configuration",
+      "note": "oidc discovery",
+      "status": 404,
+      "ms": 690,
+      "len": 138,
+      "ctype": "text/html",
+      "final": "https://www.onlineaccount.net/realms/corporatetools/.well-known/openid-configuration"
+    },
+    "oa_realm_onlineaccount": {
+      "url": "https://www.onlineaccount.net/realms/onlineaccount/.well-known/openid-configuration",
+      "note": "oidc discovery",
+      "status": 404,
+      "ms": 186,
+      "len": 138,
+      "ctype": "text/html",
+      "final": "https://www.onlineaccount.net/realms/onlineaccount/.well-known/openid-configuration"
+    },
+    "oa_realm_ct": {
+      "url": "https://www.onlineaccount.net/realms/ct/.well-known/openid-configuration",
+      "note": "oidc discovery",
+      "status": 404,
+      "ms": 176,
+      "len": 138,
+      "ctype": "text/html",
+      "final": "https://www.onlineaccount.net/realms/ct/.well-known/openid-configuration"
+    }
+  }
+}

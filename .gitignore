@@ -23,3 +23,7 @@ runs/**/*.sqlite
 data/knowledge/*.sqlite
 data/knowledge/*.sqlite-*
 data/knowledge/*.tmp
+# SAQR auth-phase privacy: never commit researcher credentials or PII
+secrets/
+runs/corporatetools/auth-attempts.jsonl
+runs/corporatetools/auth-snapshots/*.png
