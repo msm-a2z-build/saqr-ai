@@ -1,0 +1,135 @@
+{
+  "zone": "agentprocessing.com",
+  "steps": {
+    "crtsh": {
+      "domain": "agentprocessing.com",
+      "count": 7,
+      "subdomains": [
+        "accounts.agentprocessing.com",
+        "agentprocessing.com",
+        "api.agentprocessing.com",
+        "email.agentprocessing.com",
+        "email.marketing.agentprocessing.com",
+        "email.reminder.agentprocessing.com",
+        "www.agentprocessing.com"
+      ],
+      "exchange_id": null,
+      "attempts": 1,
+      "certspotter_fallback": {
+        "count": 5,
+        "error": ""
+      }
+    },
+    "dns": {
+      "domain": "agentprocessing.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "44.225.205.231"
+        ],
+        "AAAA": [],
+        "MX": [
+          "10 agentprocessing.com"
+        ],
+        "NS": [
+          "ns1.agentprocessing.com",
+          "ns3.agentprocessing.com",
+          "ns4.agentprocessing.com",
+          "ns2.agentprocessing.com"
+        ],
+        "TXT": [
+          "google-site-verification=DEaWHZF3katAMwmMDXR9pZZvthAMVUh8nnUXqY7eRms",
+          "v=spf1 mx a ip4:52.34.49.247/32 include:mailgun.org ~all"
+        ],
+        "SOA": [
+          "ns1.agentprocessing.com hostmaster.agentprocessing.com 1 7200 900 1209600 86400"
+        ],
+        "CAA": []
+      },
+      "wildcard": false,
+      "nameservers": [
+        "ns1.agentprocessing.com",
+        "ns3.agentprocessing.com",
+        "ns4.agentprocessing.com",
+        "ns2.agentprocessing.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "ns1.agentprocessing.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns3.agentprocessing.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns4.agentprocessing.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "accounts.agentprocessing.com",
+    "agentprocessing.com",
+    "api.agentprocessing.com",
+    "email.agentprocessing.com",
+    "email.marketing.agentprocessing.com",
+    "email.reminder.agentprocessing.com",
+    "www.agentprocessing.com"
+  ],
+  "classified": {
+    "named": [
+      "api.agentprocessing.com",
+      "www.agentprocessing.com"
+    ],
+    "outside": [
+      "accounts.agentprocessing.com",
+      "agentprocessing.com",
+      "email.agentprocessing.com",
+      "email.marketing.agentprocessing.com",
+      "email.reminder.agentprocessing.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "44.225.205.231"
+    ],
+    "MX": [
+      "10 agentprocessing.com"
+    ],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "api.agentprocessing.com": "100.48.106.57",
+    "www.agentprocessing.com": "44.225.205.231"
+  }
+}

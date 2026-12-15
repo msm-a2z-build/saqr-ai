@@ -1,0 +1,127 @@
+{
+  "zone": "onlineaccount-payments.com",
+  "steps": {
+    "crtsh": {
+      "error": "crt.sh did not return JSON",
+      "attempts": 3,
+      "certspotter_fallback": {
+        "count": 8,
+        "error": ""
+      },
+      "subdomains": [
+        "admin-portal.onlineaccount-payments.com",
+        "embed.securepay.onlineaccount-payments.com",
+        "embed.test.securepay.onlineaccount-payments.com",
+        "fingerprint.onlineaccount-payments.com",
+        "securepay.onlineaccount-payments.com",
+        "test.admin-portal.onlineaccount-payments.com",
+        "test.fingerprint.onlineaccount-payments.com",
+        "test.securepay.onlineaccount-payments.com"
+      ],
+      "count": 8
+    },
+    "dns": {
+      "domain": "onlineaccount-payments.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [],
+        "AAAA": [],
+        "MX": [],
+        "NS": [
+          "ns-1465.awsdns-55.org",
+          "ns-1768.awsdns-29.co.uk",
+          "ns-856.awsdns-43.net",
+          "ns-510.awsdns-63.com"
+        ],
+        "TXT": [],
+        "SOA": [
+          "ns-856.awsdns-43.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+        ],
+        "CAA": []
+      },
+      "wildcard": false,
+      "nameservers": [
+        "ns-1465.awsdns-55.org",
+        "ns-1768.awsdns-29.co.uk",
+        "ns-856.awsdns-43.net",
+        "ns-510.awsdns-63.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "ns-1465.awsdns-55.org",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns-1768.awsdns-29.co.uk",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns-856.awsdns-43.net",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "admin-portal.onlineaccount-payments.com",
+    "embed.securepay.onlineaccount-payments.com",
+    "embed.test.securepay.onlineaccount-payments.com",
+    "fingerprint.onlineaccount-payments.com",
+    "securepay.onlineaccount-payments.com",
+    "test.admin-portal.onlineaccount-payments.com",
+    "test.fingerprint.onlineaccount-payments.com",
+    "test.securepay.onlineaccount-payments.com"
+  ],
+  "classified": {
+    "named": [
+      "embed.securepay.onlineaccount-payments.com",
+      "securepay.onlineaccount-payments.com"
+    ],
+    "outside": [
+      "admin-portal.onlineaccount-payments.com",
+      "embed.test.securepay.onlineaccount-payments.com",
+      "fingerprint.onlineaccount-payments.com",
+      "onlineaccount-payments.com",
+      "test.admin-portal.onlineaccount-payments.com",
+      "test.fingerprint.onlineaccount-payments.com",
+      "test.securepay.onlineaccount-payments.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [],
+    "MX": [],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "embed.securepay.onlineaccount-payments.com": "184.34.69.11",
+    "securepay.onlineaccount-payments.com": "35.155.108.121"
+  }
+}

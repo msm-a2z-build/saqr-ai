@@ -1,0 +1,99 @@
+{
+  "zone": "corp-appointment-scheduling.com",
+  "steps": {
+    "crtsh": {
+      "domain": "corp-appointment-scheduling.com",
+      "count": 1,
+      "subdomains": [
+        "corp-appointment-scheduling.com"
+      ],
+      "exchange_id": null,
+      "attempts": 1,
+      "certspotter_fallback": {
+        "count": 1,
+        "error": ""
+      }
+    },
+    "dns": {
+      "domain": "corp-appointment-scheduling.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "52.15.183.188",
+          "3.16.94.201",
+          "13.185.173.48"
+        ],
+        "AAAA": [],
+        "MX": [],
+        "NS": [
+          "alberto.ns.cloudflare.com",
+          "margaret.ns.cloudflare.com"
+        ],
+        "TXT": [],
+        "SOA": [
+          "alberto.ns.cloudflare.com dns.cloudflare.com 2419887640 10000 2400 604800 1800"
+        ],
+        "CAA": []
+      },
+      "wildcard": false,
+      "nameservers": [
+        "alberto.ns.cloudflare.com",
+        "margaret.ns.cloudflare.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "alberto.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        },
+        {
+          "ns": "margaret.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "corp-appointment-scheduling.com"
+  ],
+  "classified": {
+    "named": [
+      "corp-appointment-scheduling.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "52.15.183.188",
+      "3.16.94.201",
+      "13.185.173.48"
+    ],
+    "MX": [],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "corp-appointment-scheduling.com": "52.15.183.188"
+  }
+}

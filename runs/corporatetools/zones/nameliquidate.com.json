@@ -1,0 +1,149 @@
+{
+  "zone": "nameliquidate.com",
+  "steps": {
+    "crtsh": {
+      "domain": "nameliquidate.com",
+      "count": 9,
+      "subdomains": [
+        "blog.nameliquidate.com",
+        "cpanel.nameliquidate.com",
+        "mail.nameliquidate.com",
+        "nameliquidate.com",
+        "test.nameliquidate.com",
+        "test2.nameliquidate.com",
+        "webmail.nameliquidate.com",
+        "www.blog.nameliquidate.com",
+        "www.nameliquidate.com"
+      ],
+      "exchange_id": null,
+      "attempts": 1,
+      "certspotter_fallback": {
+        "count": 1,
+        "error": ""
+      }
+    },
+    "dns": {
+      "domain": "nameliquidate.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "172.67.221.251",
+          "104.21.38.103"
+        ],
+        "AAAA": [
+          "2606:4700:3032::ac43:ddfb",
+          "2606:4700:3033::6815:2667"
+        ],
+        "MX": [
+          "20 mail.nameliquidate.com"
+        ],
+        "NS": [
+          "alberto.ns.cloudflare.com",
+          "margaret.ns.cloudflare.com"
+        ],
+        "TXT": [
+          "v=spf1 +a +mx +ip4:209.196.144.50 ~all",
+          "google-site-verification=oJd_cs0TzgNrxOdAllvzGQxzl7Q4ii_S74cyLrRwL60",
+          "google-site-verification=UBwk1H7SZnc3zM51yo1I9cNM02PlOYYYPTOoQu4oMiQ",
+          "facebook-domain-verification=n796129wr5xx3shmhbqxuibncvbbu8"
+        ],
+        "SOA": [
+          "alberto.ns.cloudflare.com dns.cloudflare.com 2420147513 10000 2400 604800 1800"
+        ],
+        "CAA": [
+          "0 issue digicert.com; cansignhttpexchanges=yes",
+          "0 issuewild digicert.com; cansignhttpexchanges=yes",
+          "0 issue letsencrypt.org",
+          "0 issue comodoca.com",
+          "0 issue ssl.com",
+          "0 issuewild trust-provider.com",
+          "0 issuewild pki.goog; cansignhttpexchanges=yes",
+          "0 issuewild comodoca.com",
+          "0 issue trust-provider.com",
+          "0 issue pki.goog; cansignhttpexchanges=yes",
+          "0 issuewild ssl.com"
+        ]
+      },
+      "wildcard": true,
+      "nameservers": [
+        "alberto.ns.cloudflare.com",
+        "margaret.ns.cloudflare.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "alberto.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        },
+        {
+          "ns": "margaret.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "blog.nameliquidate.com",
+    "cpanel.nameliquidate.com",
+    "mail.nameliquidate.com",
+    "nameliquidate.com",
+    "test.nameliquidate.com",
+    "test2.nameliquidate.com",
+    "webmail.nameliquidate.com",
+    "www.blog.nameliquidate.com",
+    "www.nameliquidate.com"
+  ],
+  "classified": {
+    "named": [
+      "nameliquidate.com"
+    ],
+    "pattern": [
+      "test.nameliquidate.com",
+      "test2.nameliquidate.com"
+    ],
+    "outside": [
+      "blog.nameliquidate.com",
+      "cpanel.nameliquidate.com",
+      "mail.nameliquidate.com",
+      "webmail.nameliquidate.com",
+      "www.blog.nameliquidate.com",
+      "www.nameliquidate.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "172.67.221.251",
+      "104.21.38.103"
+    ],
+    "MX": [
+      "20 mail.nameliquidate.com"
+    ],
+    "wildcard": true
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "nameliquidate.com": "172.67.221.251"
+  }
+}

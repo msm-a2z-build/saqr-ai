@@ -1,0 +1,203 @@
+{
+  "zone": "epik.com",
+  "steps": {
+    "crtsh": {
+      "error": "crt.sh did not return JSON",
+      "attempts": 3,
+      "certspotter_fallback": {
+        "count": 21,
+        "error": ""
+      },
+      "subdomains": [
+        "alpha.kc.epik.com",
+        "alpha2.kc.epik.com",
+        "beta.kc.epik.com",
+        "beta2.kc.epik.com",
+        "delta.kc.epik.com",
+        "email.epik.com",
+        "epik.com",
+        "epsilon.kc.epik.com",
+        "gamma.kc.epik.com",
+        "metrics.alpha.kc.epik.com",
+        "metrics.beta.kc.epik.com",
+        "metrics.delta.kc.epik.com",
+        "metrics.epsilon.kc.epik.com",
+        "metrics.gamma.kc.epik.com",
+        "mta2.epik.com",
+        "rdap-whois.epik.com",
+        "rdap.epik.com",
+        "rdapd.epik.com",
+        "smtp1.epik.com",
+        "staging-rdapd.epik.com",
+        "suspended.epik.com"
+      ],
+      "count": 21
+    },
+    "dns": {
+      "domain": "epik.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "104.18.3.159",
+          "104.18.2.159"
+        ],
+        "AAAA": [
+          "2606:4700::6812:39f",
+          "2606:4700::6812:29f"
+        ],
+        "MX": [
+          "0 mta2.epik.com"
+        ],
+        "NS": [
+          "alberto.ns.cloudflare.com",
+          "margaret.ns.cloudflare.com"
+        ],
+        "TXT": [
+          "1google-site-verification=H-uvj3pAAFZVDiPbzAC8n2CYwZq5_bo-xFLMdVkcdX8",
+          "google-site-verification=pYvsNJgUTeo8v3f66YDqHuk4TbrCliAtbLdvgC_dpjU",
+          "v=spf1 mx a ip4:209.196.144.40 ip4:209.196.144.17/32 ip4:209.196.144.12/32 ip4:102.223.180.13/32 ip4:162.243.12.225/32 ip4:54.240.63.0/25 ip4:54.240.40.0/25 ip4:54.240.56.128/26 ip4:69.72.33.233 ip4:159.135.235.193 include:mailgun.org include:_spf.mailrelay.rrpproxy.net -all"
+        ],
+        "SOA": [
+          "alberto.ns.cloudflare.com dns.cloudflare.com 2422038189 10000 2400 604800 1800"
+        ],
+        "CAA": [
+          "0 issue digicert.com; cansignhttpexchanges=yes",
+          "0 issuewild digicert.com; cansignhttpexchanges=yes",
+          "0 issue letsencrypt.org",
+          "0 issue pki.goog; cansignhttpexchanges=yes",
+          "0 issuewild letsencrypt.org",
+          "0 issue rapidssl.com",
+          "0 issue ssl.com",
+          "0 issuewild pki.goog; cansignhttpexchanges=yes",
+          "0 issue sectigo.com",
+          "0 issue comodoca.com",
+          "0 issuewild ssl.com",
+          "0 issuewild comodoca.com"
+        ]
+      },
+      "wildcard": false,
+      "nameservers": [
+        "alberto.ns.cloudflare.com",
+        "margaret.ns.cloudflare.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "alberto.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        },
+        {
+          "ns": "margaret.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "alpha.kc.epik.com",
+    "alpha2.kc.epik.com",
+    "beta.kc.epik.com",
+    "beta2.kc.epik.com",
+    "delta.kc.epik.com",
+    "email.epik.com",
+    "epik.com",
+    "epsilon.kc.epik.com",
+    "gamma.kc.epik.com",
+    "metrics.alpha.kc.epik.com",
+    "metrics.beta.kc.epik.com",
+    "metrics.delta.kc.epik.com",
+    "metrics.epsilon.kc.epik.com",
+    "metrics.gamma.kc.epik.com",
+    "mta2.epik.com",
+    "rdap-whois.epik.com",
+    "rdap.epik.com",
+    "rdapd.epik.com",
+    "smtp1.epik.com",
+    "staging-rdapd.epik.com",
+    "suspended.epik.com"
+  ],
+  "classified": {
+    "named": [
+      "alpha.kc.epik.com",
+      "alpha2.kc.epik.com",
+      "beta.kc.epik.com",
+      "delta.kc.epik.com",
+      "epik.com",
+      "epsilon.kc.epik.com",
+      "gamma.kc.epik.com",
+      "rdap-whois.epik.com",
+      "rdap.epik.com",
+      "rdapd.epik.com",
+      "suspended.epik.com"
+    ],
+    "wild": [
+      "beta2.kc.epik.com",
+      "email.epik.com",
+      "metrics.alpha.kc.epik.com",
+      "metrics.beta.kc.epik.com",
+      "metrics.delta.kc.epik.com",
+      "metrics.epsilon.kc.epik.com",
+      "metrics.gamma.kc.epik.com",
+      "mta2.epik.com",
+      "smtp1.epik.com"
+    ],
+    "pattern": [
+      "staging-rdapd.epik.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "104.18.3.159",
+      "104.18.2.159"
+    ],
+    "MX": [
+      "0 mta2.epik.com"
+    ],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "alpha.kc.epik.com": "66.223.49.20",
+    "alpha2.kc.epik.com": "66.223.49.20",
+    "beta.kc.epik.com": "66.223.49.23",
+    "delta.kc.epik.com": "66.223.49.29",
+    "epik.com": "104.18.2.159",
+    "epsilon.kc.epik.com": "66.223.49.32",
+    "gamma.kc.epik.com": "66.223.49.26",
+    "rdap-whois.epik.com": "66.223.100.88",
+    "rdap.epik.com": "66.223.100.88",
+    "rdapd.epik.com": "66.223.100.88",
+    "suspended.epik.com": "172.66.47.187",
+    "beta2.kc.epik.com": "66.223.49.23",
+    "email.epik.com": "34.102.239.211",
+    "metrics.alpha.kc.epik.com": "66.223.49.20",
+    "metrics.beta.kc.epik.com": "66.223.49.23",
+    "metrics.delta.kc.epik.com": "66.223.49.29",
+    "metrics.epsilon.kc.epik.com": "66.223.49.32",
+    "metrics.gamma.kc.epik.com": "66.223.49.26",
+    "mta2.epik.com": "209.196.144.12",
+    "smtp1.epik.com": "209.196.144.17"
+  }
+}

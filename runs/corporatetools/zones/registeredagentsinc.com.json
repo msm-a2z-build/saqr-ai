@@ -1,0 +1,145 @@
+{
+  "zone": "registeredagentsinc.com",
+  "steps": {
+    "crtsh": {
+      "error": "crt.sh did not return JSON",
+      "attempts": 3,
+      "certspotter_fallback": {
+        "count": 11,
+        "error": ""
+      },
+      "subdomains": [
+        "accounts.registeredagentsinc.com",
+        "email.gp.registeredagentsinc.com",
+        "email.marketing.registeredagentsinc.com",
+        "email.registeredagentsinc.com",
+        "email.reminder.registeredagentsinc.com",
+        "id.registeredagentsinc.com",
+        "id.staging.registeredagentsinc.com",
+        "mta.registeredagentsinc.com",
+        "quickpay.registeredagentsinc.com",
+        "registeredagentsinc.com",
+        "www.registeredagentsinc.com"
+      ],
+      "count": 11
+    },
+    "dns": {
+      "domain": "registeredagentsinc.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "104.18.2.113",
+          "104.18.3.113"
+        ],
+        "AAAA": [
+          "2606:4700::6812:271",
+          "2606:4700::6812:371"
+        ],
+        "MX": [
+          "10 mta.registeredagentsinc.com"
+        ],
+        "NS": [
+          "alberto.ns.cloudflare.com",
+          "margaret.ns.cloudflare.com"
+        ],
+        "TXT": [
+          "v=spf1 mx ip4:52.38.184.161 ip4:159.135.235.193 ip4:69.72.33.233 -all",
+          "google-site-verification=5VecS38C7Y4SEBYtqTdOee7gNAOBNKtnimj_bevqqkw",
+          "google-site-verification=ZSs39TNz3A07Jzrej88hZ-HK_kFiJ6k5YvLwLDWbJ2k",
+          "figma-domain-verification=909e3573be0dacfd5aba947c0d58e0e582f39203d8556351be14a490ecc0ae67-1747679695",
+          "google-site-verification=n7Rg9Of3dkoNhyL0GtNXG5Sp6nlZevg0lvj4V4JoKhs"
+        ],
+        "SOA": [
+          "alberto.ns.cloudflare.com dns.cloudflare.com 2421450713 10000 2400 604800 1800"
+        ],
+        "CAA": []
+      },
+      "wildcard": false,
+      "nameservers": [
+        "alberto.ns.cloudflare.com",
+        "margaret.ns.cloudflare.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "alberto.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        },
+        {
+          "ns": "margaret.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "accounts.registeredagentsinc.com",
+    "email.gp.registeredagentsinc.com",
+    "email.marketing.registeredagentsinc.com",
+    "email.registeredagentsinc.com",
+    "email.reminder.registeredagentsinc.com",
+    "id.registeredagentsinc.com",
+    "id.staging.registeredagentsinc.com",
+    "mta.registeredagentsinc.com",
+    "quickpay.registeredagentsinc.com",
+    "registeredagentsinc.com",
+    "www.registeredagentsinc.com"
+  ],
+  "classified": {
+    "named": [
+      "accounts.registeredagentsinc.com",
+      "id.registeredagentsinc.com",
+      "quickpay.registeredagentsinc.com",
+      "registeredagentsinc.com",
+      "www.registeredagentsinc.com"
+    ],
+    "outside": [
+      "email.gp.registeredagentsinc.com",
+      "email.marketing.registeredagentsinc.com",
+      "email.registeredagentsinc.com",
+      "email.reminder.registeredagentsinc.com",
+      "id.staging.registeredagentsinc.com",
+      "mta.registeredagentsinc.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "104.18.2.113",
+      "104.18.3.113"
+    ],
+    "MX": [
+      "10 mta.registeredagentsinc.com"
+    ],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "accounts.registeredagentsinc.com": "104.18.2.113",
+    "id.registeredagentsinc.com": "44.226.35.194",
+    "quickpay.registeredagentsinc.com": "104.18.3.113",
+    "registeredagentsinc.com": "104.18.3.113",
+    "www.registeredagentsinc.com": "104.18.2.113"
+  }
+}

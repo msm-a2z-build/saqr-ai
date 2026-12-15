@@ -1,0 +1,165 @@
+{
+  "zone": "northwestregisteredagent.com",
+  "steps": {
+    "crtsh": {
+      "domain": "northwestregisteredagent.com",
+      "count": 17,
+      "subdomains": [
+        "accounts.northwestregisteredagent.com",
+        "affiliate.login.northwestregisteredagent.com",
+        "affiliates.northwestregisteredagent.com",
+        "docs.northwestregisteredagent.com",
+        "email.gp.northwestregisteredagent.com",
+        "email.marketing.northwestregisteredagent.com",
+        "email.northwestregisteredagent.com",
+        "email.reminder.northwestregisteredagent.com",
+        "id.northwestregisteredagent.com",
+        "id.staging.northwestregisteredagent.com",
+        "meet.northwestregisteredagent.com",
+        "mta2.northwestregisteredagent.com",
+        "northwestregisteredagent.com",
+        "quickpay.northwestregisteredagent.com",
+        "survey.northwestregisteredagent.com",
+        "www.affiliates.northwestregisteredagent.com",
+        "www.northwestregisteredagent.com"
+      ],
+      "exchange_id": null,
+      "attempts": 1,
+      "certspotter_fallback": {
+        "count": 13,
+        "error": ""
+      }
+    },
+    "dns": {
+      "domain": "northwestregisteredagent.com",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "104.18.14.190",
+          "104.18.15.190"
+        ],
+        "AAAA": [
+          "2606:4700::6812:ebe",
+          "2606:4700::6812:fbe"
+        ],
+        "MX": [
+          "10 mta2.northwestregisteredagent.com"
+        ],
+        "NS": [
+          "margaret.ns.cloudflare.com",
+          "alberto.ns.cloudflare.com"
+        ],
+        "TXT": [
+          "tfrt7rp503iule0rmicf68hdhe",
+          "linkedin-site-verification=802b8baf-65ce-4ae6-8787-6750bb62ed51",
+          "google-site-verification=pQfk-ygW8KGgihzrpq-LwYgel6_1dXVBsNa6EKroeW0",
+          "uq5qase1t7ecbmjge3dk9fnt8o",
+          "v=spf1 mx a include:mailgun.org ~all",
+          "google-site-verification=vidBWZg_VSvkm3fyLdyqGLZC251gOLxkr9vy7WVA5x0"
+        ],
+        "SOA": [
+          "alberto.ns.cloudflare.com dns.cloudflare.com 2422017924 10000 2400 604800 1800"
+        ],
+        "CAA": []
+      },
+      "wildcard": false,
+      "nameservers": [
+        "margaret.ns.cloudflare.com",
+        "alberto.ns.cloudflare.com"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "margaret.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        },
+        {
+          "ns": "alberto.ns.cloudflare.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": "FORMERR",
+          "note": "nameserver answered FORMERR: no transfer"
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "accounts.northwestregisteredagent.com",
+    "affiliate.login.northwestregisteredagent.com",
+    "affiliates.northwestregisteredagent.com",
+    "docs.northwestregisteredagent.com",
+    "email.gp.northwestregisteredagent.com",
+    "email.marketing.northwestregisteredagent.com",
+    "email.northwestregisteredagent.com",
+    "email.reminder.northwestregisteredagent.com",
+    "id.northwestregisteredagent.com",
+    "id.staging.northwestregisteredagent.com",
+    "meet.northwestregisteredagent.com",
+    "mta2.northwestregisteredagent.com",
+    "northwestregisteredagent.com",
+    "quickpay.northwestregisteredagent.com",
+    "survey.northwestregisteredagent.com",
+    "www.affiliates.northwestregisteredagent.com",
+    "www.northwestregisteredagent.com"
+  ],
+  "classified": {
+    "named": [
+      "accounts.northwestregisteredagent.com",
+      "id.northwestregisteredagent.com",
+      "northwestregisteredagent.com",
+      "quickpay.northwestregisteredagent.com",
+      "www.northwestregisteredagent.com"
+    ],
+    "outside": [
+      "affiliate.login.northwestregisteredagent.com",
+      "affiliates.northwestregisteredagent.com",
+      "docs.northwestregisteredagent.com",
+      "email.gp.northwestregisteredagent.com",
+      "email.marketing.northwestregisteredagent.com",
+      "email.northwestregisteredagent.com",
+      "email.reminder.northwestregisteredagent.com",
+      "id.staging.northwestregisteredagent.com",
+      "meet.northwestregisteredagent.com",
+      "mta2.northwestregisteredagent.com",
+      "survey.northwestregisteredagent.com",
+      "www.affiliates.northwestregisteredagent.com"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "104.18.14.190",
+      "104.18.15.190"
+    ],
+    "MX": [
+      "10 mta2.northwestregisteredagent.com"
+    ],
+    "wildcard": false
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "accounts.northwestregisteredagent.com": "104.18.15.190",
+    "id.northwestregisteredagent.com": "44.226.35.194",
+    "northwestregisteredagent.com": "104.18.15.190",
+    "quickpay.northwestregisteredagent.com": "104.18.14.190",
+    "www.northwestregisteredagent.com": "104.18.15.190"
+  }
+}

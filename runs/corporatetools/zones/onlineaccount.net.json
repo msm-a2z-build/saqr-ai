@@ -1,0 +1,198 @@
+{
+  "zone": "onlineaccount.net",
+  "steps": {
+    "crtsh": {
+      "domain": "onlineaccount.net",
+      "count": 21,
+      "subdomains": [
+        "at.one.onlineaccount.net",
+        "at.one.test3.onlineaccount.net",
+        "at.onlineaccount.net",
+        "at.test3.onlineaccount.net",
+        "at.two.onlineaccount.net",
+        "at.two.test3.onlineaccount.net",
+        "chat.onlineaccount.net",
+        "ms1.onlineaccount.net",
+        "one.test3.onlineaccount.net",
+        "onlineaccount.net",
+        "rp.onlineaccount.net",
+        "rs.onlineaccount.net",
+        "sentry.onlineaccount.net",
+        "slog.onlineaccount.net",
+        "static.onlineaccount.net",
+        "status.onlineaccount.net",
+        "test3.onlineaccount.net",
+        "two.test3.onlineaccount.net",
+        "us1.netdata.onlineaccount.net",
+        "webclock.onlineaccount.net",
+        "www.ms1.onlineaccount.net"
+      ],
+      "exchange_id": null,
+      "attempts": 1,
+      "certspotter_fallback": {
+        "count": 7,
+        "error": ""
+      }
+    },
+    "dns": {
+      "domain": "onlineaccount.net",
+      "resolver": "100.100.2.136",
+      "records": {
+        "A": [
+          "32.188.187.95",
+          "100.20.41.164",
+          "44.241.143.142",
+          "52.35.156.27"
+        ],
+        "AAAA": [],
+        "MX": [
+          "10 ms1.onlineaccount.net"
+        ],
+        "NS": [
+          "ns-336.awsdns-42.com",
+          "ns-702.awsdns-23.net",
+          "ns-1133.awsdns-13.org",
+          "ns-1584.awsdns-06.co.uk"
+        ],
+        "TXT": [
+          "v=spf1 a a:mail.onlineaccount.net mx:mail.onlineaccount.net include:mailgun.org ip4:52.34.49.247 ip4:35.162.70.27 -all"
+        ],
+        "SOA": [
+          "ns-336.awsdns-42.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+        ],
+        "CAA": []
+      },
+      "wildcard": true,
+      "nameservers": [
+        "ns-336.awsdns-42.com",
+        "ns-702.awsdns-23.net",
+        "ns-1133.awsdns-13.org",
+        "ns-1584.awsdns-06.co.uk"
+      ],
+      "axfr_attempts": [
+        {
+          "ns": "ns-336.awsdns-42.com",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns-702.awsdns-23.net",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        },
+        {
+          "ns": "ns-1133.awsdns-13.org",
+          "attempted": true,
+          "transferred": false,
+          "records": [],
+          "rcode": null,
+          "note": ""
+        }
+      ],
+      "errors": {},
+      "note": "records come from the resolver's answer, parsed in full above; a missing type is not proof of absence",
+      "attempts": 1
+    },
+    "rdap": {
+      "error": "no target in scope matches. rdap.org has to be added to the scope as a tool host for passive registration reads.",
+      "attempts": 1
+    },
+    "wayback": {
+      "error": "transport error: timed out. web.archive.org has to be added to the scope as a tool host for passive archive reads; that is a separate authorization from the target.",
+      "attempts": 1
+    }
+  },
+  "subdomains_from_crtsh": [
+    "at.one.onlineaccount.net",
+    "at.one.test3.onlineaccount.net",
+    "at.onlineaccount.net",
+    "at.test3.onlineaccount.net",
+    "at.two.onlineaccount.net",
+    "at.two.test3.onlineaccount.net",
+    "chat.onlineaccount.net",
+    "ms1.onlineaccount.net",
+    "one.test3.onlineaccount.net",
+    "onlineaccount.net",
+    "rp.onlineaccount.net",
+    "rs.onlineaccount.net",
+    "sentry.onlineaccount.net",
+    "slog.onlineaccount.net",
+    "static.onlineaccount.net",
+    "status.onlineaccount.net",
+    "test3.onlineaccount.net",
+    "two.test3.onlineaccount.net",
+    "us1.netdata.onlineaccount.net",
+    "webclock.onlineaccount.net",
+    "www.ms1.onlineaccount.net"
+  ],
+  "classified": {
+    "named": [
+      "static.onlineaccount.net"
+    ],
+    "wild": [
+      "at.one.onlineaccount.net",
+      "at.onlineaccount.net",
+      "at.two.onlineaccount.net",
+      "chat.onlineaccount.net",
+      "ms1.onlineaccount.net",
+      "rp.onlineaccount.net",
+      "rs.onlineaccount.net",
+      "sentry.onlineaccount.net",
+      "slog.onlineaccount.net",
+      "status.onlineaccount.net",
+      "us1.netdata.onlineaccount.net",
+      "webclock.onlineaccount.net",
+      "www.ms1.onlineaccount.net"
+    ],
+    "pattern": [
+      "at.one.test3.onlineaccount.net",
+      "at.test3.onlineaccount.net",
+      "at.two.test3.onlineaccount.net",
+      "one.test3.onlineaccount.net",
+      "test3.onlineaccount.net",
+      "two.test3.onlineaccount.net"
+    ],
+    "outside": [
+      "onlineaccount.net"
+    ]
+  },
+  "auth_only_hosts": [],
+  "apex_dns": {
+    "A": [
+      "32.188.187.95",
+      "100.20.41.164",
+      "44.241.143.142",
+      "52.35.156.27"
+    ],
+    "MX": [
+      "10 ms1.onlineaccount.net"
+    ],
+    "wildcard": true
+  },
+  "rdap": {
+    "registrar": null,
+    "expires": null
+  },
+  "resolved": {
+    "static.onlineaccount.net": "52.41.138.43",
+    "at.one.onlineaccount.net": "32.188.187.95",
+    "at.onlineaccount.net": "100.20.41.164",
+    "at.two.onlineaccount.net": "32.188.187.95",
+    "chat.onlineaccount.net": "44.241.143.142",
+    "ms1.onlineaccount.net": "52.34.49.247",
+    "rp.onlineaccount.net": "44.241.143.142",
+    "rs.onlineaccount.net": "52.35.156.27",
+    "sentry.onlineaccount.net": "100.20.41.164",
+    "slog.onlineaccount.net": "44.241.143.142",
+    "status.onlineaccount.net": "100.20.41.164",
+    "us1.netdata.onlineaccount.net": "100.20.41.164",
+    "webclock.onlineaccount.net": "32.188.187.95",
+    "www.ms1.onlineaccount.net": "44.241.143.142"
+  }
+}
