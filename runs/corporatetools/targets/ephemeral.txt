@@ -66,8 +66,6 @@ hip.corporatetools.com
 ipam.donk.corporatetools.com
 it-voice-assist.corporatetools.com
 k8s-mcp.corporatetools.com
-k8s-mcp.staging.cornfield.corporatetools.com
-k8s-mcp.test.cornfield.corporatetools.com
 kafka-bootstrap-data.corporatetools.com
 kafka-bootstrap-external.corporatetools.com
 kafka-bootstrap.corporatetools.com
@@ -132,13 +130,6 @@ stream.corporatetools.com
 summer22.corporatetools.com
 syspass.corporatetools.com
 talk.corporatetools.com
-test.dsm.corporatetools.com
-test.profiler.corporatetools.com
-test1.klab1.corporatetools.com
-test2.dsm.corporatetools.com
-test2.klab1.corporatetools.com
-test3.klab1.corporatetools.com
-testlab.cornfield.corporatetools.com
 tickets.corporatetools.com
 vault-ops.corporatetools.com
 vault.corporatetools.com

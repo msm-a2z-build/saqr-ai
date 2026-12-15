@@ -263,8 +263,6 @@
   "id.northwestregisteredagent.com",
   "id.registeredagentsinc.com",
   "industry-insights-api.corporatetools.com",
-  "k8s-mcp.staging.cornfield.corporatetools.com",
-  "k8s-mcp.test.cornfield.corporatetools.com",
   "lb.bizid.corporatetools.com",
   "legal-api.corporatetools.com",
   "legal-portal.corporatetools.com",
@@ -310,7 +308,6 @@
   "static.onlineaccount.net",
   "status.onlineaccount.net",
   "suspended.epik.com",
-  "test.profiler.corporatetools.com",
   "tokenizer.onlineaccount.net",
   "us1.netdata.onlineaccount.net",
   "usersapiv2.epik.com",
@@ -4794,104 +4791,6 @@
    ],
    "state": "ports_closed"
   },
-  "k8s-mcp.staging.cornfield.corporatetools.com": {
-   "host": "k8s-mcp.staging.cornfield.corporatetools.com",
-   "open_ports": [
-    80
-   ],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": true,
-     "ms": 211
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "surface"
-  },
-  "k8s-mcp.test.cornfield.corporatetools.com": {
-   "host": "k8s-mcp.test.cornfield.corporatetools.com",
-   "open_ports": [
-    80
-   ],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": true,
-     "ms": 217
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "surface"
-  },
   "lb.bizid.corporatetools.com": {
    "host": "lb.bizid.corporatetools.com",
    "open_ports": [
@@ -8463,196 +8362,6 @@
    ],
    "state": "surface"
   },
-  "test.profiler.corporatetools.com": {
-   "host": "test.profiler.corporatetools.com",
-   "open_ports": [
-    80
-   ],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": true,
-     "ms": 185
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "surface"
-  },
-  "test1.klab1.corporatetools.com": {
-   "host": "test1.klab1.corporatetools.com",
-   "open_ports": [],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "ports_closed"
-  },
-  "test2.klab1.corporatetools.com": {
-   "host": "test2.klab1.corporatetools.com",
-   "open_ports": [],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "ports_closed"
-  },
-  "test3.klab1.corporatetools.com": {
-   "host": "test3.klab1.corporatetools.com",
-   "open_ports": [],
-   "port_detail": [
-    {
-     "port": 80,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8008,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8080,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8443,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 8888,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 9000,
-     "open": false,
-     "reason": "TimeoutError"
-    },
-    {
-     "port": 3000,
-     "open": false,
-     "reason": "TimeoutError"
-    }
-   ],
-   "state": "ports_closed"
-  },
   "tokenizer.onlineaccount.net": {
    "host": "tokenizer.onlineaccount.net",
    "open_ports": [
@@ -9896,5 +9605,16 @@
    ],
    "state": "surface"
   }
- }
+ },
+ "quarantined_before_regeneration": [
+  "k8s-mcp.staging.cornfield.corporatetools.com",
+  "k8s-mcp.test.cornfield.corporatetools.com",
+  "test.dsm.corporatetools.com",
+  "test.profiler.corporatetools.com",
+  "test1.klab1.corporatetools.com",
+  "test2.dsm.corporatetools.com",
+  "test2.klab1.corporatetools.com",
+  "test3.klab1.corporatetools.com",
+  "testlab.cornfield.corporatetools.com"
+ ]
 }

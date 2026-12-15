@@ -79,9 +79,33 @@ def load_list(name: str) -> list[str]:
     return sorted(set(hosts))
 
 
+def load_exclusions() -> tuple[set[str], list[re.Pattern[str]], set[str]]:
+    """The named refusals, the any-depth pattern refusals, and the exception."""
+    import yaml
+    doc = yaml.safe_load((ROOT / "programs" / "corporatetools-exclusions.yaml").read_text())
+    named = {h.lower().strip(".") for h in doc.get("named_out_of_scope", [])}
+    patterns = [re.compile(p) for p in doc.get("patterns", [])]
+    exceptions = {h.lower().strip(".") for h in doc.get("pattern_exceptions", [])}
+    return named, patterns, exceptions
+
+
+_NAMED_X, _PATTERN_X, _EXCEPT_X = load_exclusions()
+
+
 def in_scope(host: str) -> bool:
+    """The full gate: zone membership AND the policy's pattern exclusions,
+    applied at input before any request is built (incident 2026-12-16: the
+    zone check alone let nested test/staging hosts through)."""
     host = host.rstrip(".").lower()
-    return any(host == z or host.endswith("." + z) for z in BASE_ZONES)
+    if not any(host == z or host.endswith("." + z) for z in BASE_ZONES):
+        return False
+    if host in _EXCEPT_X:
+        return True
+    if host in _NAMED_X:
+        return False
+    if any(p.search(host) for p in _PATTERN_X):
+        return False
+    return True
 
 
 def snippet(text: str, hit: str, span: int = 120) -> str:

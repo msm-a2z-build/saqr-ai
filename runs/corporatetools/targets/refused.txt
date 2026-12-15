@@ -608,3 +608,12 @@ workflows.testlab.corporatetools.com  # pattern exclusion (test/staging/api-v3/a
 www.affiliates.northwestregisteredagent.com  # outside the program's listed zones
 www.blog.nameliquidate.com  # outside the program's listed zones
 www.nameliquidate.com  # outside the program's listed zones
+k8s-mcp.staging.cornfield.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+k8s-mcp.test.cornfield.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test.dsm.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test.profiler.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test1.klab1.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test2.dsm.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test2.klab1.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+test3.klab1.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)
+testlab.cornfield.corporatetools.com policy: nested test/staging label (corrected rule: any label, any depth)

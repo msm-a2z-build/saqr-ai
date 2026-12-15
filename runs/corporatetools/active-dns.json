@@ -99,8 +99,6 @@
   "id.registeredagentsinc.com",
   "industry-insights-api.corporatetools.com",
   "k8s-mcp.corporatetools.com",
-  "k8s-mcp.staging.cornfield.corporatetools.com",
-  "k8s-mcp.test.cornfield.corporatetools.com",
   "lb.bizid.corporatetools.com",
   "legal-api.corporatetools.com",
   "legal-portal.corporatetools.com",
@@ -171,10 +169,6 @@
   "status.onlineaccount.net",
   "stream.corporatetools.com",
   "suspended.epik.com",
-  "test.profiler.corporatetools.com",
-  "test1.klab1.corporatetools.com",
-  "test2.klab1.corporatetools.com",
-  "test3.klab1.corporatetools.com",
   "tokenizer.onlineaccount.net",
   "tokenizertest.corporatetools.com",
   "us1.netdata.onlineaccount.net",
@@ -248,9 +242,6 @@
   "summer22.corporatetools.com",
   "syspass.corporatetools.com",
   "talk.corporatetools.com",
-  "test.dsm.corporatetools.com",
-  "test2.dsm.corporatetools.com",
-  "testlab.cornfield.corporatetools.com",
   "tickets.corporatetools.com",
   "v2-workflows-public.corporatetools.com",
   "vault.corporatetools.com",
@@ -722,5 +713,16 @@
    "signature": "AWS CloudFront distribution",
    "bucket": "needs_http_verification"
   }
- }
+ },
+ "quarantined_before_regeneration": [
+  "k8s-mcp.staging.cornfield.corporatetools.com",
+  "k8s-mcp.test.cornfield.corporatetools.com",
+  "test.dsm.corporatetools.com",
+  "test.profiler.corporatetools.com",
+  "test1.klab1.corporatetools.com",
+  "test2.dsm.corporatetools.com",
+  "test2.klab1.corporatetools.com",
+  "test3.klab1.corporatetools.com",
+  "testlab.cornfield.corporatetools.com"
+ ]
 }

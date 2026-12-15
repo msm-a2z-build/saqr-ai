@@ -14,19 +14,22 @@ named_out_of_scope:
   - tp-nl.epik.com
 
 patterns:
-  # *test* and *staging* hosts, all zones
-  - '(^|\.)([^.]*test[^.]*)\.corporatetools\.com$'
-  - '(^|\.)([^.]*test[^.]*)\.epik\.com$'
-  - '(^|\.)([^.]*test[^.]*)\.nameliquidate\.com$'
-  - '(^|\.)([^.]*test[^.]*)\.onlineaccount\.net$'
-  - '(^|\.)([^.]*staging[^.]*)\.corporatetools\.com$'
-  - '(^|\.)([^.]*staging[^.]*)\.epik\.com$'
-  - '(^|\.)([^.]*staging[^.]*)\.nameliquidate\.com$'
-  # api-v3 hosts, corporatetools + onlineaccount zones
-  - '(^|\.)api-v3[^.]*\.corporatetools\.com$'
-  - '(^|\.)[^.]*api-v3[^.]*\.corporatetools\.com$'
-  - '(^|\.)api-v3[^.]*\.onlineaccount\.net$'
-  - '(^|\.)[^.]*api-v3[^.]*\.onlineaccount\.net$'
+  # *test* and *staging* in ANY label at ANY depth, all zones — the policy
+  # says "hosts whose name contains test or staging under any of the
+  # program's zones", so a nested label (k8s-mcp.staging.cornfield.…)
+  # must refuse exactly like a top-level one. Incident 2026-12-16: the
+  # first patterns only matched the label before the apex and 6 nested
+  # hosts slipped through to a 5-GET mapping pass; corrected here.
+  - '(^|\.)[^.]*test[^.]*(\.[^.]+)*\.corporatetools\.com$'
+  - '(^|\.)[^.]*test[^.]*(\.[^.]+)*\.epik\.com$'
+  - '(^|\.)[^.]*test[^.]*(\.[^.]+)*\.nameliquidate\.com$'
+  - '(^|\.)[^.]*test[^.]*(\.[^.]+)*\.onlineaccount\.net$'
+  - '(^|\.)[^.]*staging[^.]*(\.[^.]+)*\.corporatetools\.com$'
+  - '(^|\.)[^.]*staging[^.]*(\.[^.]+)*\.epik\.com$'
+  - '(^|\.)[^.]*staging[^.]*(\.[^.]+)*\.nameliquidate\.com$'
+  # api-v3 hosts, any depth, corporatetools + onlineaccount zones
+  - '(^|\.)[^.]*api-v3[^.]*(\.[^.]+)*\.corporatetools\.com$'
+  - '(^|\.)[^.]*api-v3[^.]*(\.[^.]+)*\.onlineaccount\.net$'
   # the at. tiers of the main zone
   - '(^|\.)at\.corporatetools\.com$'
   - '(^|\.)[^.]*\.at\.corporatetools\.com$'

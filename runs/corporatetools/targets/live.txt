@@ -82,8 +82,6 @@ id.northwestregisteredagent.com
 id.registeredagentsinc.com
 industry-insights-api.corporatetools.com
 k8s-mcp.corporatetools.com
-k8s-mcp.staging.cornfield.corporatetools.com
-k8s-mcp.test.cornfield.corporatetools.com
 lb.bizid.corporatetools.com
 legal-api.corporatetools.com
 legal-portal.corporatetools.com
@@ -154,10 +152,6 @@ static.onlineaccount.net
 status.onlineaccount.net
 stream.corporatetools.com
 suspended.epik.com
-test.profiler.corporatetools.com
-test1.klab1.corporatetools.com
-test2.klab1.corporatetools.com
-test3.klab1.corporatetools.com
 tokenizer.onlineaccount.net
 tokenizertest.corporatetools.com
 us1.netdata.onlineaccount.net

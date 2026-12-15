@@ -77,8 +77,6 @@
   "id.northwestregisteredagent.com",
   "id.registeredagentsinc.com",
   "industry-insights-api.corporatetools.com",
-  "k8s-mcp.staging.cornfield.corporatetools.com",
-  "k8s-mcp.test.cornfield.corporatetools.com",
   "lb.bizid.corporatetools.com",
   "legal-api.corporatetools.com",
   "legal-portal.corporatetools.com",
@@ -128,7 +126,6 @@
   "static.onlineaccount.net",
   "status.onlineaccount.net",
   "suspended.epik.com",
-  "test.profiler.corporatetools.com",
   "tokenizer.onlineaccount.net",
   "tokenizertest.corporatetools.com",
   "us1.netdata.onlineaccount.net",
@@ -196,9 +193,6 @@
   "sip.corporatetools.com",
   "sso.corporatetools.com",
   "stream.corporatetools.com",
-  "test1.klab1.corporatetools.com",
-  "test2.klab1.corporatetools.com",
-  "test3.klab1.corporatetools.com",
   "vault-ops.corporatetools.com",
   "voice-console.corporatetools.com",
   "ww.corporatetools.com"
@@ -1296,38 +1290,6 @@
    "state": "no_tls",
    "detail": "TimeoutError: timed out"
   },
-  "k8s-mcp.staging.cornfield.corporatetools.com": {
-   "host": "k8s-mcp.staging.cornfield.corporatetools.com",
-   "tls_version": "TLSv1.3",
-   "alpn": "",
-   "state": "tls",
-   "subject": {
-    "commonName": "k8s-mcp.staging.cornfield.corporatetools.com"
-   },
-   "issuer": {
-    "countryName": "US",
-    "organizationName": "Let's Encrypt",
-    "commonName": "YR2"
-   },
-   "not_after": "Feb 19 15:55:20 2027 GMT",
-   "san": []
-  },
-  "k8s-mcp.test.cornfield.corporatetools.com": {
-   "host": "k8s-mcp.test.cornfield.corporatetools.com",
-   "tls_version": "TLSv1.3",
-   "alpn": "",
-   "state": "tls",
-   "subject": {
-    "commonName": "k8s-mcp.test.cornfield.corporatetools.com"
-   },
-   "issuer": {
-    "countryName": "US",
-    "organizationName": "Let's Encrypt",
-    "commonName": "YR2"
-   },
-   "not_after": "Feb 19 15:54:31 2027 GMT",
-   "san": []
-  },
   "lb.bizid.corporatetools.com": {
    "host": "lb.bizid.corporatetools.com",
    "tls_version": "TLSv1.3",
@@ -2217,37 +2179,6 @@
    "not_after": "Jan 17 23:20:51 2027 GMT",
    "san": []
   },
-  "test.profiler.corporatetools.com": {
-   "host": "test.profiler.corporatetools.com",
-   "tls_version": "TLSv1.2",
-   "alpn": "",
-   "state": "tls",
-   "subject": {
-    "commonName": "*.corporatetools.com"
-   },
-   "issuer": {
-    "countryName": "US",
-    "organizationName": "Amazon",
-    "commonName": "Amazon RSA 2048 S18"
-   },
-   "not_after": "May 27 00:22:59 2027 GMT",
-   "san": []
-  },
-  "test1.klab1.corporatetools.com": {
-   "host": "test1.klab1.corporatetools.com",
-   "state": "no_tls",
-   "detail": "TimeoutError: timed out"
-  },
-  "test2.klab1.corporatetools.com": {
-   "host": "test2.klab1.corporatetools.com",
-   "state": "no_tls",
-   "detail": "TimeoutError: timed out"
-  },
-  "test3.klab1.corporatetools.com": {
-   "host": "test3.klab1.corporatetools.com",
-   "state": "no_tls",
-   "detail": "TimeoutError: timed out"
-  },
   "tokenizer.onlineaccount.net": {
    "host": "tokenizer.onlineaccount.net",
    "tls_version": "TLSv1.2",
@@ -2599,5 +2530,16 @@
    "not_after": "Feb 28 02:43:23 2027 GMT",
    "san": []
   }
- }
+ },
+ "quarantined_before_regeneration": [
+  "k8s-mcp.staging.cornfield.corporatetools.com",
+  "k8s-mcp.test.cornfield.corporatetools.com",
+  "test.dsm.corporatetools.com",
+  "test.profiler.corporatetools.com",
+  "test1.klab1.corporatetools.com",
+  "test2.dsm.corporatetools.com",
+  "test2.klab1.corporatetools.com",
+  "test3.klab1.corporatetools.com",
+  "testlab.cornfield.corporatetools.com"
+ ]
 }
