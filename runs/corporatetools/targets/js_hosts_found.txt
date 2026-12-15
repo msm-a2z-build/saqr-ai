@@ -1,0 +1,5 @@
+builder-api.corporatetools.com
+ct-frontend.corporatetools.com
+id.corporatetools.com
+oauth.at.two.onlineaccount.net
+sso.corporatetools.com

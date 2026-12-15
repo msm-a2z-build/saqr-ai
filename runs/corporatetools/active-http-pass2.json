@@ -1,0 +1,1808 @@
+{
+ "generated_at": "2026-12-15T18:28:13+00:00",
+ "handle": "xxssrf",
+ "handle_header_sent": true,
+ "method": "GET-only code pass: robots/sitemap/security.txt bodies + up to 4 JS files per host, static analysis only, nothing injected",
+ "counts": {
+  "hosts_processed": 121,
+  "js_files_read": 45,
+  "endpoints_extracted": 105,
+  "new_in_scope_hosts_from_js": 5,
+  "secret_candidates": 8,
+  "requests_sent": 431
+ },
+ "robots": {
+  "esign.corporatetools.com": [
+   "/d/",
+   "/embed/",
+   "/sign/"
+  ],
+  "meet2.corporatetools.com": [
+   "/",
+   "/$"
+  ],
+  "qr.corporatetools.com": [
+   "/"
+  ],
+  "www.agentprocessing.com": [
+   "/css/",
+   "/js/"
+  ],
+  "www.corporatetools.com": [
+   "/wp-admin/",
+   "/wp-admin/admin-ajax.php"
+  ],
+  "www.northwestregisteredagent.com": [
+   "/*?s=",
+   "/domains/domain-name-search/",
+   "/domains/search/",
+   "/metrics/",
+   "/pdf/",
+   "/staging/",
+   "/test/",
+   "/webForms/",
+   "/wp-admin/",
+   "/wp-admin/admin-ajax.php"
+  ],
+  "www.registeredagentsinc.com": [
+   "/?st",
+   "/?sv",
+   "/domain-search-page/",
+   "/wp-admin/",
+   "/wp-admin/admin-ajax.php"
+  ]
+ },
+ "secret_candidates": [
+  {
+   "host": "accounts.epik.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "accounts.northwestregisteredagent.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "accounts.registeredagentsinc.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "northwestregisteredagent.com",
+   "url": "https://kit.fontawesome.com/8fecb6d52b.js",
+   "kind": "token",
+   "evidence": "ig = {\"id\":105266240,\"version\":\"6.7.2\",\"token\":\"8fecb6d52b\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "quickpay.corporatetools.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "quickpay.northwestregisteredagent.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "quickpay.registeredagentsinc.com",
+   "url": "https://kit.fontawesome.com/0173a52ca7.js",
+   "kind": "token",
+   "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+  },
+  {
+   "host": "www.northwestregisteredagent.com",
+   "url": "https://kit.fontawesome.com/8fecb6d52b.js",
+   "kind": "token",
+   "evidence": "ig = {\"id\":105266240,\"version\":\"6.7.2\",\"token\":\"8fecb6d52b\",\"method\":\"css\",\"min"
+  }
+ ],
+ "new_in_scope_hosts_from_js": [
+  "builder-api.corporatetools.com",
+  "ct-frontend.corporatetools.com",
+  "id.corporatetools.com",
+  "oauth.at.two.onlineaccount.net",
+  "sso.corporatetools.com"
+ ],
+ "detail": {
+  "2fa-enroll.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "accounts.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "accounts.northwestregisteredagent.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "accounts.registeredagentsinc.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "adm.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "admin.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "alpha.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"gCLfg09m/5p7eMUQTaFs7Q==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"gCLfg09m/5p7eMUQTaFs7Q==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "alpha2.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"b3YSLxQozVwZETZ1k7qPcg==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"b3YSLxQozVwZETZ1k7qPcg==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "api-authed.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "api.agentprocessing.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "api.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "at.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "ats.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link\n      rel=\"icon\"\n      type=\"image/svg+xml\"\n      href=\"/ats-clipboard-check-box.svg\"\n    />\n    <meta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0\"\n    />\n    <title>Corptools Applicant Tracking System</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-B3TL5C38.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-Drk6ZP43.css\">\n  </head>\n  <body>\n    <div id=\"app\"></div>\n  </body>\n</html>\n",
+   "js_analyzed": [
+    {
+     "url": "https://ats.corporatetools.com/assets/index-B3TL5C38.js",
+     "len": 538,
+     "api_paths": [
+      "/assets/index-B3TL5C38.js",
+      "/assets/index-Drk6ZP43.css"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "beta.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"aUymDT3zRIiteOOlGVG0vA==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"aUymDT3zRIiteOOlGVG0vA==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "beta2.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"p7q277W1snfsZTTnz3bsSg==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"p7q277W1snfsZTTnz3bsSg==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "builder-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "builder.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-run",
+   "js_analyzed": [
+    {
+     "url": "https://builder.corporatetools.com/assets/index-DDBBwucF.js",
+     "len": 130199,
+     "api_paths": [
+      "/_protected/account",
+      "/_protected/account/access-history",
+      "/_protected/dashboard",
+      "/_protected/tools/domain-generator",
+      "/_protected/tools/exporter",
+      "/_protected/tools/logo-generator",
+      "/_protected/tools/optimizer",
+      "/_protected/websites/agent",
+      "/_protected/websites/new",
+      "/_public/lead-recipients/confirm",
+      "/_public/lead-recipients/unsubscribe",
+      "/account/access-history",
+      "/admin/audit-log",
+      "/assets/website-building-D04NUgiE.webp",
+      "/auth/init",
+      "/lead-recipients/confirm",
+      "/lead-recipients/unsubscribe",
+      "/tools/domain-generator",
+      "/tools/exporter",
+      "/tools/logo-generator",
+      "/tools/optimizer",
+      "/websites/agent",
+      "/websites/new"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://builder.corporatetools.com/env-config.js",
+     "len": 3726,
+     "api_paths": [
+      "/api/_bh"
+     ],
+     "versioned": [
+      "/api/_bh"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "builder-api.corporatetools.com",
+      "sso.corporatetools.com"
+     ]
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "builder-api.corporatetools.com",
+    "sso.corporatetools.com"
+   ]
+  },
+  "cartographer.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "chat-agent.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "chat.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "chat.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "comms-email-webhooks.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "comms-livechat.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "con-troll.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "corp-appointment-scheduling.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "ct-frontend.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "ct-reports.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "dash.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "data-map-client-docs.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "delta.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"04zf6Un/PGcqIpjnHJSFxw==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"04zf6Un/PGcqIpjnHJSFxw==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "digitalwallets.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "docs-userapi.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.marketing.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.mg.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.overflow.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "email.reminder.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "embed.securepay.onlineaccount-payments.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent.js",
+     "len": 18345,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent-init.js",
+     "len": 14096,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "epsilon.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"zysBM7FKbZkobCQ0cEapww==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"zysBM7FKbZkobCQ0cEapww==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "escrow.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent.js",
+     "len": 18345,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent-init.js",
+     "len": 14096,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "esign.corporatetools.com": {
+   "robots_paths": [
+    "/d/",
+    "/embed/",
+    "/sign/"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "# Report security vulnerabilities privately via GitHub Security Advisories (preferred).\nContact: https://github.com/documenso/documenso/security/advisories/new\n\n# Alternatively, report critical issues privately by email.\nContact: mailto:security@documenso.com\n\n# Security policy\nPolicy: https://github.com/documenso/documenso/security/policy\n\n# General (non-security) issues\nContact: https://github.com/documenso/documenso/issues/new?assignees=&labels=bug&projects=&template=bug-report.yml\n\nPreferred-Languages: en\nCanonical: https://documenso.com/.well-known/security.txt\n",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "flathub-mirror1-pub.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "gamma.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"6WqKlWNWtp4/bHKuDOXF1w==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"6WqKlWNWtp4/bHKuDOXF1w==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "gpu5.dsm.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "iam.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "icarus-callbacks.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "icarus-public.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "id-1.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "id-2.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "id.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "id.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://id.epik.com/auth/resources/blufi/login/epik2/js/script.js",
+     "len": 544,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "id.northwestregisteredagent.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "id.registeredagentsinc.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "industry-insights-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "lb.bizid.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "legal-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "legal-portal.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "matomo.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "mcp.northwestregisteredagent.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "meet2.corporatetools.com": {
+   "robots_paths": [
+    "/",
+    "/$"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://meet2.corporatetools.com/libs/preload.min.js?v=139",
+     "len": 7101,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "metrics.alpha.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"m8Xyy7SpnSIzUPSHY/0Zxw==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"m8Xyy7SpnSIzUPSHY/0Zxw==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "metrics.beta.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"kKwqhaWECSJnssXm+SUHGg==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"kKwqhaWECSJnssXm+SUHGg==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "metrics.delta.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"D0AbQSQbGPCukhXYCuSUsQ==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"D0AbQSQbGPCukhXYCuSUsQ==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "metrics.epsilon.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"bVMs4clZa2o1X7j0N1cnfw==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"bVMs4clZa2o1X7j0N1cnfw==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "metrics.gamma.kc.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n  <script nonce=\"U7Rnf1KmG326cofTKvPTRA==\">\n      (function(){\n          setTimeout(function(){\n              window.location.reload();\n          }, 5000);\n      }())\n  </script>\n  <link rel=\"icon\" href=\"data:,\">\n  <title>One moment, please...</title>\n  <style nonce=\"U7Rnf1KmG326cofTKvPTRA==\">\n.spinner {\n    -webkit-animation: spin 1s ease-out;\n    animation: spin 1s ease-out;\n}\n@keyframes spin {\n    0% {\n        -webkit-transform: rotate(0deg);\n        -moz-t",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "mobile-messaging-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "my.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "nameliquidate.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "northwestregisteredagent.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://kit.fontawesome.com/8fecb6d52b.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "ig = {\"id\":105266240,\"version\":\"6.7.2\",\"token\":\"8fecb6d52b\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.northwestregisteredagent.com/wp-content/themes/nwra/assets/js/prevent-wrapping-headings.bundle.js?id=6c5149278350617b275e753c5f5fc414",
+     "len": 4423,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "notifications-coverage.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "notifications-docs.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "notifications-gem.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "notifications.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "profiler.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "qr.corporatetools.com": {
+   "robots_paths": [
+    "/"
+   ],
+   "sitemap_urls": [
+    "https://qr.corporatetools.com"
+   ],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://qr.corporatetools.com/_next/static/immutable/chunks/1bnp1yfj9nr63.js",
+     "len": 30572,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://qr.corporatetools.com/_next/static/immutable/chunks/0a31xvpz9_ve1.js",
+     "len": 160517,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "quickpay.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "quickpay.northwestregisteredagent.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "quickpay.registeredagentsinc.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/assets/index-Br8vBO2a.js",
+     "len": 65298,
+     "api_paths": [
+      "/account/invitations",
+      "/api/v1/features",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [
+      "/api/v1/features"
+     ],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": [
+      "ct-frontend.corporatetools.com",
+      "id.corporatetools.com",
+      "oauth.at.two.onlineaccount.net"
+     ]
+    },
+    {
+     "url": "https://kit.fontawesome.com/0173a52ca7.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "fig = {\"id\":43377414,\"version\":\"6.7.2\",\"token\":\"0173a52ca7\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": [
+    "ct-frontend.corporatetools.com",
+    "id.corporatetools.com",
+    "oauth.at.two.onlineaccount.net"
+   ]
+  },
+  "rdap-whois.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "rdap.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "rdapd.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "registeredagentsinc.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.registeredagentsinc.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/cookieconsent-v3.js?id=fbe44476ceed60a6a108051cda4121b8",
+     "len": 68149,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://registeredagentsinc.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+     "len": 1239,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "registrar.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://js.sentry-cdn.com/934de2dc746c44026a57847a58ba1349.min.js",
+     "len": 3188,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://registrar.epik.com/style/epik7/epik.com/wp-content/themes/epik-redesign/assets/js/manifest.js",
+     "len": 1727,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "rp.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "rs.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "s3.dsm.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "scout.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "sentinel-overwatch-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "sentinel-overwatch.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "sentry.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "slog.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "smtp1.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "spectra.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "stageline-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "stageline.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!doctype html>\n<html lang=\"en\" class=\"m-0 p-0 h-full\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Stageline</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-mBvMSGwT.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DyBEQqqZ.css\">\n  </head>\n  <body style=\"margin: 0;\">\n    <div id=\"app\" class=\"h-full w-full\"></div>\n  </body>\n</html>\n",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "static.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "static.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "status.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "suspended.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n    <title>This site is suspended</title>\n\n    <style type=\"text/css\">\n        * {\n            -webkit-box-sizing: border-box;\n            box-sizing: border-box\n        }\n\n        body {\n            padding: 0;\n            margin: 0\n        }\n\n        #suspended {\n            position: relative;\n            height: 100vh;\n            background: #030005\n        }\n\n        #suspended .suspended {\n ",
+   "js_analyzed": [
+    {
+     "url": "https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js",
+     "len": 31,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://oss.maxcdn.com/respond/1.4.2/respond.min.js",
+     "len": 31,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "tokenizer.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "tokenizertest.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "usersapiv2.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "v2-api-docs.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "v2-api.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://v2-api.corporatetools.com/assets/vendor/keycloak/keycloak.js",
+     "len": 94057,
+     "api_paths": [
+      "/js/keycloak.js",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "v2-beta.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "v2-chat.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "v2-legal.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" href=\"/favicon.png\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Corporate Tools \u00e2\u0080\u0094 Legal</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-BBJIvajn.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-CjTFCwXA.css\">\n  </head>\n  <body>\n    <div id=\"app\"></div>\n  </body>\n</html>\n",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "v2.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "webclock.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "workflows-frontend-livechat.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "workflows-livechat.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  },
+  "www.agentprocessing.com": {
+   "robots_paths": [
+    "/css/",
+    "/js/"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.google.com/recaptcha/api.js",
+     "len": 976,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.agentprocessing.com/js/jquery.min.1.11.1.js",
+     "len": 95785,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.agentprocessing.com/js/jquery.parallax.js",
+     "len": 1073,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "www.corporatetools.com": {
+   "robots_paths": [
+    "/wp-admin/",
+    "/wp-admin/admin-ajax.php"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.corporatetools.com/wp-content/themes/corptools/dist/scripts.D0DNV3tU.js",
+     "len": 110340,
+     "api_paths": [
+      "/jobs/apply-now"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.corporatetools.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/main.js?id=44f9713f87ccc2a33c7920e633369f28",
+     "len": 7731,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.corporatetools.com/wp-content/plugins/frontend-global-navigation-plugin/assets/js/main.js?id=0c5dc681ee9a029ccc93af906ba2381e",
+     "len": 5718,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "www.epik.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent.js",
+     "len": 18345,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.epik.com/wp-content/themes/epik-redesign/assets/js/cookieconsent/cookieconsent-init.js",
+     "len": 14096,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "www.northwestregisteredagent.com": {
+   "robots_paths": [
+    "/*?s=",
+    "/domains/domain-name-search/",
+    "/domains/search/",
+    "/metrics/",
+    "/pdf/",
+    "/staging/",
+    "/test/",
+    "/webForms/",
+    "/wp-admin/",
+    "/wp-admin/admin-ajax.php"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://kit.fontawesome.com/8fecb6d52b.js",
+     "len": 16728,
+     "api_paths": [
+      "/releases/v"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [
+      "token"
+     ],
+     "secret_candidates": [
+      {
+       "kind": "token",
+       "evidence": "ig = {\"id\":105266240,\"version\":\"6.7.2\",\"token\":\"8fecb6d52b\",\"method\":\"css\",\"min"
+      }
+     ],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.northwestregisteredagent.com/wp-content/themes/nwra/assets/js/prevent-wrapping-headings.bundle.js?id=6c5149278350617b275e753c5f5fc414",
+     "len": 4423,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "www.onlineaccount.net": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.onlineaccount.net/assets/vendor/keycloak/keycloak.js",
+     "len": 94057,
+     "api_paths": [
+      "/js/keycloak.js",
+      "/protocol/openid-connect/3p-cookies/step1.html",
+      "/protocol/openid-connect/auth",
+      "/protocol/openid-connect/login-status-iframe.html",
+      "/protocol/openid-connect/logout",
+      "/protocol/openid-connect/registrations",
+      "/protocol/openid-connect/token",
+      "/protocol/openid-connect/userinfo"
+     ],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "www.registeredagentsinc.com": {
+   "robots_paths": [
+    "/?st",
+    "/?sv",
+    "/domain-search-page/",
+    "/wp-admin/",
+    "/wp-admin/admin-ajax.php"
+   ],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [
+    {
+     "url": "https://www.registeredagentsinc.com/wp-content/plugins/frontend-toolbox-plugin/assets/js/cookieconsent-v3.js?id=fbe44476ceed60a6a108051cda4121b8",
+     "len": 68149,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    },
+    {
+     "url": "https://www.registeredagentsinc.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+     "len": 1239,
+     "api_paths": [],
+     "versioned": [],
+     "graphql": [],
+     "aws_refs": [],
+     "cloud_refs": [],
+     "secret_kinds_found": [],
+     "secret_candidates": [],
+     "in_scope_hosts_referenced": []
+    }
+   ],
+   "in_scope_hosts_referenced": []
+  },
+  "yubibuddy-webhook.corporatetools.com": {
+   "robots_paths": [],
+   "sitemap_urls": [],
+   "security_txt": "",
+   "js_analyzed": [],
+   "in_scope_hosts_referenced": []
+  }
+ }
+}

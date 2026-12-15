@@ -143,3 +143,5 @@ yubibuddy-webhook.corporatetools.com
 zammad.corporatetools.com
 zimbrasso.corporatetools.com
 zoneminder.donk.corporatetools.com
+sso.corporatetools.com
+oauth.at.two.onlineaccount.net
