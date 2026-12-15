@@ -1,0 +1,42 @@
+{
+  "/health": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/docs": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/redoc": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/openapi.json": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/api/_bh": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/version": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "/metrics": {
+    "status": 401,
+    "len": 95,
+    "ctype": "application/json"
+  },
+  "root_followup": {
+    "status": 200,
+    "body": "{\"health\":\"ok\",\"version\":\"5.0.0\"}",
+    "note": "version bumped 4.2.1 -> 5.0.0 since pass3b; health endpoint moved to /; all other paths now 401 Bearer with generic message - access control consistent, no path enumeration"
+  }
+}
