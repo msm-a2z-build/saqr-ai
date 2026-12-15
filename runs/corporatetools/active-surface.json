@@ -1,0 +1,9900 @@
+{
+ "generated_at": "2026-12-15T18:18:22+00:00",
+ "handle_header_sent": false,
+ "method": "bare TCP connects (no application bytes) + DNS record lookups; no HTTP request was sent to any program asset",
+ "counts": {
+  "probed": 184,
+  "hosts_with_open_ports": 124,
+  "ports_closed_only": 60,
+  "total_open_endpoints": 190
+ },
+ "port_map": {
+  "80": [
+   "2fa-enroll.corporatetools.com",
+   "accounting.corporatetools.com",
+   "accounts.epik.com",
+   "accounts.northwestregisteredagent.com",
+   "accounts.registeredagentsinc.com",
+   "adm.epik.com",
+   "admin.corporatetools.com",
+   "alpha.kc.epik.com",
+   "alpha2.kc.epik.com",
+   "api-authed.epik.com",
+   "api.corporatetools.com",
+   "api.epik.com",
+   "at.one.onlineaccount.net",
+   "at.onlineaccount.net",
+   "at.two.onlineaccount.net",
+   "ats.corporatetools.com",
+   "beta.kc.epik.com",
+   "beta2.kc.epik.com",
+   "builder-api.corporatetools.com",
+   "builder.corporatetools.com",
+   "cartographer.corporatetools.com",
+   "chat-agent.corporatetools.com",
+   "chat.onlineaccount.net",
+   "comms-email-webhooks.corporatetools.com",
+   "comms-livechat.corporatetools.com",
+   "con-troll.epik.com",
+   "contacts.corporatetools.com",
+   "corp-appointment-scheduling.com",
+   "ct-frontend.corporatetools.com",
+   "ct-reports.corporatetools.com",
+   "dash.corporatetools.com",
+   "data-map-client-docs.corporatetools.com",
+   "delta.kc.epik.com",
+   "docs-userapi.epik.com",
+   "email.corporatetools.com",
+   "email.epik.com",
+   "email.marketing.corporatetools.com",
+   "email.mg.corporatetools.com",
+   "email.overflow.corporatetools.com",
+   "email.reminder.corporatetools.com",
+   "embed.securepay.onlineaccount-payments.com",
+   "epik.com",
+   "epsilon.kc.epik.com",
+   "escrow.epik.com",
+   "esign.corporatetools.com",
+   "gamma.kc.epik.com",
+   "iam.corporatetools.com",
+   "icarus-callbacks.corporatetools.com",
+   "icarus-public.corporatetools.com",
+   "id-1.epik.com",
+   "id-2.epik.com",
+   "id.corporatetools.com",
+   "id.epik.com",
+   "id.northwestregisteredagent.com",
+   "id.registeredagentsinc.com",
+   "industry-insights-api.corporatetools.com",
+   "k8s-mcp.staging.cornfield.corporatetools.com",
+   "k8s-mcp.test.cornfield.corporatetools.com",
+   "lb.bizid.corporatetools.com",
+   "legal-api.corporatetools.com",
+   "legal-portal.corporatetools.com",
+   "matomo.corporatetools.com",
+   "mcp.northwestregisteredagent.com",
+   "mediator.corporatetools.com",
+   "meet2.corporatetools.com",
+   "metrics.alpha.kc.epik.com",
+   "metrics.beta.kc.epik.com",
+   "metrics.delta.kc.epik.com",
+   "metrics.epsilon.kc.epik.com",
+   "metrics.gamma.kc.epik.com",
+   "mobile-messaging-api.corporatetools.com",
+   "my.epik.com",
+   "nameliquidate.com",
+   "northwestregisteredagent.com",
+   "notifications-coverage.corporatetools.com",
+   "notifications-docs.corporatetools.com",
+   "notifications-gem.corporatetools.com",
+   "notifications.corporatetools.com",
+   "profiler.corporatetools.com",
+   "purchasing.corporatetools.com",
+   "qr.corporatetools.com",
+   "quickpay.corporatetools.com",
+   "quickpay.northwestregisteredagent.com",
+   "quickpay.registeredagentsinc.com",
+   "registeredagentsinc.com",
+   "registrar.epik.com",
+   "registry.corporatetools.com",
+   "rp.onlineaccount.net",
+   "rs.onlineaccount.net",
+   "scout.corporatetools.com",
+   "sentinel-overwatch-api.corporatetools.com",
+   "sentinel-overwatch.corporatetools.com",
+   "sentry.onlineaccount.net",
+   "sip.corporatetools.com",
+   "slog.onlineaccount.net",
+   "smtp1.epik.com",
+   "spectra.corporatetools.com",
+   "stageline-api.corporatetools.com",
+   "stageline.corporatetools.com",
+   "static.corporatetools.com",
+   "static.onlineaccount.net",
+   "status.onlineaccount.net",
+   "suspended.epik.com",
+   "test.profiler.corporatetools.com",
+   "tokenizer.onlineaccount.net",
+   "us1.netdata.onlineaccount.net",
+   "usersapiv2.epik.com",
+   "v2-api-docs.corporatetools.com",
+   "v2-api.corporatetools.com",
+   "v2-beta.corporatetools.com",
+   "v2-chat.corporatetools.com",
+   "v2-legal.corporatetools.com",
+   "v2.corporatetools.com",
+   "webclock.onlineaccount.net",
+   "workflows-frontend-livechat.corporatetools.com",
+   "workflows-livechat.corporatetools.com",
+   "www.agentprocessing.com",
+   "www.corporatetools.com",
+   "www.epik.com",
+   "www.ms1.onlineaccount.net",
+   "www.northwestregisteredagent.com",
+   "www.onlineaccount.net",
+   "www.registeredagentsinc.com",
+   "yubibuddy-webhook.corporatetools.com"
+  ],
+  "8080": [
+   "accounts.epik.com",
+   "accounts.northwestregisteredagent.com",
+   "accounts.registeredagentsinc.com",
+   "adm.epik.com",
+   "api-authed.epik.com",
+   "api.epik.com",
+   "con-troll.epik.com",
+   "dash.corporatetools.com",
+   "docs-userapi.epik.com",
+   "epik.com",
+   "escrow.epik.com",
+   "esign.corporatetools.com",
+   "id-1.epik.com",
+   "id-2.epik.com",
+   "id.epik.com",
+   "my.epik.com",
+   "nameliquidate.com",
+   "northwestregisteredagent.com",
+   "quickpay.corporatetools.com",
+   "quickpay.northwestregisteredagent.com",
+   "quickpay.registeredagentsinc.com",
+   "registeredagentsinc.com",
+   "registrar.epik.com",
+   "sentinel-overwatch-api.corporatetools.com",
+   "sentinel-overwatch.corporatetools.com",
+   "suspended.epik.com",
+   "usersapiv2.epik.com",
+   "workflows-frontend-livechat.corporatetools.com",
+   "www.corporatetools.com",
+   "www.epik.com",
+   "www.northwestregisteredagent.com",
+   "www.registeredagentsinc.com",
+   "yubibuddy-webhook.corporatetools.com"
+  ],
+  "8443": [
+   "accounts.epik.com",
+   "accounts.northwestregisteredagent.com",
+   "accounts.registeredagentsinc.com",
+   "adm.epik.com",
+   "api-authed.epik.com",
+   "api.epik.com",
+   "con-troll.epik.com",
+   "dash.corporatetools.com",
+   "docs-userapi.epik.com",
+   "epik.com",
+   "escrow.epik.com",
+   "esign.corporatetools.com",
+   "id-1.epik.com",
+   "id-2.epik.com",
+   "id.epik.com",
+   "my.epik.com",
+   "nameliquidate.com",
+   "northwestregisteredagent.com",
+   "quickpay.corporatetools.com",
+   "quickpay.northwestregisteredagent.com",
+   "quickpay.registeredagentsinc.com",
+   "registeredagentsinc.com",
+   "registrar.epik.com",
+   "sentinel-overwatch-api.corporatetools.com",
+   "sentinel-overwatch.corporatetools.com",
+   "suspended.epik.com",
+   "usersapiv2.epik.com",
+   "workflows-frontend-livechat.corporatetools.com",
+   "www.corporatetools.com",
+   "www.epik.com",
+   "www.northwestregisteredagent.com",
+   "www.registeredagentsinc.com",
+   "yubibuddy-webhook.corporatetools.com"
+  ]
+ },
+ "hosts_with_open_ports": [
+  "2fa-enroll.corporatetools.com",
+  "accounting.corporatetools.com",
+  "accounts.epik.com",
+  "accounts.northwestregisteredagent.com",
+  "accounts.registeredagentsinc.com",
+  "adm.epik.com",
+  "admin.corporatetools.com",
+  "alpha.kc.epik.com",
+  "alpha2.kc.epik.com",
+  "api-authed.epik.com",
+  "api.corporatetools.com",
+  "api.epik.com",
+  "at.one.onlineaccount.net",
+  "at.onlineaccount.net",
+  "at.two.onlineaccount.net",
+  "ats.corporatetools.com",
+  "beta.kc.epik.com",
+  "beta2.kc.epik.com",
+  "builder-api.corporatetools.com",
+  "builder.corporatetools.com",
+  "cartographer.corporatetools.com",
+  "chat-agent.corporatetools.com",
+  "chat.onlineaccount.net",
+  "comms-email-webhooks.corporatetools.com",
+  "comms-livechat.corporatetools.com",
+  "con-troll.epik.com",
+  "contacts.corporatetools.com",
+  "corp-appointment-scheduling.com",
+  "ct-frontend.corporatetools.com",
+  "ct-reports.corporatetools.com",
+  "dash.corporatetools.com",
+  "data-map-client-docs.corporatetools.com",
+  "delta.kc.epik.com",
+  "docs-userapi.epik.com",
+  "email.corporatetools.com",
+  "email.epik.com",
+  "email.marketing.corporatetools.com",
+  "email.mg.corporatetools.com",
+  "email.overflow.corporatetools.com",
+  "email.reminder.corporatetools.com",
+  "embed.securepay.onlineaccount-payments.com",
+  "epik.com",
+  "epsilon.kc.epik.com",
+  "escrow.epik.com",
+  "esign.corporatetools.com",
+  "gamma.kc.epik.com",
+  "iam.corporatetools.com",
+  "icarus-callbacks.corporatetools.com",
+  "icarus-public.corporatetools.com",
+  "id-1.epik.com",
+  "id-2.epik.com",
+  "id.corporatetools.com",
+  "id.epik.com",
+  "id.northwestregisteredagent.com",
+  "id.registeredagentsinc.com",
+  "industry-insights-api.corporatetools.com",
+  "k8s-mcp.staging.cornfield.corporatetools.com",
+  "k8s-mcp.test.cornfield.corporatetools.com",
+  "lb.bizid.corporatetools.com",
+  "legal-api.corporatetools.com",
+  "legal-portal.corporatetools.com",
+  "matomo.corporatetools.com",
+  "mcp.northwestregisteredagent.com",
+  "mediator.corporatetools.com",
+  "meet2.corporatetools.com",
+  "metrics.alpha.kc.epik.com",
+  "metrics.beta.kc.epik.com",
+  "metrics.delta.kc.epik.com",
+  "metrics.epsilon.kc.epik.com",
+  "metrics.gamma.kc.epik.com",
+  "mobile-messaging-api.corporatetools.com",
+  "my.epik.com",
+  "nameliquidate.com",
+  "northwestregisteredagent.com",
+  "notifications-coverage.corporatetools.com",
+  "notifications-docs.corporatetools.com",
+  "notifications-gem.corporatetools.com",
+  "notifications.corporatetools.com",
+  "profiler.corporatetools.com",
+  "purchasing.corporatetools.com",
+  "qr.corporatetools.com",
+  "quickpay.corporatetools.com",
+  "quickpay.northwestregisteredagent.com",
+  "quickpay.registeredagentsinc.com",
+  "registeredagentsinc.com",
+  "registrar.epik.com",
+  "registry.corporatetools.com",
+  "rp.onlineaccount.net",
+  "rs.onlineaccount.net",
+  "scout.corporatetools.com",
+  "sentinel-overwatch-api.corporatetools.com",
+  "sentinel-overwatch.corporatetools.com",
+  "sentry.onlineaccount.net",
+  "sip.corporatetools.com",
+  "slog.onlineaccount.net",
+  "smtp1.epik.com",
+  "spectra.corporatetools.com",
+  "stageline-api.corporatetools.com",
+  "stageline.corporatetools.com",
+  "static.corporatetools.com",
+  "static.onlineaccount.net",
+  "status.onlineaccount.net",
+  "suspended.epik.com",
+  "test.profiler.corporatetools.com",
+  "tokenizer.onlineaccount.net",
+  "us1.netdata.onlineaccount.net",
+  "usersapiv2.epik.com",
+  "v2-api-docs.corporatetools.com",
+  "v2-api.corporatetools.com",
+  "v2-beta.corporatetools.com",
+  "v2-chat.corporatetools.com",
+  "v2-legal.corporatetools.com",
+  "v2.corporatetools.com",
+  "webclock.onlineaccount.net",
+  "workflows-frontend-livechat.corporatetools.com",
+  "workflows-livechat.corporatetools.com",
+  "www.agentprocessing.com",
+  "www.corporatetools.com",
+  "www.epik.com",
+  "www.ms1.onlineaccount.net",
+  "www.northwestregisteredagent.com",
+  "www.onlineaccount.net",
+  "www.registeredagentsinc.com",
+  "yubibuddy-webhook.corporatetools.com"
+ ],
+ "mx_hosts": [
+  "email.corporatetools.com",
+  "email.epik.com",
+  "email.marketing.corporatetools.com",
+  "email.mg.corporatetools.com",
+  "email.overflow.corporatetools.com",
+  "email.reminder.corporatetools.com",
+  "epik.com",
+  "nameliquidate.com",
+  "northwestregisteredagent.com",
+  "overflow.corporatetools.com",
+  "registeredagentsinc.com",
+  "www.agentprocessing.com"
+ ],
+ "caa_hosts": [
+  "email.corporatetools.com",
+  "email.epik.com",
+  "email.marketing.corporatetools.com",
+  "email.mg.corporatetools.com",
+  "email.overflow.corporatetools.com",
+  "email.reminder.corporatetools.com",
+  "epik.com",
+  "nameliquidate.com",
+  "www.epik.com"
+ ],
+ "txt_service_marks": {
+  "email.corporatetools.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "email.epik.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "email.marketing.corporatetools.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "email.mg.corporatetools.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "email.overflow.corporatetools.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "email.reminder.corporatetools.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "epik.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "mta1.corporatetools.com": [
+   "v=spf1"
+  ],
+  "mta2.epik.com": [
+   "mailgun",
+   "v=spf1"
+  ],
+  "nameliquidate.com": [
+   "facebook-domain-verification",
+   "google-site-verification",
+   "v=spf1"
+  ],
+  "northwestregisteredagent.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "overflow.corporatetools.com": [
+   "mailgun",
+   "v=spf1"
+  ],
+  "registeredagentsinc.com": [
+   "google-site-verification",
+   "v=spf1"
+  ],
+  "registrar.epik.com": [
+   "google-site-verification",
+   "v=spf1"
+  ],
+  "www.agentprocessing.com": [
+   "google-site-verification",
+   "mailgun",
+   "v=spf1"
+  ],
+  "www.epik.com": [
+   "google-site-verification"
+  ]
+ },
+ "detail": {
+  "2fa-enroll.corporatetools.com": {
+   "host": "2fa-enroll.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 18
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "ns-1268.awsdns-30.org",
+    "ns-1855.awsdns-39.co.uk",
+    "ns-454.awsdns-56.com",
+    "ns-686.awsdns-21.net"
+   ],
+   "soa": [
+    "ns-1268.awsdns-30.org awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "accounting.corporatetools.com": {
+   "host": "accounting.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 183
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "accounts.epik.com": {
+   "host": "accounts.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "accounts.northwestregisteredagent.com": {
+   "host": "accounts.northwestregisteredagent.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 14
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "accounts.registeredagentsinc.com": {
+   "host": "accounts.registeredagentsinc.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "adm.epik.com": {
+   "host": "adm.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "admin.corporatetools.com": {
+   "host": "admin.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 113
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1074.awsdns-06.org",
+    "ns-1858.awsdns-40.co.uk",
+    "ns-47.awsdns-05.com",
+    "ns-782.awsdns-33.net"
+   ],
+   "soa": [
+    "ns-782.awsdns-33.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "admin.id.corporatetools.com": {
+   "host": "admin.id.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/devops/keycloakx-admin"
+   ],
+   "state": "ports_closed"
+  },
+  "alpha.kc.epik.com": {
+   "host": "alpha.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 196
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "alpha2.kc.epik.com": {
+   "host": "alpha2.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 203
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "api-authed.epik.com": {
+   "host": "api-authed.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "api.agentprocessing.com": {
+   "host": "api.agentprocessing.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "api.corporatetools.com": {
+   "host": "api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 189
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "api.dev.builder.corporatetools.com": {
+   "host": "api.dev.builder.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "api.epik.com": {
+   "host": "api.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "at.one.onlineaccount.net": {
+   "host": "at.one.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 182
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "at.onlineaccount.net": {
+   "host": "at.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 163
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "at.two.onlineaccount.net": {
+   "host": "at.two.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 227
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "ats-api.corporatetools.com": {
+   "host": "ats-api.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "ats.corporatetools.com": {
+   "host": "ats.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 63
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "ns-1338.awsdns-39.org",
+    "ns-1715.awsdns-22.co.uk",
+    "ns-49.awsdns-06.com",
+    "ns-883.awsdns-46.net"
+   ],
+   "soa": [
+    "ns-49.awsdns-06.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "barrelroll.corporatetools.com": {
+   "host": "barrelroll.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "beta.kc.epik.com": {
+   "host": "beta.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 204
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "beta2.kc.epik.com": {
+   "host": "beta2.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 196
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "bronkcam.corporatetools.com": {
+   "host": "bronkcam.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "builder-api.corporatetools.com": {
+   "host": "builder-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 221
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "builder.corporatetools.com": {
+   "host": "builder.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 222
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "call-lens.corporatetools.com": {
+   "host": "call-lens.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "cartographer.corporatetools.com": {
+   "host": "cartographer.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 229
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "chat-agent.corporatetools.com": {
+   "host": "chat-agent.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 237
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "chat.corporatetools.com": {
+   "host": "chat.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "chat.onlineaccount.net": {
+   "host": "chat.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 183
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "cloud.corporatetools.com": {
+   "host": "cloud.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "comms-email-webhooks.corporatetools.com": {
+   "host": "comms-email-webhooks.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 224
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "comms-livechat.corporatetools.com": {
+   "host": "comms-livechat.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 241
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "con-troll.epik.com": {
+   "host": "con-troll.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "console.corporatetools.com": {
+   "host": "console.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "contacts.corporatetools.com": {
+   "host": "contacts.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 183
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "core-kafka-bootstrap-external.corporatetools.com": {
+   "host": "core-kafka-bootstrap-external.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-bootstrap.corporatetools.com": {
+   "host": "core-kafka-bootstrap.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-0.corporatetools.com": {
+   "host": "core-kafka-broker-0.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-1.corporatetools.com": {
+   "host": "core-kafka-broker-1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-2.corporatetools.com": {
+   "host": "core-kafka-broker-2.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-external-0.corporatetools.com": {
+   "host": "core-kafka-broker-external-0.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-external-1.corporatetools.com": {
+   "host": "core-kafka-broker-external-1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "core-kafka-broker-external-2.corporatetools.com": {
+   "host": "core-kafka-broker-external-2.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "corp-appointment-scheduling.com": {
+   "host": "corp-appointment-scheduling.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 337
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2419887640 10000 2400 604800 1800"
+   ],
+   "state": "surface"
+  },
+  "ct-frontend.corporatetools.com": {
+   "host": "ct-frontend.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 126
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "ns-1094.awsdns-08.org",
+    "ns-191.awsdns-23.com",
+    "ns-1979.awsdns-55.co.uk",
+    "ns-739.awsdns-28.net"
+   ],
+   "soa": [
+    "ns-191.awsdns-23.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "ct-reports.corporatetools.com": {
+   "host": "ct-reports.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 259
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1432.awsdns-51.org",
+    "ns-1562.awsdns-03.co.uk",
+    "ns-369.awsdns-46.com",
+    "ns-824.awsdns-39.net"
+   ],
+   "soa": [
+    "ns-369.awsdns-46.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "dash.corporatetools.com": {
+   "host": "dash.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 5
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 9
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "data-map-client-docs.corporatetools.com": {
+   "host": "data-map-client-docs.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 211
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1262.awsdns-29.org",
+    "ns-1907.awsdns-46.co.uk",
+    "ns-354.awsdns-44.com",
+    "ns-876.awsdns-45.net"
+   ],
+   "soa": [
+    "ns-1907.awsdns-46.co.uk awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "delta.kc.epik.com": {
+   "host": "delta.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 219
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "dev-apps.corporatetools.com": {
+   "host": "dev-apps.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "dev.builder.corporatetools.com": {
+   "host": "dev.builder.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "digitalwallets.corporatetools.com": {
+   "host": "digitalwallets.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "directory.corporatetools.com": {
+   "host": "directory.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "docs-userapi.epik.com": {
+   "host": "docs-userapi.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "email.corporatetools.com": {
+   "host": "email.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "email.epik.com": {
+   "host": "email.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "email.marketing.corporatetools.com": {
+   "host": "email.marketing.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "email.mg.corporatetools.com": {
+   "host": "email.mg.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "email.overflow.corporatetools.com": {
+   "host": "email.overflow.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "email.reminder.corporatetools.com": {
+   "host": "email.reminder.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "txt": [
+    "8f7088gv5932jxw9lwwd1b6ttx2pw2ds",
+    "_8nu1z7buo055obs89jw55hkjzooc4nm",
+    "_zowlnczhs3ly3yr8wkbffswsqqbijle",
+    "bm875fk62qjqg22ls9c0hzvp69fg6v45",
+    "google-site-verification=FIGVOKZm6lQFDBJaiC2DdwvBy8TInunoGCt-1gnL4PA",
+    "v=spf1 include:_spf.mailgun.org include:_spf.eu.mailgun.org -all",
+    "yahoo-verification-key=6SqcA173NI/sqCJxeUdqWBdMhCYOvO3l8KcWWDpf0qY="
+   ],
+   "ns": [
+    "ns-133.awsdns-16.com",
+    "ns-1482.awsdns-57.org",
+    "ns-1614.awsdns-09.co.uk",
+    "ns-586.awsdns-09.net"
+   ],
+   "soa": [
+    "ns-586.awsdns-09.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "caa": [
+    "0 issue digicert.com",
+    "0 issue letsencrypt.org",
+    "0 issuewild ;",
+    "0 issuewild digicert.com"
+   ],
+   "state": "surface"
+  },
+  "embed.securepay.onlineaccount-payments.com": {
+   "host": "embed.securepay.onlineaccount-payments.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 168
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "epik.com": {
+   "host": "epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "mx": [
+    "0 mta2.epik.com"
+   ],
+   "txt": [
+    "1google-site-verification=H-uvj3pAAFZVDiPbzAC8n2CYwZq5_bo-xFLMdVkcdX8",
+    "1google-site-verification=TBwnImjvbL4sQkYjP7nlgtJwWyg1M2N6CLFCLFyHRHc",
+    "MS=ms61509200",
+    "_nrpvqz5qg46ep6rb1j5ij9i1zuacw3a",
+    "_qv0gp6507idjdpow9olatjivl918j04",
+    "_r2bmqnlym53s1g9do6c10u0bc5ko522",
+    "_syswzc5sm0lw8620gs152iei5xuox8k",
+    "google-site-verification=aV9rjYSJfT4E4N_JncYipUuRkWzHupbPrQmlGFTJPzs",
+    "google-site-verification=pYvsNJgUTeo8v3f66YDqHuk4TbrCliAtbLdvgC_dpjU",
+    "rQyZr33cwm0FjRD8Zf39c3MPRw",
+    "v=spf1 mx a ip4:209.196.144.40 ip4:209.196.144.17/32 ip4:209.196.144.12/32 ip4:102.223.180.13/32 ip4:162.243.12.225/32 ip4:54.240.63.0/25 ip4:54.240.40.0/25 ip4:54.240.56.128/26 ip4:69.72.33.233 ip4:159.135.235.193 include:mailgun.org include:_spf.mailrelay.rrpproxy.net -all"
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2422038189 10000 2400 604800 1800"
+   ],
+   "caa": [
+    "0 issue comodoca.com",
+    "0 issue digicert.com; cansignhttpexchanges=yes",
+    "0 issue letsencrypt.org",
+    "0 issue pki.goog; cansignhttpexchanges=yes",
+    "0 issue rapidssl.com",
+    "0 issue sectigo.com",
+    "0 issue ssl.com",
+    "0 issuewild comodoca.com",
+    "0 issuewild digicert.com; cansignhttpexchanges=yes",
+    "0 issuewild letsencrypt.org",
+    "0 issuewild pki.goog; cansignhttpexchanges=yes",
+    "0 issuewild ssl.com"
+   ],
+   "state": "surface"
+  },
+  "epsilon.kc.epik.com": {
+   "host": "epsilon.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 219
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "escrow.epik.com": {
+   "host": "escrow.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "esign.corporatetools.com": {
+   "host": "esign.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 9
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "evangpt.corporatetools.com": {
+   "host": "evangpt.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "flathub-mirror1-pub.corporatetools.com": {
+   "host": "flathub-mirror1-pub.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "gamma.kc.epik.com": {
+   "host": "gamma.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 218
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "git.donk.corporatetools.com": {
+   "host": "git.donk.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "gpu1.dsm.corporatetools.com": {
+   "host": "gpu1.dsm.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "gpu5.dsm.corporatetools.com": {
+   "host": "gpu5.dsm.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "iam.corporatetools.com": {
+   "host": "iam.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 182
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "icarus-callbacks.corporatetools.com": {
+   "host": "icarus-callbacks.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 224
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "icarus-public.corporatetools.com": {
+   "host": "icarus-public.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 239
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "id-1.epik.com": {
+   "host": "id-1.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 9
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "id-2.epik.com": {
+   "host": "id-2.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "id.corporatetools.com": {
+   "host": "id.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 227
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/devops/keycloakx"
+   ],
+   "state": "surface"
+  },
+  "id.epik.com": {
+   "host": "id.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 5
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "id.northwestregisteredagent.com": {
+   "host": "id.northwestregisteredagent.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 175
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "id.registeredagentsinc.com": {
+   "host": "id.registeredagentsinc.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 217
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "industry-insights-api.corporatetools.com": {
+   "host": "industry-insights-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 238
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "k8s-mcp.corporatetools.com": {
+   "host": "k8s-mcp.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "k8s-mcp.staging.cornfield.corporatetools.com": {
+   "host": "k8s-mcp.staging.cornfield.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 211
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "k8s-mcp.test.cornfield.corporatetools.com": {
+   "host": "k8s-mcp.test.cornfield.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 217
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "lb.bizid.corporatetools.com": {
+   "host": "lb.bizid.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 179
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "legal-api.corporatetools.com": {
+   "host": "legal-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 235
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/monitoring/legal-api"
+   ],
+   "state": "surface"
+  },
+  "legal-portal.corporatetools.com": {
+   "host": "legal-portal.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 223
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "livepbx.corporatetools.com": {
+   "host": "livepbx.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "llm2.corporatetools.com": {
+   "host": "llm2.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "llm4.corporatetools.com": {
+   "host": "llm4.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "login.corporatetools.com": {
+   "host": "login.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "m1.corporatetools.com": {
+   "host": "m1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "matomo.corporatetools.com": {
+   "host": "matomo.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 226
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/devops/matomo"
+   ],
+   "state": "surface"
+  },
+  "mcp.northwestregisteredagent.com": {
+   "host": "mcp.northwestregisteredagent.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 240
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "mediator.corporatetools.com": {
+   "host": "mediator.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 179
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "meet.corporatetools.com": {
+   "host": "meet.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "meet2.corporatetools.com": {
+   "host": "meet2.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 230
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "meet3.corporatetools.com": {
+   "host": "meet3.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "metabase.corporatetools.com": {
+   "host": "metabase.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/data/metabase"
+   ],
+   "state": "ports_closed"
+  },
+  "metrics.alpha.kc.epik.com": {
+   "host": "metrics.alpha.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 205
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "metrics.beta.kc.epik.com": {
+   "host": "metrics.beta.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 203
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "metrics.delta.kc.epik.com": {
+   "host": "metrics.delta.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 216
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "metrics.epsilon.kc.epik.com": {
+   "host": "metrics.epsilon.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 220
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "metrics.gamma.kc.epik.com": {
+   "host": "metrics.gamma.kc.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 226
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "mobile-messaging-api.corporatetools.com": {
+   "host": "mobile-messaging-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 236
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "monitor.dev.builder.corporatetools.com": {
+   "host": "monitor.dev.builder.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "ms1.onlineaccount.net": {
+   "host": "ms1.onlineaccount.net",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "mta1.corporatetools.com": {
+   "host": "mta1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "v=spf1 a -all"
+   ],
+   "state": "ports_closed"
+  },
+  "mta2.epik.com": {
+   "host": "mta2.epik.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "txt": [
+    "v=spf1 mx a ip4:209.196.144.40 ip4:209.196.144.17/32 ip4:209.196.144.12/32 ip4:102.223.180.13/32 ip4:162.243.12.225/32 ip4:54.240.63.0/25 ip4:54.240.40.0/25 ip4:54.240.56.128/26 ip4:69.72.33.233 ip4:159.135.235.193 include:mailgun.org -all include_spf.mailrelay.rrpproxy.net"
+   ],
+   "state": "ports_closed"
+  },
+  "my.epik.com": {
+   "host": "my.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 14
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "nameliquidate.com": {
+   "host": "nameliquidate.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 69
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "mx": [
+    "20 mail.nameliquidate.com"
+   ],
+   "txt": [
+    "facebook-domain-verification=n796129wr5xx3shmhbqxuibncvbbu8",
+    "google-site-verification=UBwk1H7SZnc3zM51yo1I9cNM02PlOYYYPTOoQu4oMiQ",
+    "google-site-verification=oJd_cs0TzgNrxOdAllvzGQxzl7Q4ii_S74cyLrRwL60",
+    "v=spf1 +a +mx +ip4:209.196.144.50 ~all"
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2420147513 10000 2400 604800 1800"
+   ],
+   "caa": [
+    "0 issue comodoca.com",
+    "0 issue digicert.com; cansignhttpexchanges=yes",
+    "0 issue letsencrypt.org",
+    "0 issue pki.goog; cansignhttpexchanges=yes",
+    "0 issue ssl.com",
+    "0 issue trust-provider.com",
+    "0 issuewild comodoca.com",
+    "0 issuewild digicert.com; cansignhttpexchanges=yes",
+    "0 issuewild letsencrypt.org",
+    "0 issuewild pki.goog; cansignhttpexchanges=yes",
+    "0 issuewild ssl.com",
+    "0 issuewild trust-provider.com"
+   ],
+   "state": "surface"
+  },
+  "ngm1.corporatetools.com": {
+   "host": "ngm1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "northwestregisteredagent.com": {
+   "host": "northwestregisteredagent.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "mx": [
+    "10 mta2.northwestregisteredagent.com"
+   ],
+   "txt": [
+    "google-site-verification=pQfk-ygW8KGgihzrpq-LwYgel6_1dXVBsNa6EKroeW0",
+    "google-site-verification=vidBWZg_VSvkm3fyLdyqGLZC251gOLxkr9vy7WVA5x0",
+    "linkedin-site-verification=802b8baf-65ce-4ae6-8787-6750bb62ed51",
+    "tfrt7rp503iule0rmicf68hdhe",
+    "uq5qase1t7ecbmjge3dk9fnt8o",
+    "v=spf1 mx a include:mailgun.org ~all"
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2422017924 10000 2400 604800 1800"
+   ],
+   "state": "surface"
+  },
+  "notifications-coverage.corporatetools.com": {
+   "host": "notifications-coverage.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 251
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1204.awsdns-22.org",
+    "ns-1908.awsdns-46.co.uk",
+    "ns-384.awsdns-48.com",
+    "ns-873.awsdns-45.net"
+   ],
+   "soa": [
+    "ns-384.awsdns-48.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "notifications-docs.corporatetools.com": {
+   "host": "notifications-docs.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 213
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1496.awsdns-59.org",
+    "ns-1892.awsdns-44.co.uk",
+    "ns-465.awsdns-58.com",
+    "ns-516.awsdns-00.net"
+   ],
+   "soa": [
+    "ns-465.awsdns-58.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "notifications-gem.corporatetools.com": {
+   "host": "notifications-gem.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 255
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1055.awsdns-03.org",
+    "ns-106.awsdns-13.com",
+    "ns-2005.awsdns-58.co.uk",
+    "ns-889.awsdns-47.net"
+   ],
+   "soa": [
+    "ns-889.awsdns-47.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "notifications.corporatetools.com": {
+   "host": "notifications.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 313
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1377.awsdns-44.org",
+    "ns-162.awsdns-20.com",
+    "ns-1912.awsdns-47.co.uk",
+    "ns-926.awsdns-51.net"
+   ],
+   "soa": [
+    "ns-162.awsdns-20.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "overflow.corporatetools.com": {
+   "host": "overflow.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 mxa.mailgun.org"
+   ],
+   "txt": [
+    "v=spf1 include:mailgun.org ~all"
+   ],
+   "state": "ports_closed"
+  },
+  "pbx1.corporatetools.com": {
+   "host": "pbx1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "pbx3.corporatetools.com": {
+   "host": "pbx3.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "phones-zabbix.corporatetools.com": {
+   "host": "phones-zabbix.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "profiler.corporatetools.com": {
+   "host": "profiler.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 183
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "purchasing.corporatetools.com": {
+   "host": "purchasing.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 175
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "qr.corporatetools.com": {
+   "host": "qr.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "quickpay.corporatetools.com": {
+   "host": "quickpay.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "quickpay.northwestregisteredagent.com": {
+   "host": "quickpay.northwestregisteredagent.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 9
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "quickpay.registeredagentsinc.com": {
+   "host": "quickpay.registeredagentsinc.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "rdap-whois.epik.com": {
+   "host": "rdap-whois.epik.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "rdap.epik.com": {
+   "host": "rdap.epik.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "rdapd.epik.com": {
+   "host": "rdapd.epik.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "registeredagentsinc.com": {
+   "host": "registeredagentsinc.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 5
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "mx": [
+    "10 mta.registeredagentsinc.com"
+   ],
+   "txt": [
+    "figma-domain-verification=909e3573be0dacfd5aba947c0d58e0e582f39203d8556351be14a490ecc0ae67-1747679695",
+    "google-site-verification=5VecS38C7Y4SEBYtqTdOee7gNAOBNKtnimj_bevqqkw",
+    "google-site-verification=ZSs39TNz3A07Jzrej88hZ-HK_kFiJ6k5YvLwLDWbJ2k",
+    "google-site-verification=n7Rg9Of3dkoNhyL0GtNXG5Sp6nlZevg0lvj4V4JoKhs",
+    "v=spf1 mx ip4:52.38.184.161 ip4:159.135.235.193 ip4:69.72.33.233 -all"
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2421450713 10000 2400 604800 1800"
+   ],
+   "state": "surface"
+  },
+  "registrar.epik.com": {
+   "host": "registrar.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "txt": [
+    "google-site-verification=on31R24uYokpclyQQvRQG_oLsnXQe6Dx3Ch-55RocU4",
+    "v=spf1 ip4:162.243.12.225 ip4:204.62.12.108/32 ip4:204.62.12.110/32 ip4:88.214.194.86/32 ip4:88.214.193.70/32 ip4:88.214.197.122 ip4:192.161.144.0/20 ip4:185.12.80.0/22 ip4:96.46.150.192/27 ip4:174.137.46.0/24 ip4:188.172.128.0/20 ip4:216.198.0.0/18 ip4:54.240.63.0/25 ip4:54.240.40.0/25 ip4:54.240.56.128/26 include:spf-a.jangomail.com include:spf-b.jangomail.com include:spf-c.jangomail.com include:spf-d.jangomail.com include:_spf.google.com -all"
+   ],
+   "state": "surface"
+  },
+  "registry.corporatetools.com": {
+   "host": "registry.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 166
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "risingwave.corporatetools.com": {
+   "host": "risingwave.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=service/data/risingwave"
+   ],
+   "state": "ports_closed"
+  },
+  "rp.onlineaccount.net": {
+   "host": "rp.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 158
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "rs.onlineaccount.net": {
+   "host": "rs.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 174
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "s3.dsm.corporatetools.com": {
+   "host": "s3.dsm.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "scout.corporatetools.com": {
+   "host": "scout.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 219
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1150.awsdns-15.org",
+    "ns-1547.awsdns-01.co.uk",
+    "ns-316.awsdns-39.com",
+    "ns-636.awsdns-15.net"
+   ],
+   "soa": [
+    "ns-636.awsdns-15.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "securepay.onlineaccount-payments.com": {
+   "host": "securepay.onlineaccount-payments.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "sentinel-overwatch-api.corporatetools.com": {
+   "host": "sentinel-overwatch-api.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 13
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "sentinel-overwatch.corporatetools.com": {
+   "host": "sentinel-overwatch.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 7
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "sentry.onlineaccount.net": {
+   "host": "sentry.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 163
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "sip.corporatetools.com": {
+   "host": "sip.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 203
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "slog.onlineaccount.net": {
+   "host": "slog.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 168
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "smtp1.epik.com": {
+   "host": "smtp1.epik.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 226
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "spectra.corporatetools.com": {
+   "host": "spectra.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 18
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "ns-1474.awsdns-56.org",
+    "ns-1713.awsdns-22.co.uk",
+    "ns-200.awsdns-25.com",
+    "ns-594.awsdns-10.net"
+   ],
+   "soa": [
+    "ns-1474.awsdns-56.org awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "sso.corporatetools.com": {
+   "host": "sso.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "stageline-api.corporatetools.com": {
+   "host": "stageline-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 231
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/stageline/stageline-api"
+   ],
+   "state": "surface"
+  },
+  "stageline.corporatetools.com": {
+   "host": "stageline.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 243
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "txt": [
+    "heritage=external-dns,external-dns/owner=devops-production-hyrule,external-dns/resource=ingress/stageline/stageline"
+   ],
+   "state": "surface"
+  },
+  "static.corporatetools.com": {
+   "host": "static.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 16
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "ns": [
+    "ns-1495.awsdns-58.org",
+    "ns-1745.awsdns-26.co.uk",
+    "ns-725.awsdns-26.net",
+    "ns-80.awsdns-10.com"
+   ],
+   "soa": [
+    "ns-1495.awsdns-58.org awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "static.onlineaccount.net": {
+   "host": "static.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 164
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "status.onlineaccount.net": {
+   "host": "status.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 176
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "stream.corporatetools.com": {
+   "host": "stream.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "suspended.epik.com": {
+   "host": "suspended.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 20
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 37
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "alberto.ns.cloudflare.com",
+    "margaret.ns.cloudflare.com"
+   ],
+   "soa": [
+    "alberto.ns.cloudflare.com dns.cloudflare.com 2417934056 10000 2400 604800 1800"
+   ],
+   "state": "surface"
+  },
+  "test.profiler.corporatetools.com": {
+   "host": "test.profiler.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 185
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "test1.klab1.corporatetools.com": {
+   "host": "test1.klab1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "test2.klab1.corporatetools.com": {
+   "host": "test2.klab1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "test3.klab1.corporatetools.com": {
+   "host": "test3.klab1.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "tokenizer.onlineaccount.net": {
+   "host": "tokenizer.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 169
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "tokenizertest.corporatetools.com": {
+   "host": "tokenizertest.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "us1.netdata.onlineaccount.net": {
+   "host": "us1.netdata.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 166
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "usersapiv2.epik.com": {
+   "host": "usersapiv2.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "v2-api-docs.corporatetools.com": {
+   "host": "v2-api-docs.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 253
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-132.awsdns-16.com",
+    "ns-1429.awsdns-50.org",
+    "ns-1855.awsdns-39.co.uk",
+    "ns-847.awsdns-41.net"
+   ],
+   "soa": [
+    "ns-132.awsdns-16.com awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "v2-api.corporatetools.com": {
+   "host": "v2-api.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 165
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "v2-beta.corporatetools.com": {
+   "host": "v2-beta.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 171
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1084.awsdns-07.org",
+    "ns-1620.awsdns-10.co.uk",
+    "ns-274.awsdns-34.com",
+    "ns-817.awsdns-38.net"
+   ],
+   "soa": [
+    "ns-1084.awsdns-07.org awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "v2-chat.corporatetools.com": {
+   "host": "v2-chat.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 226
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "v2-legal.corporatetools.com": {
+   "host": "v2-legal.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 233
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "surface"
+  },
+  "v2.corporatetools.com": {
+   "host": "v2.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 321
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-108.awsdns-13.com",
+    "ns-1142.awsdns-14.org",
+    "ns-1732.awsdns-24.co.uk",
+    "ns-561.awsdns-06.net"
+   ],
+   "soa": [
+    "ns-561.awsdns-06.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "vault-ops.corporatetools.com": {
+   "host": "vault-ops.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "voice-console.corporatetools.com": {
+   "host": "voice-console.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "webclock.onlineaccount.net": {
+   "host": "webclock.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 167
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "workflows-frontend-livechat.corporatetools.com": {
+   "host": "workflows-frontend-livechat.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 9
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 1814
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "workflows-livechat.corporatetools.com": {
+   "host": "workflows-livechat.corporatetools.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 239
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "ns": [
+    "ns-1129.awsdns-13.org",
+    "ns-1806.awsdns-33.co.uk",
+    "ns-456.awsdns-57.com",
+    "ns-774.awsdns-32.net"
+   ],
+   "soa": [
+    "ns-774.awsdns-32.net awsdns-hostmaster.amazon.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "ww.corporatetools.com": {
+   "host": "ww.corporatetools.com",
+   "open_ports": [],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "state": "ports_closed"
+  },
+  "www.agentprocessing.com": {
+   "host": "www.agentprocessing.com",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 254
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "TimeoutError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "TimeoutError"
+    }
+   ],
+   "mx": [
+    "10 agentprocessing.com"
+   ],
+   "txt": [
+    "google-site-verification=DEaWHZF3katAMwmMDXR9pZZvthAMVUh8nnUXqY7eRms",
+    "v=spf1 mx a ip4:52.34.49.247/32 include:mailgun.org ~all"
+   ],
+   "ns": [
+    "ns1.agentprocessing.com",
+    "ns2.agentprocessing.com",
+    "ns3.agentprocessing.com",
+    "ns4.agentprocessing.com"
+   ],
+   "soa": [
+    "ns1.agentprocessing.com hostmaster.agentprocessing.com 1 7200 900 1209600 86400"
+   ],
+   "state": "surface"
+  },
+  "www.corporatetools.com": {
+   "host": "www.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "www.epik.com": {
+   "host": "www.epik.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 11
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 10
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 5
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "txt": [
+    "google-site-verification=H-uvj3pAAFZVDiPbzAC8n2CYwZq5_bo-xFLMdVkcdX8"
+   ],
+   "caa": [
+    "0 issue comodoca.com",
+    "0 issue letsencrypt.org",
+    "0 issue rapidssl.com",
+    "0 issue sectigo.com"
+   ],
+   "state": "surface"
+  },
+  "www.ms1.onlineaccount.net": {
+   "host": "www.ms1.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 243
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "www.northwestregisteredagent.com": {
+   "host": "www.northwestregisteredagent.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 70
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 6
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "www.onlineaccount.net": {
+   "host": "www.onlineaccount.net",
+   "open_ports": [
+    80
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 162
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8080,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8443,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "ConnectionRefusedError"
+    }
+   ],
+   "state": "surface"
+  },
+  "www.registeredagentsinc.com": {
+   "host": "www.registeredagentsinc.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 1104
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 12
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  },
+  "yubibuddy-webhook.corporatetools.com": {
+   "host": "yubibuddy-webhook.corporatetools.com",
+   "open_ports": [
+    80,
+    8080,
+    8443
+   ],
+   "port_detail": [
+    {
+     "port": 80,
+     "open": true,
+     "ms": 1818
+    },
+    {
+     "port": 8000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8008,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 8080,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8443,
+     "open": true,
+     "ms": 8
+    },
+    {
+     "port": 8888,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 9000,
+     "open": false,
+     "reason": "OSError"
+    },
+    {
+     "port": 3000,
+     "open": false,
+     "reason": "OSError"
+    }
+   ],
+   "state": "surface"
+  }
+ }
+}
