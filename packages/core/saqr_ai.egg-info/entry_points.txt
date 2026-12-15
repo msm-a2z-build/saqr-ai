@@ -1,0 +1,2 @@
+[console_scripts]
+saqr = nawa_core.cli.saqr:main

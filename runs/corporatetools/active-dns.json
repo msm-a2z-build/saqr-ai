@@ -1,0 +1,726 @@
+{
+ "generated_at": "2026-12-15T18:03:56+00:00",
+ "handle_header_sent": false,
+ "method": "DNS only (UDP/TCP to public resolvers); no HTTP request was sent to any program asset, so no X-HackerOne-Handle was needed or sent",
+ "counts": {
+  "loaded": 269,
+  "queried": 269,
+  "refused_before_traffic": 0,
+  "live": 184,
+  "nxdomain": 60,
+  "noerror_empty": 21,
+  "errors": 0,
+  "dangling_dns": 4,
+  "needs_http_verification": 18
+ },
+ "refused": [],
+ "live": [
+  "2fa-enroll.corporatetools.com",
+  "accounting.corporatetools.com",
+  "accounts.epik.com",
+  "accounts.northwestregisteredagent.com",
+  "accounts.registeredagentsinc.com",
+  "adm.epik.com",
+  "admin.corporatetools.com",
+  "admin.id.corporatetools.com",
+  "alpha.kc.epik.com",
+  "alpha2.kc.epik.com",
+  "api-authed.epik.com",
+  "api.agentprocessing.com",
+  "api.corporatetools.com",
+  "api.dev.builder.corporatetools.com",
+  "api.epik.com",
+  "at.one.onlineaccount.net",
+  "at.onlineaccount.net",
+  "at.two.onlineaccount.net",
+  "ats-api.corporatetools.com",
+  "ats.corporatetools.com",
+  "barrelroll.corporatetools.com",
+  "beta.kc.epik.com",
+  "beta2.kc.epik.com",
+  "bronkcam.corporatetools.com",
+  "builder-api.corporatetools.com",
+  "builder.corporatetools.com",
+  "call-lens.corporatetools.com",
+  "cartographer.corporatetools.com",
+  "chat-agent.corporatetools.com",
+  "chat.corporatetools.com",
+  "chat.onlineaccount.net",
+  "cloud.corporatetools.com",
+  "comms-email-webhooks.corporatetools.com",
+  "comms-livechat.corporatetools.com",
+  "con-troll.epik.com",
+  "console.corporatetools.com",
+  "contacts.corporatetools.com",
+  "core-kafka-bootstrap-external.corporatetools.com",
+  "core-kafka-bootstrap.corporatetools.com",
+  "core-kafka-broker-0.corporatetools.com",
+  "core-kafka-broker-1.corporatetools.com",
+  "core-kafka-broker-2.corporatetools.com",
+  "core-kafka-broker-external-0.corporatetools.com",
+  "core-kafka-broker-external-1.corporatetools.com",
+  "core-kafka-broker-external-2.corporatetools.com",
+  "corp-appointment-scheduling.com",
+  "ct-frontend.corporatetools.com",
+  "ct-reports.corporatetools.com",
+  "dash.corporatetools.com",
+  "data-map-client-docs.corporatetools.com",
+  "delta.kc.epik.com",
+  "dev-apps.corporatetools.com",
+  "dev.builder.corporatetools.com",
+  "digitalwallets.corporatetools.com",
+  "directory.corporatetools.com",
+  "docs-userapi.epik.com",
+  "email.corporatetools.com",
+  "email.epik.com",
+  "email.marketing.corporatetools.com",
+  "email.mg.corporatetools.com",
+  "email.overflow.corporatetools.com",
+  "email.reminder.corporatetools.com",
+  "embed.securepay.onlineaccount-payments.com",
+  "epik.com",
+  "epsilon.kc.epik.com",
+  "escrow.epik.com",
+  "esign.corporatetools.com",
+  "evangpt.corporatetools.com",
+  "flathub-mirror1-pub.corporatetools.com",
+  "gamma.kc.epik.com",
+  "git.donk.corporatetools.com",
+  "gpu1.dsm.corporatetools.com",
+  "gpu5.dsm.corporatetools.com",
+  "iam.corporatetools.com",
+  "icarus-callbacks.corporatetools.com",
+  "icarus-public.corporatetools.com",
+  "id-1.epik.com",
+  "id-2.epik.com",
+  "id.corporatetools.com",
+  "id.epik.com",
+  "id.northwestregisteredagent.com",
+  "id.registeredagentsinc.com",
+  "industry-insights-api.corporatetools.com",
+  "k8s-mcp.corporatetools.com",
+  "k8s-mcp.staging.cornfield.corporatetools.com",
+  "k8s-mcp.test.cornfield.corporatetools.com",
+  "lb.bizid.corporatetools.com",
+  "legal-api.corporatetools.com",
+  "legal-portal.corporatetools.com",
+  "livepbx.corporatetools.com",
+  "llm2.corporatetools.com",
+  "llm4.corporatetools.com",
+  "login.corporatetools.com",
+  "m1.corporatetools.com",
+  "matomo.corporatetools.com",
+  "mcp.northwestregisteredagent.com",
+  "mediator.corporatetools.com",
+  "meet.corporatetools.com",
+  "meet2.corporatetools.com",
+  "meet3.corporatetools.com",
+  "metabase.corporatetools.com",
+  "metrics.alpha.kc.epik.com",
+  "metrics.beta.kc.epik.com",
+  "metrics.delta.kc.epik.com",
+  "metrics.epsilon.kc.epik.com",
+  "metrics.gamma.kc.epik.com",
+  "mobile-messaging-api.corporatetools.com",
+  "monitor.dev.builder.corporatetools.com",
+  "ms1.onlineaccount.net",
+  "mta1.corporatetools.com",
+  "mta2.epik.com",
+  "my.epik.com",
+  "nameliquidate.com",
+  "ngm1.corporatetools.com",
+  "northwestregisteredagent.com",
+  "notifications-coverage.corporatetools.com",
+  "notifications-docs.corporatetools.com",
+  "notifications-gem.corporatetools.com",
+  "notifications.corporatetools.com",
+  "overflow.corporatetools.com",
+  "pbx1.corporatetools.com",
+  "pbx3.corporatetools.com",
+  "phones-zabbix.corporatetools.com",
+  "profiler.corporatetools.com",
+  "purchasing.corporatetools.com",
+  "qr.corporatetools.com",
+  "quickpay.corporatetools.com",
+  "quickpay.northwestregisteredagent.com",
+  "quickpay.registeredagentsinc.com",
+  "rdap-whois.epik.com",
+  "rdap.epik.com",
+  "rdapd.epik.com",
+  "registeredagentsinc.com",
+  "registrar.epik.com",
+  "registry.corporatetools.com",
+  "risingwave.corporatetools.com",
+  "rp.onlineaccount.net",
+  "rs.onlineaccount.net",
+  "s3.dsm.corporatetools.com",
+  "scout.corporatetools.com",
+  "securepay.onlineaccount-payments.com",
+  "sentinel-overwatch-api.corporatetools.com",
+  "sentinel-overwatch.corporatetools.com",
+  "sentry.onlineaccount.net",
+  "sip.corporatetools.com",
+  "slog.onlineaccount.net",
+  "smtp1.epik.com",
+  "spectra.corporatetools.com",
+  "sso.corporatetools.com",
+  "stageline-api.corporatetools.com",
+  "stageline.corporatetools.com",
+  "static.corporatetools.com",
+  "static.onlineaccount.net",
+  "status.onlineaccount.net",
+  "stream.corporatetools.com",
+  "suspended.epik.com",
+  "test.profiler.corporatetools.com",
+  "test1.klab1.corporatetools.com",
+  "test2.klab1.corporatetools.com",
+  "test3.klab1.corporatetools.com",
+  "tokenizer.onlineaccount.net",
+  "tokenizertest.corporatetools.com",
+  "us1.netdata.onlineaccount.net",
+  "usersapiv2.epik.com",
+  "v2-api-docs.corporatetools.com",
+  "v2-api.corporatetools.com",
+  "v2-beta.corporatetools.com",
+  "v2-chat.corporatetools.com",
+  "v2-legal.corporatetools.com",
+  "v2.corporatetools.com",
+  "vault-ops.corporatetools.com",
+  "voice-console.corporatetools.com",
+  "webclock.onlineaccount.net",
+  "workflows-frontend-livechat.corporatetools.com",
+  "workflows-livechat.corporatetools.com",
+  "ww.corporatetools.com",
+  "www.agentprocessing.com",
+  "www.corporatetools.com",
+  "www.epik.com",
+  "www.ms1.onlineaccount.net",
+  "www.northwestregisteredagent.com",
+  "www.onlineaccount.net",
+  "www.registeredagentsinc.com",
+  "yubibuddy-webhook.corporatetools.com"
+ ],
+ "dead": [
+  "administration.corporatetools.com",
+  "app.corporatetools.com",
+  "askdan.corporatetools.com",
+  "bbb-cluster.corporatetools.com",
+  "bbb-dsm-gl1.corporatetools.com",
+  "bbb-dsm-server1.corporatetools.com",
+  "bbb-dsm-server2.corporatetools.com",
+  "bbb-dsm-server3.corporatetools.com",
+  "bbb-sc.corporatetools.com",
+  "bbb.corporatetools.com",
+  "bronk.corporatetools.com",
+  "csredesk.corporatetools.com",
+  "csrwdesk.corporatetools.com",
+  "dev.corporatetools.com",
+  "docs.corporatetools.com",
+  "ft.corporatetools.com",
+  "gitlab-kas.corporatetools.com",
+  "gitlab-minio.corporatetools.com",
+  "gitlab-pages.corporatetools.com",
+  "gitlab-registry.corporatetools.com",
+  "gitlab.corporatetools.com",
+  "hip.corporatetools.com",
+  "ipam.donk.corporatetools.com",
+  "it-voice-assist.corporatetools.com",
+  "kafka-bootstrap-data.corporatetools.com",
+  "kafka-broker-0-data.corporatetools.com",
+  "kafka-broker-1-data.corporatetools.com",
+  "kafka-broker-2-data.corporatetools.com",
+  "meet2b.corporatetools.com",
+  "metabase-hyrule.corporatetools.com",
+  "mssruveys.corporatetools.com",
+  "newhire.donk.corporatetools.com",
+  "oncall.donk.corporatetools.com",
+  "osticket.corporatetools.com",
+  "pbx.corporatetools.com",
+  "pbxdev.corporatetools.com",
+  "postfalls.corporatetools.com",
+  "prod.corporatetools.com",
+  "prod2.corporatetools.com",
+  "satis.frontend.corporatetools.com",
+  "secure.corporatetools.com",
+  "stage-manager-portal.corporatetools.com",
+  "stage-manager.corporatetools.com",
+  "status1.corporatetools.com",
+  "summer22.corporatetools.com",
+  "syspass.corporatetools.com",
+  "talk.corporatetools.com",
+  "test.dsm.corporatetools.com",
+  "test2.dsm.corporatetools.com",
+  "testlab.cornfield.corporatetools.com",
+  "tickets.corporatetools.com",
+  "v2-workflows-public.corporatetools.com",
+  "vault.corporatetools.com",
+  "wazuh.corporatetools.com",
+  "workflows-qa.corporatetools.com",
+  "workflows.corporatetools.com",
+  "www.m1.corporatetools.com",
+  "zammad.corporatetools.com",
+  "zimbrasso.corporatetools.com",
+  "zoneminder.donk.corporatetools.com"
+ ],
+ "noerror_empty": [
+  "accounts.corporatetools.com",
+  "ai.corporatetools.com",
+  "at.one.corporatetools.com",
+  "at.two.corporatetools.com",
+  "dash-dev.corporatetools.com",
+  "donk.corporatetools.com",
+  "dsm.corporatetools.com",
+  "glkvm.corporatetools.com",
+  "kafka-bootstrap-external.corporatetools.com",
+  "kafka-bootstrap.corporatetools.com",
+  "kafka-broker-0-external.corporatetools.com",
+  "kafka-broker-0.corporatetools.com",
+  "kafka-broker-1-external.corporatetools.com",
+  "kafka-broker-1.corporatetools.com",
+  "kafka-broker-2-external.corporatetools.com",
+  "kafka-broker-2.corporatetools.com",
+  "mastodon.corporatetools.com",
+  "rp.corporatetools.com",
+  "rs.corporatetools.com",
+  "vibe-apps.corporatetools.com",
+  "xmpp.corporatetools.com"
+ ],
+ "errors": [],
+ "dangling_dns": {
+  "dremio-hyrule.corporatetools.com": {
+   "host": "dremio-hyrule.corporatetools.com",
+   "cname": [
+    "dremio-production-2100257869.us-east-2.elb.amazonaws.com"
+   ],
+   "state": "dangling",
+   "detail": "CNAME -> dremio-production-2100257869.us-east-2.elb.amazonaws.com resolves to nothing",
+   "bucket": "dangling_dns"
+  },
+  "dremio.corporatetools.com": {
+   "host": "dremio.corporatetools.com",
+   "cname": [
+    "dremio-production-96014226.us-east-2.elb.amazonaws.com"
+   ],
+   "state": "dangling",
+   "detail": "CNAME -> dremio-production-96014226.us-east-2.elb.amazonaws.com resolves to nothing",
+   "bucket": "dangling_dns"
+  },
+  "mssurveys.corporatetools.com": {
+   "host": "mssurveys.corporatetools.com",
+   "cname": [
+    "dualstack.merchantservices-survey-alb-1243075684.us-west-2.elb.amazonaws.com"
+   ],
+   "state": "dangling",
+   "detail": "CNAME -> dualstack.merchantservices-survey-alb-1243075684.us-west-2.elb.amazonaws.com resolves to nothing",
+   "bucket": "dangling_dns"
+  },
+  "portal.corporatetools.com": {
+   "host": "portal.corporatetools.com",
+   "cname": [
+    "keystone-v3-production-1890949673.us-east-2.elb.amazonaws.com"
+   ],
+   "state": "dangling",
+   "detail": "CNAME -> keystone-v3-production-1890949673.us-east-2.elb.amazonaws.com resolves to nothing",
+   "bucket": "dangling_dns"
+  }
+ },
+ "needs_http_verification": {
+  "2fa-enroll.corporatetools.com": {
+   "host": "2fa-enroll.corporatetools.com",
+   "state": "live",
+   "a": [
+    "3.175.214.62",
+    "3.175.214.76",
+    "3.175.214.53",
+    "3.175.214.21"
+   ],
+   "aaaa": [],
+   "cname": [
+    "d2ri8yeftl1qm.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "admin.corporatetools.com": {
+   "host": "admin.corporatetools.com",
+   "state": "live",
+   "a": [
+    "18.65.14.61",
+    "18.65.14.58",
+    "18.65.14.41",
+    "18.65.14.60"
+   ],
+   "aaaa": [
+    "2600:9000:20af:4000:16:5717:1b40:93a1",
+    "2600:9000:20af:0:16:5717:1b40:93a1",
+    "2600:9000:20af:5200:16:5717:1b40:93a1",
+    "2600:9000:20af:b200:16:5717:1b40:93a1",
+    "2600:9000:20af:3600:16:5717:1b40:93a1",
+    "2600:9000:20af:c200:16:5717:1b40:93a1",
+    "2600:9000:20af:7e00:16:5717:1b40:93a1",
+    "2600:9000:20af:5800:16:5717:1b40:93a1"
+   ],
+   "cname": [
+    "d1cp81etx6v3al.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "ats.corporatetools.com": {
+   "host": "ats.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.33.183.85",
+    "13.33.183.33",
+    "13.33.183.66",
+    "13.33.183.107"
+   ],
+   "aaaa": [],
+   "cname": [
+    "dw7y5u7tzxzw5.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "ct-frontend.corporatetools.com": {
+   "host": "ct-frontend.corporatetools.com",
+   "state": "live",
+   "a": [
+    "18.65.14.108",
+    "18.65.14.112",
+    "18.65.14.122",
+    "18.65.14.19"
+   ],
+   "aaaa": [],
+   "cname": [
+    "d2r3pvzsgtg699.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "ct-reports.corporatetools.com": {
+   "host": "ct-reports.corporatetools.com",
+   "state": "live",
+   "a": [
+    "3.163.189.22",
+    "3.163.189.91",
+    "3.163.189.92",
+    "3.163.189.62"
+   ],
+   "aaaa": [
+    "2600:9000:21b3:7c00:c:a731:7580:93a1",
+    "2600:9000:21b3:9800:c:a731:7580:93a1",
+    "2600:9000:21b3:4c00:c:a731:7580:93a1",
+    "2600:9000:21b3:3e00:c:a731:7580:93a1",
+    "2600:9000:21b3:bc00:c:a731:7580:93a1",
+    "2600:9000:21b3:e00:c:a731:7580:93a1",
+    "2600:9000:21b3:2000:c:a731:7580:93a1",
+    "2600:9000:21b3:5600:c:a731:7580:93a1"
+   ],
+   "cname": [
+    "d1bimat147n652.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "data-map-client-docs.corporatetools.com": {
+   "host": "data-map-client-docs.corporatetools.com",
+   "state": "live",
+   "a": [
+    "52.85.129.46",
+    "52.85.129.88",
+    "52.85.129.39",
+    "52.85.129.79"
+   ],
+   "aaaa": [
+    "2600:9000:21b3:a00:6:dae4:7f00:93a1",
+    "2600:9000:21b3:e800:6:dae4:7f00:93a1",
+    "2600:9000:21b3:e400:6:dae4:7f00:93a1",
+    "2600:9000:21b3:4600:6:dae4:7f00:93a1",
+    "2600:9000:21b3:fc00:6:dae4:7f00:93a1",
+    "2600:9000:21b3:c000:6:dae4:7f00:93a1",
+    "2600:9000:21b3:1c00:6:dae4:7f00:93a1",
+    "2600:9000:21b3:3c00:6:dae4:7f00:93a1"
+   ],
+   "cname": [
+    "d2m172bq9tpjwc.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "notifications-coverage.corporatetools.com": {
+   "host": "notifications-coverage.corporatetools.com",
+   "state": "live",
+   "a": [
+    "143.204.226.51",
+    "143.204.226.12",
+    "143.204.226.100",
+    "143.204.226.59"
+   ],
+   "aaaa": [
+    "2600:9000:2113:6600:1d:b948:3ac0:93a1",
+    "2600:9000:2113:7400:1d:b948:3ac0:93a1",
+    "2600:9000:2113:3200:1d:b948:3ac0:93a1",
+    "2600:9000:2113:3400:1d:b948:3ac0:93a1",
+    "2600:9000:2113:6800:1d:b948:3ac0:93a1",
+    "2600:9000:2113:e000:1d:b948:3ac0:93a1",
+    "2600:9000:2113:da00:1d:b948:3ac0:93a1",
+    "2600:9000:2113:8400:1d:b948:3ac0:93a1"
+   ],
+   "cname": [
+    "d3n2eutvy5tip7.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "notifications-docs.corporatetools.com": {
+   "host": "notifications-docs.corporatetools.com",
+   "state": "live",
+   "a": [
+    "3.169.64.13",
+    "3.169.64.87",
+    "3.169.64.97",
+    "3.169.64.127"
+   ],
+   "aaaa": [
+    "2600:9000:20be:3800:1b:3142:dfc0:93a1",
+    "2600:9000:20be:2e00:1b:3142:dfc0:93a1",
+    "2600:9000:20be:a400:1b:3142:dfc0:93a1",
+    "2600:9000:20be:6600:1b:3142:dfc0:93a1",
+    "2600:9000:20be:e400:1b:3142:dfc0:93a1",
+    "2600:9000:20be:dc00:1b:3142:dfc0:93a1",
+    "2600:9000:20be:1c00:1b:3142:dfc0:93a1",
+    "2600:9000:20be:7400:1b:3142:dfc0:93a1"
+   ],
+   "cname": [
+    "d2782os17skwvz.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "notifications-gem.corporatetools.com": {
+   "host": "notifications-gem.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.224.245.92",
+    "13.224.245.61",
+    "13.224.245.101",
+    "13.224.245.21"
+   ],
+   "aaaa": [
+    "2600:9000:21b3:9200:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:5800:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:e00:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:7200:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:7800:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:4800:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:3200:1f:8bd1:ddc0:93a1",
+    "2600:9000:21b3:1c00:1f:8bd1:ddc0:93a1"
+   ],
+   "cname": [
+    "d15o01bhye18jb.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "notifications.corporatetools.com": {
+   "host": "notifications.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.224.245.7",
+    "13.224.245.95",
+    "13.224.245.75",
+    "13.224.245.67"
+   ],
+   "aaaa": [
+    "2600:9000:21b3:4600:6:11ca:a680:93a1",
+    "2600:9000:21b3:9a00:6:11ca:a680:93a1",
+    "2600:9000:21b3:f600:6:11ca:a680:93a1",
+    "2600:9000:21b3:4400:6:11ca:a680:93a1",
+    "2600:9000:21b3:0:6:11ca:a680:93a1",
+    "2600:9000:21b3:2200:6:11ca:a680:93a1",
+    "2600:9000:21b3:f400:6:11ca:a680:93a1",
+    "2600:9000:21b3:e200:6:11ca:a680:93a1"
+   ],
+   "cname": [
+    "d35gyxr6bx0c62.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "scout.corporatetools.com": {
+   "host": "scout.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.224.245.67",
+    "13.224.245.127",
+    "13.224.245.7",
+    "13.224.245.74"
+   ],
+   "aaaa": [
+    "2600:9000:20be:5400:12:d0a3:f840:93a1",
+    "2600:9000:20be:8800:12:d0a3:f840:93a1",
+    "2600:9000:20be:4200:12:d0a3:f840:93a1",
+    "2600:9000:20be:6e00:12:d0a3:f840:93a1",
+    "2600:9000:20be:3c00:12:d0a3:f840:93a1",
+    "2600:9000:20be:7a00:12:d0a3:f840:93a1",
+    "2600:9000:20be:5800:12:d0a3:f840:93a1",
+    "2600:9000:20be:5000:12:d0a3:f840:93a1"
+   ],
+   "cname": [
+    "d2ymuofncqbpi9.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "spectra.corporatetools.com": {
+   "host": "spectra.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.33.183.61",
+    "13.33.183.128",
+    "13.33.183.59",
+    "13.33.183.125"
+   ],
+   "aaaa": [],
+   "cname": [
+    "d2le4oxodwigr5.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "static.corporatetools.com": {
+   "host": "static.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.226.69.106",
+    "13.226.69.103",
+    "13.226.69.98",
+    "13.226.69.30"
+   ],
+   "aaaa": [],
+   "cname": [
+    "d27vjoz9ahlxwo.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "suspended.epik.com": {
+   "host": "suspended.epik.com",
+   "state": "live",
+   "a": [
+    "172.66.47.187",
+    "172.66.44.69"
+   ],
+   "aaaa": [
+    "2606:4700:310c::ac42:2c45",
+    "2606:4700:310c::ac42:2fbb"
+   ],
+   "cname": [
+    "suspended-site.pages.dev"
+   ],
+   "signature": "Cloudflare Pages",
+   "bucket": "needs_http_verification"
+  },
+  "v2-api-docs.corporatetools.com": {
+   "host": "v2-api-docs.corporatetools.com",
+   "state": "live",
+   "a": [
+    "108.138.94.84",
+    "108.138.94.101",
+    "108.138.94.78",
+    "108.138.94.107"
+   ],
+   "aaaa": [
+    "2600:9000:2377:2e00:19:c266:3580:93a1",
+    "2600:9000:2377:1a00:19:c266:3580:93a1",
+    "2600:9000:2377:9a00:19:c266:3580:93a1",
+    "2600:9000:2377:cc00:19:c266:3580:93a1",
+    "2600:9000:2377:f200:19:c266:3580:93a1",
+    "2600:9000:2377:7800:19:c266:3580:93a1",
+    "2600:9000:2377:c200:19:c266:3580:93a1",
+    "2600:9000:2377:ac00:19:c266:3580:93a1"
+   ],
+   "cname": [
+    "d76d504aruuhi.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "v2-beta.corporatetools.com": {
+   "host": "v2-beta.corporatetools.com",
+   "state": "live",
+   "a": [
+    "18.65.14.88",
+    "18.65.14.9",
+    "18.65.14.79",
+    "18.65.14.76"
+   ],
+   "aaaa": [
+    "2600:9000:20af:3600:1e:33fd:fc40:93a1",
+    "2600:9000:20af:d600:1e:33fd:fc40:93a1",
+    "2600:9000:20af:dc00:1e:33fd:fc40:93a1",
+    "2600:9000:20af:e00:1e:33fd:fc40:93a1",
+    "2600:9000:20af:fe00:1e:33fd:fc40:93a1",
+    "2600:9000:20af:b400:1e:33fd:fc40:93a1",
+    "2600:9000:20af:9a00:1e:33fd:fc40:93a1",
+    "2600:9000:20af:8200:1e:33fd:fc40:93a1"
+   ],
+   "cname": [
+    "d2mln0puv9fwmp.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "v2.corporatetools.com": {
+   "host": "v2.corporatetools.com",
+   "state": "live",
+   "a": [
+    "108.138.94.45",
+    "108.138.94.6",
+    "108.138.94.42",
+    "108.138.94.51"
+   ],
+   "aaaa": [
+    "2600:9000:2837:4a00:1f:4f7:6840:93a1",
+    "2600:9000:2837:1000:1f:4f7:6840:93a1",
+    "2600:9000:2837:8400:1f:4f7:6840:93a1",
+    "2600:9000:2837:e600:1f:4f7:6840:93a1",
+    "2600:9000:2837:8200:1f:4f7:6840:93a1",
+    "2600:9000:2837:c200:1f:4f7:6840:93a1",
+    "2600:9000:2837:2c00:1f:4f7:6840:93a1",
+    "2600:9000:2837:f600:1f:4f7:6840:93a1"
+   ],
+   "cname": [
+    "d3eo8tv1yxvmox.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  },
+  "workflows-livechat.corporatetools.com": {
+   "host": "workflows-livechat.corporatetools.com",
+   "state": "live",
+   "a": [
+    "13.226.69.106",
+    "13.226.69.48",
+    "13.226.69.77",
+    "13.226.69.3"
+   ],
+   "aaaa": [
+    "2600:9000:21d1:cc00:15:35fd:d500:93a1",
+    "2600:9000:21d1:6800:15:35fd:d500:93a1",
+    "2600:9000:21d1:5000:15:35fd:d500:93a1",
+    "2600:9000:21d1:ca00:15:35fd:d500:93a1",
+    "2600:9000:21d1:7000:15:35fd:d500:93a1",
+    "2600:9000:21d1:4800:15:35fd:d500:93a1",
+    "2600:9000:21d1:600:15:35fd:d500:93a1",
+    "2600:9000:21d1:3a00:15:35fd:d500:93a1"
+   ],
+   "cname": [
+    "d16tj3pcx50yfo.cloudfront.net"
+   ],
+   "signature": "AWS CloudFront distribution",
+   "bucket": "needs_http_verification"
+  }
+ }
+}
