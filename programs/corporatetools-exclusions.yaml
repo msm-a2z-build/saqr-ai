@@ -1,0 +1,38 @@
+# Corporate Tools (HackerOne) — pattern exclusions, machine-readable.
+# Applied by the target builder before any traffic: a host matching any of
+# these is dropped from the candidate list and recorded as refused, with the
+# policy line that refused it.
+#
+# source: https://hackerone.com/corporatetools/policy_scopes
+#   (verbatim mirror read 2026-12-15 via bugbounty.fyi, copied 2026-12-11)
+# scope cap notes: named assets carry their tier; unlisted subdomains sit
+# under the *.corporatetools.com / *.epik.com / *.onlineaccount.net
+# wildcards, capped Low.
+
+named_out_of_scope:
+  - bitmitigate.epik.com
+  - tp-nl.epik.com
+
+patterns:
+  # *test* and *staging* hosts, all zones
+  - '(^|\.)([^.]*test[^.]*)\.corporatetools\.com$'
+  - '(^|\.)([^.]*test[^.]*)\.epik\.com$'
+  - '(^|\.)([^.]*test[^.]*)\.nameliquidate\.com$'
+  - '(^|\.)([^.]*test[^.]*)\.onlineaccount\.net$'
+  - '(^|\.)([^.]*staging[^.]*)\.corporatetools\.com$'
+  - '(^|\.)([^.]*staging[^.]*)\.epik\.com$'
+  - '(^|\.)([^.]*staging[^.]*)\.nameliquidate\.com$'
+  # api-v3 hosts, corporatetools + onlineaccount zones
+  - '(^|\.)api-v3[^.]*\.corporatetools\.com$'
+  - '(^|\.)[^.]*api-v3[^.]*\.corporatetools\.com$'
+  - '(^|\.)api-v3[^.]*\.onlineaccount\.net$'
+  - '(^|\.)[^.]*api-v3[^.]*\.onlineaccount\.net$'
+  # the at. tiers of the main zone
+  - '(^|\.)at\.corporatetools\.com$'
+  - '(^|\.)[^.]*\.at\.corporatetools\.com$'
+  - '(^|\.)at\.two\.one\.corporatetools\.com$'
+  - '(^|\.)[^.]*\.at\.two\.one\.corporatetools\.com$'
+
+# the one test host the policy names as in scope despite the pattern list
+pattern_exceptions:
+  - tokenizertest.corporatetools.com   # Medium cap, "in scope for pentest use"

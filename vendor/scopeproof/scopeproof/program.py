@@ -592,6 +592,7 @@ def to_engagement(profile: dict, engagement_id: str, client: str = "",
     """An engagement whose terms are the program's own, for a hunt task to run inside."""
     limit = profile.get("rate_limit_per_minute")
     min_interval = int(60000 / limit) if limit else 400
+    handle = (profile.get("handle") or "").strip()
     return {
         "id": engagement_id,
         "client": client or profile.get("handle", ""),
@@ -599,6 +600,9 @@ def to_engagement(profile: dict, engagement_id: str, client: str = "",
         "authorized_by": authorized_by,
         "authorization_ref": authorization_ref,
         "scope": to_scope_entries(profile),
+        # a program that names its correlation header in its policy gets it on
+        # every request: the engagement carries it, the client sends it
+        "handle_header": {"X-HackerOne-Handle": handle} if handle else {},
         "mode": "passive",
         "min_interval_ms": max(400, min_interval),
         "max_requests": 500,

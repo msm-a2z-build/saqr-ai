@@ -325,7 +325,8 @@ def run_security(db: Database, user: User, run_id: str, scope, urls: list[str] |
     path.parent.mkdir(parents=True, exist_ok=True)
     store = Store(str(path))
     audit = AuditLog(str(path.parent / "audit.jsonl"))
-    client = GatedClient(engagement, ScopeGate(engagement), store, audit)
+    client = GatedClient(engagement, ScopeGate(engagement), store, audit,
+                         default_headers=dict(getattr(scope, "required_headers", None) or {}))
     runs.add_item(user, run_id, "security.engagement",
                   {"engagement": engagement.id, "authorization_ref": engagement.authorization_ref,
                    "scope": [entry.host for entry in engagement.scope],

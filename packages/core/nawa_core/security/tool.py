@@ -88,7 +88,8 @@ class SecurityScanTool:
         path.parent.mkdir(parents=True, exist_ok=True)
         store = Store(str(path))
         audit = AuditLog(str(path.parent / "audit.jsonl"))
-        client = GatedClient(engagement, ScopeGate(engagement), store, audit)
+        client = GatedClient(engagement, ScopeGate(engagement), store, audit,
+                             default_headers=dict(getattr(scope, "required_headers", None) or {}))
 
         try:
             record = client.fetch(url, method=method)

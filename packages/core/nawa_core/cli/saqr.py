@@ -271,8 +271,12 @@ def _guard_sessions(opened: list) -> None:
             continue
 
 
-def _load_program(spec: str) -> dict:
-    """A program's published policy, from a file or a URL, parsed into a profile."""
+def _load_program(spec: str, handle: str = "") -> dict:
+    """A program's published policy, from a file or a URL, parsed into a profile.
+
+    The handle is the researcher's own username on the platform the program lives
+    on: policies like Corporate Tools' require it on every HTTP request
+    (X-HackerOne-Handle), so the profile carries it and the scope enforces it."""
     _module_path()
     from scopeproof import program as program_mod
 
@@ -281,11 +285,43 @@ def _load_program(spec: str) -> dict:
 
         with urllib.request.urlopen(spec, timeout=30) as response:  # noqa: S310 - the user gave the URL
             text = response.read().decode("utf-8", "replace")
-        return program_mod.parse_policy(text, source=spec, platform=urlsplit(spec).hostname or "")
+        return program_mod.parse_policy(text, source=spec, handle=handle,
+                                        platform=urlsplit(spec).hostname or "")
     path = Path(spec)
     if not path.is_file():
         raise SystemExit("no program policy at " + spec)
-    return program_mod.parse_policy(path.read_text(encoding="utf-8"), source=str(path))
+    return program_mod.parse_policy(path.read_text(encoding="utf-8"), source=str(path), handle=handle)
+
+
+def _bind_handle(scope, handle: str, emit=print) -> None:
+    """Put the researcher's handle into the signed scope's required headers.
+
+    EgressGuard puts the scope's required headers on every request, so one line
+    here is the whole policy rule: all HTTP traffic carries X-HackerOne-Handle."""
+    handle = (handle or "").strip()
+    if not handle:
+        return
+    headers = dict(getattr(scope, "required_headers", None) or {})
+    headers["X-HackerOne-Handle"] = handle
+    scope.required_headers = headers
+    emit("handle bound: every request carries X-HackerOne-Handle: " + handle)
+
+
+def _require_handle(args, emit=print) -> bool:
+    """A program run without the researcher's handle stops before any traffic.
+
+    The account gate, applied to the program's own rule: a policy that requires
+    its correlation header on every request is not runnable anonymously, and a
+    run that would send anonymous traffic is refused here, with the reason."""
+    if not getattr(args, "program", ""):
+        return True
+    if (getattr(args, "handle", "") or "").strip():
+        return True
+    emit("SAQR: السياسة بتاعة البرنامج بتطلب هيدر X-HackerOne-Handle على كل طلب HTTP "
+         "- محتاج الهاندل بتاعك على HackerOne عشان أشغّل التارجت ده")
+    emit("  ابعته كده: --handle اسم-الهاندل  (مثال: --handle yamlasuna)")
+    emit("  مفيش أي طلب اتبعت: الفحص وقف عند بوابة الحساب قبل أي traffic")
+    return False
 
 
 def _check_program(profile: dict, target: str, emit=print) -> bool:
@@ -534,9 +570,12 @@ def cmd_run(args) -> int:
     if args.allow_private:
         _relax_private(scope)
     if args.program:
-        profile = _load_program(args.program)
+        if not _require_handle(args):
+            return 2
+        profile = _load_program(args.program, handle=(args.handle or "").strip())
         if not _check_program(profile, args.url if "://" in args.url else "https://" + args.url):
             return 3
+        _bind_handle(scope, args.handle)
     approver = (lambda plan: (True, "approved by --yes, which approves every proposal"))
     if not args.yes:
         approver = _ask_terminal
@@ -642,6 +681,7 @@ def cmd_verify(args) -> int:
         _relax_private(scope)
     print(f"saqr verify: {host} on ports {', '.join(str(p) for p in scope.targets[0].ports)}")
     print(f"scope {scope.id} signed by {scope.signed_by}, expires {scope.expires_at.isoformat()}")
+    _bind_handle(scope, getattr(args, "handle", ""))
     target = args.url if "://" in args.url else "https://" + args.url
 
     candidates = []
@@ -768,6 +808,8 @@ def _benchmark(args) -> int:
             continue
         if args.allow_private:
             _relax_private(scope)
+        if getattr(args, "handle", ""):
+            _bind_handle(scope, args.handle, emit=lambda row: print("  " + str(row)))
         results.append(_execute_target(scope, host, url, read_only_approver,
                                        data_dir=args.data_dir, quiet=True))
     approved_total = sum(1 for row in results for d in row.get("decisions", []) if d["approved"])
@@ -1586,6 +1628,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="ask in the terminal for a session credential for this role, used for this run "
                           "only (repeat once per account); HEADER defaults to Cookie and must be one the "
                           "module redacts")
+    run.add_argument("--handle", default="",
+                     help="your own username on the program's platform; policies that require "
+                          "X-HackerOne-Handle on every request make this mandatory")
     run.add_argument("--benchmark", action="store_true",
                      help="benchmark mode: run a list of targets with the read-only approval policy")
     run.add_argument("--targets", default="", help="benchmark mode: a file with one URL per line")
@@ -1603,6 +1648,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help="allow a loopback or private address, which the module refuses by default")
     vf.add_argument("--max-attempts", type=int, default=60,
                     help="battery cap per candidate (default 60)")
+    vf.add_argument("--handle", default="",
+                    help="your own username on the program's platform; bound as the "
+                         "X-HackerOne-Handle every request carries")
     vf.add_argument("--max-candidates", type=int, default=0,
                     help="cap on candidates verified; zero means the whole list")
     vf.add_argument("--first", action="store_true",

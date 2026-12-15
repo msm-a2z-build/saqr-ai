@@ -116,7 +116,8 @@ def _describe_cert(cert: dict) -> dict:
 class GatedClient:
     def __init__(self, engagement, gate, store, audit, timeout: float = 15.0,
                  max_redirects: int = 3,
-                 user_agent: str = "ScopeProof/0.1 (authorized passive assessment)"):
+                 user_agent: str = "ScopeProof/0.1 (authorized passive assessment)",
+                 default_headers: dict | None = None):
         self.engagement = engagement
         self.gate = gate
         self.store = store
@@ -124,6 +125,10 @@ class GatedClient:
         self.timeout = timeout
         self.max_redirects = max_redirects
         self.user_agent = user_agent
+        # headers every request carries, no matter which tool asked for the fetch:
+        # a bug bounty program can require its correlation header (X-HackerOne-Handle)
+        # on all HTTP traffic, and a requirement stated once here is kept everywhere
+        self.default_headers = dict(default_headers or {})
         self._ctx = ssl.create_default_context()
         self._lock = threading.Lock()
         self._last_by_host = {}
@@ -225,6 +230,7 @@ class GatedClient:
             "Accept-Language": "en",
             "Connection": "close",
         }
+        headers.update(self.default_headers)
         if extra_headers:
             headers.update(extra_headers)
         if decision.scheme == "https":
