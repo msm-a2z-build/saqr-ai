@@ -1,0 +1,1531 @@
+{
+ "generated_at": "2026-12-15T18:30:05+00:00",
+ "handle": "xxssrf",
+ "handle_header_sent": true,
+ "method": "anonymous GET-only probing of extracted endpoints + OIDC discovery; no session, no parameters, no state change",
+ "counts": {
+  "probed": 117,
+  "open_200": 34,
+  "open_json_200": 0,
+  "oidc_documents": 0,
+  "pi_flagged": 6,
+  "requests_sent": 117
+ },
+ "open_200": [
+  {
+   "url": "https://accounts.epik.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://accounts.northwestregisteredagent.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://accounts.registeredagentsinc.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://ats.corporatetools.com/assets/index-B3TL5C38.js",
+   "len": 538,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://ats.corporatetools.com/assets/index-Drk6ZP43.css",
+   "len": 538,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/account",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/account/access-history",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/dashboard",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/tools/domain-generator",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/tools/exporter",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/tools/logo-generator",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/tools/optimizer",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/websites/agent",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_protected/websites/new",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_public/lead-recipients/confirm",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/_public/lead-recipients/unsubscribe",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/account/access-history",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/admin/audit-log",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/api/_bh",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/assets/website-building-D04NUgiE.webp",
+   "len": 65326,
+   "content_type": "image/webp"
+  },
+  {
+   "url": "https://builder.corporatetools.com/auth/init",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/lead-recipients/confirm",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/lead-recipients/unsubscribe",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/tools/domain-generator",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/tools/exporter",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/tools/logo-generator",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/tools/optimizer",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/websites/agent",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/websites/new",
+   "len": 3660,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://quickpay.corporatetools.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://quickpay.northwestregisteredagent.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://quickpay.registeredagentsinc.com/api/v1/features",
+   "len": 10845,
+   "content_type": "text/html"
+  },
+  {
+   "url": "https://builder.corporatetools.com/env-config.js",
+   "len": 3726,
+   "content_type": "application/javascript"
+  },
+  {
+   "url": "https://oauth.at.two.onlineaccount.net/",
+   "len": 7013,
+   "content_type": "text/html; charset=utf-8"
+  }
+ ],
+ "oidc": {},
+ "pi_flagged": [
+  {
+   "url": "https://accounts.epik.com/api/v1/features",
+   "len": 10845
+  },
+  {
+   "url": "https://accounts.northwestregisteredagent.com/api/v1/features",
+   "len": 10845
+  },
+  {
+   "url": "https://accounts.registeredagentsinc.com/api/v1/features",
+   "len": 10845
+  },
+  {
+   "url": "https://quickpay.corporatetools.com/api/v1/features",
+   "len": 10845
+  },
+  {
+   "url": "https://quickpay.northwestregisteredagent.com/api/v1/features",
+   "len": 10845
+  },
+  {
+   "url": "https://quickpay.registeredagentsinc.com/api/v1/features",
+   "len": 10845
+  }
+ ],
+ "detail": {
+  "accounts.epik.com/account/invitations": {
+   "url": "https://accounts.epik.com/account/invitations",
+   "status": 302,
+   "ms": 674,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/account/invitations"
+  },
+  "accounts.epik.com/api/v1/features": {
+   "url": "https://accounts.epik.com/api/v1/features",
+   "status": 200,
+   "ms": 701,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "accounts.epik.com/api/v1/features"
+  },
+  "accounts.epik.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 739,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "accounts.epik.com/protocol/openid-connect/auth": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 246,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/auth"
+  },
+  "accounts.epik.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 295,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "accounts.epik.com/protocol/openid-connect/logout": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 734,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/logout"
+  },
+  "accounts.epik.com/protocol/openid-connect/registrations": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 232,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/registrations"
+  },
+  "accounts.epik.com/protocol/openid-connect/token": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 302,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/token"
+  },
+  "accounts.epik.com/protocol/openid-connect/userinfo": {
+   "url": "https://accounts.epik.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 661,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/protocol/openid-connect/userinfo"
+  },
+  "accounts.epik.com/realms/corporatetools/.well-known/openid-configuration": {
+   "url": "https://accounts.epik.com/realms/corporatetools/.well-known/openid-configuration",
+   "status": 302,
+   "ms": 189,
+   "len": 171,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/realms/corporatetools/.wel",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/realms/corporatetools/.well-known/openid-configuration"
+  },
+  "accounts.epik.com/realms/epik/.well-known/openid-configuration": {
+   "url": "https://accounts.epik.com/realms/epik/.well-known/openid-configuration",
+   "status": 302,
+   "ms": 187,
+   "len": 161,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/realms/epik/.well-known/op",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/realms/epik/.well-known/openid-configuration"
+  },
+  "accounts.epik.com/releases/v": {
+   "url": "https://accounts.epik.com/releases/v",
+   "status": 302,
+   "ms": 672,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "accounts.epik.com/releases/v"
+  },
+  "accounts.northwestregisteredagent.com/account/invitations": {
+   "url": "https://accounts.northwestregisteredagent.com/account/invitations",
+   "status": 302,
+   "ms": 837,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/account/invitations"
+  },
+  "accounts.northwestregisteredagent.com/api/v1/features": {
+   "url": "https://accounts.northwestregisteredagent.com/api/v1/features",
+   "status": 200,
+   "ms": 817,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "accounts.northwestregisteredagent.com/api/v1/features"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 830,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/auth": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 279,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/auth"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 743,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/logout": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 800,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/logout"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/registrations": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 280,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/registrations"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/token": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 693,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/token"
+  },
+  "accounts.northwestregisteredagent.com/protocol/openid-connect/userinfo": {
+   "url": "https://accounts.northwestregisteredagent.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 695,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/protocol/openid-connect/userinfo"
+  },
+  "accounts.northwestregisteredagent.com/realms/master/.well-known/openid-configuration": {
+   "url": "https://accounts.northwestregisteredagent.com/realms/master/.well-known/openid-configuration",
+   "status": 302,
+   "ms": 700,
+   "len": 163,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/realms/master/.well-known/",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/realms/master/.well-known/openid-configuration"
+  },
+  "accounts.northwestregisteredagent.com/realms/northwest/.well-known/openid-configuration": {
+   "url": "https://accounts.northwestregisteredagent.com/realms/northwest/.well-known/openid-configuration",
+   "status": 302,
+   "ms": 623,
+   "len": 166,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/realms/northwest/.well-kno",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/realms/northwest/.well-known/openid-configuration"
+  },
+  "accounts.northwestregisteredagent.com/releases/v": {
+   "url": "https://accounts.northwestregisteredagent.com/releases/v",
+   "status": 302,
+   "ms": 775,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "accounts.northwestregisteredagent.com/releases/v"
+  },
+  "accounts.registeredagentsinc.com/account/invitations": {
+   "url": "https://accounts.registeredagentsinc.com/account/invitations",
+   "status": 302,
+   "ms": 890,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/account/invitations"
+  },
+  "accounts.registeredagentsinc.com/api/v1/features": {
+   "url": "https://accounts.registeredagentsinc.com/api/v1/features",
+   "status": 200,
+   "ms": 728,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "accounts.registeredagentsinc.com/api/v1/features"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 693,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/auth": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 808,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/auth"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 866,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/logout": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 711,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/logout"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/registrations": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 757,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/registrations"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/token": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 803,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/token"
+  },
+  "accounts.registeredagentsinc.com/protocol/openid-connect/userinfo": {
+   "url": "https://accounts.registeredagentsinc.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 280,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/protocol/openid-connect/userinfo"
+  },
+  "accounts.registeredagentsinc.com/releases/v": {
+   "url": "https://accounts.registeredagentsinc.com/releases/v",
+   "status": 302,
+   "ms": 777,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "accounts.registeredagentsinc.com/releases/v"
+  },
+  "ats.corporatetools.com/assets/index-B3TL5C38.js": {
+   "url": "https://ats.corporatetools.com/assets/index-B3TL5C38.js",
+   "status": 200,
+   "ms": 691,
+   "len": 538,
+   "content_type": "text/html",
+   "server": "AmazonS3",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link\n      rel=\"icon\"\n      type=\"image/svg+xml\"\n      href=\"/ats-clipboard-check-box.svg\"\n    />\n    <meta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0\"\n    />\n    <title>Corptools Applicant Tracking System</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-B3TL5C38.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-Drk6ZP43.css\">\n  </head>\n  <body>\n    <div id=\"app\"></div>\n  </body>\n</html>\n",
+   "ref": "ats.corporatetools.com/assets/index-B3TL5C38.js"
+  },
+  "ats.corporatetools.com/assets/index-Drk6ZP43.css": {
+   "url": "https://ats.corporatetools.com/assets/index-Drk6ZP43.css",
+   "status": 200,
+   "ms": 698,
+   "len": 538,
+   "content_type": "text/html",
+   "server": "AmazonS3",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link\n      rel=\"icon\"\n      type=\"image/svg+xml\"\n      href=\"/ats-clipboard-check-box.svg\"\n    />\n    <meta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0\"\n    />\n    <title>Corptools Applicant Tracking System</title>\n    <script type=\"module\" crossorigin src=\"/assets/index-B3TL5C38.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-Drk6ZP43.css\">\n  </head>\n  <body>\n    <div id=\"app\"></div>\n  </body>\n</html>\n",
+   "ref": "ats.corporatetools.com/assets/index-Drk6ZP43.css"
+  },
+  "builder.corporatetools.com/_protected/account": {
+   "url": "https://builder.corporatetools.com/_protected/account",
+   "status": 200,
+   "ms": 923,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/account"
+  },
+  "builder.corporatetools.com/_protected/account/access-history": {
+   "url": "https://builder.corporatetools.com/_protected/account/access-history",
+   "status": 200,
+   "ms": 887,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/account/access-history"
+  },
+  "builder.corporatetools.com/_protected/dashboard": {
+   "url": "https://builder.corporatetools.com/_protected/dashboard",
+   "status": 200,
+   "ms": 927,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/dashboard"
+  },
+  "builder.corporatetools.com/_protected/tools/domain-generator": {
+   "url": "https://builder.corporatetools.com/_protected/tools/domain-generator",
+   "status": 200,
+   "ms": 880,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/tools/domain-generator"
+  },
+  "builder.corporatetools.com/_protected/tools/exporter": {
+   "url": "https://builder.corporatetools.com/_protected/tools/exporter",
+   "status": 200,
+   "ms": 887,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/tools/exporter"
+  },
+  "builder.corporatetools.com/_protected/tools/logo-generator": {
+   "url": "https://builder.corporatetools.com/_protected/tools/logo-generator",
+   "status": 200,
+   "ms": 904,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/tools/logo-generator"
+  },
+  "builder.corporatetools.com/_protected/tools/optimizer": {
+   "url": "https://builder.corporatetools.com/_protected/tools/optimizer",
+   "status": 200,
+   "ms": 925,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/tools/optimizer"
+  },
+  "builder.corporatetools.com/_protected/websites/agent": {
+   "url": "https://builder.corporatetools.com/_protected/websites/agent",
+   "status": 200,
+   "ms": 912,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/websites/agent"
+  },
+  "builder.corporatetools.com/_protected/websites/new": {
+   "url": "https://builder.corporatetools.com/_protected/websites/new",
+   "status": 200,
+   "ms": 932,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_protected/websites/new"
+  },
+  "builder.corporatetools.com/_public/lead-recipients/confirm": {
+   "url": "https://builder.corporatetools.com/_public/lead-recipients/confirm",
+   "status": 200,
+   "ms": 892,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_public/lead-recipients/confirm"
+  },
+  "builder.corporatetools.com/_public/lead-recipients/unsubscribe": {
+   "url": "https://builder.corporatetools.com/_public/lead-recipients/unsubscribe",
+   "status": 200,
+   "ms": 913,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/_public/lead-recipients/unsubscribe"
+  },
+  "builder.corporatetools.com/account/access-history": {
+   "url": "https://builder.corporatetools.com/account/access-history",
+   "status": 200,
+   "ms": 919,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/account/access-history"
+  },
+  "builder.corporatetools.com/admin/audit-log": {
+   "url": "https://builder.corporatetools.com/admin/audit-log",
+   "status": 200,
+   "ms": 873,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/admin/audit-log"
+  },
+  "builder.corporatetools.com/api/_bh": {
+   "url": "https://builder.corporatetools.com/api/_bh",
+   "status": 200,
+   "ms": 919,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/api/_bh"
+  },
+  "builder.corporatetools.com/assets/website-building-D04NUgiE.webp": {
+   "url": "https://builder.corporatetools.com/assets/website-building-D04NUgiE.webp",
+   "status": 200,
+   "ms": 1391,
+   "len": 65326,
+   "content_type": "image/webp",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "builder.corporatetools.com/assets/website-building-D04NUgiE.webp"
+  },
+  "builder.corporatetools.com/auth/init": {
+   "url": "https://builder.corporatetools.com/auth/init",
+   "status": 200,
+   "ms": 864,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/auth/init"
+  },
+  "builder.corporatetools.com/env-config.js": {
+   "url": "https://builder.corporatetools.com/env-config.js",
+   "status": 200,
+   "ms": 921,
+   "len": 3726,
+   "content_type": "application/javascript",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "(function(window){window.env=window.env||{};window.env['API_URL']='https://builder-api.corporatetools.com';window.env['APP_ENVIRONMENT']='production';window.env['DEFAULT_KEYCLOAK_REALM']='employee';window.env['DEFAULT_KEYCLOAK_CLIENT_ID']='bronk-builder';window.env['DEFAULT_KEYCLOAK_URL']='https://sso.corporatetools.com/';window.env['TRUSTED_ISSUER_DOMAINS']='17thandcentral.com,49dollaridahoregisteredagent.com,49dollarmontanaregisteredagent.com,abestregisteredagent.com,activefilings.com,alabamaregisteredagent.com,alaskaregisteredagent.com,aregisteredagent.com,arizonaregisteredagent.com,arizonastatutoryagent.net,arkansasregisteredagent.com,awesomewyomingregisteredagent.com,beneficialowner.com,bestdelawareregisteredagents.com,bestwyomingregisteredagent.com,cacorporateagents.com,california-registered-agent.net,californiaagentforserviceofprocess.com,californiaregisteredagent.com,californiaregisteredagent.net,californiaregisteredagents.net,cheapestdelawareregisteredagent.com,coloradollcs.com,coloradoregisteredagent.com,commercialregisteredagent.com,connecticutregisteredagent.com,corporatetools.com,corporationregisteredagent.com,cowboyhosting.com,dashincorporators.com,delawareregisteredagent.com,delawareregisteredagentservice.com,denvervirtualoffice.com,domainregistry.com,filingsmadeeasy.com,fincenfiling.com,floridaregisteredagent.com,floridaregisteredagent.net,form-a-corp.com,formed.com,georgiaregisteredagent.com,hawaiiregisteredagent.com,hiatti.com,idahoregisteredagent.com,illinoisregisteredagent.net,incorporate.me,incorporatefast.com,indianaregisteredagent.com,iowaregisteredagent.com,kansasregisteredagent.com,kentuckyregisteredagent.com,lawoncall.com,lawyeragents.com,legalregisteredagentservices.com,llc-registeredagent.com,llcguardian.com,louisianaregisteredagent.com,maineregisteredagent.com,marylandregisteredagent.com,marylandresidentagent.com,massachusettsregisteredagent.com,michiganregisteredagent.com,minnesotaregisteredagent.com,mississippiregisteredagent.com,missouriregisteredagent.com,montanaregisteredagent.net,nationalregisteredagentservice.com,nebraskaregisteredagent.com,nevadaresidentagent.com,newhampshireregisteredagent.com,newjerseyregisteredagent.com,newmexicollcs.com,newmexicoregisteredagent.com,newyorkllcs.com,newyorkregisteredagent.com,northcarolinaregisteredagent.net,northdakotaregisteredagent.com,northdakotaregisteredagent.net,northwestregisteredagent.com,offices.com,ohioregisteredagent.com,ohiostatutoryagent.com,oklahomaregisteredagent.com,oregonllcs.com,oregonregisteredagent.com,pacommercialregisteredofficeprovider.com,pennsylvaniaregisteredagent.com,processagent.com,radregisteredagents.com,registered-agent.net,registeredagentoffice.com,registeredagentservice.net,registeredagentsinc.com,residentagent.net,rhodeislandregisteredagent.com,rockymountainregisteredagent.com,rvmail.com,sasquatchmail.com,southcarolinaregisteredagent.com,southdakotaregisteredagent.com,speedy-incorporation.com,statutoryagent.com,tennesseeregisteredagent.com,texasregisteredagent.com,texasregisteredagent.net,texasregisteredagents.com,texasvirtualoffice.com,utahregisteredagent.com,varegisteredagent.com,vermontregisteredagent.com,virginia-registeredagent.net,virginiaregisteredagent.com,virtualofficegeorgia.com,voip.com,washingtonbusinesslicense.com,washingtondcregisteredagent.com,washingtonllcs.com,washingtonregisteredagent.com,washingtonregisteredagent.io,washingtonregisteredagent.net,westvirginiaregisteredagent.com,wisconsinregisteredagent.net,wyomingagents.com,wyomingmailforwarding.com,wyomingregisteredagent.com,wyregisteredagent.net';window.env['BRONKHOG_KEY']='bh_pub_KuKWeLX4-w6yEzM0OEt8kiQ_';window.env['BRONKHOG_HOST']='/api/_bh';window.env['BRAND_HOSTS']='';})(this);",
+   "ref": "builder.corporatetools.com/env-config.js"
+  },
+  "builder.corporatetools.com/lead-recipients/confirm": {
+   "url": "https://builder.corporatetools.com/lead-recipients/confirm",
+   "status": 200,
+   "ms": 929,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/lead-recipients/confirm"
+  },
+  "builder.corporatetools.com/lead-recipients/unsubscribe": {
+   "url": "https://builder.corporatetools.com/lead-recipients/unsubscribe",
+   "status": 200,
+   "ms": 871,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/lead-recipients/unsubscribe"
+  },
+  "builder.corporatetools.com/tools/domain-generator": {
+   "url": "https://builder.corporatetools.com/tools/domain-generator",
+   "status": 200,
+   "ms": 929,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/tools/domain-generator"
+  },
+  "builder.corporatetools.com/tools/exporter": {
+   "url": "https://builder.corporatetools.com/tools/exporter",
+   "status": 200,
+   "ms": 907,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/tools/exporter"
+  },
+  "builder.corporatetools.com/tools/logo-generator": {
+   "url": "https://builder.corporatetools.com/tools/logo-generator",
+   "status": 200,
+   "ms": 917,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/tools/logo-generator"
+  },
+  "builder.corporatetools.com/tools/optimizer": {
+   "url": "https://builder.corporatetools.com/tools/optimizer",
+   "status": 200,
+   "ms": 896,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/tools/optimizer"
+  },
+  "builder.corporatetools.com/websites/agent": {
+   "url": "https://builder.corporatetools.com/websites/agent",
+   "status": 200,
+   "ms": 891,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/websites/agent"
+  },
+  "builder.corporatetools.com/websites/new": {
+   "url": "https://builder.corporatetools.com/websites/new",
+   "status": 200,
+   "ms": 886,
+   "len": 3660,
+   "content_type": "text/html",
+   "server": "nginx/1.30.9",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!doctype html>\n<!-- Social media icons: Font Awesome Free (https://fontawesome.com), Copyright Fonticons, Inc. \u00e2\u0080\u0094 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) -->\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bronkicon.svg\" />\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Site Builder</title>\n    <style>#root{min-height:100vh}</style>\n    <script type=\"module\" crossorigin src=\"/assets/index-DDBBwucF.js\"></script>\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-BUHUb4IH.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/analytics-Dg3DBuBR.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-DWI8jc3C.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tanstack-PucbSuBe.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chunk-EINCXSCP-DSZby3-x.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-CoCd-W6y.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/redirects--vtr8x64.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/utils-Cvg30Ijv.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-Cn8VPvpM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/auth-CmHiORe-.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/ui-5TrgtKL_.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/createLucideIcon-CDiwG8da.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/badge-OddiI6n5.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/loader-circle-CG1fWsIM.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/bronk-icon-BYqFIg3o.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/spinner-DSYiXsqy.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/user-directory-cYZMa2V1.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/state-RxCcOpje.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/tooltip-DfLd6kb9.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/arrow-left-nF2QPa8h.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/toolbar-shell-CAuzMKnn.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/skeleton-B5sZodGN.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dist-C9Zh2axB.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/sdk.gen-zy0TJGmL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/forms-DU0Rm70W.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/error-DkRlEh_V.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/react-query.gen-CPrCq1mm.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/check-CTUW7Z_F.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/circle-CDLSefeL.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/dropdown-menu-DoLa5N11.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/site-agent-events-DTm3R80i.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/chevron-down-BGznn957.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/x-CyoLXSrq.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/accordion-BEdWvIxG.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/website-draft-eYYAn4yP.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/client-Cdnxq9-B.js\">\n    <link rel=\"modulepreload\" crossorigin href=\"/assets/quick-start-events-BDSU0Vbw.js\">\n    <link rel=\"stylesheet\" crossorigin href=\"/assets/index-DlsvTSEV.css\">\n  <script src=\"/env-config.js\"></script></head>\n\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n",
+   "ref": "builder.corporatetools.com/websites/new"
+  },
+  "northwestregisteredagent.com/releases/v": {
+   "url": "https://northwestregisteredagent.com/releases/v",
+   "status": 301,
+   "ms": 489,
+   "len": 523,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "https://www.northwestregisteredagent.com/releases/v",
+   "h1_handle_sent": true,
+   "ref": "northwestregisteredagent.com/releases/v"
+  },
+  "oauth.at.two.onlineaccount.net/": {
+   "url": "https://oauth.at.two.onlineaccount.net/",
+   "status": 200,
+   "ms": 860,
+   "len": 7013,
+   "content_type": "text/html; charset=utf-8",
+   "server": "",
+   "location": "",
+   "h1_handle_sent": true,
+   "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <!-- Metadata and Misc -->\n    <meta charset=\"utf-8\" />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\" />\n    <meta name=\"robots\" content=\"noindex\" />\n\n    <link rel=\"icon\" href=\"favicon.png\" />\n    <script>\n      // Paints the account's cached Appearance (src/utils/displayPreferences.js) before the app\n      // loads, so dark-mode users don't get a white flash. Light and Portal unless chosen, and\n      // unless the build turns the feature off (VITE_DARK_MODE / VITE_USER_THEMING in .env.*).\n      (function () {\n        var darkModeEnabled = 'false' === 'true'\n        var userThemingEnabled = 'false' === 'true'\n        var preferences = {}\n        try { preferences = JSON.parse(localStorage.getItem('ct-display-preferences')) || {} } catch (e) {}\n        var mode = darkModeEnabled ? preferences.color_scheme || 'light' : 'light'\n        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)\n        var root = document.documentElement\n        if (dark) root.classList.add('app-dark')\n        if (userThemingEnabled && preferences.theme === 'sedona') root.setAttribute('data-theme', 'sedona')\n        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light')\n        root.style.colorScheme = dark ? 'dark' : 'light'\n      })()\n    </script>\n    <script>\n      // Starts the two network steps src/kc-boot.js waits on before Keycloak, from the first HTML\n      // parse instead of after the entry bundle has downloaded: the feature-flag request it awaits\n      // (picked up as window.__kcFeaturesRequest) and the connection to the Keycloak host for\n      // accounts.<brand>. Guest pay on quickpay.* skips both, as kc-boot.js does\n      // (IS_QUICKPAY_GUEST_PAY): it never uses Keycloak and never asks for the flags.\n      (function () {\n        var l = window.location\n        if (l.hostname.indexOf('quickpay.') === 0 && /^#\\/guest-pay(?:[/?]|$)/.test(l.hash)) return\n        // Referer is the origin only: the URL can still hold one-time tokens kc-boot.js strips later.\n        window.__kcFeaturesRequest = fetch('/api/v1/features', { referrerPolicy: 'origin' })\n          // An error status is a failed check even with a JSON body, which would read as flag off.\n          .then(function (r) {\n            if (!r.ok) throw new Error('features ' + r.status)\n            return r.json()\n          })\n        window.__kcFeaturesRequest.catch(function () {})\n        // accounts.<brand>: the realm is <brand>, and getKeycloakUri() fills VITE_KC_URL_REALM with\n        // it (id.<brand> in production, id.staging.<brand> on staging and dev). Hosts with more\n        // labels or other subdomains use other realms or VITE_KC_URL, so they get no hint.\n        var parts = l.hostname.split('.')\n        if (parts.length !== 3 || parts[0] !== 'accounts') return\n        try {\n          var link = document.createElement('link')\n          link.rel = 'preconnect'\n          link.href = new URL('https://id.{host}/auth/'.replace('{host}', parts.slice(1).join('.'))).origin\n          document.head.appendChild(link)\n        } catch (e) {}\n      })()\n    </script>\n    <title></title>\n    <style>\n      /* The theme's primary color (--p-primary-color), as GC's ProgressSpinner draws it once the app\n         loads. This runs before any GC CSS, so the values are copied: Portal, then Sedona, light and dark. */\n      :root {\n        --pre-mount-spinner-color: #06336e;\n      }\n      html.app-dark {\n        --pre-mount-spinner-color: #7a9ecc;\n      }\n      html[data-theme='sedona'] {\n        --pre-mount-spinner-color: #b0502a;\n      }\n      html.app-dark[data-theme='sedona'] {\n        --pre-mount-spinner-color: #e58a5f;\n      }\n      /* global-components' --hip-page-background in dark, before its CSS loads (Portal, Sedona). */\n      html.app-dark,\n      html.app-dark body {\n        back",
+   "ref": "oauth.at.two.onlineaccount.net/"
+  },
+  "oauth.at.two.onlineaccount.net/.well-known/openid-configuration": {
+   "url": "https://oauth.at.two.onlineaccount.net/.well-known/openid-configuration",
+   "status": 301,
+   "ms": 708,
+   "len": 134,
+   "content_type": "text/html",
+   "server": "awselb/2.0",
+   "location": "https://id.northwestregisteredagent.com:443/auth/realms/northwestregisteredagent.com/.well-known/openid-configuration",
+   "h1_handle_sent": true,
+   "ref": "oauth.at.two.onlineaccount.net/.well-known/openid-configuration"
+  },
+  "quickpay.corporatetools.com/account/invitations": {
+   "url": "https://quickpay.corporatetools.com/account/invitations",
+   "status": 302,
+   "ms": 665,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/account/invitations"
+  },
+  "quickpay.corporatetools.com/api/v1/features": {
+   "url": "https://quickpay.corporatetools.com/api/v1/features",
+   "status": 200,
+   "ms": 717,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "quickpay.corporatetools.com/api/v1/features"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 704,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/auth": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 685,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/auth"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 619,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/logout": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 619,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/logout"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/registrations": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 622,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/registrations"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/token": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 190,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/token"
+  },
+  "quickpay.corporatetools.com/protocol/openid-connect/userinfo": {
+   "url": "https://quickpay.corporatetools.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 690,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/protocol/openid-connect/userinfo"
+  },
+  "quickpay.corporatetools.com/releases/v": {
+   "url": "https://quickpay.corporatetools.com/releases/v",
+   "status": 302,
+   "ms": 627,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "quickpay.corporatetools.com/releases/v"
+  },
+  "quickpay.northwestregisteredagent.com/account/invitations": {
+   "url": "https://quickpay.northwestregisteredagent.com/account/invitations",
+   "status": 302,
+   "ms": 728,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/account/invitations"
+  },
+  "quickpay.northwestregisteredagent.com/api/v1/features": {
+   "url": "https://quickpay.northwestregisteredagent.com/api/v1/features",
+   "status": 200,
+   "ms": 245,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "quickpay.northwestregisteredagent.com/api/v1/features"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 627,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/auth": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 676,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/auth"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 766,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/logout": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 682,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/logout"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/registrations": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 632,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/registrations"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/token": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 676,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/token"
+  },
+  "quickpay.northwestregisteredagent.com/protocol/openid-connect/userinfo": {
+   "url": "https://quickpay.northwestregisteredagent.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 678,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/protocol/openid-connect/userinfo"
+  },
+  "quickpay.northwestregisteredagent.com/releases/v": {
+   "url": "https://quickpay.northwestregisteredagent.com/releases/v",
+   "status": 302,
+   "ms": 704,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "quickpay.northwestregisteredagent.com/releases/v"
+  },
+  "quickpay.registeredagentsinc.com/account/invitations": {
+   "url": "https://quickpay.registeredagentsinc.com/account/invitations",
+   "status": 302,
+   "ms": 692,
+   "len": 136,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/account/invitations",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/account/invitations"
+  },
+  "quickpay.registeredagentsinc.com/api/v1/features": {
+   "url": "https://quickpay.registeredagentsinc.com/api/v1/features",
+   "status": 200,
+   "ms": 702,
+   "len": 10845,
+   "content_type": "text/html",
+   "server": "cloudflare",
+   "location": "",
+   "h1_handle_sent": true,
+   "body_shape": "contains PI-looking keys - redacted, flagged for review",
+   "pi_flag": true,
+   "ref": "quickpay.registeredagentsinc.com/api/v1/features"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 302,
+   "ms": 695,
+   "len": 162,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/3p",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/auth": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/auth",
+   "status": 302,
+   "ms": 687,
+   "len": 145,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/au",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/auth"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 302,
+   "ms": 721,
+   "len": 165,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/logout": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/logout",
+   "status": 302,
+   "ms": 665,
+   "len": 147,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/lo",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/logout"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/registrations": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/registrations",
+   "status": 302,
+   "ms": 678,
+   "len": 154,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/re",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/registrations"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/token": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/token",
+   "status": 302,
+   "ms": 713,
+   "len": 146,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/to",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/token"
+  },
+  "quickpay.registeredagentsinc.com/protocol/openid-connect/userinfo": {
+   "url": "https://quickpay.registeredagentsinc.com/protocol/openid-connect/userinfo",
+   "status": 302,
+   "ms": 659,
+   "len": 149,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/protocol/openid-connect/us",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/protocol/openid-connect/userinfo"
+  },
+  "quickpay.registeredagentsinc.com/releases/v": {
+   "url": "https://quickpay.registeredagentsinc.com/releases/v",
+   "status": 302,
+   "ms": 626,
+   "len": 127,
+   "content_type": "text/html; charset=utf-8",
+   "server": "cloudflare",
+   "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/releases/v",
+   "h1_handle_sent": true,
+   "ref": "quickpay.registeredagentsinc.com/releases/v"
+  },
+  "sso.corporatetools.com/": {
+   "url": "https://sso.corporatetools.com/",
+   "error": "ConnectTimeout",
+   "ms": 10019,
+   "ref": "sso.corporatetools.com/"
+  },
+  "sso.corporatetools.com/.well-known/openid-configuration": {
+   "url": "https://sso.corporatetools.com/.well-known/openid-configuration",
+   "error": "ConnectTimeout",
+   "ms": 10017,
+   "ref": "sso.corporatetools.com/.well-known/openid-configuration"
+  },
+  "v2-api.corporatetools.com/js/keycloak.js": {
+   "url": "https://v2-api.corporatetools.com/js/keycloak.js",
+   "status": 404,
+   "ms": 653,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/js/keycloak.js"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 404,
+   "ms": 664,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/auth": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/auth",
+   "status": 404,
+   "ms": 679,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/auth"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/login-status-iframe.html",
+   "status": 404,
+   "ms": 725,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/login-status-iframe.html"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/logout": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/logout",
+   "status": 404,
+   "ms": 714,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/logout"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/registrations": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/registrations",
+   "status": 404,
+   "ms": 648,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/registrations"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/token": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/token",
+   "status": 404,
+   "ms": 657,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/token"
+  },
+  "v2-api.corporatetools.com/protocol/openid-connect/userinfo": {
+   "url": "https://v2-api.corporatetools.com/protocol/openid-connect/userinfo",
+   "status": 404,
+   "ms": 701,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "v2-api.corporatetools.com/protocol/openid-connect/userinfo"
+  },
+  "www.corporatetools.com/jobs/apply-now": {
+   "url": "https://www.corporatetools.com/jobs/apply-now",
+   "status": 301,
+   "ms": 592,
+   "len": 0,
+   "content_type": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "location": "https://www.corporatetools.com/jobs/apply-now/",
+   "h1_handle_sent": true,
+   "ref": "www.corporatetools.com/jobs/apply-now"
+  },
+  "www.northwestregisteredagent.com/releases/v": {
+   "url": "https://www.northwestregisteredagent.com/releases/v",
+   "status": 301,
+   "ms": 694,
+   "len": 0,
+   "content_type": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "location": "https://www.northwestregisteredagent.com/websites/value-of-online-presence",
+   "h1_handle_sent": true,
+   "ref": "www.northwestregisteredagent.com/releases/v"
+  },
+  "www.onlineaccount.net/.well-known/openid-configuration": {
+   "url": "https://www.onlineaccount.net/.well-known/openid-configuration",
+   "status": 301,
+   "ms": 695,
+   "len": 134,
+   "content_type": "text/html",
+   "server": "awselb/2.0",
+   "location": "https://id.northwestregisteredagent.com:443/auth/realms/northwestregisteredagent.com/.well-known/openid-configuration",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/.well-known/openid-configuration"
+  },
+  "www.onlineaccount.net/api/config": {
+   "url": "https://www.onlineaccount.net/api/config",
+   "status": 404,
+   "ms": 646,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/api/config"
+  },
+  "www.onlineaccount.net/api/v1/config": {
+   "url": "https://www.onlineaccount.net/api/v1/config",
+   "status": 403,
+   "ms": 645,
+   "len": 118,
+   "content_type": "text/html",
+   "server": "awselb/2.0",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/api/v1/config"
+  },
+  "www.onlineaccount.net/js/keycloak.js": {
+   "url": "https://www.onlineaccount.net/js/keycloak.js",
+   "status": 404,
+   "ms": 669,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/js/keycloak.js"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/3p-cookies/step1.html": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/3p-cookies/step1.html",
+   "status": 404,
+   "ms": 656,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/3p-cookies/step1.html"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/auth": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/auth",
+   "status": 404,
+   "ms": 706,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/auth"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/login-status-iframe.html": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/login-status-iframe.html",
+   "status": 404,
+   "ms": 686,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/login-status-iframe.html"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/logout": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/logout",
+   "status": 404,
+   "ms": 701,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/logout"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/registrations": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/registrations",
+   "status": 404,
+   "ms": 637,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/registrations"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/token": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/token",
+   "status": 404,
+   "ms": 725,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/token"
+  },
+  "www.onlineaccount.net/protocol/openid-connect/userinfo": {
+   "url": "https://www.onlineaccount.net/protocol/openid-connect/userinfo",
+   "status": 404,
+   "ms": 690,
+   "len": 138,
+   "content_type": "text/html",
+   "server": "nginx",
+   "location": "",
+   "h1_handle_sent": true,
+   "ref": "www.onlineaccount.net/protocol/openid-connect/userinfo"
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "www.corporatetools.com/content-agent/mcp": {
+  "status": 404,
+  "len": 64608,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "www.corporatetools.com/content-agent/v1": {
+  "status": 404,
+  "len": 64608,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "www.corporatetools.com/content-agent/v1/job-handoff": {
+  "status": 404,
+  "len": 64608,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "www.registeredagentsinc.com/content-agent/mcp": {
+  "status": 404,
+  "len": 91470,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "www.registeredagentsinc.com/content-agent/v1": {
+  "status": 404,
+  "len": 91470,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "www.registeredagentsinc.com/content-agent/v1/job-handoff": {
+  "status": 404,
+  "len": 91470,
+  "ctype": "text/html; charset=UTF-8",
+  "www_auth": "",
+  "allow": ""
+ },
+ "northwestregisteredagent.com/content-agent/mcp": {
+  "status": 301,
+  "len": 162,
+  "ctype": "text/html",
+  "www_auth": "",
+  "allow": "",
+  "body": "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n<body>\r\n<center><h1>301 Moved Permanently</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+ },
+ "northwestregisteredagent.com/content-agent/v1": {
+  "status": 301,
+  "len": 162,
+  "ctype": "text/html",
+  "www_auth": "",
+  "allow": "",
+  "body": "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n<body>\r\n<center><h1>301 Moved Permanently</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+ },
+ "northwestregisteredagent.com/content-agent/v1/job-handoff": {
+  "status": 301,
+  "len": 162,
+  "ctype": "text/html",
+  "www_auth": "",
+  "allow": "",
+  "body": "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n<body>\r\n<center><h1>301 Moved Permanently</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+ }
+}

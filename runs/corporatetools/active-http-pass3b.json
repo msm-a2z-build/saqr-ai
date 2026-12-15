@@ -1,0 +1,42 @@
+{
+ "https://sso.corporatetools.com/": {
+  "error": "ConnectTimeout"
+ },
+ "https://sso.corporatetools.com/realms/employee/.well-known/openid-configuration": {
+  "error": "ConnectTimeout"
+ },
+ "https://sso.corporatetools.com/admin/": {
+  "error": "ConnectTimeout"
+ },
+ "https://sso.corporatetools.com/admin/master/console/": {
+  "error": "ConnectTimeout"
+ },
+ "https://builder-api.corporatetools.com/": {
+  "status": 200,
+  "ms": 922,
+  "len": 33,
+  "server": "uvicorn",
+  "location": "",
+  "ctype": "application/json",
+  "body": "{\"health\":\"ok\",\"version\":\"4.2.1\"}"
+ },
+ "https://accounts.epik.com/.well-known/openid-configuration": {
+  "status": 302,
+  "ms": 202,
+  "len": 149,
+  "server": "cloudflare",
+  "location": "https://ct-frontend.corporatetools.com/builds/2.57.9/fc8fb09ad5b9e21e167050a8f7991abeb3c9cf0e/.well-",
+  "ctype": "text/html; charset=utf-8"
+ },
+ "https://accounts.epik.com/auth/realms/master/.well-known/openid-configuration": {
+  "status": 418,
+  "ms": 10,
+  "len": 218,
+  "server": "cloudflare",
+  "location": "",
+  "ctype": "application/json"
+ },
+ "http://sso.corporatetools.com/": {
+  "error": "ConnectTimeout"
+ }
+}
