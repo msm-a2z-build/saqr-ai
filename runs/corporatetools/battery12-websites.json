@@ -1,0 +1,62 @@
+{
+ "ts": "2026-12-16T12:27:20Z",
+ "handle": "xxssrf",
+ "results": [
+  {
+   "tag": "a",
+   "path": "/api/v3/client/websites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "tag": "a",
+   "path": "/api/v3/client/websites.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "tag": "a",
+   "path": "/api/v4/websites",
+   "status": 401,
+   "len": 111,
+   "body": "{\"response\":\"authentication required\",\"status\":401,\"success\":false,\"timestamp\":\"2026-12-16T04:27:14.414-08:00\"}"
+  },
+  {
+   "tag": "a",
+   "path": "/api/v3/client/builder_sites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "tag": "b",
+   "path": "/api/v3/client/websites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "tag": "b",
+   "path": "/api/v3/client/websites.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "tag": "b",
+   "path": "/api/v4/websites",
+   "status": 401,
+   "len": 111,
+   "body": "{\"response\":\"authentication required\",\"status\":401,\"success\":false,\"timestamp\":\"2026-12-16T04:27:18.869-08:00\"}"
+  },
+  {
+   "tag": "b",
+   "path": "/api/v3/client/builder_sites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "ts": "2026-12-16T12:26:52Z",
+ "handle": "xxssrf",
+ "results": [
+  {
+   "path": "/",
+   "status": 200,
+   "len": 9131,
+   "body": "<!DOCTYPE html> <html>     <head> \t\t<meta charset=\"UTF-8\"> \t\t<title>Online Account</title> \t\t<meta name=\"viewport\" content=\"initial-scale=1.0,maximum-scale=1.0,user-scalable=no\"> \t\t<meta name=\"robots\""
+  },
+  {
+   "path": "/health",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html> <html>     <meta charset=\"UTF-8\">     <title>Page Not Found</title> </head> <body> <h1>404 Not Found</h1> </body> </html> "
+  },
+  {
+   "path": "/version",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html> <html>     <meta charset=\"UTF-8\">     <title>Page Not Found</title> </head> <body> <h1>404 Not Found</h1> </body> </html> "
+  },
+  {
+   "path": "/api/v1/session",
+   "status": 403,
+   "len": 97,
+   "body": "{\"success\":false,\"is_vpn_session\":false,\"ip\":\"47.57.242.119\",\"messages\":{\"error\":\"unauthorized\"}}"
+  },
+  {
+   "path": "/api/v2/session",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html> <html>     <meta charset=\"UTF-8\">     <title>Page Not Found</title> </head> <body> <h1>404 Not Found</h1> </body> </html> "
+  },
+  {
+   "path": "/api/v4/session",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "path": "/oauth/authorize",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html> <html>     <meta charset=\"UTF-8\">     <title>Page Not Found</title> </head> <body> <h1>404 Not Found</h1> </body> </html> "
+  },
+  {
+   "path": "/.well-known/openid-configuration",
+   "status": 200,
+   "len": 7593,
+   "body": "{\"issuer\":\"https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com\",\"authorization_endpoint\":\"https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/"
+  },
+  {
+   "path": "/api/v3/openapi.json",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "path": "/admin",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html> <html>     <meta charset=\"UTF-8\">     <title>Page Not Found</title> </head> <body> <h1>404 Not Found</h1> </body> </html> "
+  },
+  {
+   "path": "/api/v3/client/auth/refresh",
+   "status": 401,
+   "len": 110,
+   "body": "{   \"success\": false,   \"timestamp\": \"2026-12-16T04:26:51-08:00\",     \"error\": {\"message\":\"not authorized\"} } "
+  }
+ ]
+}

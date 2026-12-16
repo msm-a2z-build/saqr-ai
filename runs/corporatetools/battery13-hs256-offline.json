@@ -1,0 +1,9 @@
+{
+ "ts": "2026-12-16T12:28:24Z",
+ "handle": "xxssrf",
+ "note": "offline dictionary against own token; no target traffic",
+ "candidates_tried": 368,
+ "duration_s": 0.0,
+ "cracked": false,
+ "secret_found": null
+}

@@ -1,0 +1,28 @@
+{
+ "ts": "2026-12-16T12:18:54Z",
+ "handle": "xxssrf",
+ "tests": [
+  {
+   "tag": "existing-a",
+   "status": 400,
+   "len": 36,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  },
+  {
+   "tag": "nonexistent",
+   "status": 400,
+   "len": 36,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  },
+  {
+   "tag": "kc-existing-form-status",
+   "status": 404,
+   "note": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/login-actions/reset"
+  },
+  {
+   "tag": "kc-nonexistent-form-status",
+   "status": 404,
+   "note": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/login-actions/reset"
+  }
+ ]
+}

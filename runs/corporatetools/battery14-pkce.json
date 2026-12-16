@@ -1,0 +1,26 @@
+{
+ "ts": "2026-12-16T12:28:48Z",
+ "handle": "xxssrf",
+ "tests": [
+  {
+   "test": "T1-no-verifier",
+   "status": 400,
+   "body": "{\"error\":\"invalid_grant\",\"error_description\":\"PKCE code verifier not specified\"}"
+  },
+  {
+   "test": "T2-wrong-verifier",
+   "status": 400,
+   "body": "{\"error\":\"invalid_grant\",\"error_description\":\"PKCE verification failed: Code mismatch\"}"
+  },
+  {
+   "test": "T3-plain-method",
+   "status": "MINT_FAIL",
+   "body": "plain challenge rejected at auth"
+  },
+  {
+   "test": "T4-no-challenge-auth",
+   "status": "NO_CODE",
+   "body": "auth ok but no code"
+  }
+ ]
+}

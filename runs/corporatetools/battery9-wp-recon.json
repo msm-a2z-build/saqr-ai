@@ -1,0 +1,48 @@
+{
+ "ts": "2026-12-16T12:23:57Z",
+ "handle": "xxssrf",
+ "tests": [
+  {
+   "tag": "ct-wp-users",
+   "status": 401,
+   "len": 106,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"You must be logged in to access this endpoint.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "tag": "ct-wp-users-per-page",
+   "status": 401,
+   "len": 106,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"You must be logged in to access this endpoint.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "tag": "ct-wp-rest-root",
+   "status": 200,
+   "len": 335506,
+   "body": "{\"name\":\"Corporate Tools\",\"description\":\"\",\"url\":\"https:\\/\\/www.corporatetools.com\",\"home\":\"https:\\/\\/www.corporatetools.com\",\"gmt_offset\":\"0\",\"timezone_string\":\"\",\"page_for_posts\":7903,\"page_on_front\":6,\"show_on_front\":\"page\",\"namespaces\":[\"oembed\\/1.0\",\"content-agent\\/v1\",\"vueforms\\/v1\",\"mtphrSett"
+  },
+  {
+   "tag": "nwra-wp-users",
+   "status": 401,
+   "len": 1286,
+   "body": "<html>\r <head><title>401 Authorization Required</title></head>\r <body>\r <center><h1>401 Authorization Required</h1></center>\r <hr><center>nginx</center>\r <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.inne"
+  },
+  {
+   "tag": "nwra-wp-root",
+   "status": 200,
+   "len": 283889,
+   "body": "{\"name\":\"Northwest Registered Agent\",\"description\":\"Registered Agent Services\",\"url\":\"https:\\/\\/www.northwestregisteredagent.com\",\"home\":\"https:\\/\\/www.northwestregisteredagent.com\",\"gmt_offset\":-8,\"timezone_string\":\"America\\/Los_Angeles\",\"page_for_posts\":91960,\"page_on_front\":1,\"show_on_front\":\"pag"
+  },
+  {
+   "tag": "ct-wp-ajax-unauth",
+   "status": 200,
+   "len": 55,
+   "body": "{\"success\":false,\"error\":\"Malformed login request (1)\"}"
+  },
+  {
+   "tag": "ct-rest-route-list",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  }
+ ]
+}

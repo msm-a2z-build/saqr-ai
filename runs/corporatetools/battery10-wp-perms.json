@@ -1,0 +1,265 @@
+{
+ "ts": "2026-12-16T12:25:42Z",
+ "handle": "xxssrf",
+ "results": [
+  {
+   "site": "ct",
+   "path": "/wp-json/simple-history/v1/events?per_page=2",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/simple-history/v1/events/1",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/simple-history/v1/events/aggregate",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/simple-history/v1/stats/users",
+   "status": 401,
+   "len": 109,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view stats.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/v1/alerts",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/jobs",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/application-config",
+   "status": 403,
+   "len": 133,
+   "body": "{\"code\":\"rest_cookie_invalid_nonce\",\"message\":\"Invalid security token. Please refresh the page and try again.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/application-templates",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/field-keys",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/office-locations",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/fe-toolbox-link-checker/v1/map-data",
+   "status": 400,
+   "len": 125,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): filename\",\"data\":{\"status\":400,\"params\":[\"filename\"]}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/wp-block-editor/v1/export",
+   "status": 401,
+   "len": 140,
+   "body": "{\"code\":\"rest_cannot_export_templates\",\"message\":\"Sorry, you are not allowed to export templates and template parts.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/wp-abilities/v1/abilities",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/mtphrSettings/v1/settings",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/vueforms/v1/get_cookie",
+   "status": 400,
+   "len": 119,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): names\",\"data\":{\"status\":400,\"params\":[\"names\"]}}"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/content-agent/mcp",
+   "status": 403,
+   "len": 146,
+   "body": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><center>nginx</center>\r </body>\r </html>\r "
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/redirection/v1/log?per_page=2",
+   "status": 400,
+   "len": 313,
+   "body": "{\"code\":\"rest_invalid_param\",\"message\":\"Invalid parameter(s): per_page\",\"data\":{\"status\":400,\"params\":{\"per_page\":\"per_page must be between 5 (inclusive) and 200 (inclusive)\"},\"details\":{\"per_page\":{\"code\":\"rest_out_of_bounds\",\"message\":\"per_page must be betwe"
+  },
+  {
+   "site": "ct",
+   "path": "/wp-json/wp/v2/settings",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/simple-history/v1/events?per_page=2",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/simple-history/v1/events/1",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/simple-history/v1/events/aggregate",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/simple-history/v1/stats/users",
+   "status": 401,
+   "len": 109,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view stats.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/v1/alerts",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/jobs",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/application-config",
+   "status": 403,
+   "len": 133,
+   "body": "{\"code\":\"rest_cookie_invalid_nonce\",\"message\":\"Invalid security token. Please refresh the page and try again.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/application-templates",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/field-keys",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/frontend-toolbox-plugin/jobs/v1/office-locations",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/fe-toolbox-link-checker/v1/map-data",
+   "status": 400,
+   "len": 125,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): filename\",\"data\":{\"status\":400,\"params\":[\"filename\"]}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/wp-block-editor/v1/export",
+   "status": 401,
+   "len": 140,
+   "body": "{\"code\":\"rest_cannot_export_templates\",\"message\":\"Sorry, you are not allowed to export templates and template parts.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/wp-abilities/v1/abilities",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/mtphrSettings/v1/settings",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/vueforms/v1/get_cookie",
+   "status": 400,
+   "len": 119,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): names\",\"data\":{\"status\":400,\"params\":[\"names\"]}}"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/content-agent/mcp",
+   "status": 403,
+   "len": 1260,
+   "body": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r <hr><center>nginx</center>\r <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('s"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/nwra/v1",
+   "status": 200,
+   "len": 408,
+   "body": "{\"namespace\":\"nwra\\/v1\",\"routes\":{\"\\/nwra\\/v1\":{\"namespace\":\"nwra\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"nwra\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"htt"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/redirection/v1/log?per_page=2",
+   "status": 400,
+   "len": 313,
+   "body": "{\"code\":\"rest_invalid_param\",\"message\":\"Invalid parameter(s): per_page\",\"data\":{\"status\":400,\"params\":{\"per_page\":\"per_page must be between 5 (inclusive) and 200 (inclusive)\"},\"details\":{\"per_page\":{\"code\":\"rest_out_of_bounds\",\"message\":\"per_page must be betwe"
+  },
+  {
+   "site": "nwra",
+   "path": "/wp-json/wp/v2/settings",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  }
+ ]
+}

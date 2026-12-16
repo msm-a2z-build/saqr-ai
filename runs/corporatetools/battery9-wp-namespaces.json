@@ -1,0 +1,55 @@
+{
+ "ct": {
+  "namespaces": [
+   "",
+   "content-agent",
+   "content-agent/v1",
+   "fe-toolbox-link-checker/v1",
+   "frontend-toolbox-plugin/jobs/v1",
+   "frontend-toolbox-plugin/v1",
+   "mcp",
+   "mtphrSettings/v1",
+   "oembed/1.0",
+   "post-duplicator/v1",
+   "rankmath/v1",
+   "rankmath/v1/an",
+   "rankmath/v1/in",
+   "rankmath/v1/link-genius",
+   "rankmath/v1/setupWizard",
+   "rankmath/v1/status",
+   "redirection/v1",
+   "simple-history/v1",
+   "vueforms/v1",
+   "wp-abilities/v1",
+   "wp-block-editor/v1",
+   "wp-site-health/v1",
+   "wp/v2"
+  ],
+  "route_count": 356
+ },
+ "nwra": {
+  "namespaces": [
+   "",
+   "capture-monster/v1",
+   "content-agent",
+   "content-agent/v1",
+   "custom-permalinks/v1",
+   "fe-toolbox-link-checker/v1",
+   "frontend-toolbox-plugin/jobs/v1",
+   "frontend-toolbox-plugin/v1",
+   "mtphrSettings/v1",
+   "nwra/v1",
+   "oembed/1.0",
+   "post-duplicator/v1",
+   "redirection/v1",
+   "simple-history/v1",
+   "vueforms/v1",
+   "wp-abilities/v1",
+   "wp-block-editor/v1",
+   "wp-site-health/v1",
+   "wp/v2",
+   "yoast/v1"
+  ],
+  "route_count": 275
+ }
+}
