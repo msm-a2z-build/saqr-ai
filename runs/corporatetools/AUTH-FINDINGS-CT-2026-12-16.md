@@ -47,3 +47,57 @@ tolvix domain). Handle header on every request. Evidence sanitized.
 - Still pending: NWRA logins require OTP code (researcher will supply);
   invitation role-escalation tests require a company object (wizard flow);
   filing-order state-machine tests (stop before payment, per policy).
+
+## Session 2 findings (same day, ~09:00-09:40 UTC)
+
+### CONFIRMED
+1. **Unauthenticated feature-flag disclosure** (Medium):
+   GET /api/v1/features on accounts.northwestregisteredagent.com AND
+   corporatetools.onlineaccount.net returns 200 with 281 internal flags
+   (2FA migration state, legacy login kill-switches, mcp_admin_*_tools,
+   tokenizer_* payment-stack internals, sms/stageline disable flags).
+   No auth, no handle check. PoC: plain curl. Evidence: feature-flags-unauth.json
+2. **Keycloak CVE-2025-10044 (error_description injection)**: version
+   applicable (25.0.6), but direct repro on auth endpoint + account console
+   returned HTTP 400 (Cloudflare WAF). Recorded as version-applicable,
+   NOT confirmed live. Honest note: could not complete PoC.
+3. **Keycloak token-exchange enabled on realm** for ctfrontend (self-exchange
+   200; audience-swap 403; requested_subject -> HTTP 500 unknown_error -
+   unhandled server error on crafted input, robustness note (Low).
+4. **Internal infra disclosure via public JS/env-config.js** (Low):
+   sso.corporatetools.com (4th Keycloak, realm employee, client bronk-builder,
+   unreachable externally - DNS/edge restricted), stageline-api host,
+   comms/v2-workflows hosts (v2-workflows NXDOMAIN = stale config).
+5. **S3-backed XML AccessDenied leaks** on /client/connection_info,
+   /client/account_cache/:key, /client/ephemeral_messages (architecture hint, Low).
+6. WP REST: /wp-json/mcp + /mcp/mcp-oauth-server routes exist (nginx 403 on
+   access); simple-history events/redirection admin APIs: 401 locked (good);
+   /wp-json/wp/v2/users 401 locked (good); xmlrpc.php WAF-403.
+7. Invitation primitive (NW brand): created own company + owner-role invite
+   a<->b (researcher accounts). Findings: accept WITHOUT token = 403 (token
+   enforced); owner-side record does NOT leak the token; random
+   X-Invitation-Token on read = 0 records. Solid so far. Pending: real link
+   token analysis (researcher mailbox), cross-user resend/decline authz (needs
+   a@ session), token replay + cross-brand reuse.
+8. Grants (realm nwra): password grant DISABLED on keycloak-welcomelogin +
+   account-console ("Client not allowed for direct access grants");
+   magic-code grant client-locked (unauthorized_client on 3 clients tried).
+9. chat-agent API: routes /customer_ai_preferences, /customer_memory_summary,
+   /customer_memory (DELETE exists), /customer_memory_view (admin-impersonation
+   gated 403 with clear message); account_id params/headers ignored
+   (server-side binding); X-Agent-Surface spoofing ignored. Solid.
+10. builder-api 5.0.1: /openapi.json + /docs = "Forbidden. Admin access
+    required." with ctapi3 bearer (auth accepted, admin-only docs); all
+    client routes 404/401 generic; requestId leak in errors (minor).
+    Client login path requires portal SiteBuilder link (accounts have no
+    websites). PENDING: portal->builder handoff analysis.
+11. iam.corporatetools.com/health open ("All gud"); stageline-api/health open.
+    Minor reachability notes only.
+
+### TESTS NOT DONE YET (need input/sessions)
+- a@ NW session refresh (OTP email pending - researcher supplies codes)
+- invitation link token entropy + replay + cross-brand accept
+- cross-user invitation authz (a@ vs b@ resend/decline/accept)
+- guest-pay link token entropy (needs real invoice; order creation requires
+  payment flow - stopped before payment per policy)
+- password reset token entropy (would email researcher mailbox)

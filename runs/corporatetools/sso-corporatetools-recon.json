@@ -1,0 +1,29 @@
+{
+ "captured": "2026-12-16T09:24:44Z",
+ "tests": [
+  {
+   "test": "sso_root",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  },
+  {
+   "test": "employee_wellknown",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  },
+  {
+   "test": "ct_realm_wellknown",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  },
+  {
+   "test": "master_realm_wellknown",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  },
+  {
+   "test": "master_console_exposed",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  },
+  {
+   "test": "employee_bronk_auth_probe",
+   "error": "HTTPSConnectionPool(host='sso.corporatetools.com', port=443): Max retries exceed"
+  }
+ ]
+}

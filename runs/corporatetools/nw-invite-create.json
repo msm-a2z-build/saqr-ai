@@ -1,0 +1,12 @@
+{
+ "captured": "2026-12-16T09:05:59Z",
+ "tests": [
+  {
+   "test": "invite_a_admin",
+   "method": "POST",
+   "status": 400,
+   "len": 51,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  }
+ ]
+}

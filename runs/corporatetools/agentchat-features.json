@@ -1,0 +1,33 @@
+{
+ "captured": "2026-12-16T09:23:41Z",
+ "tests": [
+  {
+   "test": "ct_agent_chat_empty",
+   "method": "POST",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "nw_features_unauth",
+   "method": "GET",
+   "status": 200,
+   "len": 10998,
+   "body": "{\"2fa_ctfrontend_enable_keycloak\":true,\"2fa_disable_legacy_employee_logins_frontend\":true,\"2fa_disable_legacy_logins\":true,\"2fa_disable_lowtraffic_v1auth_endpoints\":true,\"agent_email_case_file\":true,\"ai_autoclose_email_auto_reply\":true,\"ai_autoclose_email_junk\":true,\"ai_autoclose_email_okta\":true,\"ai_chat_customer_account_context\":true,\"ai_chat_gen"
+  },
+  {
+   "test": "nw_features_bearer",
+   "method": "GET",
+   "status": 200,
+   "len": 10998,
+   "body": "{\"2fa_ctfrontend_enable_keycloak\":true,\"2fa_disable_legacy_employee_logins_frontend\":true,\"2fa_disable_legacy_logins\":true,\"2fa_disable_lowtraffic_v1auth_endpoints\":true,\"agent_email_case_file\":true,\"ai_autoclose_email_auto_reply\":true,\"ai_autoclose_email_junk\":true,\"ai_autoclose_email_okta\":true,\"ai_chat_customer_account_context\":true,\"ai_chat_gen"
+  },
+  {
+   "test": "ct_features_unauth",
+   "method": "GET",
+   "status": 200,
+   "len": 10998,
+   "body": "{\"2fa_ctfrontend_enable_keycloak\":true,\"2fa_disable_legacy_employee_logins_frontend\":true,\"2fa_disable_legacy_logins\":true,\"2fa_disable_lowtraffic_v1auth_endpoints\":true,\"agent_email_case_file\":true,\"ai_autoclose_email_auto_reply\":true,\"ai_autoclose_email_junk\":true,\"ai_autoclose_email_okta\":true,\"ai_chat_customer_account_context\":true,\"ai_chat_gen"
+  }
+ ]
+}
