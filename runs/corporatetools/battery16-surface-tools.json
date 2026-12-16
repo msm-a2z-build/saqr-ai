@@ -1,0 +1,42 @@
+{
+ "ts": "2026-12-16T12:31:27Z",
+ "handle": "xxssrf",
+ "compare": {
+  "admin": {
+   "status": 200,
+   "tools": [
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool"
+   ],
+   "args_sample": [
+    "{"
+   ],
+   "len": 1641
+  },
+  "employee": {
+   "status": 200,
+   "tools": [
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool"
+   ],
+   "args_sample": [
+    "{"
+   ],
+   "len": 1627
+  },
+  "client_portal": {
+   "status": 200,
+   "tools": [
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool",
+    "v2_client__get_companies_tool"
+   ],
+   "args_sample": [
+    "{"
+   ],
+   "len": 1632
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "ts": "2026-12-16T12:30:29Z",
+ "handle": "xxssrf",
+ "results": [
+  {
+   "surface": "admin",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"d3079100-38e2-492d-960a-65458ed26500\",\"session_id\":\"ba6e4f39-8d97-44cc-a3bc-6b41ecfc7fce\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742419"
+  },
+  {
+   "surface": "employee",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"4b625d53-472c-43e7-8403-fe8e1542d451\",\"session_id\":\"11b64eb0-897d-4793-b412-9e60898334b8\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742419"
+  },
+  {
+   "surface": "support",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"0d6bad93-08b5-4619-b322-7bf802f2835b\",\"session_id\":\"d42784ee-2bbc-49c7-9e6d-e67dfde0ce6d\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742420"
+  },
+  {
+   "surface": "internal",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"af9becf0-25df-49d7-a93d-375365b874d1\",\"session_id\":\"b8c23389-84a1-44a7-94ec-42391cdd2369\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742420"
+  },
+  {
+   "surface": "agent_desk",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"ac55e410-a638-4853-b31b-6525b5394813\",\"session_id\":\"7b8ae7c2-e66f-432e-835e-8b01cb897cf7\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742421"
+  },
+  {
+   "surface": "client_portal",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"ec840a54-b031-42d2-a39b-89b3f51a6205\",\"session_id\":\"0a424272-0bdc-4575-b40c-919793d72975\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742421"
+  },
+  {
+   "agent_id": "ai-chat-client-portal",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"f29e0c92-a4f5-4323-9939-62747bf97d4b\",\"session_id\":\"a3177591-20a6-4a9f-ae0a-e9c37ade7307\",\"agent_id\":\"ai-chat-client-portal\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":179742421"
+  },
+  {
+   "agent_id": "ai-chat-employee",
+   "status": 403,
+   "head": "{\"detail\":\"client_portal requests must target agent 'ai-chat-client-portal'\"}"
+  },
+  {
+   "agent_id": "ai-chat-admin",
+   "status": 403,
+   "head": "{\"detail\":\"client_portal requests must target agent 'ai-chat-client-portal'\"}"
+  },
+  {
+   "agent_id": "ai-message",
+   "status": 403,
+   "head": "{\"detail\":\"client_portal requests must target agent 'ai-chat-client-portal'\"}"
+  },
+  {
+   "agent_id": "ai-chat-client-portal-prefill",
+   "status": 200,
+   "head": "event: run_started data: {\"run_id\":\"2215fa04-8f2a-48eb-9de6-b22044531c80\",\"session_id\":\"7afb034f-1d1c-4c74-8181-a694af3b6571\",\"agent_id\":\"ai-chat-client-portal-prefill\",\"runner\":\"standard\",\"mode\":\"chat\",\"started_at_ms\":1"
+  }
+ ]
+}
