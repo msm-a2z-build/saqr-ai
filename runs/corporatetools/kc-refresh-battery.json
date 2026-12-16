@@ -1,0 +1,40 @@
+{
+ "ts": "2026-12-16T10:57:48Z",
+ "tests": [
+  {
+   "test": "T1_refresh_with_RT0",
+   "status": 200,
+   "body": "{\"access_token\":\"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJGZ1dFc1ZaM1AtVDl2eHVaZGpVZUNVdlkzaF95eGljOU9hQzVDTmpiZjdRIn0.eyJleHAiOjE3OTc0MTg5NjYsImlhdCI6MTc5NzQxODY2NiwiYXV0aF90aW1lIjoxNzk3NDE3NTY1LCJqdGkiOiJvbnJ0cnQ6M2IwOTkzYjEtZTg3OC00Y2MyLTAzMTgtMWNlOGFmODQ5Yzc4IiwiaXNzIjoiaHR0cHM6Ly9pZC5ub3J0aHdlc3RyZWdpc3RlcmVkYWdlbnQuY29tL2F1dGgvcmVhbG1zL25vcnRod2VzdHJlZ2lzdGVyZWRhZ2VudC5jb20iLCJhdWQ",
+   "new_refresh": true
+  },
+  {
+   "test": "T2_REPLAY_RT0_after_use",
+   "status": 200,
+   "body": "{\"access_token\":\"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJGZ1dFc1ZaM1AtVDl2eHVaZGpVZUNVdlkzaF95eGljOU9hQzVDTmpiZjdRIn0.eyJleHAiOjE3OTc0MTg5NjYsImlhdCI6MTc5NzQxODY2NiwiYXV0aF90aW1lIjoxNzk3NDE3NTY1LCJqdGkiOiJvbnJ0cnQ6YTU5MGEzMjktOTMzNC02ZWNmLTk1NzItOTIyOTFhOTQ1YzNiIiwiaXNzIjoiaHR0cHM6Ly9pZC5ub3J0aHdlc3RyZWdpc3RlcmVkYWdlbnQuY29tL2F1dGgvcmVhbG1zL25vcnRod2VzdHJlZ2lzdGVyZWRhZ2VudC5jb20iLCJhdWQ",
+   "new_refresh": true
+  },
+  {
+   "test": "T3_crossclient_account-console",
+   "status": 400,
+   "body": "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid refresh token. Token client and authorized client don't match\"}",
+   "new_refresh": false
+  },
+  {
+   "test": "T4_crossclient_welcomelogin",
+   "status": 400,
+   "body": "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid refresh token. Token client and authorized client don't match\"}",
+   "new_refresh": false
+  },
+  {
+   "test": "T5_scope_offline_access",
+   "status": 200,
+   "body": "{\"access_token\":\"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJGZ1dFc1ZaM1AtVDl2eHVaZGpVZUNVdlkzaF95eGljOU9hQzVDTmpiZjdRIn0.eyJleHAiOjE3OTc0MTg5NjcsImlhdCI6MTc5NzQxODY2NywiYXV0aF90aW1lIjoxNzk3NDE3NTY1LCJqdGkiOiJvbnJ0cnQ6Yzc3NGQ1M2QtNmM5My1iNjY2LWI2MzctZmFiZWI5YzYxNzA4IiwiaXNzIjoiaHR0cHM6Ly9pZC5ub3J0aHdlc3RyZWdpc3RlcmVkYWdlbnQuY29tL2F1dGgvcmVhbG1zL25vcnRod2VzdHJlZ2lzdGVyZWRhZ2VudC5jb20iLCJhdWQ",
+   "new_refresh": true
+  },
+  {
+   "test": "T6_no_client_id",
+   "status": 401,
+   "body": "{\"error\":\"invalid_client\",\"error_description\":\"Invalid client or Invalid client credentials\"}"
+  }
+ ]
+}

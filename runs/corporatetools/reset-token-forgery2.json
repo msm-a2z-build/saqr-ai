@@ -1,0 +1,26 @@
+{
+ "ts": "2026-12-16T11:04:59Z",
+ "endpoint": "https://corporatetools.onlineaccount.net/api/v3/client/auth/reset_password",
+ "tests": [
+  {
+   "test": "T3_replay_consumed_token",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:04:58-08:00\",\n\n\n  \"error\": {\"message\":\"invalid login credentials\"}\n}\n"
+  },
+  {
+   "test": "T4_tampered_random_byte",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:04:58-08:00\",\n\n\n  \"error\": {\"message\":\"invalid login credentials\"}\n}\n"
+  },
+  {
+   "test": "T5_no_email_suffix",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:04:59-08:00\",\n\n\n  \"error\": {\"message\":\"invalid login credentials\"}\n}\n"
+  },
+  {
+   "test": "T6_forged_long_email",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:04:59-08:00\",\n\n\n  \"error\": {\"message\":\"invalid login credentials\"}\n}\n"
+  }
+ ]
+}
