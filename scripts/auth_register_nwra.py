@@ -21,7 +21,7 @@ SECRETS.mkdir(parents=True, exist_ok=True)
 EVID = Path("/home/z/my-project/saqr-ai/runs/corporatetools/auth-attempts.jsonl")
 
 S = requests.Session()
-S.trust_env = False
+S.trust_env = True
 H = {"X-HackerOne-Handle": HANDLE,
      "User-Agent": f"SAQR-AI auth-test HackerOne-research (handle:{HANDLE})",
      "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",

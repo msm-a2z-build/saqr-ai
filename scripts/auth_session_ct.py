@@ -13,12 +13,12 @@ from pathlib import Path
 import requests
 
 HANDLE = "xxssrf"
-SECRETS = Path("/home/z/my-project/secrets")
+SECRETS = Path("/home/z/my-project/saqr-ai/secrets")
 SECRETS.mkdir(parents=True, exist_ok=True)
 EVID = Path("/home/z/my-project/saqr-ai/runs/corporatetools/auth-attempts.jsonl")
 
 S = requests.Session()
-S.trust_env = False
+S.trust_env = True
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/158.0.0.0 Safari/537.36 SAQR-H1(handle:xxssrf)")
 
@@ -41,8 +41,10 @@ def load_creds():
     import re
     text = (SECRETS / "corporatetools-accounts.yaml").read_text()
     email = {"a": "a@tolvix.xyz", "b": "b@tolvix.xyz"}[sys.argv[2]]
-    m = re.search(r"password: \"([^\"]+)\"", text)
-    return email, m.group(1)
+    import yaml
+    d = yaml.safe_load(text)
+    pw = d.get("password_common") or d["accounts"][0].get("password")
+    return email, pw
 
 
 def login(label):
@@ -69,8 +71,9 @@ def login(label):
     r1 = S.get(res["login_url"], headers=handle_headers(), timeout=30, allow_redirects=True)
     rec["token_hop"] = r1.status_code
     jar = SECRETS / f"ct-session-{label}.json"
-    jar.write_text(json.dumps({"cookies": requests.utils.dict_from_cookiejar(S.cookies),
-                               "account_id": res.get("account_id"), "email": email}, indent=2))
+    raw = [{"name": c.name, "value": c.value, "domain": c.domain, "path": c.path}
+           for c in S.cookies]
+    jar.write_text(json.dumps({"cookies": raw, "account_id": res.get("account_id"), "email": email}, indent=2))
     jar.chmod(0o600)
     log_evidence(rec)
     print(json.dumps(rec))
@@ -82,8 +85,12 @@ def whoami(label):
     if not jar_path.exists():
         print(json.dumps({"error": "no session", "label": label}))
         return 1
-    cookies = json.loads(jar_path.read_text())["cookies"]
-    S.cookies.update(cookies)
+    raw = json.loads(jar_path.read_text())["cookies"]
+    for c in raw:
+        if isinstance(c, dict):
+            S.cookies.set(c["name"], c["value"], domain=c.get("domain",".corporatetools.onlineaccount.net"))
+        else:
+            S.cookies.set("token", str(c), domain=".corporatetools.onlineaccount.net")
     r = S.get("https://corporatetools.onlineaccount.net/api/v1/session",
               headers=handle_headers({"Accept": "application/json"}), timeout=30)
     out = {"label": label, "status": r.status_code, "len": len(r.text)}
