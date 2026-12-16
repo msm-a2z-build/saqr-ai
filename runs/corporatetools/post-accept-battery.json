@@ -1,0 +1,47 @@
+{
+ "ts": "2026-12-16T10:43:43Z",
+ "tests": [
+  {
+   "test": "a_companies_post_accept",
+   "method": "GET",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi?page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "a_company_detail",
+   "method": "GET",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "a_access_rules",
+   "method": "GET",
+   "status": 403,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "a_company_users",
+   "method": "GET",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "a_company_documents",
+   "method": "GET",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "a_company_invoices",
+   "method": "GET",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "accept_replay_same_token",
+   "method": "POST",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:43:43-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  }
+ ]
+}

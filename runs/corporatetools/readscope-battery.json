@@ -1,0 +1,89 @@
+{
+ "ts": "2026-12-16T10:45:10Z",
+ "tests": [
+  {
+   "test": "a_company_detail_dotapi",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi",
+   "status": 200,
+   "body": "{\"data\":{\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"type\":\"company\",\"attributes\":{\"name\":\"SAQR Security Test Co\",\"config\":{},\"created_at\":1797411921,\"archived\":false,\"archived_at\":null,\"shared\":true,\"sharing_role\":\"owner\"},\"relationships\":{\"entity_type\":{},\"registrations\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/registrations.jsonapi\"}},\"services\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/services.jsonapi\"}},\"invoices\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invoices.jsonapi?filter%5Bcompany_id_eq%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\"}},\"client_documents\":{\"links\":{\"related\""
+  },
+  {
+   "test": "docs_own_baseline",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?page%5Bsize%5D=100&filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?page%5Bsize%5D=100\\u0026filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026filter%5Baccessible_eq%5D=true\\u0026include=company,jurisdiction\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter[accessible_eq]=true\\u0026filter[company_id_in]=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026include=company,jurisdiction\\u0026page[number]=1\\u0026page[size]=100\"},\"data\":[]}"
+  },
+  {
+   "test": "docs_RANDOM_company",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=f1586c4e-aa71-4580-9658-a579ea1e46da&fi",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=f1586c4e-aa71-4580-9658-a579ea1e46da\\u0026filter%5Baccessible_eq%5D=true\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter[accessible_eq]=true\\u0026filter[company_id_in]=f1586c4e-aa71-4580-9658-a579ea1e46da\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "docs_accessible_FALSE",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072&fi",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026filter%5Baccessible_eq%5D=false\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter[accessible_eq]=false\\u0026filter[company_id_in]=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "docs_accessible_not_eq_true",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072&fi",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026filter%5Baccessible_not_eq%5D=true\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter[accessible_not_eq]=true\\u0026filter[company_id_in]=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "docs_no_accessible_filter",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter%5Bcompany_id_in%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/client_documents.jsonapi?filter[company_id_in]=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "orderitems_RANDOM_company",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?filter%5Border_company_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?filter%5Border_company_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?filter[order_company_id_eq]=f1586c4e-aa71-4580-9658-a579ea1e46da\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "orderitems_own_baseline",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?filter%5Border_company_id_eq%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072&e",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?filter%5Border_company_id_eq%5D=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026extra_fields%5Border_item%5D=invoice_unpaid%2Cstatus_history\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/order_items.jsonapi?extra_fields[order_item]=invoice_unpaid,status_history\\u0026filter[order_company_id_eq]=9d18b50f-9987-402f-b5f2-1d7c5afe4072\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "services_RANDOM_company",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/services.jsonapi?filter%5Bcompany_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/services.jsonapi?filter%5Bcompany_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/services.jsonapi?filter[company_id_eq]=f1586c4e-aa71-4580-9658-a579ea1e46da\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "compliance_RANDOM_company",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/compliance_events.jsonapi?filter%5Bcompany_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/compliance_events.jsonapi?filter%5Bcompany_id_eq%5D=f1586c4e-aa71-4580-9658-a579ea1e46da\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/compliance_events.jsonapi?filter[company_id_eq]=f1586c4e-aa71-4580-9658-a579ea1e46da\\u0026page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "subscriptions_RANDOM_company",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/subscriptions?company_id=f1586c4e-aa71-4580-9658-a579ea1e46da",
+   "status": 404,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:45:10-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"
+  },
+  {
+   "test": "company_detail_RANDOM",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/f1586c4e-aa71-4580-9658-a579ea1e46da.jsonapi",
+   "status": 404,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:45:10-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"
+  }
+ ]
+}

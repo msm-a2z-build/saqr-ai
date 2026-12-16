@@ -1,0 +1,61 @@
+{
+ "ts": "2026-12-16T10:46:05Z",
+ "tests": [
+  {
+   "test": "company_include_owner",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi?include=owner",
+   "status": 400,
+   "body": "{\"errors\":[{\"status\":\"400\",\"source\":null,\"title\":\"Invalid Include Parameter\",\"detail\":\"Invalid include parameters: owner\",\"code\":\"400\"}]}"
+  },
+  {
+   "test": "company_include_users",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi?include=users",
+   "status": 400,
+   "body": "{\"errors\":[{\"status\":\"400\",\"source\":null,\"title\":\"Invalid Include Parameter\",\"detail\":\"Invalid include parameters: users\",\"code\":\"400\"}]}"
+  },
+  {
+   "test": "company_include_invitations",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi?include=invitations,owner,users",
+   "status": 400,
+   "body": "{\"errors\":[{\"status\":\"400\",\"source\":null,\"title\":\"Invalid Include Parameter\",\"detail\":\"Invalid include parameters: invitations, owner, users\",\"code\":\"400\"}]}"
+  },
+  {
+   "test": "company_invitations_scoped",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/invitations.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "company_sharing_users",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/sharing_users.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "patch_company_noop",
+   "method": "PATCH",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:46:04-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "post_invite_third_email",
+   "method": "POST",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/invitations.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "company_archivability",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/archivability",
+   "status": 200,
+   "body": "{\"data\":{\"company_id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"archived\":false,\"archived_at\":null,\"permitted\":false,\"archivable\":false,\"reasons\":[\"Only the owner can archive it.\"]}}"
+  }
+ ]
+}

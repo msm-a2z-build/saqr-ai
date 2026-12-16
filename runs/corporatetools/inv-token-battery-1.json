@@ -1,0 +1,25 @@
+{
+ "ts": "2026-12-16T10:41:39Z",
+ "tests": [
+  {
+   "test": "unauth_accept_with_token",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:41:38-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "unauth_decline_with_token",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:41:39-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "unauth_accept_bad_sig",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:41:39-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "unauth_accept_wrong_invite",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T02:41:39-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  }
+ ]
+}

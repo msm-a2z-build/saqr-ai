@@ -1,0 +1,77 @@
+{
+ "ts": "2026-12-16T10:40:41Z",
+ "tests": [
+  {
+   "test": "a_invites_in",
+   "status": 200,
+   "len": 680,
+   "body": "{\"data\":[{\"id\":\"fc7d1920-2bd1-4e33-8971-f344c86c533a\",\"type\":\"company_sharing_invitation\",\"attributes\":{\"email_address\":\"a@tolvix.xyz\",\"company_id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"invite_status\":\"invited\",\"created_at\":1797412015,\"link_expired\":false,\"accept_action\":\"verify_email\"},\"relationships\":{\"company\":{},\"owner\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/"
+  },
+  {
+   "test": "a_invites_out",
+   "status": 200,
+   "len": 322,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20Others\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0026type=Shared with Others\"},\"data\":[]}"
+  },
+  {
+   "test": "a_invites_all",
+   "status": 200,
+   "len": 629,
+   "body": "{\"data\":[{\"id\":\"fc7d1920-2bd1-4e33-8971-f344c86c533a\",\"type\":\"company_sharing_invitation\",\"attributes\":{\"email_address\":\"a@tolvix.xyz\",\"company_id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"invite_status\":\"invited\",\"created_at\":1797412015,\"link_expired\":false,\"accept_action\":\"verify_email\"},\"relationships\":{\"company\":{},\"owner\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/"
+  },
+  {
+   "test": "a_companies_own",
+   "status": 200,
+   "len": 261,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi?page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "b_company_cross_read",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_access_rules_cross",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "b_person_cross",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_account_cross",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_account_persons_cross",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "a_person_emails_own",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "a_person_phones_own",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_summary_cross",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  }
+ ]
+}
