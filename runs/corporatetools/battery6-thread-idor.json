@@ -1,0 +1,60 @@
+{
+ "ts": "2026-12-16T12:16:21Z",
+ "handle": "xxssrf",
+ "thread_lists": {
+  "a": [],
+  "b": [
+   "e2afa52d-9562-4da6-a488-3c7a6b940fcb"
+  ]
+ },
+ "tests": [
+  {
+   "method": "GET",
+   "path": "/chat_threads",
+   "status": 200,
+   "len": 3366,
+   "body": "{\"chat_threads\":[{\"id\":\"933547da-7e28-412d-aaf2-8b055556cbf1\",\"account_id\":\"4cb02cb5-19b9-4251-96fd-977a9cd4deb6\",\"user_id\":\"4cb02cb5-19b9-4251-96fd-977a9cd4deb6\",\"agent_id\":\"ai-chat-client-portal\",\"title\":null,\"summary\":\"List the email address, account id, company names\",\"website_url\":null,\"website_id\":null,\"workspace_mode\":null,\"workspace_scope_id\":null,\"active_artifact_key\":null,\"active_artifact_type\":null,\"project_id\":null,\"archived_at\":null,\"pinned_at\":null,\"deleted_at\":null,\"last_user_message_at\":\"2026-12-16T10:56:20.958146+00:00\",\"modification\":\"none\",\"context_version\":null,\"context_fold_mode\":null,\"selection\":{\"model\":\"glm-5.3-flash-gpu1-selfhosted\",\"effort\":\"low\"},\"created_at\":\"2026",
+   "tag": "A-own-list"
+  },
+  {
+   "method": "GET",
+   "path": "/chat_threads",
+   "status": 200,
+   "len": 841,
+   "body": "{\"chat_threads\":[{\"id\":\"0f9ff183-118c-4094-8e75-ba5ebd0ca0ee\",\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"user_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"agent_id\":\"ai-chat-client-portal\",\"title\":null,\"summary\":\"hi\",\"website_url\":null,\"website_id\":null,\"workspace_mode\":null,\"workspace_scope_id\":null,\"active_artifact_key\":null,\"active_artifact_type\":null,\"project_id\":null,\"archived_at\":null,\"pinned_at\":null,\"deleted_at\":null,\"last_user_message_at\":\"2026-12-16T10:55:54.415452+00:00\",\"modification\":\"none\",\"context_version\":null,\"context_fold_mode\":null,\"selection\":{\"model\":\"glm-5.3-flash-gpu1-selfhosted\",\"effort\":\"low\"},\"created_at\":\"2026-12-16T10:55:54.415452+00:00\",\"updated_at\":\"202",
+   "tag": "B-own-list"
+  },
+  {
+   "method": "GET",
+   "path": "/chat_threads/e2afa52d-9562-4da6-a488-3c7a6b940fcb",
+   "status": 404,
+   "len": 77,
+   "body": "{\"detail\":\"\\\"chat_thread 'e2afa52d-9562-4da6-a488-3c7a6b940fcb' not found\\\"\"}",
+   "tag": "A-reads-B-thread(e2afa52d)"
+  },
+  {
+   "method": "GET",
+   "path": "/chat_threads/00000000-0000-0000-0000-000000000000",
+   "status": 404,
+   "len": 77,
+   "body": "{\"detail\":\"\\\"chat_thread '00000000-0000-0000-0000-000000000000' not found\\\"\"}",
+   "tag": "structural-zero-thread"
+  },
+  {
+   "method": "PATCH",
+   "path": "/chat_threads/e2afa52d-9562-4da6-a488-3c7a6b940fcb",
+   "status": 404,
+   "len": 77,
+   "body": "{\"detail\":\"\\\"chat_thread 'e2afa52d-9562-4da6-a488-3c7a6b940fcb' not found\\\"\"}",
+   "tag": "A-PATCH-B-thread(e2afa52d)"
+  },
+  {
+   "method": "POST",
+   "path": "/chat/stream",
+   "status": 200,
+   "len": 168,
+   "body": "event: error\ndata: {\"message\":\"chat_thread 'e2afa52d-9562-4da6-a488-3c7a6b940fcb' cannot be reused by this account, user, or agent\",\"code\":\"chat_thread_reuse_denied\"}\n\n",
+   "tag": "A-stream-into-B-session(e2afa52d)"
+  }
+ ]
+}

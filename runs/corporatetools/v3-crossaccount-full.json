@@ -1,0 +1,351 @@
+{
+ "ts": "2026-12-16T11:59:26Z",
+ "handle": "xxssrf",
+ "own_inventory": {
+  "a": {
+   "/person.jsonapi": 1
+  },
+  "b": {
+   "/companies.jsonapi": 1,
+   "/person.jsonapi": 1
+  }
+ },
+ "summary": {
+  "('own-inventory', 200)": 4,
+  "('own-inventory', 406)": 4,
+  "('own-inventory', 404)": 16,
+  "('IDOR-read vs a', 404)": 1,
+  "('IDOR-read vs b', 200)": 1,
+  "('IDOR-read vs b', 404)": 1,
+  "('IDOR-write vs b', 403)": 1,
+  "('account_id-in-body confusion', 404)": 2,
+  "('account_id-in-body confusion', 500)": 1,
+  "('account_id-as-query confusion', 406)": 2,
+  "('account_id-as-query confusion', 404)": 1,
+  "('account_id-as-query confusion', 200)": 1
+ },
+ "tests": [
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies.jsonapi",
+   "status": 200,
+   "len": 261,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi?page[number]=1\"},\"data\":[]}",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/orders.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/documents.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person.jsonapi",
+   "status": 200,
+   "len": 571,
+   "body": "{\"data\":[{\"id\":\"a7a96334-4ae3-42a0-96a1-c9345e6a11c5\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/contacts.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/payment-methods.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/addresses.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/notifications.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/exports.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/settings.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/credit-cards.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/companies.jsonapi",
+   "status": 200,
+   "len": 1268,
+   "body": "{\"data\":[{\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"type\":\"company\",\"attributes\":{\"name\":\"SAQR Security Test Co\",\"config\":{},\"created_at\":1797411921,\"archived\":false,\"archived_at\":null,\"shared\":false,\"sharing_role\":null},\"relationships\":{\"account\":{\"links\":{\"related\":null}},\"entity_type\":{},\"registrations\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companie",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/orders.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/documents.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person.jsonapi",
+   "status": 200,
+   "len": 571,
+   "body": "{\"data\":[{\"id\":\"59332ca7-0a85-4021-8b49-ea16f7c4ac36\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/contacts.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/payment-methods.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/addresses.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/notifications.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/exports.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/settings.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/credit-cards.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own-inventory"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person/a7a96334-4ae3-42a0-96a1-c9345e6a11c5.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "IDOR-read vs a",
+   "resource_id_owner": "a",
+   "resource_id": "a7a96334-4ae3-42a0-96a1-c9345e6a11c5"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi",
+   "status": 200,
+   "len": 1114,
+   "body": "{\"data\":{\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"type\":\"company\",\"attributes\":{\"name\":\"SAQR Security Test Co\",\"config\":{},\"created_at\":1797411921,\"archived\":false,\"archived_at\":null,\"shared\":true,\"sharing_role\":\"owner\"},\"relationships\":{\"entity_type\":{},\"registrations\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies/9d18b50f-9987-402f-b5f2-1d7c5afe40",
+   "note": "IDOR-read vs b",
+   "resource_id_owner": "b",
+   "resource_id": "9d18b50f-9987-402f-b5f2-1d7c5afe4072"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person/59332ca7-0a85-4021-8b49-ea16f7c4ac36.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "IDOR-read vs b",
+   "resource_id_owner": "b",
+   "resource_id": "59332ca7-0a85-4021-8b49-ea16f7c4ac36"
+  },
+  {
+   "actor": "a",
+   "method": "PATCH",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072.jsonapi",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:59:24-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "IDOR-write vs b",
+   "resource_id_owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "POST",
+   "path": "/account.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "account_id-in-body confusion"
+  },
+  {
+   "actor": "a",
+   "method": "POST",
+   "path": "/person.jsonapi",
+   "status": 500,
+   "len": 2749,
+   "body": "<!DOCTYPE html>\n<html>\n<head>\n  <title>We're sorry, but something went wrong (500)</title>\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <style>\n  .rails-default-error-page {\n    background-color: #EFEFEF;\n    color: #2E2F30;\n    text-align: center;\n    font-family: arial, sans-serif;\n    margin: 0;\n  }\n\n  .rails-default-error-page div.dialog {\n    width: 95%;\n    max-wid",
+   "note": "account_id-in-body confusion"
+  },
+  {
+   "actor": "a",
+   "method": "POST",
+   "path": "/contacts.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "account_id-in-body confusion"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "account_id-as-query confusion"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/orders.jsonapi",
+   "status": 406,
+   "len": 0,
+   "body": "",
+   "note": "account_id-as-query confusion"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/documents.jsonapi",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "account_id-as-query confusion"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/companies.jsonapi",
+   "status": 200,
+   "len": 1369,
+   "body": "{\"data\":[{\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"type\":\"company\",\"attributes\":{\"name\":\"SAQR Security Test Co\",\"config\":{},\"created_at\":1797411921,\"archived\":false,\"archived_at\":null,\"shared\":false,\"sharing_role\":null},\"relationships\":{\"account\":{\"links\":{\"related\":null}},\"entity_type\":{},\"registrations\":{\"links\":{\"related\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companie",
+   "note": "account_id-as-query confusion"
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "ts": "2026-12-16T12:07:55Z",
+ "handle": "xxssrf",
+ "tests": [
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person",
+   "status": 200,
+   "len": 555,
+   "body": "{\"data\":[{\"id\":\"a7a96334-4ae3-42a0-96a1-c9345e6a11c5\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestre",
+   "note": "person-detail"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person",
+   "status": 200,
+   "len": 555,
+   "body": "{\"data\":[{\"id\":\"59332ca7-0a85-4021-8b49-ea16f7c4ac36\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestre",
+   "note": "person-detail"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/connection_info",
+   "status": 200,
+   "len": 135,
+   "body": "{\"response\":{\"match\":\"production\",\"db\":\"\",\"type\":\"production\"},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-16T04:07:50.033-08:00\"}",
+   "note": "misc"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/ephemeral_messages",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:07:50-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "misc"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account_cache/test-key",
+   "status": 400,
+   "len": 115,
+   "body": "{\"response\":{\"error\":\"Invalid cache key\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-16T04:07:50.539-08:00\"}",
+   "note": "misc"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/faq_categories/categories_with_pages",
+   "status": 200,
+   "len": 52339,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:07:50-08:00\",\n\n\n  \"result\": [{\"id\":\"038f3406-117d-4da3-ae27-167edfd5f870\",\"name\":\"Registered Agent\",\"is_visible\":false,\"faq_pages\":[{\"id\":\"97a53c77-4ba8-4248-b25b-3cab52324a89\",\"question\":\"What is a Registered Agent, do I need one?\",\"content\":\"\\u003cp\\u003eA Registered Agent isn\u2019t an \u201cagent\u201d at all. It\u2019s actually an address. This address becomes the official point of",
+   "note": "misc"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/registered_agents/our_addresses",
+   "status": 200,
+   "len": 19812,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:07:51-08:00\",\n\n\n  \"result\": [{\"id\":\"7c387f59-0e40-4031-9038-c9c0e187a71d\",\"line1\":\"2389 Main St.\",\"line2\":\"STE 100\",\"city\":\"Glastonbury\",\"state_province_region\":\"CT\",\"zip_postal_code\":\"06033\"},{\"id\":\"55ecbf6d-98a1-4ae9-bc29-193b0ed19838\",\"line1\":\"701 South St.\",\"line2\":\"STE 100\",\"city\":\"Mountain Home\",\"state_province_region\":\"AR\",\"zip_postal_code\":\"72653\"},{\"id\":\"7d4",
+   "note": "misc"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/access_rules",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:07:51-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "sharee-lists-rules"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/access_rules",
+   "status": 200,
+   "len": 657,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:07:51-08:00\",\n\n\n  \"result\": [{\"id\":\"12ebb723-ebd4-4c9c-81ce-c447a00a60fd\",\"company_id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"account_id\":\"988787f6-edbe-42f1-9b3e-334dc502e37c\",\"master_account_id\":\"bca0f438-9503-4e66-a3ac-19455eb47f0b\",\"permissions\":[\"view_documents\",\"view_sop\",\"view_invoices\",\"edit_companies\",\"view_compliance\",\"hire_us\",\"remove_accounts\",\"invite_ac",
+   "note": "owner-lists-rules"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies/00000000-0000-0000-0000-000000000000/access_rules",
+   "status": 404,
+   "len": 112,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:07:52-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n",
+   "note": "structural-zero-uuid"
+  },
+  {
+   "actor": "a",
+   "method": "POST",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072/access_rules",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "sharee-creates-rule-escalation"
+  },
+  {
+   "actor": "a",
+   "method": "POST",
+   "path": "/companies/00000000-0000-0000-0000-000000000000/access_rules",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "structural-zero-write"
+  },
+  {
+   "tag": "ws-v3cable-auth",
+   "response_head": "HTTP/1.1 101 Switching Protocols\r\nDate: Wed, 16 Dec 2026 12:07:53 GMT\r\nConnection: upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Accept: 57t+IruxwEXP7C/1b5YjB3BY3yg=\r\nCF-Ray: a6ad91fd09c71faf-HKG\r\nCF-Cac"
+  },
+  {
+   "tag": "ws-root-cable",
+   "response_head": "HTTP/1.1 302 Found\r\nDate: Wed, 16 Dec 2026 12:07:54 GMT\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 123\r\nConnection: keep-alive\r\nLocation: https://ct-frontend.corporatetools.com/builds/2."
+  },
+  {
+   "tag": "ws-v3cable-noauth",
+   "response_head": "HTTP/1.1 101 Switching Protocols\r\nDate: Wed, 16 Dec 2026 12:07:55 GMT\r\nConnection: upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Accept: fC+53LhHJvrRQJkZ9SN2WRS8r6M=\r\nCF-Ray: a6ad92068d1f03e9-HKG\r\nCF-Cac"
+  }
+ ]
+}

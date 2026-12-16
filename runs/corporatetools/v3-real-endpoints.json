@@ -1,0 +1,575 @@
+{
+ "ts": "2026-12-16T12:01:17Z",
+ "handle": "xxssrf",
+ "own_ids": {
+  "a": {
+   "/person": [
+    "a7a96334-4ae3-42a0-96a1-c9345e6a11c5"
+   ],
+   "/products/filing_products": [
+    "9fac575a-94fe-49ef-92c3-15b8ebe9fd2f",
+    "d391ed41-150c-4964-a072-c21769bfad96",
+    "bdf9ceea-78d2-4571-917e-61920729693a"
+   ]
+  },
+  "b": {
+   "/companies": [
+    "9d18b50f-9987-402f-b5f2-1d7c5afe4072"
+   ],
+   "/person": [
+    "59332ca7-0a85-4021-8b49-ea16f7c4ac36"
+   ],
+   "/shopping_baskets": [
+    "e93d7553-ed84-491b-8aa2-3626f45b9b03"
+   ],
+   "/products/filing_products": [
+    "9fac575a-94fe-49ef-92c3-15b8ebe9fd2f",
+    "d391ed41-150c-4964-a072-c21769bfad96",
+    "bdf9ceea-78d2-4571-917e-61920729693a"
+   ]
+  }
+ },
+ "tests": [
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account/summary",
+   "status": 200,
+   "len": 760,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:49-08:00\",\n\n\n  \"result\": {\"summary\":{\"companies_requiring_cta_ids\":[],\"pending_vehicle_orders\":0,\"pending_filings\":0,\"new_york_service_companies\":0,\"is_montana_account\":false,\"is_subscription_account\":false,\"active_law_on_call_services\":[],\"law_on_call_offered\":false,\"law_on_call_jurisdictions\":[{\"id\":\"b3e5e76e-41e4-45dc-9b06-2df8147881c9\",\"abbreviation\":\"AZ\",\"state_province_region\":\"Arizona\",\"phone_number\":\"6027676161\"},{\"id\":\"6fe8ebf3-784a-",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account/account_notification_preferences",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:50-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account_access_keys",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:00:50-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/account_whitelisted_ips",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:00:50-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/agent_chat",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:51-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person",
+   "status": 200,
+   "len": 555,
+   "body": "{\"data\":[{\"id\":\"a7a96334-4ae3-42a0-96a1-c9345e6a11c5\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/person\",\"current\":\"https://accounts.northwestreg",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person_emails",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person_phones",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person_addresses",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/orders",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:52-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/invoices",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:52-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/payment_methods",
+   "status": 200,
+   "len": 191,
+   "body": "{\"response\":{\"cards\":[],\"automated_clearing_houses\":[],\"apple_pay_merchant_tokens\":[],\"google_pay_merchant_tokens\":[]},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-16T04:00:53.086-08:00\"}",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/client_documents",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:53-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/registrations",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:53-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/compliance_events",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:53-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/shopping_baskets",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:54-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/drafts",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/websites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/services",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:54-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/filing-steps",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/products/filing_products",
+   "status": 200,
+   "len": 2414317,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:00:56-08:00\",\n\n\n  \"result\": [{\"id\":\"9fac575a-94fe-49ef-92c3-15b8ebe9fd2f\",\"name\":\"Domestication Out\",\"display_name\":\"Certificate of Transfer\",\"filing_name\":\"domesticating out\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"9f3cf515-105d-45de-ae1a-8c90bc2cb06c\":[\"mail\"]},\"local_jurisdictions\":{},\"category\":\"filing\",\"subcategory\":\"domesticating_out\",\"ach_disabled\":null,\"jurisdiction_price_overrides\":{},\"local_jurisd",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account/summary",
+   "status": 200,
+   "len": 760,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:02-08:00\",\n\n\n  \"result\": {\"summary\":{\"companies_requiring_cta_ids\":[],\"pending_vehicle_orders\":0,\"pending_filings\":0,\"new_york_service_companies\":0,\"is_montana_account\":false,\"is_subscription_account\":false,\"active_law_on_call_services\":[],\"law_on_call_offered\":false,\"law_on_call_jurisdictions\":[{\"id\":\"b3e5e76e-41e4-45dc-9b06-2df8147881c9\",\"abbreviation\":\"AZ\",\"state_province_region\":\"Arizona\",\"phone_number\":\"6027676161\"},{\"id\":\"6fe8ebf3-784a-",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account/account_notification_preferences",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:02-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account_access_keys",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:02-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/account_whitelisted_ips",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:03-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/agent_chat",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/companies",
+   "status": 200,
+   "len": 593,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:04-08:00\",\n\n\n  \"result\": [{\"name\":\"SAQR Security Test Co\",\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"entity_type_id\":\"74c772c3-7381-41a4-a50a-0160da5f1e10\",\"config\":{},\"jurisdictions\":[],\"management_type\":null,\"llc_member_structure\":null,\"archived\":false,\"archived_at\":null,\"details\":{\"company_name\":\"SAQR Security Test Co\"},\"created_at\":\"2026-12-16T09:05:21.000+00:00\",\"updated_at\":\"2026-12-16T09:05:21.000+00:00\",\"entity_type\":\"Limited Liabil",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person",
+   "status": 200,
+   "len": 555,
+   "body": "{\"data\":[{\"id\":\"59332ca7-0a85-4021-8b49-ea16f7c4ac36\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/person\",\"current\":\"https://accounts.northwestreg",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person_emails",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person_phones",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person_addresses",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/orders",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:05-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/invoices",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:05-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/payment_methods",
+   "status": 200,
+   "len": 191,
+   "body": "{\"response\":{\"cards\":[],\"automated_clearing_houses\":[],\"apple_pay_merchant_tokens\":[],\"google_pay_merchant_tokens\":[]},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-16T04:01:06.140-08:00\"}",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/client_documents",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:06-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/registrations",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:06-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/compliance_events",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:06-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/shopping_baskets",
+   "status": 200,
+   "len": 278,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:07-08:00\",\n\n\n  \"result\": [{\"id\":\"e93d7553-ed84-491b-8aa2-3626f45b9b03\",\"data\":{\"account_default\":true},\"shopping_basket_items\":[],\"created_at\":\"2026-12-16T02:43:56.799-08:00\",\"updated_at\":\"2026-12-16T02:43:56.799-08:00\"}]\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/drafts",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/websites",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/services",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:08-08:00\",\n\n\n  \"result\": []\n}\n",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/filing-steps",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/products/filing_products",
+   "status": 200,
+   "len": 2414317,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:08-08:00\",\n\n\n  \"result\": [{\"id\":\"9fac575a-94fe-49ef-92c3-15b8ebe9fd2f\",\"name\":\"Domestication Out\",\"display_name\":\"Certificate of Transfer\",\"filing_name\":\"domesticating out\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"9f3cf515-105d-45de-ae1a-8c90bc2cb06c\":[\"mail\"]},\"local_jurisdictions\":{},\"category\":\"filing\",\"subcategory\":\"domesticating_out\",\"ach_disabled\":null,\"jurisdiction_price_overrides\":{},\"local_jurisd",
+   "note": "own"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/person/a7a96334-4ae3-42a0-96a1-c9345e6a11c5",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "cross-read vs a",
+   "owner": "a"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/products/filing_products/9fac575a-94fe-49ef-92c3-15b8ebe9fd2f",
+   "status": 200,
+   "len": 1620,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:13-08:00\",\n\n\n  \"result\": {\"id\":\"9fac575a-94fe-49ef-92c3-15b8ebe9fd2f\",\"name\":\"Domestication Out\",\"display_name\":\"Certificate of Transfer\",\"filing_name\":\"domesticating out\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"9f3cf515-105d-45de-ae1a-8c90bc2cb06c\":[\"mail\"]},\"local_jurisdictions\":{},\"category\":\"filing\",\"subcategory\":\"domesticating_out\",\"ach_disabled\":null,\"jurisdiction_price_overrides\":{},\"local_jurisdi",
+   "note": "cross-read vs a",
+   "owner": "a"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/products/filing_products/d391ed41-150c-4964-a072-c21769bfad96",
+   "status": 200,
+   "len": 9176,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:13-08:00\",\n\n\n  \"result\": {\"id\":\"d391ed41-150c-4964-a072-c21769bfad96\",\"name\":\"Initial Report\",\"display_name\":\"Initial Report Filing\",\"filing_name\":\"initial report\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"072dccf7-678d-466f-b072-fc2876c6b79c\":[\"online\"],\"23f83d35-dfe2-4e37-a7f4-668b3681abed\":[\"online\"],\"2dc40718-566a-41e7-8cf7-35d09bdf511f\":[\"online\"],\"42e94b01-3d9f-4d9f-9f1e-569ca4a7a270\":[\"online\"],\"4b7",
+   "note": "cross-read vs a",
+   "owner": "a"
+  },
+  {
+   "actor": "b",
+   "method": "GET",
+   "path": "/products/filing_products/bdf9ceea-78d2-4571-917e-61920729693a",
+   "status": 200,
+   "len": 245040,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:13-08:00\",\n\n\n  \"result\": {\"id\":\"bdf9ceea-78d2-4571-917e-61920729693a\",\"name\":\"Register a Company\",\"display_name\":\"Register a Company \u2013 Foreign Registration\",\"filing_name\":\"register a company\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"054f7889-8ebe-42be-ae3c-09d88acaffc4\":[\"fax\",\"mail\"],\"072dccf7-678d-466f-b072-fc2876c6b79c\":[\"online\"],\"13c5ad50-dcd2-4a24-8889-519b51b46b1a\":[\"online\"],\"1506e9b3-2e80-4096-b2",
+   "note": "cross-read vs a",
+   "owner": "a"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/companies/9d18b50f-9987-402f-b5f2-1d7c5afe4072",
+   "status": 200,
+   "len": 578,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:14-08:00\",\n\n\n  \"result\": {\"name\":\"SAQR Security Test Co\",\"id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"entity_type_id\":\"74c772c3-7381-41a4-a50a-0160da5f1e10\",\"config\":{},\"jurisdictions\":[],\"distinct_service_type\":[],\"initial_filing_document_id\":null,\"management_type\":null,\"llc_member_structure\":null,\"details\":{\"company_name\":\"SAQR Security Test Co\"},\"created_at\":\"2026-12-16T09:05:21.000+00:00\",\"updated_at\":\"2026-12-16T09:05:21.000+00:00\",\"enti",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/person/59332ca7-0a85-4021-8b49-ea16f7c4ac36",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/shopping_baskets/e93d7553-ed84-491b-8aa2-3626f45b9b03",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:14-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/products/filing_products/9fac575a-94fe-49ef-92c3-15b8ebe9fd2f",
+   "status": 200,
+   "len": 1620,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:15-08:00\",\n\n\n  \"result\": {\"id\":\"9fac575a-94fe-49ef-92c3-15b8ebe9fd2f\",\"name\":\"Domestication Out\",\"display_name\":\"Certificate of Transfer\",\"filing_name\":\"domesticating out\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"9f3cf515-105d-45de-ae1a-8c90bc2cb06c\":[\"mail\"]},\"local_jurisdictions\":{},\"category\":\"filing\",\"subcategory\":\"domesticating_out\",\"ach_disabled\":null,\"jurisdiction_price_overrides\":{},\"local_jurisdi",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/products/filing_products/d391ed41-150c-4964-a072-c21769bfad96",
+   "status": 200,
+   "len": 9176,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:15-08:00\",\n\n\n  \"result\": {\"id\":\"d391ed41-150c-4964-a072-c21769bfad96\",\"name\":\"Initial Report\",\"display_name\":\"Initial Report Filing\",\"filing_name\":\"initial report\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"072dccf7-678d-466f-b072-fc2876c6b79c\":[\"online\"],\"23f83d35-dfe2-4e37-a7f4-668b3681abed\":[\"online\"],\"2dc40718-566a-41e7-8cf7-35d09bdf511f\":[\"online\"],\"42e94b01-3d9f-4d9f-9f1e-569ca4a7a270\":[\"online\"],\"4b7",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/products/filing_products/bdf9ceea-78d2-4571-917e-61920729693a",
+   "status": 200,
+   "len": 245040,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T04:01:15-08:00\",\n\n\n  \"result\": {\"id\":\"bdf9ceea-78d2-4571-917e-61920729693a\",\"name\":\"Register a Company\",\"display_name\":\"Register a Company \u2013 Foreign Registration\",\"filing_name\":\"register a company\",\"filing_sub_name\":null,\"kind\":\"filing_product\",\"price\":100.0,\"jurisdictions\":{\"054f7889-8ebe-42be-ae3c-09d88acaffc4\":[\"fax\",\"mail\"],\"072dccf7-678d-466f-b072-fc2876c6b79c\":[\"online\"],\"13c5ad50-dcd2-4a24-8889-519b51b46b1a\":[\"online\"],\"1506e9b3-2e80-4096-b2",
+   "note": "cross-read vs b",
+   "owner": "b"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/invoices/export_csv",
+   "status": 404,
+   "len": 112,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:16-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n",
+   "note": "export-struct"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/invoices/check_for_csv_export",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:16-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": "export-struct"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/services/export_csv",
+   "status": 404,
+   "len": 112,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:16-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n",
+   "note": "export-struct"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/client_documents/bulk_download",
+   "status": 404,
+   "len": 112,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T04:01:17-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n",
+   "note": "export-struct"
+  },
+  {
+   "actor": "a",
+   "method": "GET",
+   "path": "/cable",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found",
+   "note": "cable-probe"
+  }
+ ]
+}

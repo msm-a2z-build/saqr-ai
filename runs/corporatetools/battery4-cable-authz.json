@@ -1,0 +1,132 @@
+{
+ "ts": "2026-12-16T12:09:32Z",
+ "handle": "xxssrf",
+ "tests": [
+  {
+   "tag": "CTRL-own-a-id-a-token",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "welcome"
+    },
+    {
+     "type": "ping",
+     "message": 1797422954
+    },
+    {
+     "identifier": "{\"channel\": \"CallbackChannel\"}",
+     "type": "confirm_subscription"
+    },
+    {
+     "type": "ping",
+     "message": 1797422957
+    },
+    {
+     "type": "ping",
+     "message": 1797422960
+    }
+   ],
+   "msg_count": 5,
+   "error": null
+  },
+  {
+   "tag": "T1-noauth-a-id",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "disconnect",
+     "reason": "unauthorized",
+     "reconnect": false
+    },
+    {
+     "raw": ""
+    }
+   ],
+   "msg_count": 2,
+   "error": "Connection to remote host was lost."
+  },
+  {
+   "tag": "T2-noauth-B-id",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "disconnect",
+     "reason": "unauthorized",
+     "reconnect": false
+    },
+    {
+     "raw": ""
+    }
+   ],
+   "msg_count": 2,
+   "error": "Connection to remote host was lost."
+  },
+  {
+   "tag": "T3-a-token-B-id",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "welcome"
+    },
+    {
+     "identifier": "{\"channel\": \"CallbackChannel\"}",
+     "type": "confirm_subscription"
+    },
+    {
+     "type": "ping",
+     "message": 1797422965
+    },
+    {
+     "type": "ping",
+     "message": 1797422968
+    }
+   ],
+   "msg_count": 4,
+   "error": null
+  },
+  {
+   "tag": "T4-noauth-no-param",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "disconnect",
+     "reason": "unauthorized",
+     "reconnect": false
+    },
+    {
+     "raw": ""
+    }
+   ],
+   "msg_count": 2,
+   "error": "Connection to remote host was lost."
+  },
+  {
+   "tag": "T5-noauth-garbage-id",
+   "state": {
+    "handshake": "101"
+   },
+   "messages": [
+    {
+     "type": "disconnect",
+     "reason": "unauthorized",
+     "reconnect": false
+    },
+    {
+     "raw": ""
+    }
+   ],
+   "msg_count": 2,
+   "error": "Connection to remote host was lost."
+  }
+ ]
+}

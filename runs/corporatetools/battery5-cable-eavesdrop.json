@@ -1,0 +1,118 @@
+{
+ "ts": "2026-12-16T12:12:10Z",
+ "handle": "xxssrf",
+ "scenario": {
+  "connA": "a@ token + account_id=b@ (mis-scoped)",
+  "connB": "a@ token + account_id=a@ (control)",
+  "event_b": {
+   "actor": "b@",
+   "domain": "saqr-probe-1797423103-b.com",
+   "status": 200,
+   "request_id": "4de009d4-d776-4663-9e4a-f88dd8595073",
+   "keys": [
+    "request_id"
+   ],
+   "body_head": "{\"request_id\":\"4de009d4-d776-4663-9e4a-f88dd8595073\"}"
+  },
+  "event_a": {
+   "actor": "a@",
+   "domain": "saqr-probe-1797423103-a.com",
+   "status": 200,
+   "request_id": "45b1eb00-62d5-4cc5-bd1d-e31d28db4e97",
+   "keys": [
+    "request_id"
+   ],
+   "body_head": "{\"request_id\":\"45b1eb00-62d5-4cc5-bd1d-e31d28db4e97\"}"
+  }
+ },
+ "connA_messages": [
+  {
+   "type": "welcome",
+   "_at": 4.0,
+   "_conn": "MIS-scoped(a-token,b-account)"
+  },
+  {
+   "identifier": "{\"channel\": \"CallbackChannel\"}",
+   "type": "confirm_subscription",
+   "_at": 4.1,
+   "_conn": "MIS-scoped(a-token,b-account)"
+  },
+  {
+   "identifier": "{\"channel\": \"CallbackChannel\"}",
+   "message": {
+    "request_id": "45b1eb00-62d5-4cc5-bd1d-e31d28db4e97",
+    "domains": [
+     {
+      "domain": "saqr-probe-1797423103-a.com",
+      "available": true,
+      "registration_status": "available",
+      "create": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "renew": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "transfer": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "redeem": {
+       "amount": "129.0",
+       "currency": "USD"
+      }
+     }
+    ],
+    "success": true
+   },
+   "_at": 18.5,
+   "_conn": "MIS-scoped(a-token,b-account)"
+  }
+ ],
+ "connB_messages": [
+  {
+   "type": "welcome",
+   "_at": 4.0,
+   "_conn": "CTRL(a-token,a-account)"
+  },
+  {
+   "identifier": "{\"channel\": \"CallbackChannel\"}",
+   "type": "confirm_subscription",
+   "_at": 4.1,
+   "_conn": "CTRL(a-token,a-account)"
+  },
+  {
+   "identifier": "{\"channel\": \"CallbackChannel\"}",
+   "message": {
+    "request_id": "45b1eb00-62d5-4cc5-bd1d-e31d28db4e97",
+    "domains": [
+     {
+      "domain": "saqr-probe-1797423103-a.com",
+      "available": true,
+      "registration_status": "available",
+      "create": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "renew": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "transfer": {
+       "amount": "15.99",
+       "currency": "USD"
+      },
+      "redeem": {
+       "amount": "129.0",
+       "currency": "USD"
+      }
+     }
+    ],
+    "success": true
+   },
+   "_at": 18.5,
+   "_conn": "CTRL(a-token,a-account)"
+  }
+ ]
+}
