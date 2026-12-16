@@ -1,0 +1,54 @@
+{
+ "ts": "2026-12-16T11:09:54Z",
+ "tests": [
+  {
+   "test": "dt_for_account_a",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/for_account",
+   "status": 200,
+   "body": "{\"response\":[],\"status\":200,\"success\":true,\"timestamp\":\"2026-12-16T03:09:53.206-08:00\"}"
+  },
+  {
+   "test": "dt_shared_company_a",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/9d18b50f-9987-402f-b5f2-1d7c5afe4072",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:09:53-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "dt_RANDOM_company_a",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/6c5f51ca-938f-4bc1-a832-dd7086399d2e",
+   "status": 500,
+   "body": "{\"status\":500,\"error\":\"Internal Server Error\"}"
+  },
+  {
+   "test": "dt_RANDOM_company_b",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/6c5f51ca-938f-4bc1-a832-dd7086399d2e",
+   "status": 500,
+   "body": "{\"status\":500,\"error\":\"Internal Server Error\"}"
+  },
+  {
+   "test": "dt_show_RANDOM_id",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/6c5f51ca-938f-4bc1-a832-dd7086399d2e/show",
+   "status": 500,
+   "body": "{\"status\":500,\"error\":\"Internal Server Error\"}"
+  },
+  {
+   "test": "dt_unauth_RANDOM",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/6c5f51ca-938f-4bc1-a832-dd7086399d2e",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:09:54-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "dt_cancel_RANDOM_id",
+   "method": "PUT",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/domains/domain_transfers/6c5f51ca-938f-4bc1-a832-dd7086399d2e",
+   "status": 500,
+   "body": "{\"status\":500,\"error\":\"Internal Server Error\"}"
+  }
+ ]
+}

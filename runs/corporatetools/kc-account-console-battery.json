@@ -1,0 +1,75 @@
+{
+ "ts": "2026-12-16T11:11:20Z",
+ "tests": [
+  {
+   "test": "acc_sessions",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/account/api/sessions",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_applications",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/account/api/applications",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_credentials",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/account/api/credentials",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_linked_accounts",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/account/api/linked-accounts",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_account",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/account/api/account",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_admin_users",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/auth/admin/realms/northwestregisteredagent.com/users?search=a",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acc_admin_realm",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/auth/admin/realms/northwestregisteredagent.com",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "ct_realm_acct_nwtoken",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/auth/realms/corporatetools.com/account/api/account",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "ct_realm_users_nwtoken",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/auth/admin/realms/corporatetools.com/users?search=a",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "realm_clients_list",
+   "method": "GET",
+   "url": "https://id.northwestregisteredagent.com/auth/realms/northwestregisteredagent.com/auth/admin/realms/northwestregisteredagent.com/clients",
+   "status": 404,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  }
+ ]
+}

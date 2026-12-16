@@ -1,0 +1,53 @@
+{
+ "ts": "2026-12-16T11:11:38Z",
+ "tests": [
+  {
+   "test": "acct_console_html",
+   "status": 200,
+   "len": 1310,
+   "body": "{\"id\":\"f:9b278f4a-99c9-4521-bf0c-37f93b8249a4:c4e3c461-9bfe-45b1-b704-5c5ef7dbcafa\",\"username\":\"a@tolvix.xyz\",\"firstName\":\"Mahmoud\",\"lastName\":\"Ali\",\"email\":\"a@tolvix.xyz\",\"emailVerified\":false,\"userProfileMetadata\":{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"required\":false,\"read"
+  },
+  {
+   "test": "acct_api_root",
+   "status": 404,
+   "len": 30,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acct_api_creds",
+   "status": 404,
+   "len": 30,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acct_resources",
+   "status": 404,
+   "len": 30,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "acct_sessions2",
+   "status": 200,
+   "len": 307,
+   "body": "[{\"id\":\"jBzU8hOGl8E804fQZDcghYne\",\"ipAddress\":\"47.57.232.232\",\"started\":1797419251,\"lastAccess\":1797419496,\"expires\":1797455251,\"clients\":[{\"clientId\":\"ctfrontend\",\"clientName\":\"ctfrontend\",\"userConsentRequired\":false,\"inUse\":false,\"offlineAccess\":false}],\"browser\":\"HeadlessChrome/158.0.0\",\"current\""
+  },
+  {
+   "test": "acct_applications2",
+   "status": 200,
+   "len": 312,
+   "body": "[{\"clientId\":\"ctfrontend\",\"clientName\":\"ctfrontend\",\"description\":\"\",\"userConsentRequired\":false,\"inUse\":true,\"offlineAccess\":false,\"rootUrl\":\"https://accounts.northwestregisteredagent.com\",\"baseUrl\":\"https://accounts.northwestregisteredagent.com\",\"effectiveUrl\":\"https://accounts.northwestregistered"
+  },
+  {
+   "test": "acct_password",
+   "status": 404,
+   "len": 30,
+   "body": "{\"error\":\"HTTP 404 Not Found\"}"
+  },
+  {
+   "test": "openid_userinfo",
+   "status": 200,
+   "len": 298,
+   "body": "{\"sub\":\"f:9b278f4a-99c9-4521-bf0c-37f93b8249a4:c4e3c461-9bfe-45b1-b704-5c5ef7dbcafa\",\"pol_ver\":\"v2\",\"email_verified\":false,\"account_id\":\"988787f6-edbe-42f1-9b3e-334dc502e37c\",\"name\":\"Mahmoud Ali\",\"preferred_username\":\"a@tolvix.xyz\",\"given_name\":\"Mahmoud\",\"family_name\":\"Ali\",\"email\":\"a@tolvix.xyz\"}"
+  }
+ ]
+}

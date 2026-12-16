@@ -1,0 +1,33 @@
+{
+ "ts": "2026-12-16T11:10:59Z",
+ "cors": [
+  {
+   "test": "accounts_nwra_opts_apiv3",
+   "status": 200,
+   "origin_echo": "-",
+   "credentials": "-",
+   "methods": "-"
+  },
+  {
+   "test": "accounts_nwra_opts_features",
+   "status": 404,
+   "origin_echo": "-",
+   "credentials": "-",
+   "methods": "-"
+  },
+  {
+   "test": "ct_onlineaccount_opts_apiv3",
+   "status": 200,
+   "origin_echo": "-",
+   "credentials": "-",
+   "methods": "-"
+  },
+  {
+   "test": "ct_onlineaccount_opts_features",
+   "status": 404,
+   "origin_echo": "-",
+   "credentials": "-",
+   "methods": "-"
+  }
+ ]
+}

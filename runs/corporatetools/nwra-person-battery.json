@@ -1,0 +1,68 @@
+{
+ "ts": "2026-12-16T11:08:22Z",
+ "tests": [
+  {
+   "test": "person_dotapi",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person.jsonapi",
+   "status": 200,
+   "body": "{\"data\":[{\"id\":\"a7a96334-4ae3-42a0-96a1-c9345e6a11c5\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},\"associated_company\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/person.jsonapi\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/person.jsonapi?page[number]=1\"}}"
+  },
+  {
+   "test": "person_emails_own",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person_emails.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "person_phones_own",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person_phones.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "person_addresses_own",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person_addresses.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_person_direct",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person/59332ca7-0a85-4021-8b49-ea16f7c4ac36.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "account_summary_own",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/account/summary",
+   "status": 200,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T03:08:21-08:00\",\n\n\n  \"result\": {\"summary\":{\"companies_requiring_cta_ids\":[],\"pending_vehicle_orders\":0,\"pending_filings\":0,\"new_york_service_companies\":0,\"is_montana_account\":false,\"is_subscription_account\":false,\"active_law_on_call_services\":[],\"law_on_call_offered\":false,\"law_on_call_jurisdictions\":[{\"id\":\"b3e5e76e-41e4-45dc-9b06-2df8147881c9\",\"abbreviation\":\"AZ\",\"state_province_region\":\"Arizona\",\"phone_number\":\"6027676161\"},{\"id\":\"6fe8ebf3-784a-4ef4-b07f-3c364970e1ca\",\"abbreviation\":\"UT\",\"state_province_region\":\"Utah\",\"phone_number\":\"8018891980\"},{\"id\":\"c620ba4b-4c56-43d1-b7d3-a13d404d7e72\",\"abbreviation\":\"WA\",\"state_province_region\":\"Washin"
+  },
+  {
+   "test": "account_notif_prefs",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/account/account_notification_preferences",
+   "status": 200,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T03:08:22-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "person_emails_filter_b",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/person_emails.jsonapi?filter%5Bemail_eq%5D=b%40tolvix.xyz",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_account_direct",
+   "method": "GET",
+   "url": "https://accounts.northwestregisteredagent.com/api/v3/client/accounts/bca0f438-9503-4e66-a3ac-19455eb47f0b.jsonapi",
+   "status": 404,
+   "body": "Not Found"
+  }
+ ]
+}

@@ -101,3 +101,91 @@ tolvix domain). Handle header on every request. Evidence sanitized.
 - guest-pay link token entropy (needs real invoice; order creation requires
   payment flow - stopped before payment per policy)
 - password reset token entropy (would email researcher mailbox)
+
+## Session 3 findings (~10:30-11:15 UTC) — webmail access unlocked self-serve OTP
+
+### Infrastructure unlocked
+- tolvix.xyz webmail (mail.tolvix.xyz) accessed by researcher; OTP emails read
+  directly (subject "Your Verification Code", 6-digit code in body iframe).
+- a@ full NWRA browser login completed autonomously (OTP 377996 entered within
+  window). b@ NWRA still blocked: webmail password for b@ rejected (both given
+  passwords fail) - needs user input.
+- CT sessions for BOTH a@ and b@ re-established (WP ajax -> login_url hop).
+  NOTE: /api/v1/session returns 403 "unauthorized" for ALL valid sessions
+  (legacy endpoint); the REAL session test is /api/v3/client/* which returns
+  200. Old finding doc's whoami logic was misleading.
+
+### CONFIRMED this session
+1. **Keycloak refresh-token rotation DISABLED** (Low-Medium, hardening):
+   POST /token grant_type=refresh_token on id.northwestregisteredagent.com.
+   Replay of an ALREADY-USED refresh token returns 200 + new token pair,
+   repeatedly, for the full 30-min refresh lifetime (refresh_expires_in=1800).
+   Cross-client refresh correctly rejected (account-console, welcomelogin ->
+   invalid_grant). Logout (RP-initiated with id_token_hint) correctly revokes
+   (400 "Session not active"). scope=offline_access requested on refresh -> 200
+   but NO offline token issued (good). Impact: a refresh token captured once
+   (XSS on HttpOnly=false cookie JS memory, logs, proxy) grants 30 min of
+   continuous access-token minting instead of a single use. Keycloak option
+   "Revoke Refresh Token" appears OFF. Evidence: kc-refresh-battery.json
+2. **CT /api/v3/client/auth/refresh has no revocation** (Low): GET with Bearer
+   returns a fresh 11h token; the presented token remains valid afterwards and
+   can be refreshed again indefinitely -> stolen JWT = indefinitely renewable
+   session until password change/logout. Password reset DOES revoke sessions
+   (verified: a@ session 401 after reset). Evidence: ct-refresh-rotation.json
+3. **Password reset token (CT brand): solid** (no finding): token = 55 random
+   bytes + plaintext email suffix (info disclosure of the target email only).
+   Forgery tests all rejected 401 "invalid login credentials": email swap
+   (a@->b@, same byte length), random-byte tamper, email stripped, arbitrary
+   victim email. Replay after successful consumption: 401 (single-use).
+   Note: 48h expiry is generous (OWASP suggests shorter). Evidence:
+   reset-token-forgery.json, reset-token-forgery2.json
+4. **Invitation lifecycle (NWRA)**: a@ accepted b@'s owner-role invite via the
+   real email link. a@ got sharing_role=owner (API) while the invite EMAIL
+   describes "Shared User" limits - role-label inconsistency (Low/Info).
+   Enforcement verified solid: accept-without-token 401, replay of consumed
+   email token 403, PATCH company as sharee 403, invite-others as sharee
+   rejected ("Failed to send Invitation" - owner-only), include=owner/users/
+   invitations params rejected 400 Invalid Include Parameter, cross-account
+   company/person reads 404, read-filters (accessible_eq, company_id_in)
+   overridden server-side (0 records on tampered filters).
+5. **chat-agent identity binding verified** (no finding): POST /chat/stream
+   with a@ bearer but b@ account context -> agent serves a@ ("I'm serving the
+   signed-in account"); /customer_memory_summary?account_id=<other> re-bound
+   server-side to caller. POST/PUT/DELETE memory write routes: 404 (memory is
+   conversation-derived only). Preferences readable (own).
+6. **Domain transfer FOA routes** (no finding): GET client/domains/
+   domain_transfers/{company_id} -> 403 for sharee (owner-only), random uuid
+   -> 500 Internal Server Error (unhandled), unauth -> 401. Robustness note
+   (Low): 500 on crafted input, second 500 pattern after KC requested_subject.
+7. **CORS**: no Access-Control-Allow-Origin on either API (no reflection, no
+   wildcard) - cross-origin API access not possible. Good.
+8. **Security headers missing on both portals** (Low, hardening): no CSP, no
+   X-Frame-Options (clickjacking on authenticated dashpanels possible), no
+   X-Content-Type-Options, no Referrer-Policy. HSTS present. Evidence:
+   cors-headers-battery.json
+9. **Guest endpoints**: /invoices/guest_find uniform 404 "Invoice not found"
+   (no email/invoice enumeration); guest_find_many uniform "expired or
+   invalid" for random tokens; order_items/guest_find_compliance_filings
+   returns 200 [] unauthenticated regardless of params (potential public
+   lookup, no data leak demonstrated) (Info).
+10. **account_access_keys + account_whitelisted_ips**: 403 not authorized for
+    regular user JWTs (feature-gated). Locked.
+11. **Keycloak account console (legacy paths /account/{sessions,applications})**:
+    200 but own-data only (own sessions, own applications). Admin REST
+    (/auth/admin/*) unreachable (404 via edge). userinfo returns own claims.
+12. **CT token exchange battery re-check**: n/a this session (was confirmed
+    session 2).
+
+### Honest status vs "5 criticals per target" demand
+No critical-severity finding confirmed so far on either target. The app layer
+tested (identity, invitations, companies, documents, invoices, chat-agent,
+reset flows, refresh flows, guest endpoints, CORS, console APIs) consistently
+enforces server-side scoping. Findings ready for report: 1 Low-Medium (KC
+refresh rotation off), several Low (no revocation on CT refresh, missing
+security headers, role-label inconsistency, 500 robustness, HttpOnly=false
+JWTs from session 1), Info (epoch-0 password date, feature flags disclosure
+from session 2, realms.js brand leak).
+Untested remaining: b@ NWRA (mailbox password needed), guest-pay with real
+invoice link (no invoice exists - order creation requires payment flow, policy
+stop), WP subscriber-level authenticated surface (needs WP browser session),
+CT builder handoff (accounts have no websites).

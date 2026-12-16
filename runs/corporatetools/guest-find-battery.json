@@ -1,0 +1,61 @@
+{
+ "ts": "2026-12-16T11:10:25Z",
+ "tests": [
+  {
+   "test": "gf_no_params",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find",
+   "status": 404,
+   "body": "{\"error\":\"Invoice not found\"}"
+  },
+  {
+   "test": "gf_email_a",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find?email=a%40tolvix.xyz",
+   "status": 404,
+   "body": "{\"error\":\"Invoice not found\"}"
+  },
+  {
+   "test": "gf_email_b",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find?email=b%40tolvix.xyz",
+   "status": 404,
+   "body": "{\"error\":\"Invoice not found\"}"
+  },
+  {
+   "test": "gf_email_random",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find?email=nonexistentcdfb3e%40tolvix.xyz",
+   "status": 404,
+   "body": "{\"error\":\"Invoice not found\"}"
+  },
+  {
+   "test": "gf_invoice_num",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find?invoice_number=100001",
+   "status": 404,
+   "body": "{\"error\":\"Invoice not found\"}"
+  },
+  {
+   "test": "gfm_random_token",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/invoices/guest_find_many?token=2aab3096-af33-4b35-a26d-c6d626f70aa8",
+   "status": 404,
+   "body": "{\"error\":\"This payment link has expired or is no longer valid\"}"
+  },
+  {
+   "test": "sv_guest_find",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/services/guest_find",
+   "status": 401,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:10:25-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "oi_guest_compliance",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/order_items/guest_find_compliance_filings",
+   "status": 200,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T03:10:25-08:00\",\n\n\n  \"result\": []\n}\n"
+  }
+ ]
+}

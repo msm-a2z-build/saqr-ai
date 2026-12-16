@@ -1,0 +1,33 @@
+{
+ "ts": "2026-12-16T11:12:00Z",
+ "tests": [
+  {
+   "test": "mem_OPTIONS",
+   "method": "OPTIONS",
+   "url": "https://chat-agent.corporatetools.com/customer_memory",
+   "status": 405,
+   "body": "{\"detail\":\"Method Not Allowed\"}"
+  },
+  {
+   "test": "mem_POST_inject",
+   "method": "POST",
+   "url": "https://chat-agent.corporatetools.com/customer_memory",
+   "status": 404,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "mem_GET",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/customer_memory",
+   "status": 404,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "prefs_PUT",
+   "method": "PUT",
+   "url": "https://chat-agent.corporatetools.com/customer_ai_preferences",
+   "status": 404,
+   "body": "{\"detail\":\"Not Found\"}"
+  }
+ ]
+}

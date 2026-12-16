@@ -1,0 +1,33 @@
+{
+ "ts": "2026-12-16T11:08:59Z",
+ "tests": [
+  {
+   "test": "a_access_keys_list",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/account_access_keys?enabled=all",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:08:58-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "a_whitelisted_ips",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/account_whitelisted_ips",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:08:58-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "a_agent_chat",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/agent_chat",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "b_access_keys_list",
+   "method": "GET",
+   "url": "https://corporatetools.onlineaccount.net/api/v3/client/account_access_keys?enabled=all",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T03:08:59-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  }
+ ]
+}
