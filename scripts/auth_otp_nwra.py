@@ -94,9 +94,12 @@ def find_otp_form(body):
 
 
 def save_cookies(s, state):
-    state["cookies"] = [
+    cookies = [
         {"name": c.name, "value": c.value, "domain": c.domain,
          "path": c.path, "secure": c.secure} for c in s.cookies]
+    state["cookies"] = cookies
+    state["cookie_header"] = "; ".join(
+        f"{c['name']}={c['value']}" for c in cookies)
 
 
 def restore_cookies(s, cookies):
@@ -258,23 +261,42 @@ def phase1(email, password, label):
 
 def phase2(label, code):
     rec = {"target": "northwestregisteredagent.com", "realm": REALM,
-           "label": label, "phase": 2}
+           "label": label, "phase": 2, "mode": "cookie-header"}
     sp = TOKDIR / f"nwra-otp-state-{label}.json"
     if not sp.exists():
         rec["verdict"] = "NO_STATE_FILE"
         log_evidence(rec); print(json.dumps(rec, ensure_ascii=False)); return 1
     st = json.loads(sp.read_text())
+    cur = {}
+    for pair in (st.get("cookie_header") or "").split("; "):
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            cur[k] = v
+    if not cur:
+        cur = {c["name"]: c["value"] for c in st.get("cookies") or []}
+
+    def hdr():
+        return {**H, "Cookie": "; ".join(f"{k}={v}" for k, v in cur.items())}
+
+    def merge(r):
+        for c in r.cookies:
+            cur[c.name] = c.value
+
     s = new_session()
-    restore_cookies(s, st["cookies"])
     data = dict(st.get("otp_hidden") or {})
     data[st.get("otp_field") or "otp"] = code
     r = s.post(st["otp_action"],
-               headers={**H, "Content-Type": "application/x-www-form-urlencoded",
+               headers={**hdr(), "Content-Type": "application/x-www-form-urlencoded",
                         "Origin": ORIGIN, "Referer": st.get("referer") or ORIGIN},
                data=data, timeout=25, allow_redirects=False)
+    merge(r)
     rec["otp_status"] = r.status_code
     rec["otp_location"] = (r.headers.get("location") or "")[:140]
     body = r.text
+    (TOKDIR / f"debug-otp-{label}.html").write_text(body)
+    rec["page_markers"] = [m for m in ("login-page-expired", "incorrect",
+                                       "invalid", "oops", "expired")
+                           if m in body.lower()]
     verdict = None
     code_auth = None
     if r.status_code in (301, 302, 303):
@@ -286,30 +308,65 @@ def phase2(label, code):
         elif "code=" in loc:
             code_auth = parse_qs(urlparse(loc).query).get("code", [None])[0]
         else:
-            code_auth = follow_chain(s, loc, rec)
+            nxt = loc
+            for _ in range(6):
+                u = nxt if nxt.startswith("http") else f"{ORIGIN}{nxt}"
+                rr = s.get(u, headers=hdr(), timeout=25, allow_redirects=False)
+                merge(rr)
+                loc2 = rr.headers.get("location", "")
+                if rr.status_code in (301, 302, 303) and "code=" in loc2:
+                    code_auth = parse_qs(urlparse(loc2).query).get("code", [None])[0]
+                    break
+                if rr.status_code in (301, 302, 303) and loc2:
+                    nxt = loc2; continue
+                if rr.status_code == 200:
+                    (TOKDIR / f"debug-otp-{label}.html").write_text(rr.text)
+                break
     elif r.status_code == 200:
         low = body.lower()
-        if "incorrect" in low or "invalid" in low or "oops" in low:
+        if "login-page-expired" in low or "expired" in low:
+            rec["verdict"] = "SESSION_EXPIRED"
+            verdict = "SESSION_EXPIRED"
+        elif "incorrect" in low or "invalid" in low or "oops" in low:
             rec["verdict"] = "OTP_INVALID"
             verdict = "OTP_INVALID"
-        elif "login-actions" in r.url or "code" in low:
-            # page re-rendered: maybe another step; try re-extract form action
+        else:
             a = re.search(r'<form\b[^>]*action="([^"]+)"', body, re.I)
-            rec["otp_page_form_action"] = (a.group(1)[:120] if a else None)
+            rec["otp_page_form_action"] = (a.group(1)[:160] if a else None)
             rec["verdict"] = "OTP_PAGE_200"
             verdict = "OTP_PAGE_200"
-        else:
-            rec["verdict"] = f"OTP_HTTP_200_UNKNOWN"
-            verdict = rec["verdict"]
     else:
         rec["verdict"] = f"OTP_HTTP_{r.status_code}"
         verdict = rec["verdict"]
 
     tokens = None
     if code_auth:
-        tokens = exchange_token(s, code_auth, st["verifier"], rec)
-        rec["verdict"] = "AUTH_SUCCESS"
-        verdict = "AUTH_SUCCESS"
+        tr = s.post(f"{KC_BASE}/realms/{REALM}/protocol/openid-connect/token",
+                    headers={**hdr(), "Content-Type": "application/x-www-form-urlencoded"},
+                    data={"grant_type": "authorization_code", "code": code_auth,
+                          "client_id": CLIENT, "redirect_uri": REDIRECT_URI,
+                          "code_verifier": st["verifier"]}, timeout=25)
+        rec["token_status"] = tr.status_code
+        if tr.status_code == 200:
+            tokens = tr.json()
+            rec["token_summary"] = {
+                "has_access_token": bool(tokens.get("access_token")),
+                "token_type": tokens.get("token_type"),
+                "session_state": (tokens.get("session_state") or "")[:8],
+                "scope": tokens.get("scope")}
+            try:
+                payload = tokens["access_token"].split(".")[1]
+                payload += "=" * (-len(payload) % 4)
+                claims = json.loads(base64.urlsafe_b64decode(payload))
+                rec["preferred_username"] = claims.get("preferred_username")
+                rec["realm_roles"] = (claims.get("realm_access") or {}).get("roles", [])[:20]
+            except Exception as e:
+                rec["claims_error"] = str(e)
+        else:
+            rec["token_error"] = tr.text[:200]
+        if tokens:
+            rec["verdict"] = "AUTH_SUCCESS"
+            verdict = "AUTH_SUCCESS"
     log_evidence(rec)
     if tokens:
         dump(tokens, TOKDIR / f"nwra-{label}.json")
