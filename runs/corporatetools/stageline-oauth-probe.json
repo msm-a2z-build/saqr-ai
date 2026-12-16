@@ -1,0 +1,59 @@
+{
+ "captured": "2026-12-16T09:19:51Z",
+ "tests": [
+  {
+   "test": "stageline-api/",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "stageline-api/health",
+   "status": 200,
+   "len": 30,
+   "body": "All gud in stage manager land!"
+  },
+  {
+   "test": "stageline-api/openapi.json",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "stageline-api/docs",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "stageline-api/api",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "oauth/api",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "oauth/api/session",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "oauth/api/health",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "oauth/healthz",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  }
+ ]
+}

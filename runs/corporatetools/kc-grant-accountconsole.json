@@ -1,0 +1,20 @@
+{
+ "captured": "2026-12-16T09:09:21Z",
+ "tests": [
+  {
+   "test": "magiccode_acctconsole_form",
+   "status": 400,
+   "body": "{\"error\":\"unauthorized_client\",\"error_description\":\"Client not allowed to use the magic-code grant\"}"
+  },
+  {
+   "test": "password_acctconsole_form",
+   "status": 400,
+   "body": "{\"error\":\"unauthorized_client\",\"error_description\":\"Client not allowed for direct access grants\"}"
+  },
+  {
+   "test": "tokexch_acctconsole_form",
+   "status": 403,
+   "body": "{\"error\":\"access_denied\",\"error_description\":\"Client is not the holder of the token\"}"
+  }
+ ]
+}

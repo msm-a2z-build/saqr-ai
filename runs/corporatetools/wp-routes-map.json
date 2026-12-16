@@ -1,0 +1,555 @@
+{
+ "captured": "2026-12-16T09:22:24Z",
+ "mcp": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/mcp",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/mcp/mcp-oauth-server",
+    "methods": [
+     "POST",
+     "GET",
+     "DELETE"
+    ]
+   }
+  ]
+ },
+ "frontend-toolbox-plugin/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/frontend-toolbox-plugin/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/frontend-toolbox-plugin/v1/server-text-files/(?P<file>[a-z0-9.\\-]+)",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/frontend-toolbox-plugin/v1/livehelpnow/token",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/frontend-toolbox-plugin/v1/alerts",
+    "methods": [
+     "GET"
+    ]
+   }
+  ]
+ },
+ "fe-toolbox-link-checker/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/fe-toolbox-link-checker/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/fe-toolbox-link-checker/v1/map-data",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/fe-toolbox-link-checker/v1/query-pages",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/fe-toolbox-link-checker/v1/bulk-fix-links",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/fe-toolbox-link-checker/v1/final-url",
+    "methods": [
+     "POST"
+    ]
+   }
+  ]
+ },
+ "vueforms/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/vueforms/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/vueforms/v1/get_cookie",
+    "methods": [
+     "GET"
+    ]
+   }
+  ]
+ },
+ "simple-history/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/simple-history/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/email-report/preview/email",
+    "methods": [
+     "POST",
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/email-report/preview/html",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events",
+    "methods": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/aggregate",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/has-updates",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/(?P<id>[\\d]+)",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/(?P<id>[\\d]+)/stick",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/backfill-status",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/(?P<id>[\\d]+)/unstick",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/(?P<id>[\\d]+)/react",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events/(?P<id>[\\d]+)/unreact",
+    "methods": [
+     "POST"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/search-options",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/search-user",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/summary",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/users",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/content",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/media",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/plugins",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/core",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/peak-days",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/peak-times",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/activity-overview",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/stats/notes",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/support-info",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/support-info/health-check",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/users/(?P<id>\\d+)/card",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/initiators/(?P<type>[a-z_]+)/card",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/events-view",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/simple-history/v1/sidebar-visibility",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   }
+  ]
+ },
+ "mtphrSettings/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/mtphrSettings/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/mtphrSettings/v1/settings",
+    "methods": [
+     "POST"
+    ]
+   }
+  ]
+ },
+ "redirection/v1": {
+  "status": 200,
+  "routes": [
+   {
+    "route": "/redirection/v1",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/redirect",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/redirect/(?P<id>[\\d]+)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/redirect/post",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/bulk/redirect/(?P<bulk>delete|enable|disable|reset)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/group",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/group/dropdown",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/group/(?P<id>[\\d]+)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/bulk/group/(?P<bulk>delete|enable|disable)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/log",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/bulk/log/(?P<bulk>delete)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/404",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/bulk/404/(?P<bulk>delete)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/setting",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin/delete",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin/test",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH",
+     "DELETE"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin/data",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin/finish",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/plugin/fix",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/import/file/(?P<group_id>\\d+)",
+    "methods": [
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/import/plugin",
+    "methods": [
+     "GET",
+     "POST",
+     "PUT",
+     "PATCH"
+    ]
+   },
+   {
+    "route": "/redirection/v1/import/plugin/(?P<plugin>[a-z0-9-]+)/preview",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/(?P<module>1|2|3|all)/(?P<format>csv|apache|nginx|json|redirects-file)",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/redirect/preview",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/redirect",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/log/preview",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/group/(?P<format>csv|json)",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/log/(?P<format>csv|json)",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/404/preview",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/404/(?P<format>csv|json)",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/bundle",
+    "methods": [
+     "GET"
+    ]
+   },
+   {
+    "route": "/redirection/v1/export/bundle/preview",
+    "methods": [
+     "GET"
+    ]
+   }
+  ]
+ }
+}

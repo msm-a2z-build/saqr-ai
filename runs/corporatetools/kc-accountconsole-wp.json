@@ -1,0 +1,29 @@
+{
+ "captured": "2026-12-16T09:09:11Z",
+ "tests": [
+  {
+   "test": "magiccode_account_console",
+   "status": 400,
+   "len": 84,
+   "body": "{\"error\":\"invalid_request\",\"error_description\":\"Missing form parameter: grant_type\"}"
+  },
+  {
+   "test": "password_grant_account_console",
+   "status": 400,
+   "len": 84,
+   "body": "{\"error\":\"invalid_request\",\"error_description\":\"Missing form parameter: grant_type\"}"
+  },
+  {
+   "test": "wp_users_enum",
+   "status": 401,
+   "len": 106,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"You must be logged in to access this endpoint.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "wp_users_enum_plain",
+   "status": 401,
+   "len": 106,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"You must be logged in to access this endpoint.\",\"data\":{\"status\":401}}"
+  }
+ ]
+}

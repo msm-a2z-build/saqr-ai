@@ -1,0 +1,83 @@
+{
+ "captured": "2026-12-16T09:22:43Z",
+ "tests": [
+  {
+   "test": "sh_events_unauth",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "sh_event_1_unauth",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "sh_aggregate_unauth",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "sh_search_options",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "sh_email_preview_html",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "sh_backfill_status",
+   "status": 401,
+   "len": 110,
+   "body": "{\"code\":\"rest_forbidden_context\",\"message\":\"Sorry, you are not allowed to view events.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "redir_list_unauth",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "redir_404_log_unauth",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "redir_settings_unauth",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "linkchecker_mapdata",
+   "status": 400,
+   "len": 125,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): filename\",\"data\":{\"status\":400,\"params\":[\"filename\"]}}"
+  },
+  {
+   "test": "vueforms_get_cookie",
+   "status": 400,
+   "len": 119,
+   "body": "{\"code\":\"rest_missing_callback_param\",\"message\":\"Missing parameter(s): names\",\"data\":{\"status\":400,\"params\":[\"names\"]}}"
+  },
+  {
+   "test": "fe_alerts",
+   "status": 401,
+   "len": 98,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Sorry, you are not allowed to do that.\",\"data\":{\"status\":401}}"
+  },
+  {
+   "test": "mcp_oauth_server_get",
+   "status": 403,
+   "len": 146,
+   "body": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+  }
+ ]
+}

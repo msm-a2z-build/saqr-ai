@@ -1,0 +1,51 @@
+{
+ "captured": "2026-12-16T09:10:10Z",
+ "tests": [
+  {
+   "test": "self_exchange_decode",
+   "status": 200,
+   "claims": {
+    "azp": "ctfrontend",
+    "aud": [
+     "ctapi3",
+     "account"
+    ],
+    "sub": "f:9b278f4a-99c9-4521-bf0c-37f93b8249a4:29bd1620-b70a-4269-819c-9dc6924c86a2",
+    "scope": "openid ctaccount email profile",
+    "realm_access": {
+     "roles": [
+      "offline_access",
+      "uma_authorization"
+     ]
+    },
+    "resource_access": {
+     "ctapi3": {
+      "roles": [
+       "user"
+      ]
+     },
+     "account": {
+      "roles": [
+       "manage-account",
+       "manage-account-links",
+       "view-profile"
+      ]
+     }
+    },
+    "session_state": null,
+    "typ": "Bearer"
+   },
+   "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJGZ1dFc1ZaM1AtVDl2eHVaZGpVZUNVdlkzaF95eGljOU9hQzVDTmpiZjdRIn0.eyJleHAiOjE3OTc0MTI1MTAsImlhdCI6MTc5NzQxMjIxMCwiYXV0aF90aW1lIjoxNzk3NDA4MDQyLCJqdGkiOiJvbnJ0bmE6MTQxNGIwZGYtYjMyOC05YmM1LTFmNjgtOWVlNmZlZDA2Zjg2IiwiaXNzIjoiaHR0cHM6Ly9pZC5ub3J0aHdlc3RyZWdpc3RlcmVkYWdlbnQuY29tL2F1dGgvcmVhbG1zL25vcnRod2VzdHJlZ2lzdGVyZWRhZ2VudC5jb20iLCJhdWQiOlsiY3RhcGkzIiwiYWNjb3VudCJdLCJzdWIiOiJmOjliMjc4ZjRhLTk5YzktNDUyMS1iZjBjLTM3ZjkzYjgyNDlhNDoyOWJkMTYyMC1iNzBhLTQyNjktODE5Yy05ZGM2OTI0Yzg2YTIiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJjdGZyb250ZW5kIiwic2lkIjoiZ0g3a09zVzFUamh4ZnkwX01BOEtVZTFnIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHBzOi8vYWNjb3VudHMubm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50LmNvbSIsImh0dHBzOi8vbm9ydGh3ZXN0cmVnaXN0ZXJlZGFnZW50Lm9ubGluZWFjY291bnQubmV0Il0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiY3RhcGkzIjp7InJvbGVzIjpbInVzZXIiXX0sImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoib3BlbmlkIGN0YWNjb3VudCBlbWFpbCBwcm9maWxlIiwicG9sX3ZlciI6InYyIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJhY2NvdW50X2lkIjoiYmNhMGY0MzgtOTUwMy00ZTY2LWEzYWMtMTk0NTVlYjQ3ZjBiIiwibmFtZSI6Ik1haG1vdWQgQWxpIiwicHJlZmVycmVkX3VzZXJuYW1lIjoiYkB0b2x2aXgueHl6IiwiZ2l2ZW5fbmFtZSI6Ik1haG1vdWQiLCJmYW1pbHlfbmFtZSI6IkFsaSIsImVtYWlsIjoiYkB0b2x2aXgueHl6In0.NNh_cUyHYS98vNraEbcxPrXNpSWKXF3fnEGasCoElck5RkiI7sVdQMaGjtbJs1qooZop-3oP9-0_TkyHAEGtZpzTz08KZA-ic7IyF4v9kH7-uPPbsKx03pzsgf8o6JzQQmo5c3x-UywEaVRIJFR0TB9p1Qgg1mgn8Vl2ykNA8Rgh8lM6rmDcR37gkTsKpLakN4AKglMZHa0CtE1UufcOBLYFADQB_wOMP8GutOhM8pFljiHTeqxdqV5xWl-eSL5RXxlsrFMdImyGODUYUBQIex8xa4c3HcRu7YJv9m4g3MDm8eaFVyN5tg81p6MutkLdYg5N14nLgQSYZucFHvMItw"
+  },
+  {
+   "test": "impersonation_requested_subject",
+   "status": 500,
+   "body": "{\"error\":\"unknown_error\",\"error_description\":\"For more on this error consult the server log.\"}"
+  },
+  {
+   "test": "impersonation_requested_subject_hashed",
+   "status": 500,
+   "body": "{\"error\":\"unknown_error\",\"error_description\":\"For more on this error consult the server log.\"}"
+  }
+ ]
+}

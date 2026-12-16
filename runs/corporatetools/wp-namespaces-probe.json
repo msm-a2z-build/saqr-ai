@@ -1,0 +1,71 @@
+{
+ "captured": "2026-12-16T09:22:10Z",
+ "tests": [
+  {
+   "test": "mcp_root",
+   "status": 200,
+   "len": 599,
+   "body": "{\"namespace\":\"mcp\",\"routes\":{\"\\/mcp\":{\"namespace\":\"mcp\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"mcp\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/mcp\"}]}},\"\\/mcp\\/mcp-oauth-server\":{\"namespace\":\"mcp\",\"methods\":[\"POST\",\"GET\",\"DELETE\"],\"endpoints\":[{\"methods\":[\"POST\","
+  },
+  {
+   "test": "mcp_root_slash",
+   "status": 403,
+   "len": 146,
+   "body": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+  },
+  {
+   "test": "mcp_tools",
+   "status": 403,
+   "len": 146,
+   "body": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+  },
+  {
+   "test": "content_agent_root",
+   "status": 403,
+   "len": 146,
+   "body": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+  },
+  {
+   "test": "fe_toolbox_root",
+   "status": 200,
+   "len": 1205,
+   "body": "{\"namespace\":\"frontend-toolbox-plugin\\/v1\",\"routes\":{\"\\/frontend-toolbox-plugin\\/v1\":{\"namespace\":\"frontend-toolbox-plugin\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"frontend-toolbox-plugin\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/frontend-toolbox-plugin\\"
+  },
+  {
+   "test": "link_checker_root",
+   "status": 200,
+   "len": 1593,
+   "body": "{\"namespace\":\"fe-toolbox-link-checker\\/v1\",\"routes\":{\"\\/fe-toolbox-link-checker\\/v1\":{\"namespace\":\"fe-toolbox-link-checker\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"fe-toolbox-link-checker\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/fe-toolbox-link-checker\\"
+  },
+  {
+   "test": "link_checker_jobs",
+   "status": 404,
+   "len": 114,
+   "body": "{\"code\":\"rest_no_route\",\"message\":\"No route was found matching the URL and request method.\",\"data\":{\"status\":404}}"
+  },
+  {
+   "test": "vueforms_root",
+   "status": 200,
+   "len": 652,
+   "body": "{\"namespace\":\"vueforms\\/v1\",\"routes\":{\"\\/vueforms\\/v1\":{\"namespace\":\"vueforms\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"vueforms\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/vueforms\\/v1\"}]}},\"\\/vueforms\\/v1\\/get_cookie\":{\"namespace\":\"vueforms\\/v1\",\"methods\""
+  },
+  {
+   "test": "redirection_root",
+   "status": 200,
+   "len": 15130,
+   "body": "{\"namespace\":\"redirection\\/v1\",\"routes\":{\"\\/redirection\\/v1\":{\"namespace\":\"redirection\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"redirection\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/redirection\\/v1\"}]}},\"\\/redirection\\/v1\\/redirect\":{\"namespace\":\"redirec"
+  },
+  {
+   "test": "simple_history_root",
+   "status": 200,
+   "len": 39820,
+   "body": "{\"namespace\":\"simple-history\\/v1\",\"routes\":{\"\\/simple-history\\/v1\":{\"namespace\":\"simple-history\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"simple-history\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/simple-history\\/v1\"}]}},\"\\/simple-history\\/v1\\/email-report\\"
+  },
+  {
+   "test": "mtphr_root",
+   "status": 200,
+   "len": 665,
+   "body": "{\"namespace\":\"mtphrSettings\\/v1\",\"routes\":{\"\\/mtphrSettings\\/v1\":{\"namespace\":\"mtphrSettings\\/v1\",\"methods\":[\"GET\"],\"endpoints\":[{\"methods\":[\"GET\"],\"args\":{\"namespace\":{\"default\":\"mtphrSettings\\/v1\",\"required\":false},\"context\":{\"default\":\"view\",\"required\":false}}}],\"_links\":{\"self\":[{\"href\":\"https:\\/\\/www.corporatetools.com\\/wp-json\\/mtphrSettings\\/v1\"}]}},\"\\/mtphrSettings\\/v1\\/settings\":{\"namespa"
+  }
+ ]
+}

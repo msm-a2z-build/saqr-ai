@@ -1,0 +1,30 @@
+{
+ "captured": "2026-12-16T09:09:49Z",
+ "tests": [
+  {
+   "test": "tokexch_ctfrontend_self",
+   "status": 200,
+   "body": "{\"access_token\":\"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJGZ1dFc1ZaM1AtVDl2eHVaZGpVZUNVdlkzaF95eGljOU9hQzVDTmpiZjdRIn0.eyJleHAiOjE3OTc0MTI0OTAsImlhdCI6MTc5NzQxMjE5MCwiYXV0aF90aW1lIjoxNzk3NDA4MDQyLCJqdGkiOiJvbnJ0bmE6NTBlZWMyMDUtMjI0Ny0wZTc0LWM5NmYtOTJmMDdiNzE4ZGYxIiwiaXNzIjoiaHR0cHM6Ly9pZC5ub3J0aHdlc3RyZWdpc3RlcmVkYWdlbnQuY29tL2F1dGgvcmVhbG1zL25vcnRod2VzdHJlZ2lzdGVyZWRhZ2VudC5jb20iLCJhdWQ"
+  },
+  {
+   "test": "tokexch_aud_account",
+   "status": 403,
+   "body": "{\"error\":\"access_denied\",\"error_description\":\"Client not allowed to exchange\"}"
+  },
+  {
+   "test": "tokexch_aud_ctapi3",
+   "status": 403,
+   "body": "{\"error\":\"access_denied\",\"error_description\":\"Client not allowed to exchange\"}"
+  },
+  {
+   "test": "tokexch_aud_realm-management",
+   "status": 403,
+   "body": "{\"error\":\"access_denied\",\"error_description\":\"Client not allowed to exchange\"}"
+  },
+  {
+   "test": "tokexch_aud_broker",
+   "status": 403,
+   "body": "{\"error\":\"access_denied\",\"error_description\":\"Client not allowed to exchange\"}"
+  }
+ ]
+}

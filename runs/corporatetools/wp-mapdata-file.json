@@ -1,0 +1,71 @@
+{
+ "captured": "2026-12-16T09:23:05Z",
+ "tests": [
+  {
+   "test": "md_safe_sitemap.xml",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "md_safe_map.json",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "md_safe_links.json",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "md_trav_wpconfig",
+   "status": 403,
+   "len": 4552,
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta"
+  },
+  {
+   "test": "md_trav_wpconfig_raw",
+   "status": 403,
+   "len": 4552,
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta"
+  },
+  {
+   "test": "md_trav_wpconfig_dotslash",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "md_trav_wpconfig_enc",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "md_abs_passwd",
+   "status": 403,
+   "len": 4552,
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta"
+  },
+  {
+   "test": "md_plain_wpconfig",
+   "status": 403,
+   "len": 85,
+   "body": "{\"code\":\"rest_forbidden\",\"message\":\"Insufficient permissions.\",\"data\":{\"status\":403}}"
+  },
+  {
+   "test": "gc_test",
+   "status": 200,
+   "len": 64,
+   "body": "{\"test\":{\"exists\":false,\"cookieName\":\"test\",\"cookieValue\":null}}"
+  },
+  {
+   "test": "gc_array_test",
+   "status": 400,
+   "len": 144,
+   "body": "{\"code\":\"rest_invalid_param\",\"message\":\"Invalid parameter(s): names\",\"data\":{\"status\":400,\"params\":{\"names\":\"Invalid parameter.\"},\"details\":[]}}"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "captured": "2026-12-16T09:21:52Z",
+ "tests": [
+  {
+   "test": "b_websites_ct",
+   "method": "GET",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "wp_xmlrpc_listmethods",
+   "status": 403,
+   "len": 4552,
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n<meta http-equiv=\"X-UA-Compatible\" "
+  },
+  {
+   "test": "wp_json_namespaces",
+   "status": 200,
+   "namespaces": [
+    "oembed/1.0",
+    "content-agent/v1",
+    "vueforms/v1",
+    "mtphrSettings/v1",
+    "post-duplicator/v1",
+    "redirection/v1",
+    "rankmath/v1",
+    "rankmath/v1/setupWizard",
+    "rankmath/v1/an",
+    "simple-history/v1",
+    "rankmath/v1/in",
+    "rankmath/v1/status",
+    "frontend-toolbox-plugin/v1",
+    "fe-toolbox-link-checker/v1",
+    "frontend-toolbox-plugin/jobs/v1",
+    "rankmath/v1/link-genius",
+    "content-agent",
+    "mcp",
+    "wp/v2",
+    "wp-site-health/v1"
+   ]
+  }
+ ]
+}
