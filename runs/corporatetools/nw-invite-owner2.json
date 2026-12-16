@@ -1,0 +1,20 @@
+{
+ "captured": "2026-12-16T09:06:53Z",
+ "tests": [
+  {
+   "test": "invitee_emailAddress",
+   "status": 400,
+   "body": "{\"errors\":{\"first_name\":[\"can't be blank\"],\"last_name\":[\"can't be blank\"]}}"
+  },
+  {
+   "test": "invitee_email_address_snake",
+   "status": 400,
+   "body": "{\"errors\":{\"first_name\":[\"can't be blank\"],\"last_name\":[\"can't be blank\"]}}"
+  },
+  {
+   "test": "top_email_address_snake",
+   "status": 200,
+   "body": "{\"success\":true,\"message\":\"Invitation sent successfully!\"}"
+  }
+ ]
+}

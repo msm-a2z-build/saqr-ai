@@ -1,0 +1,88 @@
+{
+ "captured": "2026-12-16T08:59:24Z",
+ "auth": "b@ ct portal JWT",
+ "tests": [
+  {
+   "test": "legal-api/",
+   "status": 404,
+   "len": 24,
+   "body": "{\"message\":\"Not Found\"}\n"
+  },
+  {
+   "test": "legal-api/health",
+   "status": 404,
+   "len": 24,
+   "body": "{\"message\":\"Not Found\"}\n"
+  },
+  {
+   "test": "legal-api/openapi.json",
+   "status": 404,
+   "len": 24,
+   "body": "{\"message\":\"Not Found\"}\n"
+  },
+  {
+   "test": "iam/",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "iam/health",
+   "status": 200,
+   "len": 7,
+   "body": "All gud"
+  },
+  {
+   "test": "iam/openapi.json",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "industry-insights-api/",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "industry-insights-api/health",
+   "status": 404,
+   "len": 34,
+   "body": "{\"status\":404,\"error\":\"Not Found\"}"
+  },
+  {
+   "test": "comms/",
+   "error": "HTTPSConnectionPool(host='comms.corporatetools.com', port=443): Max retries exce"
+  },
+  {
+   "test": "comms/health",
+   "error": "HTTPSConnectionPool(host='comms.corporatetools.com', port=443): Max retries exce"
+  },
+  {
+   "test": "v2-workflows-public/",
+   "error": "HTTPSConnectionPool(host='v2-workflows-public.corporatetools.com', port=443): Ma"
+  },
+  {
+   "test": "v2-workflows-public/health",
+   "error": "HTTPSConnectionPool(host='v2-workflows-public.corporatetools.com', port=443): Ma"
+  },
+  {
+   "test": "oauth/",
+   "status": 200,
+   "len": 7016,
+   "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <!-- Metadata and Misc -->\n    <meta charset=\"utf-8\" />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" content=\"width=device-width,initia"
+  },
+  {
+   "test": "oauth/health",
+   "status": 200,
+   "len": 0,
+   "body": ""
+  },
+  {
+   "test": "kc_ct_wellknown",
+   "status": 404,
+   "len": 32,
+   "body": "{\"error\":\"Realm does not exist\"}"
+  }
+ ]
+}

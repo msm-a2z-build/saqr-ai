@@ -1,0 +1,20 @@
+{
+ "captured": "2026-12-16T09:06:39Z",
+ "tests": [
+  {
+   "test": "owner_email_field",
+   "status": 422,
+   "body": "{\"error\":[\"Email address can't be blank\",\"Email address is invalid\"]}"
+  },
+  {
+   "test": "owner_emailAddress_person",
+   "status": 422,
+   "body": "{\"error\":[\"Email address can't be blank\",\"Email address is invalid\"]}"
+  },
+  {
+   "test": "owner_invitees_array",
+   "status": 400,
+   "body": "{\"errors\":{\"first_name\":[\"can't be blank\"],\"last_name\":[\"can't be blank\"]}}"
+  }
+ ]
+}

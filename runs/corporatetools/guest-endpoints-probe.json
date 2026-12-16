@@ -1,0 +1,61 @@
+{
+ "captured": "2026-12-16T09:01:09Z",
+ "tests": [
+  {
+   "test": "a_own_invoices",
+   "method": "GET",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:01:10-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "b_own_access_keys",
+   "method": "GET",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:01:10-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "b_own_whitelisted_ips",
+   "method": "GET",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:01:10-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "b_ephemeral_messages",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "b_connection_info",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "guest_find_noauth_empty",
+   "method": "POST",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "guest_find_many_noauth_empty",
+   "method": "POST",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "svc_guest_find_noauth_empty",
+   "method": "GET",
+   "status": 401,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:01:13-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  }
+ ]
+}

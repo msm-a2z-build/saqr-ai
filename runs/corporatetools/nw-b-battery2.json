@@ -1,0 +1,104 @@
+{
+ "captured": "2026-12-16T09:03:22Z",
+ "attacker": "b@ NW ctapi3 fresh",
+ "tests": [
+  {
+   "test": "own_person",
+   "method": "GET",
+   "status": 200,
+   "len": 555,
+   "body": "{\"data\":[{\"id\":\"59332ca7-0a85-4021-8b49-ea16f7c4ac36\",\"type\":\"person\",\"attributes\":{\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"associated_company_id\":null,\"contact_is_company\":false,\"contact_company_name\":null},\"relationships\":{\"person_emails\":{},\"person_phones\":{},\"person_addresses\":{},\"account\":{},"
+  },
+  {
+   "test": "own_companies",
+   "method": "GET",
+   "status": 200,
+   "len": 261,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/companies.jsonapi?page[number]=1\"},\"data\":[]}"
+  },
+  {
+   "test": "own_invites_out",
+   "method": "GET",
+   "status": 200,
+   "len": 322,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20Others\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0026type=Shared wi"
+  },
+  {
+   "test": "own_invites_in",
+   "method": "GET",
+   "status": 200,
+   "len": 316,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20You\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0026type=Shared with "
+  },
+  {
+   "test": "own_drafts",
+   "method": "GET",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "own_services",
+   "method": "GET",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:03:24-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "own_orders",
+   "method": "GET",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:03:24-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "own_connection_info",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "own_access_keys",
+   "method": "GET",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:03:25-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "own_whitelisted_ips",
+   "method": "GET",
+   "status": 403,
+   "len": 110,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:03:26-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "own_cache_display_preferences",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "own_cache_notification_prefere",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "own_cache_bca0f438-9503-4e66-a",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "own_cache_summary",
+   "method": "GET",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  }
+ ]
+}

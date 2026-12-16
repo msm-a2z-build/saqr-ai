@@ -1,0 +1,23 @@
+{
+ "captured": "2026-12-16T09:07:22Z",
+ "tests": [
+  {
+   "test": "invites_out_full",
+   "method": "GET",
+   "status": 200,
+   "body": "{\"data\":[{\"id\":\"fc7d1920-2bd1-4e33-8971-f344c86c533a\",\"type\":\"company_sharing_invitation\",\"attributes\":{\"email_address\":\"a@tolvix.xyz\",\"company_id\":\"9d18b50f-9987-402f-b5f2-1d7c5afe4072\",\"first_name\":\"Mahmoud\",\"last_name\":\"Ali\",\"invite_status\":\"invited\",\"created_at\":1797412015,\"link_expired\":false},\"relationships\":{\"company\":{},\"owner\":{}}}],\"meta\":{\"pagination\":{\"current\":1,\"records\":1}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20Others\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0026type=Shared with Others\"}}"
+  },
+  {
+   "test": "accept_notoken_owner_session",
+   "method": "POST",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:07:23-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "read_with_random_invtoken",
+   "method": "GET",
+   "status": 200,
+   "body": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20You\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0026type=Shared with You\"},\"data\":[]}"
+  }
+ ]
+}

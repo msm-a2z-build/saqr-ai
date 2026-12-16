@@ -1,0 +1,70 @@
+{
+ "captured": "2026-12-16T09:06:20Z",
+ "role_trials": [
+  {
+   "role": "Client",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "Admin",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "Owner",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "client",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "owner",
+   "status": 422,
+   "body": "{\"error\":[\"Email address can't be blank\",\"Email address is invalid\"]}"
+  },
+  {
+   "role": "member",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "user",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "manager",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "viewer",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "company_admin",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "invitee",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "shared",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  },
+  {
+   "role": "employee",
+   "status": 400,
+   "body": "{\"errors\":{\"role\":[\"is not included in the list\"]}}"
+  }
+ ]
+}

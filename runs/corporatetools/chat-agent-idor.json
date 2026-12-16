@@ -1,0 +1,182 @@
+{
+ "captured": "2026-12-16T08:48:51Z",
+ "attacker": "b@tolvix.xyz (ct portal JWT bearer)",
+ "tests": [
+  {
+   "test": "openapi_bearer",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/openapi.json",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "docs_bearer",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/docs",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "redoc_bearer",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/redoc",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "api_openapi_bearer",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/api/openapi.json",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_preferences",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/preferences",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_memory",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/memory",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_chat_history",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat/history",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_chat_conversations",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat/conversations",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_conversations",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/conversations",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_history",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/history",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_threads",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/threads",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_sessions",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/sessions",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_chat",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_me",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/me",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "own_account",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/account",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_memory_qparam",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/memory?account_id=4cb02cb5-19b9-4251-96fd-977a9cd4deb6",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_prefs_qparam",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/preferences?account_id=4cb02cb5-19b9-4251-96fd-977a9cd4deb6",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_memory_path",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/memory/4cb02cb5-19b9-4251-96fd-977a9cd4deb6",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_history_qparam",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat/history?account_id=4cb02cb5-19b9-4251-96fd-977a9cd4deb6",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_history_path",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat/history/4cb02cb5-19b9-4251-96fd-977a9cd4deb6",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_memory_header",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/memory",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "test": "idor_history_header",
+   "method": "GET",
+   "url": "https://chat-agent.corporatetools.com/chat/history",
+   "status": 404,
+   "len": 22,
+   "body": "{\"detail\":\"Not Found\"}"
+  }
+ ]
+}

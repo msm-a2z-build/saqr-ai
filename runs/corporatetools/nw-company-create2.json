@@ -1,0 +1,23 @@
+{
+ "captured": "2026-12-16T09:04:53Z",
+ "tests": [
+  {
+   "test": "create_company_try",
+   "status": 422,
+   "len": 157,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:04:53-08:00\",\n\n\n  \"error\": {\"message\":\"RecordInvalidError: Validation failed: Entity type must exist\"}\n}\n"
+  },
+  {
+   "test": "create_company_try",
+   "status": 422,
+   "len": 157,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:04:53-08:00\",\n\n\n  \"error\": {\"message\":\"RecordInvalidError: Validation failed: Entity type must exist\"}\n}\n"
+  },
+  {
+   "test": "create_company_try",
+   "status": 422,
+   "len": 157,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:04:54-08:00\",\n\n\n  \"error\": {\"message\":\"RecordInvalidError: Validation failed: Entity type must exist\"}\n}\n"
+  }
+ ]
+}

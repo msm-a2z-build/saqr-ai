@@ -1,0 +1,62 @@
+{
+ "captured": "2026-12-16T08:50:16Z",
+ "bearer": "ct portal JWT (b@)",
+ "tests": [
+  {
+   "path": "/",
+   "status": 200,
+   "len": 33,
+   "ctype": "application/json",
+   "body": "{\"health\":\"ok\",\"version\":\"5.0.1\"}"
+  },
+  {
+   "path": "/openapi.json",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/docs",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/health",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/version",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/api/_bh",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/metrics",
+   "status": 401,
+   "len": 95,
+   "ctype": "application/json",
+   "body": "{\"detail\":\"Invalid credentials.\",\"code\":\"authenticationError\",\"message\":\"Invalid credentials.\"}"
+  },
+  {
+   "path": "/",
+   "auth": "none",
+   "status": 200,
+   "len": 33,
+   "body": "{\"health\":\"ok\",\"version\":\"5.0.1\"}"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "captured": "2026-12-16T08:54:55Z",
+ "attacker": "b@ ct portal JWT + X-Agent-Surface",
+ "tests": [
+  {
+   "test": "CTRL_own_prefs",
+   "status": 200,
+   "len": 1391,
+   "body": "{\"preferences\":{\"response_language\":\"auto\",\"effort\":\"low\",\"tone\":\"balanced\",\"response_length\":\"balanced\",\"preferred_name\":null,\"about_user\":null,\"custom_instructions\":null,\"custom_instructions_enabled\":true,\"show_on_home\":true,\"memory_enabled\":true},\"response_languages\":[{\"code\":\"auto\",\"name\":\"Autom"
+  },
+  {
+   "test": "CTRL_own_memory_summary",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:54:58.300911Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  },
+  {
+   "test": "TEST_adminview_user_token",
+   "status": 403,
+   "len": 82,
+   "body": "{\"detail\":\"the memory view is for a Corporate Tools admin acting as the customer\"}"
+  },
+  {
+   "test": "TEST_view_surface_admin_portal",
+   "status": 403,
+   "len": 82,
+   "body": "{\"detail\":\"the memory view is for a Corporate Tools admin acting as the customer\"}"
+  },
+  {
+   "test": "TEST_view_surface_internal",
+   "status": 403,
+   "len": 82,
+   "body": "{\"detail\":\"the memory view is for a Corporate Tools admin acting as the customer\"}"
+  },
+  {
+   "test": "TEST_view_surface_admin",
+   "status": 403,
+   "len": 82,
+   "body": "{\"detail\":\"the memory view is for a Corporate Tools admin acting as the customer\"}"
+  },
+  {
+   "test": "TEST_view_surface_client_portal_admin",
+   "status": 403,
+   "len": 82,
+   "body": "{\"detail\":\"the memory view is for a Corporate Tools admin acting as the customer\"}"
+  },
+  {
+   "test": "TEST_mem_summary?account_id",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:55:00.155280Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  },
+  {
+   "test": "TEST_mem_summary?customer_id",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:55:01.282219Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  },
+  {
+   "test": "TEST_mem_summary?account",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:55:01.613332Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  },
+  {
+   "test": "TEST_mem_summary_xaccount",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:55:01.936001Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  },
+  {
+   "test": "TEST_mem_summary_fwd",
+   "status": 200,
+   "len": 168,
+   "body": "{\"account_id\":\"397376bc-6280-421f-b684-c1fd633d10b3\",\"status\":\"no_memory\",\"topics\":[],\"generated_at\":\"2026-12-16T08:55:02.328303Z\",\"prompt_version\":\"memory-summary-v7\"}"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "captured": "2026-12-16T09:04:39Z",
+ "tests": [
+  {
+   "test": "create_company_v1",
+   "method": "POST",
+   "status": 400,
+   "len": 36,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  },
+  {
+   "test": "create_company_v2",
+   "method": "POST",
+   "status": 422,
+   "len": 157,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:04:39-08:00\",\n\n\n  \"error\": {\"message\":\"RecordInvalidError: Validation failed: Entity type must exist\"}\n}\n"
+  },
+  {
+   "test": "create_company_v3",
+   "method": "POST",
+   "status": 422,
+   "len": 157,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-16T01:04:40-08:00\",\n\n\n  \"error\": {\"message\":\"RecordInvalidError: Validation failed: Entity type must exist\"}\n}\n"
+  }
+ ]
+}
