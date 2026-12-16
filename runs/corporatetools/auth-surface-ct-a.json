@@ -1,0 +1,25 @@
+{
+  "generated": "2026-12-16",
+  "session": "corporatetools.onlineaccount.net authenticated as a@ (researcher account)",
+  "handle_header": "present on all requests",
+  "endpoints_observed": [
+    "/api/v3/client/client_documents.jsonapi?page%5Bsize%5D=20&page%5Bnumber%5D=1&sort=-approved_at&filter%5Bapproved_at_gteq%5D=&filter%5Bapproved_at_lteq%5D=&filter%5Bshared_eq%5D=false&filter%5Bsearch_eq%5D=&filter%5Bstatus_in%5D%5B%5D=read&filter%5Bstatus_in%5D%5B%5D=unread&filter%5Bjurisdiction_id_in%5D=&filter%5Bfolder_id_in%5D=&filter%5Btype_in%5D=&filter%5Brequest_status_in%5D=&filter%5Blocked_in%5D=&filter%5Bcompany_name_eq%5D=&include=company%2Cjurisdiction%2Cclient_document_requests%2Cclient_document_lock_reason%2Cdocument_folders%2Cclient_document_classification&extra_fields%5Bclient_document%5D=can_be_requested",
+    "/api/v3/client/client_documents/companies",
+    "/api/v3/client/client_documents/company_types",
+    "/api/v3/client/client_documents/jurisdictions",
+    "/api/v3/client/client_documents/shared/companies",
+    "/api/v3/client/client_documents/shared/jurisdictions",
+    "/api/v3/client/client_documents/shared/types",
+    "/api/v3/client/client_documents/types",
+    "/api/v3/client/companies.jsonapi",
+    "/api/v3/client/document_folders",
+    "/api/v3/client/invitations.jsonapi?include=company%2Cowner&fields%5Bcompany%5D=name&filter%5Bsearch_eq%5D=&filter%5Binvite_status_in%5D=0&sort=company_name&page%5Bnumber%5D=1&page%5Bsize%5D=10&type=Shared%20with%20Others",
+    "/api/v3/client/invitations.jsonapi?page%5Bnumber%5D=1&page%5Bsize%5D=1&type=Shared%20with%20You"
+  ],
+  "notes": [
+    "JWT (HS256) cookies token/secure_token on .corporatetools.onlineaccount.net; claims: roles[user], group[/v3-users], aud[ctweb,ctapi3], iss api-legacy, exp 11h",
+    "legacy /api/v1/session returns 403 unauthorized even in-browser (expected by app, handled)",
+    "JSONAPI style resources: person, companies, invoices, services, invitations, client_documents",
+    "Mark = in-product AI concierge (chat box in dashpanel)"
+  ]
+}
