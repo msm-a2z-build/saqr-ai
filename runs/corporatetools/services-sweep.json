@@ -1,0 +1,66 @@
+[
+  {
+    "url": "https://iam.corporatetools.com/",
+    "status": 404,
+    "loc": "",
+    "server": "",
+    "ctype": "text/html; charset=UTF-8",
+    "body": ""
+  },
+  {
+    "url": "https://legal-api.corporatetools.com/",
+    "status": 404,
+    "loc": "",
+    "server": "",
+    "ctype": "application/json",
+    "body": "{\"message\":\"Not Found\"}\n"
+  },
+  {
+    "url": "https://stageline-api.corporatetools.com/",
+    "status": 404,
+    "loc": "",
+    "server": "",
+    "ctype": "text/html; charset=UTF-8",
+    "body": "<!DOCTYPE html>\n<html>\n<head>\n  <title>The page you were looking for doesn't exist (404)</title>\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <style>\n  .rails-default-error-"
+  },
+  {
+    "url": "https://comms.corporatetools.com/",
+    "error": "HTTPSConnectionPool(host='comms.corporatetools.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeo"
+  },
+  {
+    "url": "https://chat-agent.corporatetools.com/",
+    "status": 401,
+    "loc": "",
+    "server": "uvicorn",
+    "ctype": "application/json",
+    "body": "{\"detail\":\"Invalid credentials.\"}"
+  },
+  {
+    "url": "https://monitoring-api.corporatetools.com/",
+    "status": 404,
+    "loc": "",
+    "server": "",
+    "ctype": "application/json",
+    "body": "{\"message\":\"Not Found\"}\n"
+  },
+  {
+    "url": "https://v2-workflows-public.corporatetools.com/",
+    "error": "HTTPSConnectionPool(host='v2-workflows-public.corporatetools.com', port=443): Max retries exceeded with url: / (Caused b"
+  },
+  {
+    "url": "https://embed.securepay.onlineaccount-payments.com/",
+    "status": 404,
+    "loc": "",
+    "server": "",
+    "ctype": "text/html; charset=UTF-8",
+    "body": ""
+  },
+  {
+    "url": "https://oauth.at.two.onlineaccount.net/",
+    "status": 200,
+    "loc": "",
+    "server": "",
+    "ctype": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <!-- Metadata and Misc -->\n    <meta charset=\"utf-8\" />\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" content=\"width"
+  }
+]

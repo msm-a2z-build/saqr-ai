@@ -27,3 +27,10 @@ data/knowledge/*.tmp
 secrets/
 runs/corporatetools/auth-attempts.jsonl
 runs/corporatetools/auth-snapshots/*.png
+runs/corporatetools/*results*.json
+runs/corporatetools/api-probe-*.json
+runs/corporatetools/magic-code-grant-probe*.json
+runs/corporatetools/impersonation-header-test.json
+runs/corporatetools/chat-agent-probe.json
+runs/corporatetools/ct-frontend-*.js
+runs/corporatetools/auth-snapshots/*.png
