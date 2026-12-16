@@ -1,0 +1,39 @@
+{
+ "captured": "2026-12-16T09:34:44Z",
+ "hosts": {
+  "https://corporatetools.onlineaccount.net/": {
+   "status": 200,
+   "headers": {
+    "server": "nginx",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+   }
+  },
+  "https://accounts.northwestregisteredagent.com/": {
+   "status": 200,
+   "headers": {
+    "Server": "cloudflare",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+   }
+  },
+  "https://embed.securepay.onlineaccount-payments.com/embed/v1/payment_method_form": {
+   "status": 401,
+   "headers": {
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "strict-transport-security": "max-age=63072000; includeSubDomains"
+   }
+  },
+  "https://www.corporatetools.com/login/": {
+   "status": 200,
+   "headers": {
+    "Server": "cloudflare",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+    "Content-Security-Policy": "default-src 'self' http: https: data: blob: 'unsafe-eval' 'unsafe-inline'; conne",
+    "Referrer-Policy": "strict-origin-when-cross-origin, no-referrer-when-downgrade",
+    "X-Content-Type-Options": "nosniff, nosniff",
+    "X-Frame-Options": "SAMEORIGIN"
+   }
+  }
+ }
+}

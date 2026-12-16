@@ -1,0 +1,47 @@
+{
+ "captured": "2026-12-16T09:32:24Z",
+ "tests": [
+  {
+   "test": "epik_features_unauth",
+   "status": 200,
+   "len": 10998,
+   "body": "{\"2fa_ctfrontend_enable_keycloak\":true,\"2fa_disable_legacy_employee_logins_frontend\":true,\"2fa_disable_legacy_logins\":true,\"2fa_disable_lowtraffic_v1auth_endpoints\":true,\"agent_email_case_file\":true,\"ai_autoclose_email_auto_reply\":true,\"ai_autoclose_email_junk\":true,\"ai_autoclose_email_okta\":true,\"ai_chat_customer_account_context\":true,\"ai_chat_generated_ui\":false,\"ai_chat_generated_ui_pages\":false,\"ai_chat_marketing_dynamic_page_intros\":true,\"ai_chat_marketing_live_openers\":true,\"ai_chat_memory_summary\":true,\"ai_chat_voice_input\":true,\"ai_sms_replies\":true,\"apple_pay_checkout_account_cart\":fa"
+  },
+  {
+   "test": "rai_features_unauth",
+   "status": 200,
+   "len": 10998,
+   "body": "{\"2fa_ctfrontend_enable_keycloak\":true,\"2fa_disable_legacy_employee_logins_frontend\":true,\"2fa_disable_legacy_logins\":true,\"2fa_disable_lowtraffic_v1auth_endpoints\":true,\"agent_email_case_file\":true,\"ai_autoclose_email_auto_reply\":true,\"ai_autoclose_email_junk\":true,\"ai_autoclose_email_okta\":true,\"ai_chat_customer_account_context\":true,\"ai_chat_generated_ui\":false,\"ai_chat_generated_ui_pages\":false,\"ai_chat_marketing_dynamic_page_intros\":true,\"ai_chat_marketing_live_openers\":true,\"ai_chat_memory_summary\":true,\"ai_chat_voice_input\":true,\"ai_sms_replies\":true,\"apple_pay_checkout_account_cart\":fa"
+  },
+  {
+   "test": "epik_realm_wellknown",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "rai_realm_wellknown",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "tokenizer_sdk",
+   "status": 200,
+   "len": 18388,
+   "body": "/**\n * Tokenizer SDK v1\n * Lightweight wrapper for embedding Tokenizer payment forms via iframe.\n * Zero dependencies. Vanilla JS.\n *\n * Usage (callbacks):\n *   var t = Tokenizer.create({ token: \"...\", container: \"#pay\", baseUrl: \"https://...\",\n *     onSuccess: function(data) { console.log(data); },\n *     onError: function(err) { console.error(err); }\n *   });\n *   t.submit();\n *\n * Usage (Promise):\n *   t.submit().then(function(data) { ... }).catch(function(err) { ... });\n *\n * Minted with billingAddress.fromHost: true (portal or signup view; card only):\n *   t.setBillingAddress({ address1:"
+  },
+  {
+   "test": "payform_embed",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  },
+  {
+   "test": "cvv_embed",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  }
+ ]
+}

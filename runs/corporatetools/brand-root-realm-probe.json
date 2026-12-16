@@ -1,0 +1,23 @@
+{
+ "captured": "2026-12-16T09:32:42Z",
+ "tests": [
+  {
+   "test": "accounts.epik.com_rootrealm_wellknown",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "accounts.registeredagentsinc.com_rootrealm_wellknown",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "accounts.northwestregisteredagent.com_rootrealm_wellknown",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  }
+ ]
+}

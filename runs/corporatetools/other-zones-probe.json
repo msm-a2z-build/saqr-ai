@@ -1,0 +1,92 @@
+{
+ "captured": "2026-12-16T09:35:45Z",
+ "hosts": [
+  {
+   "host": "www.northwestregisteredagent.com",
+   "wp_users": {
+    "status": 401,
+    "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n<hr><center>nginx</cente"
+   },
+   "wp_root": {
+    "status": 200,
+    "body": "ns=oembed/1.0,custom-permalinks/v1,capture-monster/v1,content-agent/v1,vueforms/v1,mtphrSettings/v1,post-duplicator/v1,redi"
+   },
+   "features": {
+    "status": 404,
+    "body": "<!DOCTYPE html>\n<html lang=\"en-US\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <li"
+   }
+  },
+  {
+   "host": "www.agentprocessing.com",
+   "wp_users": {
+    "status": 404,
+    "body": "\n\n\n<!DOCTYPE html>\n<html>\n<head>\n    <title>Agent Processing | </title>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" />\n    "
+   },
+   "wp_root": {
+    "status": 404,
+    "body": "\n\n\n<!DOCTYPE html>\n<html>\n<head>\n    <title>Agent Processing | </title>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" />\n    "
+   },
+   "features": {
+    "status": 404,
+    "body": "\n\n\n<!DOCTYPE html>\n<html>\n<head>\n    <title>Agent Processing | </title>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" />\n    "
+   }
+  },
+  {
+   "host": "www.nameliquidate.com",
+   "wp_users": {
+    "status": 404,
+    "body": "{\n    \"message\": \"The route wp-json/wp/v2/users could not be found.\"\n}"
+   },
+   "wp_root": {
+    "status": 404,
+    "body": "{\n    \"message\": \"The route wp-json could not be found.\"\n}"
+   },
+   "features": {
+    "status": 404,
+    "body": "{\n    \"message\": \"The route api/v1/features could not be found.\"\n}"
+   }
+  },
+  {
+   "host": "www.corp-appointment-scheduling.com",
+   "wp_users": {
+    "error": "HTTPSConnectionPool(host='www.corp-appointment-sch"
+   },
+   "wp_root": {
+    "error": "HTTPSConnectionPool(host='www.corp-appointment-sch"
+   },
+   "features": {
+    "error": "HTTPSConnectionPool(host='www.corp-appointment-sch"
+   }
+  },
+  {
+   "host": "www.registeredagentsinc.com",
+   "wp_users": {
+    "status": 401,
+    "body": "{\"code\":\"rest_forbidden\",\"message\":\"You must be logged in to access this endpoint.\",\"data\":{\"status\":401}}"
+   },
+   "wp_root": {
+    "status": 200,
+    "body": "ns=oembed/1.0,content-agent/v1,vueforms/v1,post-duplicator/v1,MtphrPostDuplicatorSettings/v1,redirection/v1,simple-history/"
+   },
+   "features": {
+    "status": 404,
+    "body": "<!doctype html>\n<html lang=\"en-US\" class=\"no-js\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Page not found | Registered Agents, Inc</title>\n    <me"
+   }
+  },
+  {
+   "host": "www.epik.com",
+   "wp_users": {
+    "status": 404,
+    "body": "<!doctype html>\n<html lang=\"en-US\" class=\"no-js\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title> Page not found - Epik</title>\n    <meta name=\"viewport"
+   },
+   "wp_root": {
+    "status": 404,
+    "body": "<!doctype html>\n<html lang=\"en-US\" class=\"no-js\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title> Page not found - Epik</title>\n    <meta name=\"viewport"
+   },
+   "features": {
+    "status": 404,
+    "body": "<!doctype html>\n<html lang=\"en-US\" class=\"no-js\">\n\t<head>\n\n\t\t<meta charset=\"UTF-8\">\n\t\t <title> Page not found - Epik</title> \t\t<link href=\"//www.googl"
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{
+ "status": 200,
+ "note": "HS256 JWT, aud=embed, purpose=add_payment_method, 1h expiry"
+}

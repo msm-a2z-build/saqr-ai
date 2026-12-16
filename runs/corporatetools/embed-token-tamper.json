@@ -1,0 +1,35 @@
+{
+ "captured": "2026-12-16T09:34:16Z",
+ "tests": [
+  {
+   "test": "valid_token_form",
+   "status": 200,
+   "len": 5744,
+   "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"csrf-param\" content=\"authenticity_token\" />\n<meta name=\"csrf-token\" co"
+  },
+  {
+   "test": "alg_none_tampered",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  },
+  {
+   "test": "sub_swap_tampered",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  },
+  {
+   "test": "bad_sig",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  },
+  {
+   "test": "no_token",
+   "status": 401,
+   "len": 12,
+   "body": "Unauthorized"
+  }
+ ]
+}

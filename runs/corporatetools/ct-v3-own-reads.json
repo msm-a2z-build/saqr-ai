@@ -1,0 +1,77 @@
+{
+ "captured": "2026-12-16T09:30:51Z",
+ "tests": [
+  {
+   "test": "own_person_emails",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "own_person_phones",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "own_person_addresses",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  },
+  {
+   "test": "own_notification_prefs",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html>\n<html>\n    <meta charset=\"UTF-8\">\n    <title>Page Not Found</title>\n</head>\n<body>\n<h1>404 Not Found</h1>\n</body>\n</html>\n"
+  },
+  {
+   "test": "own_display_prefs",
+   "status": 404,
+   "len": 138,
+   "body": "<!DOCTYPE html>\n<html>\n    <meta charset=\"UTF-8\">\n    <title>Page Not Found</title>\n</head>\n<body>\n<h1>404 Not Found</h1>\n</body>\n</html>\n"
+  },
+  {
+   "test": "own_account_summary",
+   "status": 200,
+   "len": 760,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:30:53-08:00\",\n\n\n  \"result\": {\"summary\":{\"companies_requiring_cta_ids\":[],\"pending_vehicle_orders\":0,\"pending_filings\":0,\"new_york_service_companies\":0,\"is_montana_account\":false,\"is_subscription_account\":false,\"active_law_on_call_services\":[],\"law_on_call_offered\":false,\"law_on_call_jurisdictions\":"
+  },
+  {
+   "test": "own_compliance_events",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:30:53-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "own_registrations",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:30:53-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "own_baskets",
+   "status": 200,
+   "len": 84,
+   "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-16T01:30:54-08:00\",\n\n\n  \"result\": []\n}\n"
+  },
+  {
+   "test": "rand_company_kitchen",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "rand_company_access_rules",
+   "status": 403,
+   "len": 111,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+  },
+  {
+   "test": "cross_person_nwid_on_ct",
+   "status": 404,
+   "len": 9,
+   "body": "Not Found"
+  }
+ ]
+}
