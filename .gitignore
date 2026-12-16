@@ -34,3 +34,4 @@ runs/corporatetools/impersonation-header-test.json
 runs/corporatetools/chat-agent-probe.json
 runs/corporatetools/ct-frontend-*.js
 runs/corporatetools/auth-snapshots/*.png
+runs/corporatetools/cable-ws-test*.json
