@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html class="login-pf" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+            <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Sign in to Corporate Tools</title>
+        <link rel="icon" href="/auth/resources/m60xi/login/keycloak/img/favicon.ico" />
+        <link href="/auth/resources/m60xi/common/keycloak/vendor/patternfly-v4/patternfly.min.css" rel="stylesheet" />
+        <link href="/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly.min.css" rel="stylesheet" />
+        <link href="/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly-additions.min.css" rel="stylesheet" />
+        <link href="/auth/resources/m60xi/common/keycloak/lib/pficon/pficon.css" rel="stylesheet" />
+        <link href="/auth/resources/m60xi/login/keycloak/css/login.css" rel="stylesheet" />
+    <script type="importmap">
+        {
+            "imports": {
+                "rfc4648": "/auth/resources/m60xi/common/keycloak/vendor/rfc4648/rfc4648.js"
+            }
+        }
+    </script>
+    <script src="/auth/resources/m60xi/login/keycloak/js/menu-button-links.js" type="module"></script>
+    <script type="module">
+        import { startSessionPolling } from "/auth/resources/m60xi/login/keycloak/js/authChecker.js";
+
+        startSessionPolling(
+            "/auth/realms/corptools/login-actions/restart?client_id=corptools&skip_logout=true"
+        );
+    </script>
+    <script type="module">
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("a[data-once-link]");
+
+            if (!link) {
+                return;
+            }
+
+            if (link.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const { disabledClass } = link.dataset;
+
+            if (disabledClass) {
+                link.classList.add(...disabledClass.trim().split(/\s+/));
+            }
+
+            link.setAttribute("role", "link");
+            link.setAttribute("aria-disabled", "true");
+        });
+    </script>
+</head>
+
+<body class="" data-page-id="login-error">
+<div class="login-pf-page">
+    <div id="kc-header" class="login-pf-page-header">
+        <div id="kc-header-wrapper"
+             class=""><b>Corporate Tools</b></div>
+    </div>
+    <div class="card-pf">
+        <header class="login-pf-header">
+                <h1 id="kc-page-title">        We are sorry...
+</h1>
+      </header>
+      <div id="kc-content">
+        <div id="kc-content-wrapper">
+
+
+        <div id="kc-error-message">
+            <p class="instruction">Restart login cookie not found. It may have expired; it may have been deleted or cookies are disabled in your browser. If cookies are disabled then enable them. Click Back to Application to login again.</p>
+        </div>
+
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+[
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/v1_lockdown",
+  "status": 401,
+  "body": "{   \"success\": false,   \"timestamp\": \"2026-12-17T08:09:08-08:00\",     \"error\": {\"message\":\"invalid authorization header\"} } ",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/financial_reports/sales-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/financial_reports/payments-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/credit_wallet_entries/",
+  "status": 404,
+  "body": "Not Found",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/credit_wallet_entries/has_dispute",
+  "status": 401,
+  "body": "{   \"success\": false,   \"timestamp\": \"2026-12-17T08:09:11-08:00\",     \"error\": {\"message\":\"invalid authorization header\"} } ",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/client/auth/me",
+  "status": 404,
+  "body": "Not Found",
+  "with": "user-jwt"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/client/payment_methods",
+  "status": 401,
+  "body": "{   \"success\": false,   \"timestamp\": \"2026-12-17T08:09:12-08:00\",     \"error\": {\"message\":\"invalid authorization header\"} } ",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/admin/v1_lockdown",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/admin/financial_reports/sales-report?start_time=1735000000&stop_time=1735086400",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/admin/financial_reports/payments-report?start_time=1735000000&stop_time=1735086400",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/admin/credit_wallet_entries/",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/admin/credit_wallet_entries/has_dispute",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/client/auth/me",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ },
+ {
+  "host": "admin.corporatetools.com",
+  "path": "/api/v3/client/payment_methods",
+  "status": 403,
+  "body": "{ error: \"access Denied\" }",
+  "with": "user-jwt"
+ }
+]

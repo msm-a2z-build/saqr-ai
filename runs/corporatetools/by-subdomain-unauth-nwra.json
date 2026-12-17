@@ -1,0 +1,6 @@
+{
+ "captured": "2026-12-17",
+ "url": "https://quickpay.northwestregisteredagent.com/api/v3/client/websites/by_subdomain/northwestregisteredagent",
+ "status": 200,
+ "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-17T08:02:38-08:00\",\n\n\n  \"result\": {\"id\":\"2b918be2-c66c-4aa8-bcce-052677c1f9fa\",\"name\":\"Northwest Registered Agent LLC\",\"url\":\"www.northwestregisteredagent.com\",\"subdomain\":\"northwestregisteredagent\",\"login_url\":\"https://www.northwestregisteredagent.com/login\",\"tos_url\":\"https://www.northwestregisteredagent.com/terms-policy\",\"phone_numbers\":[{\"kind\":\"billing\",\"phone_number\":\"5097682249\"}],\"enabled_portal_features\":{\"registered_agent\":true,\"renewals\":true,\"phones\":true,\"domains\":true,\"hosting\":true,\"email\":true,\"brand_protection\":true,\"law_on_call\":true,\"mail_forwarding\":true,\"vehicles\":false,\"services_overview\":true,\"documents\":true,\"invoices\":true,\"filing_orders\":true,\"active_orders\":true,\"registrations\":true,\"forms_library\":true,\"hire_us\":true,\"cart\":true,\"shared_companies\":true,\"invitations\":true,\"signatures\":true,\"payment_methods\":true,\"contact_details\":true,\"people\":true,\"faq\":true,\"contact_support\":true},\"portal_home_route\":\"/dashpanel\"}\n}\n"
+}

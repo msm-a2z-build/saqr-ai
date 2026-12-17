@@ -1,0 +1,11 @@
+{"test": "baseline.pdf", "status": 404, "ms": 795, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "../../traversal.pdf", "status": 404, "ms": 734, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "xss.svg", "status": 404, "ms": 674, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "xss.html", "status": 404, "ms": 740, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "double.pdf.html", "status": 404, "ms": 747, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "mismatch.pdf", "status": 404, "ms": 739, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "null%00byte.pdf", "status": 404, "ms": 783, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "unicode\u202eFDP\u202d.pdf", "status": 404, "ms": 745, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "no-doc-type.pdf", "status": 404, "ms": 713, "body": "Not Found", "list_status": 200, "recent": []}
+{"test": "no-fields", "status": 404, "body": "Not Found"}
+{"test": "cross-company-uuid", "status": 404, "body": "Not Found"}

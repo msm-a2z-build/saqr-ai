@@ -1,0 +1,50 @@
+[
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/corptools/mfa/credentials",
+  "status": 404,
+  "body": "{\"error\":\"HTTP 404 Not Found\"}"
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/corptools/protocol/openid-connect/auth?client_id=corptools&response_type=code&redirect_uri=https://cartographer.corporatetools.com/&scope=openid",
+  "status": 400,
+  "body": "<!DOCTYPE html>\n<html class=\"login-pf\" lang=\"en\">\n\n<head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n\n            <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n    <title>Sign in to Corporate Tools</title>\n        <link rel=\"icon\" href=\"/auth/resources/m60xi/login/keycloak/img/favicon.ico\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v4/patternfly.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly-additions.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/lib/pficon/pficon.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/login/keycloak/css/login.css\" rel=\"stylesheet\" />\n    <script type=\"importmap\">\n        {\n            \"imports\": {\n                \"rfc4648\": \"/auth/resources/m60xi/common/keycloak/vendor/rfc4648/rfc4648.js\"\n            }\n        }\n    </script>\n    <script src=\"/auth/resources/m60xi/login/keycloak/js/menu-button-links.js\" type=\"module\"></script>\n    <script type=\"module\">\n        import { startSessionPolling } from \"/auth/resources/m60xi/login/keycloak/js/authChecker.js\";\n\n        startSessionPolling(\n            \"/auth/realms/corptools/login-actions/restart?client_id=corptools&skip_logout=true\"\n   "
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/corptools/account/",
+  "status": 200,
+  "body": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n  <head>\n    <meta charset=\"utf-8\">\n      <link rel=\"icon\" type=\"image/svg+xml\" href=\"/auth/resources/m60xi/account/keycloak.v3/favicon.svg\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"color-scheme\" content=\"light dark\">\n    <meta name=\"description\" content=\"The Account Console is a web-based interface for managing your account.\">\n    <title>Account Management</title>\n    <style>\n      body {\n        margin: 0;\n      }\n\n      body, #app {\n        height: 100%;\n      }\n\n      .container {\n        padding: 0;\n        margin: 0;\n        width: 100%;\n      }\n\n      .keycloak__loading-container {\n        height: 100vh;\n        width: 100%;\n        color: #151515;\n        background-color: #fff;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        flex-direction: column;\n        margin: 0;\n      }\n\n      @media (prefers-color-scheme: dark) {\n        .keycloak__loading-container {\n          color: #e0e0e0;\n          background-color: #1b1d21;\n        }\n      }\n\n      #loading-text {\n        z-index: 1000;\n        font-size: 20px;\n        font-weight: 600;\n        padding-top: 32px;\n      }\n    </style>\n    <script type=\"importmap\">\n      {\n        \"imports\": {\n          \"react\": \"/auth/resources/m60xi/common/keycloak/vendor/react/react.production.min.js\",\n          \"react/jsx-runtime\": \"/auth/resources/m60xi/common/keycloak/vendor/react/react-jsx-runtime.p"
+ },
+ {
+  "host": "id.northwestregisteredagent.com",
+  "path": "/auth/realms/corptools/mfa/credentials",
+  "status": 404,
+  "body": "{\"error\":\"HTTP 404 Not Found\"}"
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/master/.well-known/openid-configuration",
+  "status": 404,
+  "body": ""
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/admin/corptools/console/",
+  "status": 404,
+  "body": ""
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/corptools/protocol/openid-connect/certs",
+  "status": 200,
+  "body": "{\"keys\":[{\"kid\":\"2H__D0yHf-cz9IM2QqYZxlttNjxLG8UK-OlnSL02REU\",\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"x5c\":[\"MIICoTCCAYkCBgGOxIFrVzANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAljb3JwdG9vbHMwHhcNMjQwNDA5MjAxNDU5WhcNMzQwNDA5MjAxNjM5WjAUMRIwEAYDVQQDDAljb3JwdG9vbHMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCP3+b3jBPVyJCvMr5uy84fOK/c3Vr7J+8tAooDxggvrYOwuSQ1A+Brh36U1wo9nnkwCY3Y4ORgDxNmHnh0zz/LtMta6cVGoIR7zO1XNcDDvYa4sbolj/XZFI4doZxToYzqTovCb9zAqPz7TSVrrnsZO/+X9DDpudHpN2zsmPJ+PMBoSXAgIIsRjA6H1y+0SyfRsUy2AHxjtEclN/tSKc3ne5W/w/p+GssfQ4g9ScnCjuGaI8SZVGiZ99l7XWBvmAK4qjjkTlfuTVEE5iGkjfmLVLx/pbM2+mUzcNs7xF7LfSa6YCRQoWRgJTHb51TQfhuf87L24NaR0Pxswtzaw93XAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAArHmxAopU+yQEH1lYrfGEtoIG8EvQNaRUPNp1UMtxHSFuhhjG71ACxh1N54WpRAryJONOcXcO0rymROfsBxo5es/5UW6GfSPVh+25GfzWWiP/ZtA0nZ6026Pa5DcAXdL32TnHIS2h2y7ctqBqpG6+Alrh5+hQpUJZ+z4B4Tvg0E35N+6PmzGOPGJRHvhJ7+oGt0Yb8kDdB27E9SgYIi9GeZAyAndX3d4hJ/uPkOfdF6qG5w5szGAlnRYGhoT5vSrRYkSypXAaECmp4XnMT72nNuOnTCm6ZC4i5aor47caFiEgN2mjJx7758QJsT7LemMDdR9G/fBLUytP0QvlNrgOY=\"],\"x5t\":\"SHe6-pm8Q69Xl6hv3EnQpPpNagE\",\"x5t#S256\":\"hq-zKe58fh3hokzpHZ4P8Bn6SZutkAGa-JLGWtx0mQU\",\"n\":\"j9_m94wT1ciQrzK-bsvOHziv3N1a-yfvLQKKA8YIL62DsLkkNQPga4d-lNcKPZ55MAmN2ODkYA8TZh54dM8_y7TLWunFRqCEe8ztVzXAw72GuLG6JY_12RSOHaGcU6GM6k6Lwm_cwKj8-00la657GTv_l_Qw6bnR6Tds7JjyfjzAaElwICCLEYwOh9cvtEsn0bFMtgB8Y7RHJTf7UinN53uVv8P6fhrLH0OIPUnJwo7hmiPEmVRomffZe11gb5gCuKo45E5X7k1RBOYhpI35i1S8f6WzNvplM3DbO8Rey30mumAkUKFkYCUx2-dU0H4bn_Oy9uDWkdD8bMLc2sPd1w\",\"e\":\"AQAB\"},{\"kid\":\"hPRHIT2X6Atc85izAW9JxEk"
+ },
+ {
+  "host": "id.corporatetools.com",
+  "path": "/auth/realms/corptools/protocol/openid-connect/registrations?client_id=corptools&redirect_uri=https://cartographer.corporatetools.com/",
+  "status": 400,
+  "body": "<!DOCTYPE html>\n<html class=\"login-pf\" lang=\"en\">\n\n<head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n\n            <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n    <title>Sign in to Corporate Tools</title>\n        <link rel=\"icon\" href=\"/auth/resources/m60xi/login/keycloak/img/favicon.ico\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v4/patternfly.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/vendor/patternfly-v3/css/patternfly-additions.min.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/common/keycloak/lib/pficon/pficon.css\" rel=\"stylesheet\" />\n        <link href=\"/auth/resources/m60xi/login/keycloak/css/login.css\" rel=\"stylesheet\" />\n    <script type=\"importmap\">\n        {\n            \"imports\": {\n                \"rfc4648\": \"/auth/resources/m60xi/common/keycloak/vendor/rfc4648/rfc4648.js\"\n            }\n        }\n    </script>\n    <script src=\"/auth/resources/m60xi/login/keycloak/js/menu-button-links.js\" type=\"module\"></script>\n    <script type=\"module\">\n        import { startSessionPolling } from \"/auth/resources/m60xi/login/keycloak/js/authChecker.js\";\n\n        startSessionPolling(\n            \"/auth/realms/corptools/login-actions/restart?skip_logout=true\"\n        );\n    </script"
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v3/admin/financial_reports/sales-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v3/admin/financial_reports/payments-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v3/admin/credit_wallet_entries/",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v3/admin/v1_lockdown",
+  "status": 401,
+  "body": "{   \"success\": false,   \"timestamp\": \"2026-12-17T08:08:42-08:00\",     \"error\": {\"message\":\"not authorized\"} } "
+ },
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v1/session",
+  "status": 403,
+  "body": "{\"success\":false,\"is_vpn_session\":false,\"ip\":\"47.57.242.119\",\"messages\":{\"error\":\"unauthorized\"}}"
+ },
+ {
+  "host": "v2-api.corporatetools.com",
+  "path": "/api/v1/f-orm/00000000-0000-0000-0000-000000000000/invoke/test",
+  "status": 403,
+  "body": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r </body>\r </html>\r "
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/financial_reports/sales-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/financial_reports/payments-report?start_time=1735000000&stop_time=1735086400",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/credit_wallet_entries/",
+  "status": 404,
+  "body": "Not Found"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v3/admin/v1_lockdown",
+  "status": 401,
+  "body": "{   \"success\": false,   \"timestamp\": \"2026-12-17T08:08:46-08:00\",     \"error\": {\"message\":\"not authorized\"} } "
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v1/session",
+  "status": 403,
+  "body": "{\"success\":false,\"is_vpn_session\":false,\"ip\":\"47.57.232.232\",\"messages\":{\"error\":\"unauthorized\"}}"
+ },
+ {
+  "host": "corporatetools.onlineaccount.net",
+  "path": "/api/v1/f-orm/00000000-0000-0000-0000-000000000000/invoke/test",
+  "status": 403,
+  "body": "<html>\r <head><title>403 Forbidden</title></head>\r <body>\r <center><h1>403 Forbidden</h1></center>\r </body>\r </html>\r "
+ }
+]

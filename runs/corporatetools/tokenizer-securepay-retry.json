@@ -1,0 +1,62 @@
+[
+ {
+  "t": "tokenizer root retry",
+  "url": "https://tokenizer.onlineaccount.net/",
+  "status": 503,
+  "body": "<html>\r <head><title>503 Service Temporarily Unavailable</title></head>\r <body>\r <center><h1>503 Service Temporarily Unavailable</h1></center>\r </body>\r </html>\r "
+ },
+ {
+  "t": "tokenizer sdk retry",
+  "url": "https://tokenizer.onlineaccount.net/sdk.js",
+  "status": 503,
+  "body": "<html>\r <head><title>503 Service Temporarily Unavailable</title></head>\r <body>\r <center><h1>503 Service Temporarily Unavailable</h1></center>\r </body>\r </html>\r "
+ },
+ {
+  "t": "tokenizer.js",
+  "url": "https://tokenizer.onlineaccount.net/tokenizer.js",
+  "status": 503,
+  "body": "<html>\r <head><title>503 Service Temporarily Unavailable</title></head>\r <body>\r <center><h1>503 Service Temporarily Unavailable</h1></center>\r </body>\r </html>\r "
+ },
+ {
+  "t": "embed payform",
+  "url": "https://embed.securepay.onlineaccount-payments.com/embed/v1/payment_method_form",
+  "status": 401,
+  "body": "Unauthorized"
+ },
+ {
+  "t": "embed signup",
+  "url": "https://embed.securepay.onlineaccount-payments.com/embed/v1/signup_form",
+  "status": 401,
+  "body": "Unauthorized"
+ },
+ {
+  "t": "embed cvv",
+  "url": "https://embed.securepay.onlineaccount-payments.com/embed/v1/cvv_verification_form",
+  "status": 401,
+  "body": "Unauthorized"
+ },
+ {
+  "t": "embed payform token=x",
+  "url": "https://embed.securepay.onlineaccount-payments.com/embed/v1/payment_method_form?token=x",
+  "status": 401,
+  "body": "Unauthorized"
+ },
+ {
+  "t": "securepay root retry",
+  "url": "https://securepay.onlineaccount-payments.com/",
+  "status": "ERR",
+  "body": "RemoteDisconnected"
+ },
+ {
+  "t": "securepay health retry",
+  "url": "https://securepay.onlineaccount-payments.com/health",
+  "status": "ERR",
+  "body": "RemoteDisconnected"
+ },
+ {
+  "t": "tokenizertest sdk",
+  "url": "https://tokenizertest.corporatetools.com/sdk.js",
+  "status": 503,
+  "body": "<html>\r <head><title>503 Service Temporarily Unavailable</title></head>\r <body>\r <center><h1>503 Service Temporarily Unavailable</h1></center>\r </body>\r </html>\r "
+ }
+]

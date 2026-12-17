@@ -1,0 +1,11 @@
+{"test": "baseline-pdf", "status": 200, "ms": 2400, "body": "{\"response\":{\"success\":true,\"result\":\"bcee1ce6-f5ed-4cfd-a300-e6e6e6988cdf\"},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-17T08:15:05.333-08:00\"}"}
+{"test": "traversal-filename", "status": 200, "ms": 2271, "body": "{\"response\":{\"success\":true,\"result\":\"6f4e24ea-6c37-41cc-b596-e56e714137a1\"},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-17T08:15:07.610-08:00\"}"}
+{"test": "svg-xss", "status": 400, "ms": 811, "body": "{\"response\":{\"error\":\"File must be PDF document.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:08.430-08:00\"}"}
+{"test": "html-xss", "status": 400, "ms": 783, "body": "{\"response\":{\"error\":\"File must be PDF document.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:09.210-08:00\"}"}
+{"test": "double-ext", "status": 400, "ms": 790, "body": "{\"response\":{\"error\":\"File must be PDF document.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:10.008-08:00\"}"}
+{"test": "content-mismatch", "status": 400, "ms": 790, "body": "{\"response\":{\"error\":\"File must be PDF document.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:10.797-08:00\"}"}
+{"test": "rtlo-filename", "status": 200, "ms": 4522, "body": "{\"response\":{\"success\":true,\"result\":\"a2e7a191-3c44-44cc-a899-aed0559b4bfb\"},\"status\":200,\"success\":true,\"timestamp\":\"2026-12-17T08:15:15.319-08:00\"}"}
+{"test": "wrong-doc-type", "status": 400, "ms": 718, "body": "{\"response\":{\"error\":\"Files must be from a client-uploaded type.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:16.041-08:00\"}"}
+{"test": "foreign-company", "status": 404, "ms": 684, "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T08:15:16-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"}
+{"test": "no-source", "status": 400, "ms": 737, "body": "{\"response\":{\"error\":\"Files must be from a client-uploaded source.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:17.466-08:00\"}"}
+{"test": "empty-file", "status": 400, "ms": 775, "body": "{\"response\":{\"error\":\"File must be PDF document.\"},\"status\":400,\"success\":false,\"timestamp\":\"2026-12-17T08:15:18.239-08:00\"}"}

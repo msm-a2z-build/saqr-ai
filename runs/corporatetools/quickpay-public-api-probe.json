@@ -1,0 +1,74 @@
+[
+ {
+  "host": "quickpay.northwestregisteredagent.com",
+  "t": "no_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.northwestregisteredagent.com",
+  "t": "random_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.northwestregisteredagent.com",
+  "t": "by_subdomain_random",
+  "st": 404,
+  "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T08:02:20-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"
+ },
+ {
+  "host": "quickpay.northwestregisteredagent.com",
+  "t": "by_subdomain_nwra",
+  "st": 200,
+  "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-17T08:02:21-08:00\",\n\n\n  \"result\": {\"id\":\"2b918be2-c66c-4aa8-bcce-052677c1f9fa\",\"name\":\"Northwest Registered Agent LLC\",\"url\":\"www.northwestregisteredagent.com\",\"subdomain\":\"northwestregisteredagent\",\"login_url\":\"https://www.northwestregisteredagent.com/login\",\"tos_url\":\"https://www.northwestregisteredagent.com/terms-policy\",\"phone_numbers\":[{\"kind\":\"bil"
+ },
+ {
+  "host": "quickpay.corporatetools.com",
+  "t": "no_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.corporatetools.com",
+  "t": "random_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.corporatetools.com",
+  "t": "by_subdomain_random",
+  "st": 404,
+  "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T08:02:24-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"
+ },
+ {
+  "host": "quickpay.corporatetools.com",
+  "t": "by_subdomain_nwra",
+  "st": 200,
+  "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-17T08:02:24-08:00\",\n\n\n  \"result\": {\"id\":\"2b918be2-c66c-4aa8-bcce-052677c1f9fa\",\"name\":\"Northwest Registered Agent LLC\",\"url\":\"www.northwestregisteredagent.com\",\"subdomain\":\"northwestregisteredagent\",\"login_url\":\"https://www.northwestregisteredagent.com/login\",\"tos_url\":\"https://www.northwestregisteredagent.com/terms-policy\",\"phone_numbers\":[{\"kind\":\"bil"
+ },
+ {
+  "host": "quickpay.registeredagentsinc.com",
+  "t": "no_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.registeredagentsinc.com",
+  "t": "random_token",
+  "st": 404,
+  "body": "{\"error\":\"not_found\"}"
+ },
+ {
+  "host": "quickpay.registeredagentsinc.com",
+  "t": "by_subdomain_random",
+  "st": 404,
+  "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T08:02:26-08:00\",\n\n\n  \"error\": {\"message\":\"record not found\"}\n}\n"
+ },
+ {
+  "host": "quickpay.registeredagentsinc.com",
+  "t": "by_subdomain_nwra",
+  "st": 200,
+  "body": "{\n  \"success\": true,\n  \"timestamp\": \"2026-12-17T08:02:26-08:00\",\n\n\n  \"result\": {\"id\":\"2b918be2-c66c-4aa8-bcce-052677c1f9fa\",\"name\":\"Northwest Registered Agent LLC\",\"url\":\"www.northwestregisteredagent.com\",\"subdomain\":\"northwestregisteredagent\",\"login_url\":\"https://www.northwestregisteredagent.com/login\",\"tos_url\":\"https://www.northwestregisteredagent.com/terms-policy\",\"phone_numbers\":[{\"kind\":\"bil"
+ }
+]

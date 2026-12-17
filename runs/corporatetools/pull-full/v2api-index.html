@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+    <head>
+		<meta charset="UTF-8">
+		<title>Online Account</title>
+		<meta name="viewport" content="initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+		<meta name="robots" content="noindex" />
+        <link href="https://fonts.googleapis.com/css?family=Titillium+Web:400,300,600|Roboto:400,300,500,700" async="true" rel="stylesheet" type="text/css">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" async="true" rel="stylesheet" type="text/css">
+        <link href="assets/css/stylesheet.css" rel="stylesheet">
+        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/trix@2.1.19/dist/trix.css" integrity="sha384-oAhj/VjSAPg5z2AnFhyneewQ4UryiDlQ/9ad+mL4XWBj7N1oG6QplSzVzcddlmPA" crossorigin="anonymous">
+        <style>
+          :root {
+            --pre-mount-spinner-color-one: #ef4444;
+            --pre-mount-spinner-color-two: #3b82f6;
+            --pre-mount-spinner-color-three: #22c55e;
+            --pre-mount-spinner-color-four: #eab308;
+          }
+
+          .pre-mount-loading-spinner-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: #fff;
+            z-index: 9999;
+          }
+
+          .pre-mount-loading-spinner {
+            width: 64px;
+            height: 64px;
+            position: relative;
+          }
+
+          .pre-mount-loading-spinner::before {
+            content: '';
+            display: block;
+            padding-top: 100%;
+          }
+
+          .pre-mount-loading-spinner-spin {
+            animation-duration: 2s;
+            height: 100%;
+            transform-origin: center center;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: auto;
+            animation: pre-mount-spinner-rotate 2s linear infinite;
+          }
+
+          .pre-mount-loading-spinner-circle {
+            stroke-dasharray: 89, 200;
+            stroke-dashoffset: 0;
+            stroke: var(--pre-mount-spinner-color-one);
+            animation: pre-mount-spinner-dash 1.5s ease-in-out infinite, pre-mount-spinner-color 6s ease-in-out infinite;
+            stroke-linecap: round;
+          }
+
+          @keyframes pre-mount-spinner-rotate {
+            100% {
+              transform: rotate(360deg);
+            }
+          }
+
+          @keyframes pre-mount-spinner-dash {
+            0% {
+              stroke-dasharray: 1, 200;
+              stroke-dashoffset: 0;
+            }
+
+            50% {
+              stroke-dasharray: 89, 200;
+              stroke-dashoffset: -35px;
+            }
+
+            100% {
+              stroke-dasharray: 89, 200;
+              stroke-dashoffset: -124px;
+            }
+          }
+
+          @keyframes pre-mount-spinner-color {
+            0%,
+            100% {
+              stroke: var(--pre-mount-spinner-color-one);
+            }
+
+            40% {
+              stroke: var(--pre-mount-spinner-color-two);
+            }
+
+            66% {
+              stroke: var(--pre-mount-spinner-color-three);
+            }
+
+            80%,
+            90% {
+              stroke: var(--pre-mount-spinner-color-four);
+            }
+          }
+        </style>
+
+        <link rel="icon" type="image/x-icon" href="favicon.ico">
+    </head>
+    <body>
+        <div style="height: 100%" id="app">
+        <div id="pre-mount-loading-spinner-wrap" class="pre-mount-loading-spinner-wrap">
+            <div class="pre-mount-loading-spinner" role="progressbar" aria-label="Loading">
+                <svg class="pre-mount-loading-spinner-spin" viewBox="25 25 50 50">
+                    <circle
+                        class="pre-mount-loading-spinner-circle"
+                        cx="50"
+                        cy="50"
+                        r="20"
+                        fill="none"
+                        stroke-width="2"
+                        stroke-miterlimit="10"
+                    ></circle>
+                </svg>
+            </div>
+        </div>
+        <toast></toast>
+        <v1-lockdown></v1-lockdown>
+
+		<div class="page-wrapper" id="pageWrapper" ui-view></div>
+        <script src="assets/vendor/keycloak/keycloak.js"></script>
+        <script type="text/javascript" src="assets/js/vendor.bundle.js"></script>
+        <script type="text/javascript" src="assets/js/common.js"></script>
+
+        <script src="https://cdn.ravenjs.com/3.20.1/raven.min.js" crossorigin="anonymous"></script>
+
+        <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/trix@2.1.19/dist/trix.umd.min.js" integrity="sha384-UsDaBNsdnI8hVdQyRPuasp/2As91FukgtAiycYWLaA/EOAVzWCV4hQ7anmShqFoL" crossorigin="anonymous"></script>
+
+        <!--
+          Third-party trackers. Not loaded on credential routes: the reset route
+          carries a one-time password-reset token in the URL fragment and both
+          Inspectlet and gtag read window.location at init and ship it off-site
+          (internal-findings#47 / hackerone#404). OAuth callbacks are treated the
+          same way in both response modes, fragment (#state=...&code=...) and
+          query (?state=...&code=...) (hackerone#823).
+        -->
+        <script type="text/javascript" id="inspectletjs">
+            (function() {
+                // Angular decodes the route once, so a few passes cover every encoding
+                // that can reach the reset form. The pass count is capped so a long
+                // nested %25 chain cannot hang page load; input still encoded after
+                // the cap returns null and is treated as a credential route.
+                var decode = function(s) {
+                    for (var i = 0; i < 3; i++) {
+                        var next = s.replace(/%([0-9a-fA-F]{2})/g, function(m, h) { return String.fromCharCode(parseInt(h, 16)); });
+                        if (next === s) { return s; }
+                        s = next;
+                    }
+                    return null;
+                };
+                var hash = decode(window.location.hash || '');
+                var search = decode(window.location.search || '');
+                var oauthCallback = /[#?&](code|state|session_state|error|access_token|id_token)=/;
+                // Angular runs the hash through the URL parser before routing: the
+                // leading "/" is optional, "\" acts as "/" and dot segments collapse,
+                // so "#reset/T", "#/./reset/T" and "#/x/..\reset/T" all open the reset
+                // form. Match "reset" as any path segment, not only a "#/reset/" prefix.
+                var resetRoute = /(^#!?|[\/\\])reset[\/\\]/i;
+                var credentialRoute = hash === null || search === null ||
+                    resetRoute.test(hash) || oauthCallback.test(hash) || oauthCallback.test(search);
+
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function(){ dataLayer.push(arguments); };
+
+                if (credentialRoute) { return; }
+
+                // Begin Inspectlet JS Code
+                var insp_ab_loader = true; // set this boolean to false to disable the A/B testing loader
+                window.__insp = window.__insp || [];
+                __insp.push(['wid', 1390452276]);
+                var ldinsp = function(){
+                    if(typeof window.__inspld != "undefined") return; window.__inspld = 1; var insp = document.createElement('script'); insp.type = 'text/javascript'; insp.async = true; insp.id = "inspsync"; insp.src = ('https:' == document.location.protocol ? 'https' : 'http') + '://cdn.inspectlet.com/inspectlet.js?wid=1390452276&r=' + Math.floor(new Date().getTime()/3600000); var x = document.getElementsByTagName('script')[0]; x.parentNode.insertBefore(insp, x);if(typeof insp_ab_loader != "undefined" && insp_ab_loader){ var adlt = function(){ var e = document.getElementById('insp_abl'); if(e){ e.parentNode.removeChild(e); __insp.push(['ab_timeout']); }}; var adlc = "body{ visibility: hidden !important; }"; var adln = typeof insp_ab_loader_t != "undefined" ? insp_ab_loader_t : 1200; insp.onerror = adlt; var abti = setTimeout(adlt, adln); window.__insp_abt = abti; var abl = document.createElement('style'); abl.id = "insp_abl"; abl.type = "text/css"; if(abl.styleSheet) abl.styleSheet.cssText = adlc; else abl.appendChild(document.createTextNode(adlc)); document.head.appendChild(abl); } };
+                setTimeout(ldinsp, 0);
+                // End Inspectlet JS Code
+
+                // Global site tag (gtag.js) - Google Analytics
+                var gt = document.createElement('script'); gt.async = true; gt.src = 'https://www.googletagmanager.com/gtag/js?id=G-P0H2PZVDQH';
+                document.head.appendChild(gt);
+                gtag('js', new Date());
+            })();
+        </script>
+        </div>
+    </body>
+</html>
