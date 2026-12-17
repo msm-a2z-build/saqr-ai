@@ -1,0 +1,114 @@
+[
+ {
+  "tag": "rv2_known_flow",
+  "url": "https://two.onlineaccount.net/redirect-v2/accept-invitation",
+  "status": 302,
+  "loc": "https://two.onlineaccount.net/",
+  "len": 0
+ },
+ {
+  "tag": "rv2_probe:/redirect-v2/https://evil.example",
+  "url": "https://two.onlineaccount.net/redirect-v2/https://evil.example",
+  "status": 302,
+  "loc": "https://two.onlineaccount.net/#/https:/evil",
+  "len": 0
+ },
+ {
+  "tag": "rv2_probe:/redirect-v2?url=https://evil.example",
+  "url": "https://two.onlineaccount.net/redirect-v2?url=https://evil.example",
+  "status": 302,
+  "loc": "https://ct-frontend.corporatetools.com/builds/2.57.48/43c0660de0ea34c081f4f7856136a475dceceef4/redirect-v2",
+  "len": 129
+ },
+ {
+  "tag": "rv2_probe:/redirect-v2/next?to=https://evil.exampl",
+  "url": "https://two.onlineaccount.net/redirect-v2/next?to=https://evil.example",
+  "status": 302,
+  "loc": "https://two.onlineaccount.net/#/next?to=https://evil.example",
+  "len": 0
+ },
+ {
+  "tag": "rv2_probe:/redirect-v2/guest-pay?url=https://evil.",
+  "url": "https://two.onlineaccount.net/redirect-v2/guest-pay?url=https://evil.example",
+  "status": 302,
+  "loc": "https://two.onlineaccount.net/#/guest-pay?url=https://evil.example",
+  "len": 0
+ },
+ {
+  "tag": "rv2_probe:/redirect?url=https://evil.example",
+  "url": "https://two.onlineaccount.net/redirect?url=https://evil.example",
+  "status": 302,
+  "loc": "https://ct-frontend.corporatetools.com/builds/2.57.48/43c0660de0ea34c081f4f7856136a475dceceef4/redirect",
+  "len": 126
+ },
+ {
+  "tag": "rv2_probe:/r?url=https://evil.example",
+  "url": "https://two.onlineaccount.net/r?url=https://evil.example",
+  "status": 302,
+  "loc": "https://ct-frontend.corporatetools.com/builds/2.57.48/43c0660de0ea34c081f4f7856136a475dceceef4/r",
+  "len": 119
+ },
+ {
+  "tag": "rv2_probe:/redirect-v2/reset-password",
+  "url": "https://two.onlineaccount.net/redirect-v2/reset-password",
+  "status": 302,
+  "loc": "https://two.onlineaccount.net/#/reset-password",
+  "len": 0
+ },
+ {
+  "tag": "esign:/api/v1/envelopes",
+  "url": "https://esign.corporatetools.com/api/v1/envelopes",
+  "status": 403,
+  "loc": "",
+  "len": 146
+ },
+ {
+  "tag": "esign:/api/v1/documents",
+  "url": "https://esign.corporatetools.com/api/v1/documents",
+  "status": 403,
+  "loc": "",
+  "len": 146
+ },
+ {
+  "tag": "esign:/api/v1/recipients",
+  "url": "https://esign.corporatetools.com/api/v1/recipients",
+  "status": 403,
+  "loc": "",
+  "len": 146
+ },
+ {
+  "tag": "esign:/api/v2/envelopes",
+  "url": "https://esign.corporatetools.com/api/v2/envelopes",
+  "status": 403,
+  "loc": "",
+  "len": 146
+ },
+ {
+  "tag": "esign:/api/health",
+  "url": "https://esign.corporatetools.com/api/health",
+  "status": 200,
+  "loc": "",
+  "len": 122
+ },
+ {
+  "tag": "esign:/api/v1/session",
+  "url": "https://esign.corporatetools.com/api/v1/session",
+  "status": 403,
+  "loc": "",
+  "len": 146
+ },
+ {
+  "tag": "esign:/graphql",
+  "url": "https://esign.corporatetools.com/graphql",
+  "status": 404,
+  "loc": "",
+  "len": 17908
+ },
+ {
+  "tag": "esign:/webhooks",
+  "url": "https://esign.corporatetools.com/webhooks",
+  "status": 404,
+  "loc": "",
+  "len": 17908
+ }
+]

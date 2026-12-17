@@ -1,0 +1,68 @@
+{
+ "ts": "2026-12-18",
+ "tests": [
+  {
+   "tag": "a_list_others",
+   "method": "GET",
+   "path": "/client/invitations.jsonapi?type=Shared%20with%20Others",
+   "status": 200,
+   "head": "{\"data\":[{\"id\":\"b058b7c2-c408-4aed-8a80-616cf9b828e7\",\"type\":\"company_sharing_invitation\",\"attributes\":{\"email_address\":\"inv1@tolvix.xyz\",\"company_id\":\"2c3c8fc8-ac09-471f-82f8-fee997f5c6f0\",\"first_name\":\"T\",\"last_name\":\"O\",\"invite_status\":\"invited\",\"created_at\":1797428597,\"link_e"
+  },
+  {
+   "tag": "b_list_shared_with_you",
+   "method": "GET",
+   "path": "/client/invitations.jsonapi?type=Shared%20with%20You",
+   "status": 200,
+   "head": "{\"meta\":{\"pagination\":{\"current\":1,\"records\":0}},\"links\":{\"self\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?type=Shared%20with%20You\",\"current\":\"https://accounts.northwestregisteredagent.com/api/v3/client/invitations.jsonapi?page[number]=1\\u0"
+  },
+  {
+   "tag": "b_accept_notoken_no_otp",
+   "method": "POST",
+   "path": "/client/invitations/efa180ea-27f1-407c-851f-c75432caf537/accept",
+   "status": 403,
+   "head": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T09:17:35-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "tag": "b_accept_bogus_otp",
+   "method": "POST",
+   "path": "/client/invitations/efa180ea-27f1-407c-851f-c75432caf537/accept",
+   "status": 403,
+   "head": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T09:17:36-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "tag": "b_resend_a_invite",
+   "method": "POST",
+   "path": "/client/invitations/b058b7c2-c408-4aed-8a80-616cf9b828e7/resend",
+   "status": 403,
+   "head": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T09:17:36-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "tag": "b_accept_a_invite_mismatch",
+   "method": "POST",
+   "path": "/client/invitations/b058b7c2-c408-4aed-8a80-616cf9b828e7/accept",
+   "status": 403,
+   "head": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T09:17:36-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "tag": "b_revoke_a_invite_DELETE",
+   "method": "DELETE",
+   "path": "/client/invitations/b058b7c2-c408-4aed-8a80-616cf9b828e7",
+   "status": 404,
+   "head": "Not Found"
+  },
+  {
+   "tag": "b_revoke_a_invite_POST",
+   "method": "POST",
+   "path": "/client/invitations/b058b7c2-c408-4aed-8a80-616cf9b828e7/revoke",
+   "status": 404,
+   "head": "Not Found"
+  },
+  {
+   "tag": "b_choice_traversal",
+   "method": "POST",
+   "path": "/client/invitations/b058b7c2-c408-4aed-8a80-616cf9b828e7/../companies.jsonapi",
+   "status": 404,
+   "head": "Not Found"
+  }
+ ]
+}

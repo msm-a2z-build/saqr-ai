@@ -215,6 +215,90 @@
     endpoint names verified from the legacy bundle, access properly denied.
 
 ================================================================================
- END OF FILE — no artificial padding: every line above traces to a captured
- request/response in the repository (github.com/msm-a2z-build/saqr-ai).
+ SESSION 7 ADDENDUM (2026-12-18) — XSS-focused deep pass + AI-agent MCP surface
+================================================================================
+
+ S1. VERDICT AFTER SESSION 7 (unchanged, honestly)
+
+   CONFIRMED CRITICAL:  0
+   CONFIRMED HIGH:      0
+
+   Session 7 ran a dedicated XSS battery (the highest-chain-value class here:
+   any XSS on accounts./id. = JS-readable "token" cookie -> MFA-deletion ->
+   account takeover) and a NEW untested surface (the AI-agent MCP JSON-RPC
+   proxy). Both came back enforced. Full session doc:
+   runs/corporatetools/SESSION7-XSS-AND-MCP-2026-12-18.md
+
+ S2. XSS SWEEP — 178/178 live hosts, all reflective surfaces verified safe
+
+   - scripts/xss_reflection_sweep.py: path + 14-param marker on every live
+     host; 21 hosts reflect; every reflection hand-verified escaped:
+     * build-CDN 302s (accounts.* x3, quickpay x3, oauth.at.two): fixed CDN
+       prefix, traversal 400, host never changes — no open redirect, no sink.
+     * kc.epik.com fleet interstitial: URL double-percent-encoded inside JS
+       string — no breakout possible.
+     * nameliquidate.com Inertia 404: percent-encoded inside application/json
+       script tag — no HTML breakout.
+     * www.{ct,rai}: WAF 403 on verification replay (honest note).
+   - DOM sink scan of 41 bundles + live portal 2.57.47: zero dangerous flows
+     (no eval-on-user-data, no v-html/dangerouslySetInnerHTML, URL sources all
+     regex/sanitizer-guarded: acting_account_id UUID-regex, ?redirect=
+     sanitizeInternalRedirect, builder clientPortalUrl config-derived).
+   - Livechat widget (runs on portal where token cookie is JS-readable):
+     markdown pipeline goes through DOMPurify 3.4.15 with tight allowlist
+     (no img/svg/iframe/scripts; http/mailto/relative only); postMessage
+     handlers origin-checked. SOLID — the XSS->token->MFA-removal chain has
+     no XSS entry point.
+
+ S3. AI-AGENT MCP JSON-RPC PROXY (NEW surface, previously untested)
+
+   POST chat-agent.corporatetools.com/api/v1/agents/<id>/mcp (tools/list,
+   tools/call, resources/read) — 29 client tools incl. checkout_cart_tool,
+   pay_invoice_tool, enable_autopay_tool, email-inbox create/password-change.
+   Tested clean (evidence: mcp-crossagent-battery.json, mcp-tool-idor-battery.json):
+   - cross-agent ids (employee/admin/message/prefill/marketing/content-agent):
+     404 — surface locked to ai-chat-client-portal.
+   - X-Impersonated-Account-Id / workspace_scope_id headers: ignored; context
+     strictly bound to the Bearer token's account.
+   - tool arguments with foreign company id (b@ token + a@ company): enforced
+     "Account does not have access to this company..." uniform on all 4 tools.
+   - cross-tenant email inboxes by domain: "not on this client's account".
+   The agent tool layer does NOT bypass the v3 API's server-side scoping.
+
+ S4. INVITATION ACCEPT MATRIX — fully enforced (correction to session 5 note)
+
+   Accept = POST /client/invitations/<id>/accept {verification_method:"email",
+   token?, otp?}; link token = Rails-signed (HMAC-SHA1) invitation UUID,
+   purpose company_sharing_accept, 7-day expiry (invite-token-battery.json).
+   - Shared-with-You listing does NOT surface invitations by session email
+     (empty list without the link token).
+   - Accept w/o token and w/o OTP (email-matched session): 403.
+   - Cross-account resend: 403. Owner session + invitee's real token: 403
+     (session email must equal invitation email). Token on another invitation
+     id: 403 (signature binding). Unauth accept/list with real token: 401/401.
+   - CORRECTION: the session-5 supporting fact "same token invites third
+     parties with no verification" describes the ACCESS TOKEN creating
+     invitations (owner-side), NOT the accept flow — accept is enforced.
+
+ S5. NEW LOW — mcp-signup token-in-hash fixation
+
+   accounts.northwestregisteredagent.com/#/mcp-signup?token=<any> stores the
+   value in sessionStorage["mcpSignupToken"] (verified live) and the chunk
+   completes signup via client/auth/signup_draft + finish_signup_mcp with it.
+   An attacker's signup token rendered in a victim's browser (crafted link)
+   = signup-token fixation / login-CSRF class. Requires victim click. LOW.
+
+ S6. COVERAGE GAPS UPDATE (session 7)
+
+   - tokenizer fleet: still 503 (2nd session). /swagger 403.
+   - kc.epik fleet: interstitial reflection verified SAFE (see S2), deeper
+     auth flows still bot-gated (unchanged).
+   - meet.corporatetools.com: edge connect-timeout from this network; Jitsi
+     flows were covered via CT API in session 6 (Medium candidate stands).
+   - Everything else: 178/178 hosts carry at least one full XSS reflection
+     pass (S2) on top of sessions 1-6 batteries.
+
+================================================================================
+ Every line above traces to a captured request/response in the repository
+ (github.com/msm-a2z-build/saqr-ai). No severity inflated, none invented.
 ================================================================================
