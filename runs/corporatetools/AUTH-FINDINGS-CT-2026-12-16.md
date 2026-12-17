@@ -229,3 +229,15 @@ email-2fa, discovered via deletion_methods with own token).
   CT-brand equivalent tested solid in session 3 — same api-legacy backend)
 - person_emails add-email verification model (request shape not yet reverse-engineered)
 - OTP code cross-account binding (needs two concurrent login flows)
+
+### Session 5 addendum (~14:00 UTC) — stock Keycloak account API probe
+- GET /account/credentials with the ctapi3-exchanged token (aud includes account,
+  manage-account role) -> 200. b@ list: password (removeable:false), email-2fa
+  (removeable:true), mobile-number (removeable:true), otp (removeable:true) — all
+  with id:null (stock API does not return credential ids in this listing).
+- DELETE /account/credentials/<custom-extension-id> -> 404 Credential not found:
+  the custom /mfa extension's credential ids are NOT the stock API's credential
+  ids — two separate models. Stock path not drivable with the discoverable id.
+- Note: a@ account shows emailVerified:false in /account/ — the email second factor
+  is delivered to an unverified mailbox (policy gap worth one line in the report).
+- a@ aftermath re-confirmed live: login completes with email+password only, no OTP.
