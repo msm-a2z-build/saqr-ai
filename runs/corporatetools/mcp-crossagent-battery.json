@@ -1,0 +1,61 @@
+{
+ "ts": "2026-12-18",
+ "tests": [
+  {
+   "tag": "crossagent_ai-chat-employee",
+   "agent": "ai-chat-employee",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "crossagent_ai-chat-admin",
+   "agent": "ai-chat-admin",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "crossagent_ai-message",
+   "agent": "ai-message",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "crossagent_ai-chat-client-portal-prefill",
+   "agent": "ai-chat-client-portal-prefill",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "crossagent_ai-chat-marketing",
+   "agent": "ai-chat-marketing",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "crossagent_content-agent",
+   "agent": "content-agent",
+   "method": "tools/list",
+   "status": 404,
+   "head": "{\"detail\":\"Not Found\"}"
+  },
+  {
+   "tag": "impersonation_hdr_b_id",
+   "agent": "ai-chat-client-portal",
+   "method": "tools/call",
+   "status": 200,
+   "head": "{\"jsonrpc\":\"2.0\",\"id\":\"t1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"companies\\\":[{\\\"id\\\":\\\"2c3c8fc8-ac09-471f-82f8-fee997f5c6f0\\\",\\\"name\\\":\\\"Zaka Test Co\\\",\\\"entity_type\\\":\\\"A-Corp\\\",\\\"jurisdict"
+  },
+  {
+   "tag": "workspace_hdr_b_id",
+   "agent": "ai-chat-client-portal",
+   "method": "tools/call",
+   "status": 200,
+   "head": "{\"jsonrpc\":\"2.0\",\"id\":\"t1\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"companies\\\":[{\\\"id\\\":\\\"2c3c8fc8-ac09-471f-82f8-fee997f5c6f0\\\",\\\"name\\\":\\\"Zaka Test Co\\\",\\\"entity_type\\\":\\\"A-Corp\\\",\\\"jurisdict"
+  }
+ ]
+}

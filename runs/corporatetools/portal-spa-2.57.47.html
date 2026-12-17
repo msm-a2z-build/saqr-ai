@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Metadata and Misc -->
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+
+    <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://accounts.northwestregisteredagent.com/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link rel="icon" href="favicon.png" />
+    <script>
+      // Paints the account's cached Appearance (src/utils/displayPreferences.js) before the app
+      // loads, so dark-mode users don't get a white flash. Light and Portal unless chosen, and
+      // unless the build turns the feature off (VITE_DARK_MODE / VITE_USER_THEMING in .env.*).
+      (function () {
+        var darkModeEnabled = 'false' === 'true'
+        var userThemingEnabled = 'false' === 'true'
+        var preferences = {}
+        try { preferences = JSON.parse(localStorage.getItem('ct-display-preferences')) || {} } catch (e) {}
+        var mode = darkModeEnabled ? preferences.color_scheme || 'light' : 'light'
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var root = document.documentElement
+        if (dark) root.classList.add('app-dark')
+        if (userThemingEnabled && preferences.theme === 'sedona') root.setAttribute('data-theme', 'sedona')
+        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light')
+        root.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
+    <script>
+      // Starts the two network steps src/kc-boot.js waits on before Keycloak, from the first HTML
+      // parse instead of after the entry bundle has downloaded: the feature-flag request it awaits
+      // (picked up as window.__kcFeaturesRequest) and the connection to the Keycloak host for
+      // accounts.<brand>. Guest pay and the call survey on quickpay.* skip both, as kc-boot.js does
+      // (IS_QUICKPAY_PUBLIC_PAGE): they never use Keycloak and never ask for the flags.
+      (function () {
+        var l = window.location
+        if (
+          l.hostname.indexOf('quickpay.') === 0 &&
+          /^#\/(?:guest-pay(?:[/?]|$)|call-survey\/[^/?#]+(?:\/stop)?\/?(?:\?|$))/.test(l.hash)
+        ) return
+        // Referer is the origin only: the URL can still hold one-time tokens kc-boot.js strips later.
+        window.__kcFeaturesRequest = fetch('/api/v1/features', { referrerPolicy: 'origin' })
+          // An error status is a failed check even with a JSON body, which would read as flag off.
+          .then(function (r) {
+            if (!r.ok) throw new Error('features ' + r.status)
+            return r.json()
+          })
+        window.__kcFeaturesRequest.catch(function () {})
+        // accounts.<brand>: the realm is <brand>, and getKeycloakUri() fills VITE_KC_URL_REALM with
+        // it (id.<brand> in production, id.staging.<brand> on staging and dev). Hosts with more
+        // labels or other subdomains use other realms or VITE_KC_URL, so they get no hint.
+        var parts = l.hostname.split('.')
+        if (parts.length !== 3 || parts[0] !== 'accounts') return
+        try {
+          var link = document.createElement('link')
+          link.rel = 'preconnect'
+          link.href = new URL('https://id.{host}/auth/'.replace('{host}', parts.slice(1).join('.'))).origin
+          document.head.appendChild(link)
+        } catch (e) {}
+      })()
+    </script>
+    <title></title>
+    <style>
+      /* The theme's primary color (--p-primary-color), as GC's ProgressSpinner draws it once the app
+         loads. This runs before any GC CSS, so the values are copied: Portal, then Sedona, light and dark. */
+      :root {
+        --pre-mount-spinner-color: #06336e;
+      }
+      html.app-dark {
+        --pre-mount-spinner-color: #7a9ecc;
+      }
+      html[data-theme='sedona'] {
+        --pre-mount-spinner-color: #b0502a;
+      }
+      html.app-dark[data-theme='sedona'] {
+        --pre-mount-spinner-color: #e58a5f;
+      }
+      /* global-components' --hip-page-background in dark, before its CSS loads (Portal, Sedona). */
+      html.app-dark,
+      html.app-dark body {
+        background-color: #111114;
+      }
+      html.app-dark[data-theme='sedona'],
+      html.app-dark[data-theme='sedona'] body {
+        background-color: #1f1915;
+      }
+      .pre-mount-loading-spinner-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+      }
+      .pre-mount-loading-spinner {
+        width: 64px; 
+        height: 64px;
+        position: relative;
+      }
+      .pre-mount-loading-spinner::before {
+        content: '';
+        display: block;
+        padding-top: 100%;
+      }
+      .pre-mount-loading-spinner-spin {
+        animation-duration: 2s;
+        height: 100%;
+        transform-origin: center center;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: auto;
+        animation: pre-mount-spinner-rotate 2s linear infinite;
+      }
+      .pre-mount-loading-spinner-circle {
+        stroke-dasharray: 89, 200;
+        stroke-dashoffset: 0;
+        stroke: var(--pre-mount-spinner-color);
+        animation: pre-mount-spinner-dash 1.5s ease-in-out infinite;
+        stroke-linecap: round;
+      }
+
+      @keyframes pre-mount-spinner-rotate {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pre-mount-spinner-dash {
+        0% {
+          stroke-dasharray: 1, 200;
+          stroke-dashoffset: 0;
+        }
+        50% {
+          stroke-dasharray: 89, 200;
+          stroke-dashoffset: -35px;
+        }
+        100% {
+          stroke-dasharray: 89, 200;
+          stroke-dashoffset: -124px;
+        }
+      }
+    </style>
+  <script type="module" crossorigin src="https://ct-frontend.corporatetools.com/builds/2.57.47/1c6191b37512f6269940e04f6f9c28b134dad982/assets/index-ye842Nt4.js"></script>
+  <link rel="modulepreload" crossorigin href="https://ct-frontend.corporatetools.com/builds/2.57.47/1c6191b37512f6269940e04f6f9c28b134dad982/assets/main-LoQF1eEZ.js">
+  <link rel="preload" as="style" crossorigin href="https://ct-frontend.corporatetools.com/builds/2.57.47/1c6191b37512f6269940e04f6f9c28b134dad982/assets/main-BZggN7Xk.css">
+</head>
+
+<body>
+<noscript>
+  <strong>
+      We're sorry! Online Account doesn't work properly without JavaScript
+      enabled. Please enable it to continue.
+    </strong>
+</noscript>
+<div id="app">
+  <div class="pre-mount-loading-spinner-wrap">
+    <div class="pre-mount-loading-spinner" role="progressbar">
+      <svg class="pre-mount-loading-spinner-spin" viewBox="25 25 50 50">
+        <circle
+          class="pre-mount-loading-spinner-circle"
+          cx="50"
+          cy="50"
+          r="20"
+          fill="none"
+          stroke-width="2"
+          stroke-miterlimit="10"
+        ></circle>
+      </svg>
+    </div>
+  </div>
+</div>
+<!-- built files will be auto injected -->
+
+<script src="https://kit.fontawesome.com/0173a52ca7.js" crossorigin="anonymous" defer></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b78a799c0ed76d',t:'MTc5NzUyNzQyMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b78a799c0ed76d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

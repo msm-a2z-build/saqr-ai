@@ -1,0 +1,85 @@
+{
+ "ts": "2026-12-18",
+ "attacker": "b@ bearer",
+ "target": "a@ company id (researcher-owned)",
+ "tests": [
+  {
+   "tag": "CTRL_b_companies",
+   "tool": "v2_client__get_companies_tool",
+   "args": {},
+   "status": 200,
+   "head": "{\"companies\": [{\"id\": \"9d18b50f-9987-402f-b5f2-1d7c5afe4072\", \"name\": \"SAQR Security Test Co\", \"entity_type\": \"Limited Liability Company\", \"jurisdiction\": \"DE\"}], \"count\": 1, \"personal_domains_available\": false}"
+  },
+  {
+   "tag": "CTRL_b_invoices_account",
+   "tool": "v2_client__get_invoices_tool",
+   "args": {},
+   "status": 200,
+   "head": "{\"count\": 0, \"returned\": 0, \"has_more\": false, \"invoices\": []}"
+  },
+  {
+   "tag": "IDOR_b_to_a_cart",
+   "tool": "v2_client__get_cart_items_tool",
+   "args": {
+    "company_id": "2c3c8fc8-ac09-471f-82f8-fee997f5c6f0",
+    "billing_scope": "company"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_cart_items_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Account does not have access to this company. Don't retry with this id; call get_companies_tool and use an id from it.\"}"
+  },
+  {
+   "tag": "IDOR_b_to_a_invoices",
+   "tool": "v2_client__get_invoices_tool",
+   "args": {
+    "company_id": "2c3c8fc8-ac09-471f-82f8-fee997f5c6f0"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_invoices_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Account does not own this company\"}"
+  },
+  {
+   "tag": "IDOR_b_to_a_actionitems",
+   "tool": "v2_client__show_action_items_tool",
+   "args": {
+    "company_id": "2c3c8fc8-ac09-471f-82f8-fee997f5c6f0"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__show_action_items_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Account does not have access to this company. Don't retry with this id; call get_companies_tool and use an id from it.\"}"
+  },
+  {
+   "tag": "PROBE_b_to_a_paymethods",
+   "tool": "v2_client__get_payment_methods_tool",
+   "args": {
+    "company_id": "2c3c8fc8-ac09-471f-82f8-fee997f5c6f0"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_payment_methods_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Account does not have access to this company. Don't retry with this id; call get_companies_tool and use an id from it.\"}"
+  },
+  {
+   "tag": "XDOMAIN_corporatetools",
+   "tool": "v2_client__get_email_inboxes_tool",
+   "args": {
+    "domain_name": "corporatetools.com"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_email_inboxes_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Domain corporatetools.com is not on this client's account.\"}"
+  },
+  {
+   "tag": "XDOMAIN_nwra",
+   "tool": "v2_client__get_email_inboxes_tool",
+   "args": {
+    "domain_name": "northwestregisteredagent.com"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_email_inboxes_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"Domain northwestregisteredagent.com is not on this client's account.\"}"
+  },
+  {
+   "tag": "XDOMAIN_example",
+   "tool": "v2_client__get_email_inboxes_tool",
+   "args": {
+    "domain_name": "example.com"
+   },
+   "status": 200,
+   "head": "{\"error\": \"tool_call_failed\", \"tool_name\": \"v2_client__get_email_inboxes_tool\", \"error_type\": \"McpToolExecutionError\", \"message\": \"No domain named example.com was found. List the account's domains with get_domains_tool to check the spelling.\"}"
+  }
+ ]
+}
