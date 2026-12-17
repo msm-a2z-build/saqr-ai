@@ -1,0 +1,40 @@
+{
+ "captured": "2026-12-17T13:39:54Z",
+ "results": [
+  {
+   "test": "bearer_origin[exact-portal]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:55-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "bearer_origin[suffix-evil]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:55-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "bearer_origin[no-match]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:56-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "bearer_origin[null]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:56-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "bearer_origin[userinfo]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:57-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "bearer_origin[none]",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:57-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  },
+  {
+   "test": "kc_token_as_cookie",
+   "status": 403,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:39:58-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n"
+  }
+ ]
+}

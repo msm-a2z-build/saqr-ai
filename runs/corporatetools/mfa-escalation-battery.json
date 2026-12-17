@@ -1,0 +1,165 @@
+{
+ "captured": "2026-12-17T13:40:59Z",
+ "results": [
+  {
+   "test": "E2_proxy_delete_accounts_host",
+   "status": 403,
+   "allow_origin": "*",
+   "allow_headers": null,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>",
+   "note": ""
+  },
+  {
+   "test": "E2b_cookie_only_delete_b-own-cred_id",
+   "status": 401,
+   "allow_origin": "https://accounts.northwestregisteredagent.com",
+   "allow_headers": "Content-Type, Authorization",
+   "body": "{\"errorCode\":\"UNAUTHENTICATED\",\"errorMessage\":\"Missing or invalid bearer token\"}",
+   "note": ""
+  },
+  {
+   "test": "E2b_cookie_only_delete_b-own-cred_accounts",
+   "status": 403,
+   "allow_origin": "*",
+   "allow_headers": null,
+   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>",
+   "note": ""
+  },
+  {
+   "test": "E2c_v3_cookie_auth_deletion_methods",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://northwestregisteredagent.com]",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://accounts.northwestregisteredagent.com]",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://northwestregisteredagent.com.evil.tld]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:07-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://accounts.northwestregisteredagent.com.evil.tld]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:08-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://northwestregisteredagent.com.evil.com.attacker.invalid]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:09-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://evil.tld]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:09-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[null]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:09-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://northwestregisteredagentcom.com]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:09-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://accounts.northwestregisteredagent.com:8443]",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://accounts.northwestregisteredagent.com.]",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://EVIL.northwestregisteredagent.com]",
+   "status": 200,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\"credentials\":[{\"id\":\"6f0d021a-ef48-48f1-955b-c3553aa25a5a\",\"type\":\"email-2fa\",\"credentialDataMasked\":\"{\\\"emailAddress\\\":\\\"b@********\\\"}\"}]}",
+   "note": ""
+  },
+  {
+   "test": "E3_origin[https://northwestregisteredagent.com@evil.tld]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:14-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3b_no_origin_header",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:14-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3c_referer[https://evil.tld/form]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:14-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3c_referer[https://evil.tld/northwestregisteredagent.com]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:15-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  },
+  {
+   "test": "E3c_referer[https://northwestregisteredagent.com.evil.tld/]",
+   "status": 403,
+   "allow_origin": null,
+   "allow_headers": null,
+   "body": "{\n  \"success\": false,\n  \"timestamp\": \"2026-12-17T05:41:15-08:00\",\n\n\n  \"error\": {\"message\":\"not authorized\"}\n}\n",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "captured": "2026-12-17T13:54:30Z",
+ "results": [
+  {
+   "test": "add_email[jsonapi]",
+   "status": 400,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  },
+  {
+   "test": "add_email[flat]",
+   "status": 400,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  },
+  {
+   "test": "list_person_emails",
+   "status": 404,
+   "body": "Not Found"
+  },
+  {
+   "test": "forgot_password_trigger",
+   "status": 400,
+   "body": "{\"status\":400,\"error\":\"Bad Request\"}"
+  }
+ ]
+}

@@ -189,3 +189,43 @@ Untested remaining: b@ NWRA (mailbox password needed), guest-pay with real
 invoice link (no invoice exists - order creation requires payment flow, policy
 stop), WP subscriber-level authenticated surface (needs WP browser session),
 CT builder handoff (accounts have no websites).
+
+## Session 5 findings (2026-12-17 ~13:14-14:05 UTC) — MFA-finding escalation battery
+
+Goal: escalate the verified Medium (no-re-auth MFA credential deletion). All tests on
+researcher's own accounts (a@ has NO email-2fa since the finding's deletion test;
+b@ re-confirmed HAS one: credential 6f0d021a-ef48-48f1-955b-c3553aa25a5a, type
+email-2fa, discovered via deletion_methods with own token).
+
+### Battery results (all captured in runs/corporatetools/*.json)
+| # | test | result |
+|---|---|---|
+| E1 | CROSS-ACCOUNT DELETE: a@ Bearer -> DELETE b@ credentialId | 404 CREDENTIAL_NOT_FOUND "for this user" — ownership enforced; b@ credential intact (verified after) |
+| E1b | GET list/read of foreign credentials, OPTIONS | GET routes absent (404); OPTIONS 200 |
+| E1c | error differential (random uuid) | same CREDENTIAL_NOT_FOUND shape — no user/credential existence oracle |
+| E2 | cookie-auth reach | v3 API accepts token/secure_token cookies (5-min Keycloak tokens, transient at SPA boot); Keycloak /mfa DELETE = Bearer-only (401 on cookie); accounts.* does NOT proxy /auth/* (S3 AccessDenied) |
+| E2c | cookie + Origin on deletion_methods | 200 with valid Origin — confirms cookie-auth CSRF surface exists when Origin matches |
+| E3 | Origin bypass battery (12 values) | exact origins 200; suffix/evil/null/lookalike/userinfo/no-origin/referer-only all 403; ACCEPTED: port-variant :8443, trailing-dot host, UPPERCASE sub — suffix-match with weak normalization (hardening Low; no attacker-hostable origin exists — takeover already disproven) |
+| E3b/c | no-Origin + attacker-Referer shapes | 403 uniformly |
+| E4 | Keycloak 25.0.6 CVE battery | device grant: unauthorized_client on ALL clients (welcomelogin, ctfrontend, account-console, admin-cli); CIBA: 405 disabled; login_hint XSS: benign hint NOT reflected, payload -> 400; SAML broker: absent; admin REST: 404 via edge |
+| E5 | MFA extension surface dictionary | minimal: only DELETE /mfa/credentials/<id> exists; /mfa/credentials, status, send-code, config, verify all 404 |
+| E6 | person_id param trust on deletion_methods | a@ token + b@ person_id / fake person / mismatched email -> 403 not authorized; control (own ids) -> 200 — server binds person_id to token owner |
+| E7 | document upload validation (client_upload endpoint) | endpoint: POST /api/v3/client/client_documents/client_upload (files[] + source + type + company_id + jurisdiction_id + r_agree); benign PDF 200; SVG-with-svg-MIME 400 "File must be PDF document."; SVG-content-named-.pdf 400 (server SNIFFS content, not just MIME); HTML/script content 403 (Cloudflare WAF); traversal filename 403 (WAF). Upload chain solid — no stored-XSS via documents |
+| E8 | client-side upload | UI enforces MIME accept=application/pdf + Turnstile-protected forms; forgot-password form is Turnstile-gated (Send button disabled until human-verified) |
+
+### Honest impact summary for the MFA finding
+- No escalation to Critical found in this battery: cross-account deletion, enumeration,
+  CSRF, origin bypass, extension-surface gaps and CVE paths all tested NEGATIVE.
+- The finding stands at its verified severity: single-account, token-holder-only,
+  silent 2FA removal. Our a@ account now demonstrates the aftermath live
+  (login with email+password only, no OTP prompt, straight to dashpanel).
+- Token-lifetime observation (supports finding context): the SPA boot sets the RAW
+  ctfrontend access token (RS256, 300s) into JS-readable cookie "token" transiently;
+  combined with refresh-token rotation being OFF (session 3 finding) any token theft
+  yields persistent re-minting — the stolen-token path is the finding's real crown.
+
+### Untested remaining (timeboxed out this session)
+- NWRA-brand forgot-password token entropy (Turnstile blocked headless trigger;
+  CT-brand equivalent tested solid in session 3 — same api-legacy backend)
+- person_emails add-email verification model (request shape not yet reverse-engineered)
+- OTP code cross-account binding (needs two concurrent login flows)
