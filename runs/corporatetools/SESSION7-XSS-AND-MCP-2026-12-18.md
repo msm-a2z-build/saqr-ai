@@ -114,3 +114,15 @@ down (2nd session in a row) except /swagger -> 403. Honest coverage gap unchange
 - Gateway redirect-v2: same-origin fragment routing only.
 - meet.corporatetools.com: edge connect-timeout from this network (prior sessions
   covered Jitsi flows via CT API; unauth guest join Medium candidate stands).
+
+## 10. STOCK KEYCLOAK ACCOUNT-API ESCALATION CHECK (P1 of escalation paths — CLOSED)
+Driven end-to-end with the b@ account (2FA active):
+- account-console is a public client; full code+PKCE flow replayed from the SSO
+  session -> account-audience token minted (token exchange 200).
+- GET /account/credentials (Accept json) -> 200: [password, email-2fa,
+  mobile-number, otp] — ALL with id:null (stub types, custom extension owns the
+  factors; stock layer exposes no credential ids).
+- Id-recovery probes (/account/credentials/email-2fa|otp|metadata, ?types=,
+  /account/otp|totp|mfa): all 404 (JSON error).
+- => Stock DELETE path has no reachable id; the custom extension fully owns the
+  factor lifecycle. P1 escalation path CLOSED with captured evidence.
